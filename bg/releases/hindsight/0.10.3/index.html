@@ -1,0 +1,717 @@
+<!DOCTYPE html><html lang="bg" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>hindsight v0.10.3 Release review — STAGS NextStack</title><meta name="description" content="docs: changelog and blog post for v0.10.2 · fix(coding-agents): hold the deepen lock with a heartbeat, not a 30-minute TTL"><meta name="keywords" content="release notes с отворен код, инструмент за проследяване на версиите, агрегатор changelog, прекъсващи промени, тракер за оттегляне, версии на Kafka, версии на Spring Boot, версии на Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/bg/releases/hindsight/0.10.3/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/bg/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="hindsight v0.10.3 Release review — STAGS NextStack"><meta property="og:description" content="docs: changelog and blog post for v0.10.2 · fix(coding-agents): hold the deepen lock with a heartbeat, not a 30-minute TTL"><meta property="og:url" content="https://www.stags.cn/bg/releases/hindsight/0.10.3/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="bg"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"bg","description":"STAGS индексира release notes от инфраструктурни и AI проекти — прекъсващи промени, отхвърляне и миграции — в една емисия на английски език.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/bg/releases/hindsight/0.10.3/#article","headline":"hindsight v0.10.3 Release review","datePublished":"2026-10-08","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/vectorize-io/hindsight"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Преминете към съдържанието</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/bg/" class="brand" aria-label="STAGS NextStack — Разузнаване за освобождаване с отворен код"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/bg/releases">Издания</a><a href="/bg/projects">проекти</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/bg/releases" class="navmenu-item">Издания</a><a href="/bg/projects" class="navmenu-item">проекти</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Търсене на издания"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Търсене</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="език"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">BG</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="език"> <p class="langmenu-head">език</p> <a class="langmenu-item" href="/releases/hindsight/0.10.3/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/hindsight/hindsight_0.10.3" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/hindsight/0.10.3/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/hindsight/0.10.3/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/hindsight/0.10.3/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/hindsight/0.10.3/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/hindsight/0.10.3/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/hindsight/0.10.3/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/hindsight/0.10.3/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/hindsight/0.10.3/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/hindsight/0.10.3/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/hindsight/0.10.3/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/hindsight/0.10.3/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/hindsight/0.10.3/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/hindsight/0.10.3/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/hindsight/0.10.3/" hreflang="bg" lang="bg" aria-current="true" data-on="true"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/hindsight/0.10.3/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/hindsight/0.10.3/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/hindsight/0.10.3/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/hindsight/0.10.3/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/hindsight/0.10.3/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/hindsight/0.10.3/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/hindsight/0.10.3/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/hindsight/0.10.3/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/hindsight/0.10.3/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/hindsight/0.10.3/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/hindsight/0.10.3/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/hindsight/0.10.3/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/hindsight/0.10.3/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/hindsight/0.10.3/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/hindsight/0.10.3/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/hindsight/0.10.3/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/hindsight/0.10.3/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/hindsight/0.10.3/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/hindsight/0.10.3/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/bg/">Начало</a> <span class="sep">/</span> <a href="/bg/releases">Издания</a> <span class="sep">/</span> <a href="/bg/releases/hindsight">hindsight</a> </nav> <h1 class="detail-title"> <span class="p">hindsight</span> v0.10.3 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> Съдържанието идва от оригиналните release notes, без промени. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Оригинален източник</span> <a href="https://github.com/vectorize-io/hindsight" target="_blank" rel="noopener">vectorize-io/hindsight ↗</a>  <span class="sep" aria-hidden="true"></span> <span>3928 думи · 18 мин. прочетено</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--patch">пластир</span> <span><span class="k">Публикувано</span>Oct 8, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/bg/releases/hindsight/0.10.3/">Копиране на връзката</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Тази страница е преведена автоматично. Оригиналният английски текст е авторитетният източник.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Промяна на архитектурата</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：hindsight v0.10.3" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">hindsight v0.10.3 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI/UI/docs/</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="22.6" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="186.6" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TraeCode </text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="188.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">added coding-a</text>
+<text x="188.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4535</text>
+<rect x="216.6" y="54" width="22.6" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="221.2" cy="70" r="5" fill="var(--live)"/>
+<text x="230.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Codex imp</text>
+<text x="230.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">non-conversati</text>
+<text x="223.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="230.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">non-conversati</text>
+<text x="223.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4688</text>
+<rect x="251.2" y="54" width="22.6" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="255.8" cy="70" r="5" fill="var(--accent)"/>
+<text x="265.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tag filte</text>
+<text x="265.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">tag filters no</text>
+<text x="257.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="265.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">tag filters wo</text>
+<rect x="285.8" y="54" width="22.6" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="290.4" cy="70" r="5" fill="var(--live)"/>
+<text x="299.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Per-calle</text>
+<text x="299.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no per-caller </text>
+<text x="292.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="299.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">per-caller tag</text>
+<rect x="320.4" y="54" width="22.6" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="325.0" cy="70" r="5" fill="var(--live)"/>
+<text x="334.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Docs: Cod</text>
+<text x="334.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">undocumented</text>
+<text x="327.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="334.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">documented in </text>
+<text x="327.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4980</text>
+<rect x="355.0" y="54" width="22.6" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="359.6" cy="70" r="5" fill="var(--accent)"/>
+<text x="369.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Docs: Clo</text>
+<text x="369.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">old Cloud link</text>
+<text x="361.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="369.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">links point to</text>
+<text x="361.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4924</text>
+<rect x="389.6" y="54" width="22.6" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="394.1" cy="70" r="5" fill="var(--accent)"/>
+<text x="403.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">recall/re</text>
+<text x="403.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">source text ig</text>
+<text x="396.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="403.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">source text fo</text>
+<rect x="424.1" y="54" width="22.6" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="428.7" cy="70" r="5" fill="var(--live)"/>
+<text x="438.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Python cl</text>
+<text x="438.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">bank IDs lost </text>
+<text x="430.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="438.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">bank IDs prese</text>
+<rect x="458.7" y="54" width="22.6" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="472.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Python cl</text>
+<text x="472.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">environment pr</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="472.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">honors environ</text>
+<rect x="493.3" y="54" width="22.6" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="497.9" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Python cl</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">accepted HTTP </text>
+<text x="499.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">rejects HTTP e</text>
+<rect x="527.9" y="54" width="22.6" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="532.5" cy="70" r="5" fill="var(--live)"/>
+<text x="541.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Python cl</text>
+<text x="541.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">file preparati</text>
+<text x="534.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="541.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">file preparati</text>
+<rect x="562.5" y="54" width="22.6" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="567.1" cy="70" r="5" fill="var(--live)"/>
+<text x="576.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Hermes re</text>
+<text x="576.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">duplicate depe</text>
+<text x="569.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="576.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">hints point at</text>
+<text x="569.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4949</text>
+<rect x="597.1" y="54" width="22.6" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="601.7" cy="70" r="5" fill="var(--live)"/>
+<text x="611.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Hermes em</text>
+<text x="611.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">silent downloa</text>
+<text x="603.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">download annou</text>
+<text x="603.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4967</text>
+<rect x="631.7" y="54" width="22.6" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="636.3" cy="70" r="5" fill="var(--live)"/>
+<text x="645.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Bank dele</text>
+<text x="645.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">deleting nonex</text>
+<text x="638.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="645.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">deleting nonex</text>
+<text x="638.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4923</text>
+<rect x="666.3" y="54" width="22.6" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="70" r="5" fill="var(--live)"/>
+<text x="680.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Metrics m</text>
+<text x="680.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no backend lab</text>
+<text x="672.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="680.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">opt-in memorie</text>
+<rect x="700.9" y="54" width="22.6" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="705.5" cy="70" r="5" fill="var(--live)"/>
+<text x="714.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Embedded </text>
+<text x="714.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">imported hinds</text>
+<text x="707.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">runs out-of-pr</text>
+<text x="707.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4930</text>
+<rect x="735.5" y="54" width="22.6" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="740.1" cy="70" r="5" fill="var(--accent)"/>
+<text x="749.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">pg0-embed</text>
+<text x="749.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">older pg0-embe</text>
+<text x="742.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="749.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">pg0-embedded &</text>
+<rect x="770.1" y="54" width="22.6" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--amber)"/>
+<text x="784.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">benchmark</text>
+<text x="784.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">dead package p</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="784.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">deleted</text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4982</text>
+<rect x="804.7" y="54" width="22.6" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="809.3" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">eve regre</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">spans 0.51-0.6</text>
+<text x="811.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">documented, fi</text>
+<text x="811.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4984</text>
+<rect x="839.3" y="54" width="22.6" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="843.9" cy="70" r="5" fill="var(--accent)"/>
+<text x="853.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">zapier in</text>
+<text x="853.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">older ip-addre</text>
+<text x="845.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="853.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">10.7.2</text>
+<text x="845.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4933</text>
+<rect x="873.9" y="54" width="22.6" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="878.4" cy="70" r="5" fill="var(--accent)"/>
+<text x="887.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">coding-ag</text>
+<text x="887.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">older ip-addre</text>
+<text x="880.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="887.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">10.7.2</text>
+<text x="880.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4932</text>
+<rect x="908.4" y="54" width="22.6" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="913.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="922.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">root lock</text>
+<text x="922.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">older undici</text>
+<text x="915.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="922.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">7.30.0</text>
+<text x="915.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4934</text>
+<rect x="943.0" y="54" width="22.6" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="947.6" cy="70" r="5" fill="var(--accent)"/>
+<text x="957.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">crewai in</text>
+<text x="957.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">older versions</text>
+<text x="949.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="957.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">bumped pyjwt a</text>
+<rect x="977.6" y="54" width="22.6" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="982.2" cy="70" r="5" fill="var(--accent)"/>
+<text x="991.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">hindsight</text>
+<text x="991.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">older pyjwt</text>
+<text x="984.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="991.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">2.15.1</text>
+<text x="984.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4987</text>
+<rect x="1012.2" y="54" width="22.6" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1016.8" cy="70" r="5" fill="var(--live)"/>
+<text x="1026.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">v0.10.2 c</text>
+<text x="1026.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="1018.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1026.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">published</text>
+<text x="1018.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4915</text>
+<rect x="1046.8" y="54" width="22.6" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1060.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CLI deepe</text>
+<text x="1060.8" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1081.4" y="54" width="22.6" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1095.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Zapier in</text>
+<text x="1095.4" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Business flo</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="210.4" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">deepen lo</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">30-minute TTL </text>
+<text x="212.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">lock held with</text>
+<text x="212.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4920</text>
+<rect x="240.4" y="186" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="268.8" cy="202" r="5" fill="var(--live)"/>
+<text x="254.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">deepen 42</text>
+<text x="254.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">dropped histor</text>
+<text x="270.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="254.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">waits out 429s</text>
+<text x="270.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4942</text>
+<rect x="298.8" y="186" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="327.1" cy="202" r="5" fill="var(--live)"/>
+<text x="312.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">retain se</text>
+<text x="312.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">failed session</text>
+<text x="329.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="312.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">retain aborts </text>
+<rect x="357.1" y="186" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--live)"/>
+<text x="371.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">retain en</text>
+<text x="371.1" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">literal entity</text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="371.1" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">literal entity</text>
+<rect x="415.5" y="186" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="443.9" cy="202" r="5" fill="var(--live)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">consolida</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">tag edits made</text>
+<text x="445.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">consolidation </text>
+<rect x="473.9" y="186" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="502.2" cy="202" r="5" fill="var(--live)"/>
+<text x="487.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">full_reca</text>
+<text x="487.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">window passed </text>
+<text x="504.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="487.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">temporal windo</text>
+<text x="504.2" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4943</text>
+<rect x="532.2" y="186" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="560.6" cy="202" r="5" fill="var(--accent)"/>
+<text x="546.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Document </text>
+<text x="546.2" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unbatched impo</text>
+<text x="562.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="546.2" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">imports batche</text>
+<rect x="590.6" y="186" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="604.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Operation</text>
+<text x="604.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no bank-list s</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="604.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">validator can </text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4970</text>
+<rect x="649.0" y="186" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="677.4" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">mental-mo</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">scope watermar</text>
+<text x="679.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">read through t</text>
+<text x="679.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4968</text>
+<rect x="707.4" y="186" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="735.8" cy="202" r="5" fill="var(--accent)"/>
+<text x="721.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Coding-ag</text>
+<text x="721.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">memory treated</text>
+<text x="737.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="721.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">memory treated</text>
+<text x="737.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4922</text>
+<rect x="765.8" y="186" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="794.1" cy="202" r="5" fill="var(--live)"/>
+<text x="779.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Grok Bot </text>
+<text x="779.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="796.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="779.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">plugins added</text>
+<rect x="824.1" y="186" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="202" r="5" fill="var(--live)"/>
+<text x="838.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Embedded </text>
+<text x="838.1" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">in-process imp</text>
+<text x="854.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="838.1" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">out-of-process</text>
+<text x="854.5" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4936</text>
+<rect x="882.5" y="186" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="910.9" cy="202" r="5" fill="var(--live)"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Recall li</text>
+<text x="896.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">link_expansion</text>
+<text x="912.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="896.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">link_expansion</text>
+<rect x="940.9" y="186" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="969.2" cy="202" r="5" fill="var(--live)"/>
+<text x="954.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TypeSafe </text>
+<text x="954.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">published unsu</text>
+<text x="971.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="954.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">no longer publ</text>
+<rect x="999.2" y="186" width="46.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Bank dele</text>
+<text x="1013.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1057.6" y="186" width="46.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1071.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Recall/re</text>
+<text x="1071.6" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="255.8" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Type chec</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">check off with</text>
+<text x="257.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">check on, 284 </text>
+<text x="257.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4975</text>
+<rect x="285.8" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="359.6" cy="334" r="5" fill="var(--live)"/>
+<text x="299.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">newest_me</text>
+<text x="299.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">tags_match unt</text>
+<text x="361.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="299.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">typed as TagsM</text>
+<text x="361.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4983</text>
+<rect x="389.6" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--live)"/>
+<text x="403.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tag scope</text>
+<text x="403.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no per-caller </text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">per-caller tag</text>
+<rect x="493.3" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="567.1" cy="334" r="5" fill="var(--accent)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Environme</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">insufficient v</text>
+<text x="569.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">validation doc</text>
+<rect x="597.1" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="334" r="5" fill="var(--live)"/>
+<text x="611.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Hermes em</text>
+<text x="611.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">in-process, pa</text>
+<text x="672.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">out-of-process</text>
+<text x="672.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4946</text>
+<rect x="700.9" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="714.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TraeCode </text>
+<text x="714.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">TraeCode (TRAE</text>
+<text x="776.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4535</text>
+<rect x="804.7" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="334" r="5" fill="var(--live)"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Codex imp</text>
+<text x="818.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">all content im</text>
+<text x="880.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">non-conversati</text>
+<text x="880.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4688</text>
+<rect x="908.4" y="318" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="922.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Auth (pyj</text>
+<text x="922.4" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1012.2" y="318" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1026.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Recall en</text>
+<text x="1026.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage, ind</text>
+<rect x="182.0" y="450" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="245.4" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">pg0-embed</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">pg0-embedded &</text>
+<text x="247.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">pg0-embedded &</text>
+<rect x="275.4" y="450" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="466" r="5" fill="var(--accent)"/>
+<text x="289.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">root lock</text>
+<text x="289.4" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">older undici</text>
+<text x="340.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="289.4" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">7.30.0</text>
+<text x="340.8" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4934</text>
+<rect x="368.8" y="450" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="432.2" cy="466" r="5" fill="var(--accent)"/>
+<text x="382.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">coding-ag</text>
+<text x="382.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">older ip-addre</text>
+<text x="434.2" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">10.7.2</text>
+<text x="434.2" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4932</text>
+<rect x="462.2" y="450" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="466" r="5" fill="var(--accent)"/>
+<text x="476.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">zapier in</text>
+<text x="476.2" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">older ip-addre</text>
+<text x="527.6" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="476.2" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">10.7.2</text>
+<text x="527.6" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4933</text>
+<rect x="555.6" y="450" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="569.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">hindsight</text>
+<text x="569.6" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">older pyjwt</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="569.6" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">2.15.1</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4987</text>
+<rect x="649.0" y="450" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="712.4" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">crewai in</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">older versions</text>
+<text x="714.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">bumped</text>
+<rect x="742.4" y="450" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="805.8" cy="466" r="5" fill="var(--live)"/>
+<text x="756.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">memories </text>
+<text x="756.4" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">scope watermar</text>
+<text x="807.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="756.4" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">read through t</text>
+<text x="807.8" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4968</text>
+<rect x="835.8" y="450" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="899.2" cy="466" r="5" fill="var(--accent)"/>
+<text x="849.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Document </text>
+<text x="849.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unbatched writ</text>
+<text x="901.2" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="849.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">batched writes</text>
+<rect x="929.2" y="450" width="81.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Bank stor</text>
+<text x="943.2" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1022.6" y="450" width="81.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1036.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Knowledge</text>
+<text x="1036.6" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Targeted upgrade: recommended for coding-agent users, shared-bank teams, recall/Python-client users, and embedded Postgres deployments; others can skip.</text>
+</svg></div> <figcaption>Начертано от STAGS Research</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>поглед назад v0.10.3</h1>
+<h2>Акценти</h2>
+<ul>
+<li><strong>Надеждност на кодиращия агент</strong> — <code>deepen</code> сега поддържа ключалката си активна със сърдечен ритъм и изчаква HTTP 429, вместо да изпуска хронологията; Импортирането на Codex също изключва съдържание, което не е разговор. Това има значение, ако агентите разчитат на паметта на Hindsight при натоварване или при дълги изпълнения. Отделна промяна добавя сбруята <code>TraeCode (TRAE CN)</code> и добавките за Grok Bot и Cursor; Несъвместимостите на Codex са документирани.</li>
+<li><strong>Изолиране на споделена банка и филтриране на потребителския интерфейс</strong> — Филтрите за етикети вече работят в дървета на базата от знания и търсене, списъци/подробности/графики на обекти и <code>recall</code>/<code>reflect</code> изходен текст следва тагове на документи. Новите обхвати на таговете за всеки повикващ позволяват на екипите да споделят банка, като същевременно ограничават това, което всеки повикващ може да чете или пише. <strong>Миграция:</strong> прегледайте документираните немаркирани ограничения на обхвата, валидирането на променливата на средата и семантиката на миграцията, преди да приемете достъп с обхват.</li>
+<li><strong>Коректност на съхранението в паметта</strong> — <code>retain</code> вече прекъсва неуспешните сесии, предава правилно имената на буквалните обекти и консолидацията запазва редакциите на етикети, направени след извикване. <code>full_recall</code> получава временния прозорец във формата на кортеж, който декларира, и припомнянето на TypeSafe вече не публикува неподдържани резултати за прекласиране. Това са значими корекции за целостта на паметта и надеждността на извличане.</li>
+<li><strong>Python client и корекции при извикване</strong> — client вече отхвърля неограничени <code>Retry-After</code> стойности, отхвърля HTTP грешки при изтегляне на архиви за експортиране, запазва банкови идентификатори в ръкописни URL адреси, зачита проксита на средата и поддържа подготовката на файла извън цикъла на асинхронните събития. Recall сега прилага <code>link_expansion_timeout</code> за разширяване на графиката на наблюдение. Потребителите и внедряванията на Python-client с прокси или ограничени работни натоварвания за извикване трябва да надстроят.</li>
+<li><strong>Ефективност и видимост, с изискване за вградена база данни</strong> — Импортирането на документи се групира, повредените импортирания се опитват отново чисто и показателите получават етикет за включване <code>memories_backend</code>. Сега обаче се изисква <code>pg0-embedded &gt;= 0.15.2</code>, така че вградените потребители трябва да актуализират зависимостите. <strong>Препоръка:</strong> надстройте, ако използвате кодиращи агенти, споделени банки, изземване, Python експорти/проксита или вграден Postgres; потребителите, които не са засегнати от тези области, могат да пропуснат, въпреки че рутинните актуализации на зависимости остават включени.</li>
+</ul>
+<h2>Какво се промени</h2>
+<ul>
+<li>документи: changelog и публикация в блог за v0.10.2 от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/4915</li>
+<li>fix(coding-agents): задръжте дълбокото заключване със сърдечен ритъм, а не 30-минутен TTL от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/4920</li>
+<li>feat(coding-agents): третирайте паметта като минал запис и оставете екипите да добавят свои собствени насоки (#4791) от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/4922</li>
+<li>feat(coding-agents): добавете сбруя TraeCode (TRAE CN) от @cq-guojia в https://github.com/vectorize-io/hindsight/pull/4535</li>
+<li>fix(coding-agents): филтриране на неразговорно съдържание на Codex от @gfreschi в https://github.com/vectorize-io/hindsight/pull/4688</li>
+<li>документи: насочете връзки към Hindsight Cloud към ui.hindsight.vectorize.io от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/4924</li>
+<li>fix(banks): изтриването на банка, която не съществува, не е операция, а не 500 от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/4923</li>
+<li>fix(hermes): стартирайте вградения демон извън процеса, вместо да импортирате hindsight-all от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/4930</li>
+<li>chore(deps): пренасочване на ip-адрес към 10.7.2 в кодиращи агенти от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/4932</li>
+<li>chore(deps): пренасочване на ip-адрес към 10.7.2 в zapier интеграция от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/4933</li>
+<li>chore(deps): bump undici към 7.30.0 в root lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/4934</li>
+<li>fix(embed): пази PYTHONPATH на родителя извън демона uvx hindsight-api от @benfrank241 в https://github.com/vectorize-io/hindsight/pull/4936</li>
+<li>fix(coding-agents): задълбочаване на чакащите 429s вместо изтриване на историята от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/4942</li>
+<li>fix(recall): hand full_recall на временния прозорец като кортежа, който той декларира от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/4943</li>
+<li>fix(hermes): стартирайте вградения демон от дете без нашия PYTHONPATH от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/4946</li>
+<li>fix(hermes): намеци за поправка насочете към PM, пуснете дублиращия се списък със зависимости от @ethernet8023 в https://github.com/vectorize-io/hindsight/pull/4949</li>
+<li>fix(hermes): обяви изтеглянето на вградения сървър и изгради client веднъж от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/4967</li>
+<li>fix(mental-models): прочетете водния знак на обхвата на опресняването през хранилището на спомени от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/4968</li>
+<li>chore(types): включете invalid-argument-type и изчистете 284, докладвани от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/4975</li>
+<li>fix(api): позволете на валидатор на операции да декларира обхват на банков списък от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/4970</li>
+<li>fix(types): въведете tags_match на newest_memory_updated_at като TagsMatch (основното е червено) от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/4983</li>
+<li>скучна работа (бенчмаркове): изтрийте мъртвите бенчмаркове/общ пакет от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/4982</li>
+<li>feat(docs): подобряване на началната страница от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/4981</li>
+<li>docs(eve): регресията на улавяне обхваща 0.51–0.68, коригирана в eve 0.69.0 от @benfrank241 в https://github.com/vectorize-io/hindsight/pull/4984</li>
+<li>docs(agent-plugin): документирайте несъвместимостта на Codex и поведението на банковия контейнер от @benfrank241 в https://github.com/vectorize-io/hindsight/pull/4980</li>
+<li>chore(deps): bump pyjwt до 2.15.1 в ретроспекция-интеграционни тестове от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/4987</li>
+<li>chore(deps): бум pyjwt и oauthlib в crewai интеграция от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/4989</li>
+<li>chore(deps): бум pyjwt към 2.15.1 в openai-agents интеграция от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/4990</li>
+<li>chore(deps): bump brace-expansion и fast-uri в root package-lock.json от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/4992</li>
+<li>chore(deps): bump undici в eve интеграция от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/4994</li>
+<li>chore(deps): bump brace-expansion и undici в zapier интеграция от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/4997</li>
+<li>chore(deps): bump pyjwt към 2.15.1 в claude-agent-sdk интеграция от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/4988</li>
+<li>chore(deps): bump undici в cloudflare-oauth-proxy интеграция от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/4993</li>
+<li>chore(deps): разширяване на скоби в интеграция на кодиращи агенти от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/4995</li>
+<li>chore(deps): разширяване на скоби в eliza интеграция от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/4996</li>
+<li>chore(deps): ударен момент в интегрирането на обсидиан от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/4998</li>
+<li>chore(deps): bump pyjwt към 2.15.1 в нишки интеграция от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/4991</li>
+<li>chore(deps): бум pyjwt към 2.15.1 в root uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/4986</li>
+<li>chore(deps): удар до 16.3.7 в root package-lock.json от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5000</li>
+<li>документи (интеграции): добавете интеграция на общността на Notion Sync от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5004</li>
+<li>документи (интеграции): карта за кодиращ агент, така че търсенето на „Codex“ го намира от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5005</li>
+<li>refactor(memories): само хранилището за спомени може да докосва своите маси (#4969) от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/4979</li>
+<li>Добавяне на публикация в блога: Една банка, две аудитории, две списания от @benfrank241 в https://github.com/vectorize-io/hindsight/pull/5001</li>
+<li>документи (блог): списък със съдържание + CTA в облак вляво, Обратно горе вдясно от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5020</li>
+<li>fix(docs): покажете броя на звездите на живо GitHub, а не резервните 10k от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5033</li>
+<li>feat(knowledge-base): филтър за тагове в дървото и търсене по @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5034</li>
+<li>fix(recall,reflect): изходният текст следва етикетите на своя документ (#5030) от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5036</li>
+<li>feat(entities): филтър за тагове в списък с обекти, детайли и графика (#5031) от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5038</li>
+<li>тест (система): толерантността към семантичния резултат абсорбира месеца във вградения текст от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5044</li>
+<li>test(ci): коригирайте два теста, които се провалят поради причини извън тествания код от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5045</li>
+<li>fix(memories): четири пропуска, които една банка, притежавана от магазин, удари в системните тестове от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5042</li>
+<li>поправка (системни тестове): сървърът TypeSafe не изпълнява воркър от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5056</li>
+<li>feat(extensions): обхвати на таг за повикващ за четене и писане на споделена банка (#5032) от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5048</li>
+<li>документи (наблюдения): документирайте ограничението на немаркирания обхват, валидирането на env-var и семантиката на миграцията от @benfrank241 в https://github.com/vectorize-io/hindsight/pull/5007</li>
+<li>fix(retain): прекъснете сесията на магазина, когато запазването на една партида е неуспешно от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5055</li>
+<li>fix(retain): кажете на притежавана от магазин банка кои имена на субекти да приемат буквално от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5053</li>
+<li>Добавете публикация в блога: Какво се променя сега, когато Hindsight е плъгин на Hermes от @benfrank241 в https://github.com/vectorize-io/hindsight/pull/4879</li>
+<li>fix(prompts): ограничи контекста на паметта до 200 символа във вътрешните подкани от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5086</li>
+<li>feat(grok-bot): добавете плъгин Hindsight за Grok Bot и Cursor от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5069</li>
+<li>поправка (python-client): отхвърлете неограничен повторен опит след закъснения от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/4962</li>
+<li>поправка (python-client): поддържайте подготовката на файла извън цикъла на асинхронни събития от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/4959</li>
+<li>поправка (python-client): отхвърляне на HTTP грешки при изтегляне на експортирани архиви от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/4958</li>
+<li>поправка (python-client): запазване на банкови идентификатори в URL адреси на ръкописни заявки от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/4960</li>
+<li>поправка (python-client): зачитане на прокситата на средата за банкова конфигурация от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/4961</li>
+<li>chore(deps): бум urllib3 в ag2 интеграция uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5094</li>
+<li>chore(deps): бум urllib3 в интеграция на агентна рамка uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5095</li>
+<li>chore(deps): бум urllib3 в llamaindex интеграция uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5110</li>
+<li>chore(deps): бум urllib3 в agno интеграция uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5097</li>
+<li>chore(deps): бум urllib3 в нишки интеграция uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5115</li>
+<li>chore(deps): бум urllib3 в hindsight-system-evals uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5117</li>
+<li>chore(deps): бум urllib3 в openai-agents интеграция uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5111</li>
+<li>chore(deps): бум urllib3 в pipecat интеграция uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5112</li>
+<li>chore(deps): бум urllib3 в pydantic-ai интеграция uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5113</li>
+<li>скучна работа (deps): бум urllib3 в интеграция на smolagents uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5114</li>
+<li>chore(deps): бум urllib3 и pypdf в интеграция на суперагент uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5116</li>
+<li>chore(deps): бум urllib3 в hindsight-system-tests uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5118</li>
+<li>chore(deps): bump изречение-трансформатори, urllib3 и litellm в root uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5093</li>
+<li>chore(deps): бум urllib3 във vapi интеграция uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5119</li>
+<li>chore(deps): бум urllib3 в интеграция на agentcore uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5096</li>
+<li>chore(deps): бум urllib3 в uv.lock за интегриране на помощник от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5098</li>
+<li>chore(deps): бум urllib3 в autogen интеграция uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5099</li>
+<li>chore(deps): бум urllib3 в claude-agent-sdk интеграция uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5100</li>
+<li>chore(deps): бум urllib3 в composio интеграция uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5101</li>
+<li>chore(deps): bump dompurify до 3.4.16 в root package-lock.json от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5120</li>
+<li>chore(deps): бум urllib3 в продължаваща интеграция uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5102</li>
+<li>chore(deps): бум urllib3 в интеграция на crewai uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5103</li>
+<li>chore(deps): бум urllib3 в интеграция на курсора uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5104</li>
+<li>chore(deps): бум urllib3 в dify интеграция uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5105</li>
+<li>chore(deps): бум urllib3 в google-adk интеграция uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5106</li>
+<li>chore(deps): бум urllib3 в интеграция на купа сено uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5107</li>
+<li>chore(deps): бум urllib3 в langgraph интеграция uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5108</li>
+<li>chore(deps): бум urllib3 и litellm в litellm интеграция uv.lock от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5109</li>
+<li>fix(grok-bot): насочете началната страница на приставката към страницата с документи на живо от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5126</li>
+<li>perf(трансфер): пакетно импортирани документи; повторете сбита импортна банка чисто от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5091</li>
+<li>feat(metrics): етикет за включване memories_backend за операции и показатели за фаза на извикване от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5129</li>
+<li>chore(deps): изисква pg0-embedded &gt;= 0.15.2 от @jbellis в https://github.com/vectorize-io/hindsight/pull/5194</li>
+<li>feat(system-evals): BEIR базова линия за извличане с nDCG/Recall floors от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5230</li>
+<li>fix(recall): приложете link_expansion_timeout към разширяване на графиката за наблюдение от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5231</li>
+<li>fix(recall): отхвърлете min_scores.reranker и не публикувайте резултат за reranker под TypeSafe от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5232</li>
+<li>корекция (консолидация): запазване на редакциите на тагове, направени след извикване от @r266-tech в https://github.com/vectorize-io/hindsight/pull/4897</li>
+<li>fix(llm): премахване на мотивите преди осиротелия затварящ етикет от предварително попълнени шаблони (#4926) от @FenjuFu в https://github.com/vectorize-io/hindsight/pull/4927</li>
+<li>fix(reflect): опитайте отново стъпка за принудително извличане, вместо тихо да я пропуснете от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5236</li>
+<li>fix(recall): запазва най-силната връзка, когато няколко достигнат една и съща памет от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5237</li>
+<li>fix(codex): изпратете идентификатора на акаунта под заглавката, която бекендът на ChatGPT чете от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5239</li>
+<li>fix(mcp): предаване на препратени заглавки към търсенето на банков псевдоним от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5240</li>
+<li>fix(mcp): вземете trigger.tag_groups като обикновен JSON, така че схемите на инструментите да не са рекурсивни от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5244</li>
+<li>документи: приемайте само проблеми и дискусии, не външни заявки за изтегляне от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5238</li>
+<li>fix(reflect): отговорите и менталните модели цитират реални идентификатори, а не псевдоними за изпълнение от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5246</li>
+<li>fix(embeddings): еднопакетните повиквания зачитат споделената едновременност, обвързана от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5242</li>
+<li>fix(retain): никога не сгъвайте елемент без document_id в документ на друг елемент от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5235</li>
+<li>fix(gemini): неуспешно преминаване към средата на цикъла на инструмента Gemini вече не е 400s от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5241</li>
+<li>fix(embeddings): преброяване на входната граница със собствения токенизатор на модела (#5234) от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5243</li>
+<li>ci(triage-labels): проблеми с етикета с Gemini, спрете етикетирането на PR от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5248</li>
+<li>fix(reflect): откажете деформиран готов документ, вместо да съхранявате неговото представяне от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5249</li>
+<li>поправка (консолидация): брои всеки източник при създаване на наблюдение от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5247</li>
+<li>fix(llm): позволете на всеки член на веригата с множество LLM да изгради свой собствен промпт кеш от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5245</li>
+<li>fix(mental-models): възпроизвеждане на отказан делта отговор като текст (#4965) от @Tong-bit-art в https://github.com/vectorize-io/hindsight/pull/4999</li>
+<li>скучна работа (deps): бум http-cache-semantics в zapier интеграция от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5254</li>
+<li>chore(deps): усъвършенства семантиката на http-cache в интеграцията на кодиращи агенти от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5255</li>
+<li>chore(deps): бум urllib3 в system-evals от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5256</li>
+<li>chore(deps): бум http-cache-semantics в root package-lock.json от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5253</li>
+<li>скучна работа (api): пример за актуализиране в readme-а за задна дата-api от @JayaKrishnaNamburu в https://github.com/vectorize-io/hindsight/pull/4869</li>
+<li>fix(control-plane): възстановяване на типографията Reflect Markdown от @divideby0 в https://github.com/vectorize-io/hindsight/pull/4777</li>
+<li>test(reflect): един споделен модел на mock_functions, така че ново извикване на агент се приземява навсякъде от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/4776</li>
+<li>feat(coding-agents): добавете сбруи WorkBuddy и CodeBuddy от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5263</li>
+<li>feat(claude-code): удостоверяване от токен за настройка на claude, поддържан от @tilalx в https://github.com/vectorize-io/hindsight/pull/4796</li>
+<li>feat(llm): настройка за пропускане на json_object при OpenAI-съвместими доставчици (#4935) от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5261</li>
+<li>fix(oracle): търсене в страница със знания с индекс на Oracle Text от @rodrigoedu94-png в https://github.com/vectorize-io/hindsight/pull/4804</li>
+<li>fix(oracle): поддръжка на array_position(:list, col) подреждане от @rodrigoedu94-png в https://github.com/vectorize-io/hindsight/pull/4805</li>
+<li>fix(reflect): включва JSON обвивка в бюджета за разделен синтез от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5264</li>
+<li>документи (paperclip): коригирайте README твърдения, които противоречат на работника от @benfrank241 в https://github.com/vectorize-io/hindsight/pull/5266</li>
+<li>fix(paperclip): наложете enabledAgentIds на инструментите, коригирайте етикета autoRetain от @benfrank241 в https://github.com/vectorize-io/hindsight/pull/5268</li>
+<li>блог: Вашата организационна диаграма Paperclip има граница на паметта от @benfrank241 в https://github.com/vectorize-io/hindsight/pull/5265</li>
+<li>fix(dev): разрешаване на работното пространство при стартиране от местоположението на скрипта от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/5185</li>
+<li>fix(hermes): извикване и отразяване на банка, нищо не беше запазено, за да не се намери нищо от @vadimcomanescu в https://github.com/vectorize-io/hindsight/pull/5059</li>
+<li>fix(deps): премахване на изрязването на macOS litellm&lt;1.92 сега, когато litellm доставя macOS колела от @vadimcomanescu в https://github.com/vectorize-io/hindsight/pull/4838</li>
+<li>fix(metrics): етикетирайте HTTP показателите чрез шаблон на маршрута вместо шаблонен път с regex от @kubaodias в https://github.com/vectorize-io/hindsight/pull/5063</li>
+<li>fix(reflect): плиткият бюджет съкращава отговора, а не търсенето (#4567) от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5250</li>
+<li>feat(hermes): нека интеграцията наименува стратегия за запазване от @0xble в https://github.com/vectorize-io/hindsight/pull/4570</li>
+<li>fix(hermes): запазване на вградената памет записва така подрязани факти MEMORY.md не се губят от @spiky02plateau в https://github.com/vectorize-io/hindsight/pull/5216</li>
+<li>поправка (python-client): нормализиране на крайните наклонени черти в основните URL адреси от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/5138</li>
+<li>поправка (python-client): запазване на идентичността на SDK в банковите помощници от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/5139</li>
+<li>поправка (python-client): възстановяване на паритета на филтъра за списък с памет от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/5140</li>
+<li>поправка (одит): запазва референтните записи за одит и ги източва при изключване от @G26karthik в https://github.com/vectorize-io/hindsight/pull/5092</li>
+<li>fix(langgraph): изчистване на остарял контекст за извикване на празни ходове от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/5143</li>
+<li>fix(google-adk): повторете настройката на мисията на банката след временна грешка от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/5148</li>
+<li>fix(retain): запазва контролната точка за запазване на поточно предаване на Oracle от @rodrigoedu94-png в https://github.com/vectorize-io/hindsight/pull/5040</li>
+<li>feat(hermes): прочетете retain_context, двата индикатора и recall_sync от средата от @vadimcomanescu в https://github.com/vectorize-io/hindsight/pull/5060</li>
+<li>fix(retain): препратете attachment_loader и vlm_config в групирани партиди от @Sanderhoff-alt в https://github.com/vectorize-io/hindsight/pull/4928</li>
+<li>fix(mcp): кажете какво се брои max_tokens на извикването и върнете компактен JSON от @JayOfTheKeyboard в https://github.com/vectorize-io/hindsight/pull/4870</li>
+<li>fix(google-adk): запазване на оригиналните времеви марки на паметта от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/5149</li>
+<li>fix(release): използвайте преносими редакции на версия на място за инструменти от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/5186</li>
+<li>поправка (python-client): запазване на стратегия за еднократно запазване и обхвати от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/5156</li>
+<li>style(paperclip): формат plugin.spec.ts с prettier от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5290</li>
+<li>fix(cohere): използвайте задача за заявка за вграждания за извикване от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/5155</li>
+<li>fix(oracle): пренапишете result_metadata @&gt; bind като JSON_VALUE сравнение от @rodrigoedu94-png в https://github.com/vectorize-io/hindsight/pull/5164</li>
+<li>fix(tei): опитайте отново прекъснати отговори за извод от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/5150</li>
+<li>fix(test): свържете липсващото приспособление mock_functions към теста за разкриваща страница от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5293</li>
+<li>fix(oracle): свързване на големи байтове и текст като временни LOB (ORA-01461) от @rodrigoedu94-png в https://github.com/vectorize-io/hindsight/pull/5159</li>
+<li>fix(embed): не позволявайте на Windows демони за стартиране да отварят терминали от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5291</li>
+<li>fix(reflect): пълен контекст вече не пропуска необходимата стъпка за извикване (#4563) от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5292</li>
+<li>feat(reranker): генерично ограничение на токена за всеки кандидат за всички доставчици от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5287</li>
+<li>fix(worker): избягвайте възстановяване при стартиране на родител за здрави партиди от @BrianMcBrayer в https://github.com/vectorize-io/hindsight/pull/5178</li>
+<li>feat(hermes): добавете recall_min_scores, за да оставите спомени извън темата от припомняне от @Charles-HL в https://github.com/vectorize-io/hindsight/pull/5087</li>
+<li>docs(hermes): обновяване на инструкциите за настройка за каталога с плъгини от @benfrank241 в https://github.com/vectorize-io/hindsight/pull/4882</li>
+<li>fix(ai-sdk): запазване на поисканите части от източника в резултатите от извикване от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/5153</li>
+<li>fix(all-npm): запазване на обаждащата среда при спиране на демона от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/5147</li>
+<li>fix(chat): напред конфигурирани филтри за етикети за извикване от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/5181</li>
+<li>fix(smolagents): спазване на конфигурираните настройки на инструмента по подразбиране от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/5182</li>
+<li>fix(agentcore): връща SDK отразяващ текст от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/5183</li>
+<li>test(agno): очаквайте интегрирания потребителски агент SDK от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/5187</li>
+<li>feat(hermes): маршрутизиране за всеки проект и много банки от @jnbn в https://github.com/vectorize-io/hindsight/pull/4686</li>
+<li>поправка (cli): запазва HTTP статуса, когато телата за грешки споменават диагностични ключови думи от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/5179</li>
+<li>fix(embed): използвайте разрешения профил за CLI команди от @Mar-garet в https://github.com/vectorize-io/hindsight/pull/5205</li>
+<li>fix(reflect): пропуснете температурата в структурирана екстракция, когато е деактивирана от @SebastianThiebaud в https://github.com/vectorize-io/hindsight/pull/5163</li>
+<li>fix(recall): не разпадайте временното усилване след пренареждане по ранг (#4939) от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5295</li>
+<li>chore(deps): bump multidict в заключващия файл на системните тестове от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5352</li>
+<li>fix(reflect): замени идентификаторите на паметта, които моделът никога не е виждал в отговорите и страниците (#5166) от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5302</li>
+<li>fix(transfer): стартирайте валидатора за банково писане при импортиране на документ в съществуваща банка (#5137) от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5308</li>
+<li>fix(llm): маршрутизира OpenRouter структурирани изходни повиквания само към възходящи потоци, които поддържат response_format от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5304</li>
+<li>fix(consolidation): фиксирайте source_fact_ids към партидата и докладвайте действия, които не цитират нищо (#5273) от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5307</li>
+<li>chore(deps): изправяне на уязвими пакети в root npm lockfiles от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5311</li>
+<li>chore(deps): bump multidict в vapi lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5332</li>
+<li>chore(deps): бум multidict в суперагентен заключващ файл от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5333</li>
+<li>chore(deps): bump source-map-js в n8n lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5319</li>
+<li>chore(deps): bump source-map-js в flowise lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5320</li>
+<li>chore(deps): bump simple-git и postcss-selector-parser в zapier lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5312</li>
+<li>chore(deps): bump langgraph-sdk и multidict в langgraph lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5331</li>
+<li>chore(deps): bump proxy-addr, source-map-js и smol-toml в заключващ файл на кодиращи агенти от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5313</li>
+<li>chore(deps): бум fsspec и multidict в litellm lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5329</li>
+<li>chore(deps): bump multidict в pipecat lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5336</li>
+<li>chore(deps): bump fsspec и multidict в smolagents lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5327</li>
+<li>chore(deps): bump multidict в lockfile на купа сено от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5340</li>
+<li>chore(deps): bump multidict в продължаващ заключващ файл от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5343</li>
+<li>chore(deps): bump multidict в claude-agent-sdk lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5345</li>
+<li>chore(deps): bump source-map-js в заключващия файл на потребителския интерфейс на контролния център от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5326</li>
+<li>chore(deps): бум rustls в Rust client lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5355</li>
+<li>chore(deps): бум multidict в агентния lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5349</li>
+<li>chore(deps): bump multidict в pydantic-ai lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5335</li>
+<li>chore(deps): bump multidict в openai-agents lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5337</li>
+<li>chore(deps): bump multidict в заключващ файл на агентна рамка от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5350</li>
+<li>chore(deps): bump multidict в ag2 lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5351</li>
+<li>fix(worker): пенсиониране --max-retries/--log-level флагове, които никога не са влезли в сила от @rudycelekli в https://github.com/vectorize-io/hindsight/pull/5190</li>
+<li>chore(deps): bump multidict в системния lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5353</li>
+<li>chore(deps): bump werkzeug и multidict в dify lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5354</li>
+<li>chore(deps): bump source-map-js в paperclip lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5314</li>
+<li>chore(deps): bump source-map-js във файл с отворен код от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5315</li>
+<li>chore(deps): bump source-map-js в openclaw lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5316</li>
+<li>chore(deps): bump source-map-js в obsidian lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5317</li>
+<li>chore(deps): bump source-map-js в nemoclaw lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5318</li>
+<li>chore(deps): bump source-map-js в eve lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5321</li>
+<li>chore(deps): bump source-map-js в eliza lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5322</li>
+<li>chore(deps): bump source-map-js в cloudflare-oauth-proxy lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5323</li>
+<li>chore(deps): bump source-map-js в чата lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5324</li>
+<li>chore(deps): bump source-map-js в ai-sdk lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5325</li>
+<li>chore(deps): бум fsspec и multidict в llamaindex lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5328</li>
+<li>chore(deps): bump fsspec и multidict в crewai lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5330</li>
+<li>chore(deps): bump multidict в заключващ файл на нишки от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5334</li>
+<li>chore(deps): bump multidict в meta-muse lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5338</li>
+<li>chore(deps): bump multidict в hermes lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5339</li>
+<li>chore(deps): bump multidict в google-adk lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5341</li>
+<li>chore(deps): бум multidict в заключващия файл на курсора от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5342</li>
+<li>chore(deps): bump multidict в composio lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5344</li>
+<li>chore(deps): bump multidict в autogen lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5346</li>
+<li>chore(deps): bump multidict в aider lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5347</li>
+<li>chore(deps): bump multidict в agno lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5348</li>
+<li>поправка (api): анулиране на запазване на синхронизирането, когато client прекъсва връзката от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5358</li>
+<li>fix(hermes,embed): стартиране на local_embedded демон, рестартиране и стартиране на Windows от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5360</li>
+<li>chore(deps): бум fsspec, multidict и mako в заключващия файл на работното пространство от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5359</li>
+<li>chore(deps): рязък удар в cloudflare-oauth-proxy lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5362</li>
+<li>chore(deps): bump @modelcontextprotocol/sdk в заключващ файл на кодиращи агенти от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5363</li>
+<li>chore(deps): bump shell-quote и sharp в root npm lockfile от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5361</li>
+<li>поправка (съхранение): URL адресите за изтегляне на GCS за ключове, съдържащи „%“, връщат NoSuchKey от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5369</li>
+<li>fix(retain): докладвайте обработени жетони за съдържание за прекомерни повторни запазвания от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5365</li>
+<li>fix(tests): дайте на бекенда на Cohere едновременността на заявката, която реално има от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5379</li>
+<li>fix(worker): повторете записите на крайния статус в линия, излезте, ако DB остане недостъпен от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5380</li>
+<li>документи: заменете hindsight-interfig с Giotto за фигурите на документите от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5386</li>
+<li>fix(recall): изрежете заявка с надпис, вместо да я отхвърлите с HTTP 400 от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5388</li>
+<li>fix(retain): анулиране на под-партиди по време на полет, когато chunked retain е убит от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5387</li>
+<li>fix(retain): направете притежавано от магазина добавяне в зависимост от хеша на съдържанието на документа от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5389</li>
+<li>fix(reflect): оцеляване на неправилно извършените разговори на Qwen; спиране на презаписването на делта опресняване от партидния синтез (#5272) от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5356</li>
+<li>тест (запазване): покриване на повторното добавяне и утвърждаване на спомените, които трябва да запази от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5392</li>
+<li>fix(entities): никога не стартирайте сондата на триграмата под нивото на сливане от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5395</li>
+<li>документи (agno): свържете changelog от страницата за интеграция от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5303</li>
+<li>скучна работа: моделът Gemini Flash по подразбиране е gemini-3.8-flash от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5364</li>
+<li>документи (сайт): агент за кодиране на маршрути и асистент посетители от началната страница от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5390</li>
+<li>test(ci): запазете теста на журнала на Postgres - двете червени фигури на api ви казват да прочетете от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5398</li>
+<li>fix(refresh): не поставяйте на пауза опресняването на страница със знания при временни повреди на доставчик от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5399</li>
+<li>документи: фиксирайте представени публикации в блогове в страничната лента на документите и индекса на блога от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5403</li>
+<li>feat(db): направете прага за предупреждение за бавно придобиване [DB POOL] конфигурируем от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5397</li>
+<li>fix(llm): премахване на цифровите граници от всяка схема за структуриран изход на доставчик (#5275) от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5401</li>
+<li>fix(import): пропускайте непроменени умствени модели и директиви при повторно импортиране на шаблон от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5404</li>
+<li>fix(retain): кажете на модела кои клавиши е сгрешил, вместо да питате отново идентично от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5402</li>
+<li>поправка (api): не предупреждавайте с проследяване, когато разрешаването на псевдоним удари липсващ ключ API от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5409</li>
+<li>fix(control-plane): recall proxy връща source_facts и source_facts_truncated от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5410</li>
+<li>fix(worker): изпълнете възстановяване при стартиране във фонов режим, така че да рестартира заявка наведнъж от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5411</li>
+<li>поправка (консолидация): приложете записите на един отговор като една партида за съхранение и подгответе действията му едновременно от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5420</li>
+<li>поправка (консолидация): прочетете заедно източниците на отговор, преди да го приложите от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5421</li>
+<li>fix(worker): отложете загубено състезание за добавяне, вместо да го провалите от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5396</li>
+<li>скучна работа (консолидация): изтрийте неизползваната any_memory_exists, поправете остарял коментар от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5430</li>
+<li>поправка (api): 404 всяко повикване на магазин за банка, изтрита от друг процес в рамките на кеша TTL от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5432</li>
+<li>fix/oracle сега в utc от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5437</li>
+<li>документи: герой с общ преглед на пълна ширина с живо, подвижно съзвездие от памет от @nicoloboschi в https://github.com/vectorize-io/hindsight/pull/5436</li>
+<li>chore(deps): удар до 16.3.8 в root package-lock.json от @cdbartholomew в https://github.com/vectorize-io/hindsight/pull/5438</li>
+</ul>
+<h2>Нови сътрудници</h2></section>  <p class="upstream-link"> <a href="https://github.com/vectorize-io/hindsight/releases/tag/v0.10.3" target="_blank" rel="noopener"> Промяна на списъка · Оригинал на GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/hindsight/1.0.0"> <span class="k">← Следваща</span> <span class="t">v1.0.0</span> </a> <a href="/releases/hindsight/0.10.2"> <span class="k">Предишен →</span> <span class="t">v0.10.2</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Източник</div> <ul class="rail-list"> <li> <a href="https://github.com/vectorize-io/hindsight/releases/tag/v0.10.3" target="_blank" rel="noopener"> <span>Оригинал на GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/vectorize-io/hindsight" target="_blank" rel="noopener"> <span>vectorize-io/hindsight</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">На тази страница</summary> <nav> <a href="#" class>Акценти</a><a href="#" class>Какво се промени</a><a href="#" class>Нови сътрудници</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">История на версиите</summary> <ul class="rail-list"> <li> <a href="/releases/hindsight/1.2.1"> <span class="v">v1.2.1</span> <span class="d">26-11-10</span> </a> </li><li> <a href="/releases/hindsight/1.2.0"> <span class="v">v1.2.0</span> <span class="d">26-11-03</span> </a> </li><li> <a href="/releases/hindsight/1.1.0"> <span class="v">v1.1.0</span> <span class="d">26-10-21</span> </a> </li><li> <a href="/releases/hindsight/1.0.0"> <span class="v">v1.0.0</span> <span class="d">26-10-13</span> </a> </li><li> <a href="/releases/hindsight/0.10.3" aria-current="true"> <span class="v">v0.10.3</span> <span class="d">26-10-08</span> </a> </li><li> <a href="/releases/hindsight/0.10.2"> <span class="v">v0.10.2</span> <span class="d">26-09-29</span> </a> </li> </ul> <a href="/bg/releases/hindsight" class="mono rail-all"> Вижте всички 6 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/bg/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Интелигентни данни за издаване с отворен код, публикувани ежедневно.</p> </div> <div class="footer-col"> <h3>Писта</h3> <ul> <li><a href="/bg/releases">Издания</a></li> <li><a href="/bg/projects">проекти</a></li> <li><a href="/bg/releases.xml">RSS канал</a></li> </ul> </div> <div class="footer-col"> <h3>Архив</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">китайски архив</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Технически бележки</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Мета</h3> <ul> <li><a href="/privacy">Политика за поверителност</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note принадлежат към техните проекти нагоре по веригата.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Търсене на издания"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Търсете издания, проекти, версии..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

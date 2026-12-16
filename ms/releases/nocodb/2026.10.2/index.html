@@ -1,0 +1,445 @@
+<!DOCTYPE html><html lang="ms" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>nocodb 2026.10.2 Release review — STAGS NextStack</title><meta name="description" content="Fields and formulas - Changing a field type on PostgreSQL keeps every value that fits, renaming a field updates the formulas that use it, and a math error"><meta name="keywords" content="release note sumber terbuka, penjejak keluaran, pengagregat changelog, perubahan pecah, penjejak penamatan, keluaran Kafka, keluaran Spring Boot, keluaran Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ms/releases/nocodb/2026.10.2/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ms/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="nocodb 2026.10.2 Release review — STAGS NextStack"><meta property="og:description" content="Fields and formulas - Changing a field type on PostgreSQL keeps every value that fits, renaming a field updates the formulas that use it, and a math error"><meta property="og:url" content="https://www.stags.cn/ms/releases/nocodb/2026.10.2/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ms"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ms","description":"STAGS mengindeks release note daripada projek infrastruktur dan AI — memecahkan perubahan, penamatan dan migrasi — dalam satu suapan yang mengutamakan bahasa Inggeris.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ms/releases/nocodb/2026.10.2/#article","headline":"nocodb 2026.10.2 Release review","datePublished":"2026-11-19","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/nocodb/nocodb"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Langkau ke kandungan</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ms/" class="brand" aria-label="STAGS NextStack — Perisikan keluaran sumber terbuka"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ms/releases">Keluaran</a><a href="/ms/projects">Projek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ms/releases" class="navmenu-item">Keluaran</a><a href="/ms/projects" class="navmenu-item">Projek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Keluaran carian"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Cari</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Bahasa"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">MS</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Bahasa"> <p class="langmenu-head">Bahasa</p> <a class="langmenu-item" href="/releases/nocodb/2026.10.2/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/nocodb/nocodb_2026.10.2" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/nocodb/2026.10.2/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/nocodb/2026.10.2/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/nocodb/2026.10.2/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/nocodb/2026.10.2/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/nocodb/2026.10.2/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/nocodb/2026.10.2/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/nocodb/2026.10.2/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/nocodb/2026.10.2/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/nocodb/2026.10.2/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/nocodb/2026.10.2/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/nocodb/2026.10.2/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/nocodb/2026.10.2/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/nocodb/2026.10.2/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/nocodb/2026.10.2/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/nocodb/2026.10.2/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/nocodb/2026.10.2/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/nocodb/2026.10.2/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/nocodb/2026.10.2/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/nocodb/2026.10.2/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/nocodb/2026.10.2/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/nocodb/2026.10.2/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/nocodb/2026.10.2/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/nocodb/2026.10.2/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/nocodb/2026.10.2/" hreflang="ms" lang="ms" aria-current="true" data-on="true"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/nocodb/2026.10.2/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/nocodb/2026.10.2/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/nocodb/2026.10.2/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/nocodb/2026.10.2/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/nocodb/2026.10.2/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/nocodb/2026.10.2/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/nocodb/2026.10.2/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/nocodb/2026.10.2/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/nocodb/2026.10.2/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ms/">Re</a> <span class="sep">/</span> <a href="/ms/releases">Keluaran</a> <span class="sep">/</span> <a href="/ms/releases/nocodb">nocodb</a> </nav> <h1 class="detail-title"> <span class="p">nocodb</span> 2026.10.2 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> Kandungan daripada nota keluaran hulu, tanpa diubah. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Hulu</span> <a href="https://github.com/nocodb/nocodb" target="_blank" rel="noopener">nocodb/nocodb ↗</a>  <span class="sep" aria-hidden="true"></span> <span>2635 perkataan · 12 min baca</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--patch">te</span> <span><span class="k">Diterbitkan</span>Nov 19, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ms/releases/nocodb/2026.10.2/">Salin pautan</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Halaman ini diterjemahkan secara automatik. Teks asal bahasa Inggeris ialah rujukan.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Tukar seni bina</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：nocodb 2026.10.2" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">nocodb 2026.10.2 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">UI surfaces </text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Grid cell</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Escape did not</text>
+<text x="257.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Escape cancels</text>
+<rect x="285.8" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="359.6" cy="70" r="5" fill="var(--live)"/>
+<text x="299.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Expanded </text>
+<text x="299.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Ctrl/Cmd+F int</text>
+<text x="361.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="299.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Browser find w</text>
+<rect x="389.6" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="403.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Comments </text>
+<text x="403.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Angle-bracket </text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Angle-bracket </text>
+<rect x="493.3" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="567.1" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Forms sig</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Forms requirin</text>
+<text x="569.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Open after sig</text>
+<rect x="597.1" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="70" r="5" fill="var(--live)"/>
+<text x="611.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Documents</text>
+<text x="611.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Dragging a col</text>
+<text x="672.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Dragging resiz</text>
+<rect x="700.9" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="714.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Mobile/ta</text>
+<text x="714.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Button field t</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Tap runs actio</text>
+<rect x="804.7" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Error toa</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Server errors </text>
+<text x="880.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Toasts restore</text>
+<rect x="908.4" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="982.2" cy="70" r="5" fill="var(--live)"/>
+<text x="922.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Plan labe</text>
+<text x="922.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Wrong plan sho</text>
+<text x="984.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="922.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Correct plan s</text>
+<rect x="1012.2" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--live)"/>
+<text x="1026.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Rich text</text>
+<text x="1026.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Learn-more lin</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Business flo</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="218.7" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Filters e</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Is-any-of mism</text>
+<text x="220.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Exact select m</text>
+<rect x="248.7" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="285.4" cy="202" r="5" fill="var(--live)"/>
+<text x="262.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Create &a</text>
+<text x="262.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">New-record Cre</text>
+<text x="287.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="262.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Linked record </text>
+<rect x="315.4" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="352.1" cy="202" r="5" fill="var(--live)"/>
+<text x="329.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Trash flo</text>
+<text x="329.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Deleting/resto</text>
+<text x="354.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="329.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Linked trash r</text>
+<rect x="382.1" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="418.9" cy="202" r="5" fill="var(--live)"/>
+<text x="396.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Duplicate</text>
+<text x="396.1" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Failed on unco</text>
+<text x="420.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="396.1" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Skips uncopied</text>
+<rect x="448.9" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="485.6" cy="202" r="5" fill="var(--live)"/>
+<text x="462.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Import/ex</text>
+<text x="462.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Excel imports </text>
+<text x="487.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="462.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Sheet names ke</text>
+<rect x="515.6" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="202" r="5" fill="var(--live)"/>
+<text x="529.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Kanban vi</text>
+<text x="529.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Boards &gt;25 </text>
+<text x="554.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="529.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">All stacks sho</text>
+<rect x="582.3" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="596.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Calendar </text>
+<text x="596.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Date rollup re</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Shown as all-d</text>
+<rect x="649.0" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Classic a</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Dashboard grou</text>
+<text x="687.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Filter applies</text>
+<rect x="715.7" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="752.4" cy="202" r="5" fill="var(--live)"/>
+<text x="729.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Workflows</text>
+<text x="729.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Send email sin</text>
+<text x="754.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="729.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Comma-separate</text>
+<rect x="782.4" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="819.1" cy="202" r="5" fill="var(--live)"/>
+<text x="796.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Webhooks</text>
+<text x="796.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Sample payload</text>
+<text x="821.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="796.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Sample matches</text>
+<rect x="849.1" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="885.9" cy="202" r="5" fill="var(--live)"/>
+<text x="863.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Table Syn</text>
+<text x="863.1" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Paste-link syn</text>
+<text x="887.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="863.1" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Password accep</text>
+<rect x="915.9" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="952.6" cy="202" r="5" fill="var(--live)"/>
+<text x="929.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Scripts A</text>
+<text x="929.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">selectRecordsA</text>
+<text x="954.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="929.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Returns only r</text>
+<rect x="982.6" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1019.3" cy="202" r="5" fill="var(--live)"/>
+<text x="996.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Teams rol</text>
+<text x="996.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Team member ad</text>
+<text x="1021.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="996.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Role updated i</text>
+<rect x="1049.3" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--live)"/>
+<text x="1063.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Grid colu</text>
+<text x="1063.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Column drag di</text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1063.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Unique positio</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="245.4" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Field typ</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">PostgreSQL typ</text>
+<text x="247.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Type change ke</text>
+<rect x="275.4" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="334" r="5" fill="var(--live)"/>
+<text x="289.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">IME input</text>
+<text x="289.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">First key with</text>
+<text x="340.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="289.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">First key reac</text>
+<rect x="368.8" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="432.2" cy="334" r="5" fill="var(--live)"/>
+<text x="382.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Link pick</text>
+<text x="382.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Barcode scanne</text>
+<text x="434.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Scanned record</text>
+<rect x="462.2" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="334" r="5" fill="var(--live)"/>
+<text x="476.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Security/</text>
+<text x="476.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Shared views/d</text>
+<text x="527.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="476.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Only shown fie</text>
+<rect x="555.6" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="569.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SCIM prov</text>
+<text x="569.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Entra ID/Okta </text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Groups grant t</text>
+<rect x="649.0" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SSO (NC_S</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">oidc sign-in b</text>
+<text x="714.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">oidc works; sa</text>
+<rect x="742.4" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="805.8" cy="334" r="5" fill="var(--live)"/>
+<text x="756.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">External </text>
+<text x="756.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">PG generated c</text>
+<text x="807.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="756.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Generated colu</text>
+<rect x="835.8" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="334" r="5" fill="var(--live)"/>
+<text x="849.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">License a</text>
+<text x="849.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Airgapped lice</text>
+<text x="901.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="849.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Refresh Licens</text>
+<rect x="929.2" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="992.6" cy="334" r="5" fill="var(--live)"/>
+<text x="943.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Formula f</text>
+<text x="943.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">REGEX_REPLACE/</text>
+<text x="994.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="943.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Work on MariaD</text>
+<rect x="1022.6" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--live)"/>
+<text x="1036.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Date/numb</text>
+<text x="1036.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Years &lt;100 </text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1036.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Year preserved</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage back</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Metadata </text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">MariaDB not us</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">MariaDB suppor</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Environme</text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">NC_DISABLE_SUP</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Also blocks ch</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="466" r="5" fill="var(--live)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Rich text</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Content and in</text>
+<text x="854.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Preserved afte</text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="466" r="5" fill="var(--live)"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Lookup di</text>
+<text x="896.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Many-to-many l</text>
+<text x="1088.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="896.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Display value </text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A broad bug-fix release (2026.10.2) hardening filters, links, workflows, security, and self-hosting (SCIM/SSO/MariaDB) with no new headline features — a stability-focused upgrade.</text>
+</svg></div> <figcaption>Dilukis oleh Penyelidikan STAGS</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body"><h1>nocodb 2026.10.2</h1>
+<img width="1865" height="1147" alt="2026.10.2 : Pelepasan Pembetulan Pepijat" src="https://github.com/user-attachments/assets/df5a8f63-c53b-45e2-b664-e78df076595d" />
+## Apa yang Dibetulkan
+- **Medan dan formula** - Menukar jenis medan pada PostgreSQL mengekalkan setiap nilai yang sesuai, menamakan semula medan mengemas kini formula yang menggunakannya dan ralat matematik mengosongkan barisnya sahaja.
+- **Penapis** - *Adakah mana-mana* sepadan dengan pilihan pilihan yang tepat, kumpulan penapis kosong dialih keluar dan penapis tarikh berfungsi pada carian formula tarikh dan rollup.
+- **Lebih banyak penapis** - Penapis tarikh dengan nilai yang salah ditolak semasa simpan dan penapis pada pautan merentas asas digunakan untuk orang yang boleh melihat jadual terpaut.
+- **Grid dan rekod** - Escape membatalkan suntingan sel, menampal nilai yang tidak sesuai mengekalkan yang lama dan satu suntingan membuat satu entri semakan.
+- **Rekod dikembangkan** - Ctrl/Cmd+F menggunakan carian penyemak imbas semasa rekod dikembangkan dan *Buat & Pautkan* daripada rekod baharu mencipta rekod terpaut apabila anda menyimpan.
+- **Menaip** - Kekunci pertama yang ditaip dengan IME Cina atau Jepun mencapai sel, dan pengimbas kod bar dalam pemilih pautan memautkan rekod yang diimbas.
+- **Tarikh dan nombor** - Tarikh sebelum tahun 100 mengekalkan tahunnya, Medan perpuluhan daripada pangkalan data luaran menggunakan skala lajur dan hari kerja Kalendar mengikut bahasa UI.
+- **Teks ​​kaya** - Teks kaya dan blok kod mengekalkan kandungan dan lekukannya selepas disimpan dan dimuat semula. [Ketahui lebih lanjut](/docs/product/tables/fields/field-types/text-based/rich-text)
+- **Ulasan** - Teks dalam kurungan sudut, seperti `Name <a@b.com>`, disimpan dalam ulasan.
+- **Pautan** - *Buat & Paut* pada pautan kendiri memaut dengan cara yang betul dan pemadaman jadual daripada Sampah mengalih keluar medan pautannya.
+- **Pencarian** - Carian melalui pautan banyak-ke-banyak mengekalkan nilai paparan rekod yang dipautkan dan penapis pada Carian bersarang menggunakan syarat Carian itu sendiri. [Ketahui lebih lanjut](/docs/product/tables/fields/field-types/links-based/lookup#applying-filters)
+- **Pangkalan data luaran** - Lajur yang dijana PostgreSQL adalah baca sahaja, rollup DateTime MySQL menunjukkan masa yang sesuai dan pautan ke jadual dengan kunci utama komposit ditolak sebelum apa-apa dibuat.
+- **Sampah** - Memadam atau memulihkan rekod mengekalkan rekod terpautnya yang sudah ada dalam Sampah disenaraikan di sana. [Ketahui lebih lanjut](/docs/product/projects/project-trash#restoring-an-entry)
+- **Pendua** - Penduaan projek atau jadual melangkau penapis pada pautan silang asas yang tidak disalin dan berfungsi dengan lalai lajur yang mengandungi `?`. [Ketahui lebih lanjut](/docs/product/projects/actions-on-project#duplicate-project)
+- **Import dan eksport** - Import Excel menyimpan nama helaian dan eksport menulis nilai paparan pautan.
+- **Import CSV** - Menggabungkan CSV pada Id mengemas kini rekod sedia ada dan cangkuk web serta aliran kerja rekod yang diimport melihat pautannya.
+- **Kanban** - Papan dengan lebih daripada 25 tindanan menunjukkan setiap tindanan selepas *Runtuhkan semua*. [Ketahui lebih lanjut](/docs/product/tables/views/view-types/kanban#collapse-stack)
+- **Kalendar** - Kalendar pada rollup tarikh menunjukkan rekod sebagai acara sepanjang hari.
+- **Apl klasik** - Penapis kumpulan papan pemuka digunakan pada setiap widget, halaman borang menghantar *Respons e-mel*, pemilih orang menyenaraikan orang yang mempunyai akses sahaja dan halaman jadual menunjukkan pemisah nombor.
+- **Borang** - Borang yang memerlukan log masuk dibuka selepas log masuk, tanpa gelung ubah hala.
+- **Aliran Kerja** - Hantar e-mel menerima senarai yang dipisahkan koma, sejarah larian menunjukkan sebab larian gagal sebelum langkah pertama, skrip dijalankan dengan penyepaduan NocoAI dan aliran kerja yang tidak boleh dijalankan tidak dibiarkan secara Langsung. [Ketahui lebih lanjut](/docs/workflows/nodes/action-nodes/send-email)
+- **Webhooks** - Muatan sampel menunjukkan medan pautan seperti yang dilakukan oleh muatan sebenar. [Ketahui lebih lanjut](/docs/product/tables/table-operations/webhook/create-webhook#configuring-webhook)
+- **Penyegerakan Jadual** - Tampal pautan penyegerakan daripada paparan kongsi yang dilindungi kata laluan terima kata laluan. [Ketahui lebih lanjut](/docs/product/sync/nocodb-sync#source)
+- **Keselamatan** - Paparan dikongsi dan papan pemuka kongsi hanya mengembalikan medan yang ditunjukkan, borang hanya menulis medan mereka sendiri, Editor tidak lagi melihat rahsia yang disimpan dalam langkah aliran kerja dan cangkuk web aliran kerja menerima badan permintaan sehingga 1 MB.
+- **Skrip** - `table.selectRecordsAsync({ recordIds })` hanya mengembalikan rekod yang diminta. [Ketahui lebih lanjut](/docs/workflows/scripts/api-reference/table#selectrecordsasync)
+- **Pasukan** - Menambah atau mengalih keluar ahli pasukan mengemas kini peranan projek mereka serta-merta. [Ketahui lebih lanjut](/docs/product/collaboration/team#assign-roles-to-teams)
+- **Dokumen** - Menyeret lajur dalam jadual dokumen mengubah saiz jadual itu.
+- **Lajur grid** - Menyeret pengepala lajur menyimpan kedudukan unik untuk setiap lajur.
+- **Telefon dan tablet** - Mengetik medan Butang menjalankan tindakannya dan bar sisi mula runtuh pada tablet.
+- **Mesej ralat** - Ralat pelayan ditunjukkan sebagai roti bakar sekali lagi, dan tindakan SQL yang gagal menamakan masalah sambungan.
+- **Label pelan** - Bar sisi menunjukkan pelan yang betul selepas anda melog masuk semula.
+## Nota Pengehosan Sendiri
+- **Kumpulan SCIM** - Kumpulan daripada Entra ID dan Okta memberikan peranan ruang kerja pasukan mereka. [Ketahui lebih lanjut](/docs/product/account-settings/authentication/scim#group-provisioning)
+- **Lesen bergap udara** - *Muat Semula Lesen* memperbaharui lesen bergap udara. [Ketahui lebih lanjut](/docs/self-hosting/license-activation#refresh-license)
+- **MariaDB** - `REGEX_REPLACE` dan `REGEX_EXTRACT` berfungsi pada MariaDB dan MariaDB berfungsi sebagai pangkalan data metadata. [Ketahui lebih lanjut](/docs/product/tables/fields/field-types/formula/string-functions#regex_replace)
+- **Pangkalan data luaran** - Log masuk pentadbir super meninggalkan sambungan pangkalan data luaran ditutup sehingga ia digunakan.
+- **Sembang sokongan** - `NC_DISABLE_SUPPORT_CHAT` juga menghentikan penyemak imbas daripada memuatkan skrip sembang. [Ketahui lebih lanjut](/docs/self-hosting/environment-variables#support-chat)
+- **SSO** - Log masuk melalui `NC_SSO=oidc` berfungsi semula. Dengan `NC_SSO=saml`, log masuk yang dimulakan IdP dimulakan semula sekali daripada NocoDB, jadi IdP mesti mengembalikan RelayState tidak berubah. [Ketahui lebih lanjut](/docs/self-hosting/environment-variables#authentication)
+- **Windows** - CSV dan eksport dokumen berfungsi dengan storan tempatan pada Windows.
+- **Pintu masuk AI** - Ciri AI berfungsi dengan get laluan serasi OpenAI yang mengembalikan JSON di dalam pagar kod.
+- **Pautan menulis lebih pantas** - Pada Edisi Komuniti, menulis dengan pautan tidak lagi membaca setiap rekod yang dipautkan lagi. Memadam dan menambah pautan beberapa kali lebih pantas, dan memasukkan serta mengemas kini dengan pautan kira-kira satu pertiga lebih pantas.
+- **Zon waktu** - Formula tarikh berfungsi apabila PostgreSQL melaporkan nama zon waktu lama, seperti `Asia/Calcutta`.
+---
+Untuk perubahan dalam keluaran sebelumnya, lihat [2026.10.1 changelog](/docs/changelog/2026.10.1).
+---
+- [**ditutup**] data v3 API: menulis dengan pautan mengambil masa 8–50 saat kerana muat semula selepas tulis [#15069](https://github.com/nocodb/nocodb/issues/15069)
+- [**ditutup**] 🐛 Pepijat: Sel Teks Kaya menukar blok kod, ruang hadapan dan teks yang dilepaskan semasa simpan [#15054](https://github.com/nocodb/nocodb/issues/15054)
+- [**ditutup**] 🐛 Pepijat: Pensirian Markdown Teks Kaya membocorkan ruang kosong terkemuka pada blok kod berpagar, melucutkan lekukan kod pada setiap kitaran edit/simpan [#15049](https://github.com/nocodb/nocodb/issues/15049)
+- [**ditutup**] 🐛 Pepijat: Pensirian Markdown Teks Kaya merosakkan senarai tersusun bersarang selepas baris kosong (<br>) disebabkan ruang putih terkemuka yang bocor [#15043](https://github.com/nocodb/nocodb/issues/15043)
+- [**ditutup**] 🐛 Pepijat: tukar MS2Duration pusingan tanpa membawa ke unit seterusnya (00:60, 00:00:59.10) [#15035](https://github.com/nocodb/nocodb/issues/15035)
+- [**ditutup**] 🐛 Pepijat: API v2 `where=(checkbox,is,true)` diabaikan sejak menaik taraf kepada 2026.10.1 (mengembalikan semua baris) [#15005](https://github.com/nocodb/nocodb/issues/15005)
+- [**ditutup**] Cadangkan: Lencana HN akan membantu [#15000](https://github.com/nocodb/nocodb/issues/15000)
+- [**ditutup**] 🐛 Pepijat: Tidak dapat memuat turun binari NocoDB daripada get.nocodb.com [#14996](https://github.com/nocodb/nocodb/issues/14996)
+- [**ditutup**] Minta penugasan CVE untuk GHSA-2ggp-wwhj-f84q [#14994](https://github.com/nocodb/nocodb/issues/14994)
+- [**ditutup**] Pepijat: rekod/upsert v3 dengan medan Pautan sebaris meninggalkan transaksi Postgres terbuka ("terbiar dalam transaksi") dan permintaan itu tidak pernah membalas [#14993](https://github.com/nocodb/nocodb/issues/14993)
+- [**ditutup**] 🔦 Ciri: Tetikus tengah dibuka dalam tab baharu [#14989](https://github.com/nocodb/nocodb/issues/14989)
+- [**ditutup**] 🐛 Pepijat: Token Akses Peribadi Baharu mengembalikan "Token tidak sah" (ERR_AUTHENTICATION_REQUIRED) pada semua titik akhir API v2 — hos sendiri CE, 2026.10.0 dan 2026.10.1 [#14959](https://github.com/nocodb/nocodb/issues/14959)
+- [**ditutup**] 🐛 Pepijat: Rekod dikembangkan gagal dengan loader.load() mesti dipanggil dengan nilai apabila Carian wujud pada medan Pautan yang jadual sasarannya mempunyai medan Pautan sendiri [#14951](https://github.com/nocodb/nocodb/issues/14951)
+- [**ditutup**] 🐛 Pepijat: Isu tuding pilihan tunggal (linux) [#14949](https://github.com/nocodb/nocodb/issues/14949)
+- [**ditutup**] 🐛 Pepijat: penapis kumpulan dalam Antara Muka tidak berfungsi dengan semua widget kumpulan [#14948](https://github.com/nocodb/nocodb/issues/14948)
+- [**ditutup**] 🐛 Pepijat: Pensirian Markdown Teks Kaya merosakkan tajuk dan blok kod selepas imej [#14943](https://github.com/nocodb/nocodb/issues/14943)
+- [**ditutup**] formula(pg): TUKAR dengan ungkapan angka dan boolean APABILA kes dihantar ke ::teks dan bukannya 1/0 [#14932](https://github.com/nocodb/nocodb/issues/14932)
+- [**ditutup**] 🐛 Pepijat: (Dihoskan Sendiri) Paparan Kanban yang besar dengan tindanan runtuh tidak kelihatan dan tidak boleh dicari [#14930](https://github.com/nocodb/nocodb/issues/14930)
+- [**ditutup**] TablesService: getTableNameLengthLimit dan resolveFreePhysicalTableName semak rentetan .length bukannya panjang UTF-8 bait untuk pg dan oracledb [#14929](https://github.com/nocodb/nocodb/issues/14929)
+- [**ditutup**] MultiSelectCellRenderer tuding menyerlahkan hanyut sempadan daripada kedudukan teg yang diberikan [#14928](https://github.com/nocodb/nocodb/issues/14928)
+- [**ditutup**] Butang Batal dalam lampiran RenameFile modal tiada @click="onCancel" dan menggunakan html-type="back" yang tidak sah [#14927](https://github.com/nocodb/nocodb/issues/14927)
+- [**ditutup**] 🔦 Ciri: Aliran kerja: Tindakan "Kemas kini penapis paparan" [#14875](https://github.com/nocodb/nocodb/issues/14875)
+- [**ditutup**] [Dokumen]: Lencana Travis CI mati dalam 9 terjemahan README (travis-ci.org/dwyl/esta.svg 404, URL imej menunjuk di dwyl/esta) [#14806](https://github.com/nocodb/nocodb/issues/14806)
+- [**ditutup**] 🐛 Pepijat: `DATETIME_FORMAT(NOW())` mungkin mengembalikan tarikh berbeza daripada `NOW()` apabila menggunakan zon waktu bukan UTC [#14785](https://github.com/nocodb/nocodb/issues/14785)
+- [**ditutup**] 🐛 Pepijat: medan url tidak dieksport [#14765](https://github.com/nocodb/nocodb/issues/14765)
+- [**🔦 Jenis: Ciri**] 🔦 Ciri: Carian teks penuh antara semua NocoDocs [#14576](https://github.com/nocodb/nocodb/issues/14576)
+- [**ditutup**] `convertDateTime` menggunakan ofset tetap seperti Eropah/Berlin tanpa mengira bekas `TZ` — menjejaskan `CreatedTime`/`UpdatedTime` (sejak #8593/#10835) dan secara senyap merosakkan storan mentah untuk lajur `DateTime` biasa [#14471](ZZPH51)
+- [**🔦 Jenis: Ciri**] 🔦 Ciri: Pemformatan Url kekal apabila ia adalah medan carian [#14450](https://github.com/nocodb/nocodb/issues/14450)
+- [**ditutup**] 🐛 Pepijat: Widget nombor papan pemuka-tiada pemilih zon waktu [#14312](https://github.com/nocodb/nocodb/issues/14312)
+- [**ditutup**] 🐛 Pepijat: Repositori Git tidak boleh digunakan di bawah Windows [#14287](https://github.com/nocodb/nocodb/issues/14287)
+- [**ditutup**] 🐛 Pepijat: gunakan AI_NoObjectGeneratedError yang serasi dengan openai [#14268](https://github.com/nocodb/nocodb/issues/14268)
+- [**ditutup**] 🐛 Pepijat: xlsx import medan yang dirujuk gagal jika kandungan "nama" medan yang dirujuk disediakan [#14240](https://github.com/nocodb/nocodb/issues/14240)
+- [**ditutup**] 🐛 Pepijat: Mencari dalam rekod terpaut adalah sangat perlahan dan tidak boleh dipercayai [#14232](https://github.com/nocodb/nocodb/issues/14232)
+- [**ditutup**] 🐛 Pepijat: Sesetengah medan carian diselesaikan kepada nilai "null" dalam API, Grid View dan eksport CSV pada penempatan yang dihoskan sendiri [#14229](https://github.com/nocodb/nocodb/issues/14229)
+- [**ditutup**] 🐛 Pepijat: nama medan db hendaklah dipaparkan di sebelah nama paparan [#14136](https://github.com/nocodb/nocodb/issues/14136)
+- [**ditutup**] 🐛 Pepijat: V3 senarai vue memerlukan lesen, V1/V2 jangan [#14062](https://github.com/nocodb/nocodb/issues/14062)
+- [**🔦 Jenis: Ciri**] 🔦 Ciri: entri tarikh widget tarikh mesti ditamatkan dengan ENTER + TAB [#13999](https://github.com/nocodb/nocodb/issues/13999)
+- [**ditutup**] 🐛 Pepijat: Pemberitahuan tidak berfungsi [#13922](https://github.com/nocodb/nocodb/issues/13922)
+- [**ditutup**] 🐛 Pepijat: __nc_deleted ralat lajur samar-samar pada medan LTAR rujukan sendiri dalam paparan kongsi/dalaman [#13853](https://github.com/nocodb/nocodb/issues/13853)
+- [**ditutup**] Isih V2 LinkToAnotherRecord (om) menggunakan carian nilai paparan dan bukannya kiraan [#13811](https://github.com/nocodb/nocodb/issues/13811)
+- [**ditutup**] 🐛 Pepijat: Tidak boleh menduplikasi pangkalan - "1 pengikatan dijangka, gergaji X" [#13763](https://github.com/nocodb/nocodb/issues/13763)
+- [**ditutup**] 🐛 Pepijat: [ExternalDB][MariaDB] CAST(... AS JSON) memecahkan semua jadual pada MariaDB (ERROR 1064) [#13614](https://github.com/nocodb/nocodb/issues/13614)
+- [**ditutup**] 🐛 Pepijat: Ralat berlaku apabila mengeksport dokumen dalam mod penggunaan di premis. [本地部署模式下，导出文档提示报错] [#13605](https://github.com/nocodb/nocodb/issues/13605)
+- [**ditutup**] 🐛Noco AI Auto-Cadangkan secara salah melaporkan jadual pendua alias “Sample Views” apabila membuat jadual baharu [#13577](https://github.com/nocodb/nocodb/issues/13577)
+- [**ditutup**] [Seft dihoskan] Kemas kini rekod gagal: Ralat Rangkaian [#13559](https://github.com/nocodb/nocodb/issues/13559)
+- [**ditutup**] 🐛 Pepijat: tidak akan menyambung ke pangkalan data dns tersuai [#13504](https://github.com/nocodb/nocodb/issues/13504)
+- [**ditutup**] 🐛 Pepijat: ralat 500 pada paparan kami [#13490](https://github.com/nocodb/nocodb/issues/13490)
+- [**ditutup**] 🐛 Pepijat: nocodb tidak akan mengemas kini daripada Homebrew [#13480](https://github.com/nocodb/nocodb/issues/13480)
+- [**ditutup**] 🐛 Pepijat: NocoAI kekal tersekat dalam keadaan pemuatan tanpa kandungan dalam tab Disyorkan, Tanya, Analisis dan Bina [#13456](https://github.com/nocodb/nocodb/issues/13456)
+- [**ditutup**] 🐛 Pepijat: Pautan medan BelongsTo/nyahpaut tidak mengemas kini UI grid apabila Tatal Infinite dilumpuhkan [#13307](https://github.com/nocodb/nocodb/issues/13307)
+- [**ditutup**] 🐛 Pepijat: Cross Base Link menyekat pemilihan asas walaupun dengan kebenaran Pemilik [#13283](https://github.com/nocodb/nocodb/issues/13283)
+- [**🔦 Jenis: Ciri**] 🔦 Ciri: Tambahkan senarai togol / sokongan senarai boleh lipat pada editor Teks Kaya [#13281](https://github.com/nocodb/nocodb/issues/13281)
+- [**👋 Untuk : Komuniti atau Terbitan Pertama yang Baik**][**✈️ Jenis: terjemahan i18n**] 🐛 Pepijat: Terjemahan Perancis (fr.json) rosak — NULL bait menggantikan aksara beraksen (126 kekunci terjejas) [#13172](https://github.com/nocodb/nocodb/issues/13172)
+- [**ditutup**] 🐛 Pepijat: Chatwoot masih dimuatkan apabila NC_DISABLE_SUPPORT_CHAT adalah benar [#13157](https://github.com/nocodb/nocodb/issues/13157)
+- [**ditutup**] 🐛 Pepijat: Import daripada URL dalam penyemak imbas pada dasarnya tidak boleh berfungsi untuk pengguna akhir [#13111](https://github.com/nocodb/nocodb/issues/13111)
+- [**ditutup**] 🐛 Pepijat: Tidak dapat memadamkan lampiran daripada UI - "Tidak boleh membaca sifat yang tidak ditentukan (membaca 'id')" dalam FileReference.delete [#13096](https://github.com/nocodb/nocodb/issues/13096)
+- [**ditutup**] 🐛 Pepijat: Pratonton Borang menunjukkan medan tambahan, tetapi Borang Kongsi menyembunyikannya (menunjukkan “-”) + imej lampiran tidak dipaparkan [#13030](https://github.com/nocodb/nocodb/issues/13030)
+- [**ditutup**] 🐛 Pepijat: Hubungan M2M pada PostgreSQL luaran menjana SQL tidak sah (tiada klausa FROM) [#12987](https://github.com/nocodb/nocodb/issues/12987)
+- [**ditutup**] 🐛 Pepijat: [Dihoskan Sendiri] Tetapkan semula tetapan e-mel mengakibatkan kesilapan [#12865](https://github.com/nocodb/nocodb/issues/12865)
+- [**ditutup**] 🐛 Pepijat: [Dihoskan Sendiri] containerrrr/menara pengawas terus dimulakan semula selepas peningkatan kemas kini pelayan [#12735](https://github.com/nocodb/nocodb/issues/12735)
+- [**🔦 Jenis: Ciri**] 🔦 Ciri: Tingkatkan kebolehcapaian borang [#12691](https://github.com/nocodb/nocodb/issues/12691)
+- [**ditutup**] 🐛 Pepijat: tidak dapat mencari butang untuk mengembangkan semua kumpulan selepas mengumpulkan [#12688](https://github.com/nocodb/nocodb/issues/12688)
+- [**ditutup**] 🐛 Pepijat: Lakaran kecil dan muat turun rosak untuk imej cakera setempat selepas mengkonfigurasi storan S3 [#12685](https://github.com/nocodb/nocodb/issues/12685)
+- [**ditutup**] 🐛 Pepijat: [Dihoskan Sendiri] Versi Traefik yang digunakan oleh auto-upstall tidak lagi berfungsi pada Docker terbaharu [#12655](https://github.com/nocodb/nocodb/issues/12655)
+- [**ditutup**] 🐛 Pepijat: [Dihoskan Sendiri] Ralat: Tiada BaseVersion ahli yang dieksport dalam ~/utils/globals [#12650](https://github.com/nocodb/nocodb/issues/12650)
+- [**ditutup**] 🐛 Pepijat: Leksikografik sangat ketat [#12573](https://github.com/nocodb/nocodb/issues/12573)
+- [**ditutup**] 🐛 Pepijat: [DB Luaran] Semua sambungan DB Luaran dibuat apabila NocoDB diakses oleh mana-mana pengguna [#12554](https://github.com/nocodb/nocodb/issues/12554)
+- [**ditutup**] [Dihoskan sendiri] Mencuba menjalankan NocoDB di dalam Bekas Alpine [#12534](https://github.com/nocodb/nocodb/issues/12534)
+- [**🔦 Jenis: Ciri**] 🔦 Ciri: Lakaran Kecil Imej dalam Kad Paparan Kanban [#12510](https://github.com/nocodb/nocodb/issues/12510)
+- [**ditutup**] 🐛 Pepijat: [hos sendiri] Dalam mod pembangunan - Eksport CSV gagal secara konsisten dengan “Tidak ditemui” [#12373](https://github.com/nocodb/nocodb/issues/12373)
+- [**🔦 Jenis: Ciri**] 🔦 Ciri: Tambahkan sokongan untuk kebenaran jadual & medan CRUD API [#12085](https://github.com/nocodb/nocodb/issues/12085)
+- [**ditutup**] 🐛 Pepijat: Paparan fon tidak memuaskan dalam paparan grid [#12047](https://github.com/nocodb/nocodb/issues/12047)
+- [**🦭 DB : MariaDB**] 🐛 Pepijat: [db luaran] Nilai Perpuluhan Paparan MariaDb dibundarkan [#11887](https://github.com/nocodb/nocodb/issues/11887)
+- [**ditutup**] 🐛 Pepijat: Ralat Lihat Halaman pada iPhone 12 [#11720](https://github.com/nocodb/nocodb/issues/11720)
+- [**ditutup**] 🐛 Pepijat: [db luaran] Pada MariaDB 10.11 : REGEX_REPLACE gagal untuk ujian Hello World yang mudah [#11675](https://github.com/nocodb/nocodb/issues/11675)
+- [**ditutup**] 🐛 Pepijat: Perubahan pada medan lain dipadamkan apabila mencipta medan baharu [#11577](https://github.com/nocodb/nocodb/issues/11577)
+- [**ditutup**] 🐛 Pepijat: [db luaran] Lajur rollup MySQL tidak diformatkan semasa execAndParse [#11425](https://github.com/nocodb/nocodb/issues/11425)
+- [**ditutup**] 🐛 Pepijat: [db luaran] isu penyegerakan metadata selepas kemas kini [#11333](https://github.com/nocodb/nocodb/issues/11333)
+- [**ditutup**] 🐛 Pepijat: Hilang butang pertama menggunakan kaedah input bahasa Cina - 使用中文输入法丢失第一个按键 [#11038](https://github.com/nocodb/nocodb/issues/11038)
+- [**ditutup**] 🐛 Pepijat: Muatan sampel Webhook berbeza untuk pautan [#11028](https://github.com/nocodb/nocodb/issues/11028)
+- [**ditutup**] 🐛 Pepijat: [db luaran] ralat semasa memadamkan rekod dengan pautan [#11021](https://github.com/nocodb/nocodb/issues/11021)
+- [**ditutup**] 🐛 Pepijat: CTRL+F tidak lagi berfungsi dalam paparan item/kanban [#10970](https://github.com/nocodb/nocodb/issues/10970)
+- [**🔦 Jenis: Ciri**] 🔦 Ciri: Paparan kalendar menyokong berbilang julat tarikh [#10703](https://github.com/nocodb/nocodb/issues/10703)
+- [**ditutup**] 🐛 Ciri: Kumpulan tidak menghormati pengisihan [#10609](https://github.com/nocodb/nocodb/issues/10609)
+- [**ditutup**] 🐛 Pepijat: Kembangkan Semua tidak digunakan merentas berbilang peringkat [#10565](https://github.com/nocodb/nocodb/issues/10565)
+- [**ditutup**] 🐛 Pepijat: [db luaran] Menyusun semula lajur dalam GUI menghasilkan indeks tertib lajur yang sama [#10386](https://github.com/nocodb/nocodb/issues/10386)
+- [**🔦 Jenis: Ciri**] 🔦 Ciri: Sokongan untuk Pemisah Baris dalam Lajur Formula untuk Pemformatan Berbilang Baris [#10299](https://github.com/nocodb/nocodb/issues/10299)
+- [**ditutup**] 🐛 Pepijat: Import semula CSV [#10223](https://github.com/nocodb/nocodb/issues/10223)
+- [**ditutup**] 🐛 Pepijat: menyokong i18n untuk pengepala kalendar [#10176](https://github.com/nocodb/nocodb/issues/10176)
+- [**ditutup**] 🐛 Pepijat: [db luaran] PATCH pada rekod dengan PK komposit gagal secara sistematik [#10078](https://github.com/nocodb/nocodb/issues/10078)
+- [**ditutup**] 🐛 Pepijat: Pemformatan untuk medan Formula ditukar untuk menampung formula [#10073](https://github.com/nocodb/nocodb/issues/10073)
+- [**🔦 Jenis: Ciri**] 🔦 Ciri: Keupayaan untuk pengirim borang menghantar e-mel kepada mereka sendiri [#9978](https://github.com/nocodb/nocodb/issues/9978)
+- [**🐛 Jenis: Pepijat**] 🐛 Pepijat: [db luaran] Kemas kini perhubungan gagal apabila jadual mempunyai kunci utama pelbagai jenis [#9951](https://github.com/nocodb/nocodb/issues/9951)
+- [**🐛 Jenis: Pepijat**] 🐛 Pepijat: [db luaran] Tidak dapat mengemas kini rekod apabila mendahului mata utama kepada kekunci abjad angka [#9881](https://github.com/nocodb/nocodb/issues/9881)
+- [**🐛 Jenis: Pepijat**] 🐛 Pepijat: [hos sendiri] : Gagal memasukkan baris: Rekod ini sudah wujud. [#9837](https://github.com/nocodb/nocodb/issues/9837)
+- [**🐛 Jenis: Pepijat**] 🐛 Pepijat: [hos sendiri] : Kemas kini gagal dengan Postgres 17 [#9704](https://github.com/nocodb/nocodb/issues/9704)
+- [**🐛 Jenis: Pepijat**] 🐛 Pepijat: [db luaran] Lata pada pemadaman & pautan dengan pk komposit [#9583](https://github.com/nocodb/nocodb/issues/9583)
+- [**🐛 Jenis: Pepijat**] 🐛 Pepijat: [db luaran] : Tidak Dapat Menambah Rekod Secara Terus apabila PK terikat pada fungsi [#9490](https://github.com/nocodb/nocodb/issues/9490)
+- [**🐛 Jenis: Pepijat**] 🐛 Pepijat: [db luaran] Mustahil untuk menambah baris melalui paparan borang pada jadual yang hanya mempunyai kunci asing [#9365](https://github.com/nocodb/nocodb/issues/9365)
+- [**🐛 Jenis: Pepijat**] 🐛 Pepijat: Teks kaya respons API tiada dalam sintaks markdown [#9338](https://github.com/nocodb/nocodb/issues/9338)
+- [**🐛 Jenis: Pepijat**] 🐛 Pepijat: [db luaran] Jadual dengan lajur `GENERATED ALWAYS AS (generation_expr) STORED PRIMARY KEY` atau `NOT NULL GENERATED ALWAYS AS (generation_expr) STORED` tidak boleh diisi daripada NocoDB [#9278](https://github.com/nocodb/nocodb/issues/9278)
+- [**🐛 Jenis: Pepijat**] 🐛 Pepijat: [db luaran] Menggunakan sumber data Postgresql luaran dengan nama medan Farsi membawa kepada masalah.  [#9207](https://github.com/nocodb/nocodb/issues/9207)
+- [**🔦 Jenis: Ciri**] 🔦 Ciri: Pengesahan borang- tambah sokongan untuk `{{today}}` sebagai pembolehubah dinamik [#9122](https://github.com/nocodb/nocodb/issues/9122)
+- [**ditutup**] 🐛 Pepijat: [db luaran] Mustahil untuk mengisi terus medan "Mempunyai banyak" semasa mencipta rekod melalui paparan borang [#8768](https://github.com/nocodb/nocodb/issues/8768)
+- [**🔦 Jenis: Ciri**] 🔦 Ciri: Kumpulan sokongan dalam paparan galeri [#8754](https://github.com/nocodb/nocodb/issues/8754)
+- [**ditutup**] 🐛 Pepijat: [db luaran] Lajur PostgreSQL jenis `date` disalah tafsir untuk tarikh < `0100-01-01` [#8753](https://github.com/nocodb/nocodb/issues/8753)
+- [**ditutup**] 🐛 Pepijat: [db luaran] Tidak dapat menyambung ke pangkalan data MySQL dengan akses baca sahaja. [#8727](https://github.com/nocodb/nocodb/issues/8727)
+- [**ditutup**] 🐛 Pepijat: Input medan carian tidak dikemas kini dengan pengimbas kod bar [#8625](https://github.com/nocodb/nocodb/issues/8625)
+- [**ditutup**] 🐛 Pepijat: [db luaran] Tidak dapat mencipta rekod baharu. Mungkin terikat dengan PK bukan autoincrement, auto-filling. [#7514](https://github.com/nocodb/nocodb/issues/7514)
+- [**ditutup**] 🐛 Pepijat: [db luaran] Pelanggaran kekangan semasa menyerahkan borang dengan perhubungan banyak-ke-banyak selepas peningkatan 0.204.0 [#7472](https://github.com/nocodb/nocodb/issues/7472)
+- [**ditutup**] 🐛 Pepijat: [db luaran] Isu lajur penyetempatan geo pada Safari [#7416](https://github.com/nocodb/nocodb/issues/7416)
+- [**ditutup**] 🐛 Pepijat: [db luaran] Tidak dapat mengemas kini entri dengan cap masa dan milisaat sebagai kunci utama [#6551](https://github.com/nocodb/nocodb/issues/6551)
+- [**🟣 Keutamaan: Rendah**] 🐛 Pepijat: Mencipta 2 Perhubungan M2M tidak akan ditunjukkan dalam Paparan ERD [#4607](https://github.com/nocodb/nocodb/issues/4607)
+- [**🐛 Jenis: Pepijat**] 🐛 Pepijat: [db luaran] NocoDB tidak dapat menyegerakkan data jika berbilang perhubungan banyak-ke-banyak dengan kekangan yang dinamakan sama wujud [#4442](https://github.com/nocodb/nocodb/issues/4442)
+---
+> **Sumber** [nocodb/nocodb](https://github.com/nocodb/nocodb) · `2026.10.2` · 2026-11-19 · [keluaran huluan](https://github.com/nocodb/nocodb/releases/tag/2026.10.2)
+* Verbatim bercermin untuk pengindeksan. Semua hak milik projek huluan.*</section>  <p class="upstream-link"> <a href="https://github.com/nocodb/nocodb/releases/tag/2026.10.2" target="_blank" rel="noopener"> Tukar senarai · Asal pada GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <span></span> <a href="/releases/nocodb/2026.10.1"> <span class="k">Sebelumnya →</span> <span class="t">2026.10.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sumber</div> <ul class="rail-list"> <li> <a href="https://github.com/nocodb/nocodb/releases/tag/2026.10.2" target="_blank" rel="noopener"> <span>Asal pada GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/nocodb/nocodb" target="_blank" rel="noopener"> <span>nocodb/nocodb</span> <span class="d">↗</span> </a> </li> </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Sejarah versi</summary> <ul class="rail-list"> <li> <a href="/releases/nocodb/2026.10.2" aria-current="true"> <span class="v">2026.10.2</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/nocodb/2026.10.1"> <span class="v">2026.10.1</span> <span class="d">26-10-29</span> </a> </li><li> <a href="/releases/nocodb/2026.10.0"> <span class="v">2026.10.0</span> <span class="d">26-10-23</span> </a> </li><li> <a href="/releases/nocodb/2026.09.1"> <span class="v">2026.09.1</span> <span class="d">26-09-29</span> </a> </li><li> <a href="/releases/nocodb/2026.09.0"> <span class="v">2026.09.0</span> <span class="d">26-09-10</span> </a> </li><li> <a href="/releases/nocodb/2026.08.2"> <span class="v">2026.08.2</span> <span class="d">26-09-03</span> </a> </li><li> <a href="/releases/nocodb/2026.08.1"> <span class="v">2026.08.1</span> <span class="d">26-08-19</span> </a> </li><li> <a href="/releases/nocodb/2026.08.0"> <span class="v">2026.08.0</span> <span class="d">26-08-05</span> </a> </li> </ul> <a href="/ms/releases/nocodb" class="mono rail-all"> Lihat semua 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ms/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Perisikan keluaran sumber terbuka, diterbitkan setiap hari.</p> </div> <div class="footer-col"> <h3>Jejak</h3> <ul> <li><a href="/ms/releases">Keluaran</a></li> <li><a href="/ms/projects">Projek</a></li> <li><a href="/ms/releases.xml">suapan RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arkib</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arkib Cina</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Nota teknikal</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Dasar privasi</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note tergolong dalam projek huluan mereka.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Keluaran carian"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Keluaran carian, projek, versi…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

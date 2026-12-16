@@ -1,0 +1,465 @@
+<!DOCTYPE html><html lang="ms" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>transformers v5.16.0 Release review — STAGS NextStack</title><meta name="description" content="Qwen4-Exp builds on Qwen3.5's hybrid text and multimodal architecture with three key components: GatedResidual (GR), Qwen Sparse Attention (QSA), and Per-L"><meta name="keywords" content="release note sumber terbuka, penjejak keluaran, pengagregat changelog, perubahan pecah, penjejak penamatan, keluaran Kafka, keluaran Spring Boot, keluaran Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ms/releases/transformers/5.16.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ms/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="transformers v5.16.0 Release review — STAGS NextStack"><meta property="og:description" content="Qwen4-Exp builds on Qwen3.5's hybrid text and multimodal architecture with three key components: GatedResidual (GR), Qwen Sparse Attention (QSA), and Per-L"><meta property="og:url" content="https://www.stags.cn/ms/releases/transformers/5.16.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ms"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ms","description":"STAGS mengindeks release note daripada projek infrastruktur dan AI — memecahkan perubahan, penamatan dan migrasi — dalam satu suapan yang mengutamakan bahasa Inggeris.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ms/releases/transformers/5.16.0/#article","headline":"transformers v5.16.0 Release review","datePublished":"2026-08-26","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/huggingface/transformers"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Langkau ke kandungan</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ms/" class="brand" aria-label="STAGS NextStack — Perisikan keluaran sumber terbuka"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ms/releases">Keluaran</a><a href="/ms/projects">Projek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ms/releases" class="navmenu-item">Keluaran</a><a href="/ms/projects" class="navmenu-item">Projek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Keluaran carian"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Cari</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Bahasa"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">MS</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Bahasa"> <p class="langmenu-head">Bahasa</p> <a class="langmenu-item" href="/releases/transformers/5.16.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/transformers/transformers_v5.16.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/transformers/5.16.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/transformers/5.16.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/transformers/5.16.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/transformers/5.16.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/transformers/5.16.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/transformers/5.16.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/transformers/5.16.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/transformers/5.16.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/transformers/5.16.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/transformers/5.16.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/transformers/5.16.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/transformers/5.16.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/transformers/5.16.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/transformers/5.16.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/transformers/5.16.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/transformers/5.16.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/transformers/5.16.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/transformers/5.16.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/transformers/5.16.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/transformers/5.16.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/transformers/5.16.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/transformers/5.16.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/transformers/5.16.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/transformers/5.16.0/" hreflang="ms" lang="ms" aria-current="true" data-on="true"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/transformers/5.16.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/transformers/5.16.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/transformers/5.16.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/transformers/5.16.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/transformers/5.16.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/transformers/5.16.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/transformers/5.16.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/transformers/5.16.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/transformers/5.16.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ms/">Re</a> <span class="sep">/</span> <a href="/ms/releases">Keluaran</a> <span class="sep">/</span> <a href="/ms/releases/transformers">transformers</a> </nav> <h1 class="detail-title"> <span class="p">transformers</span> v5.16.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> Kandungan daripada nota keluaran hulu, tanpa diubah. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Hulu</span> <a href="https://github.com/huggingface/transformers" target="_blank" rel="noopener">huggingface/transformers ↗</a>  <span class="sep" aria-hidden="true"></span> <span>4037 perkataan · 19 min baca</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--minor">bawah umur</span> <span><span class="k">Diterbitkan</span>Aug 26, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ms/releases/transformers/5.16.0/">Salin pautan</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Halaman ini diterjemahkan secara automatik. Teks asal bahasa Inggeris ialah rujukan.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Tukar seni bina</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：transformers v5.16.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">transformers v5.16.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">New model do</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Qwen4-Exp</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="340.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">docs page for </text>
+<text x="340.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#48337</text>
+<rect x="368.8" y="54" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="70" r="5" fill="var(--live)"/>
+<text x="382.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GraniteSp</text>
+<text x="382.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="527.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">docs page for </text>
+<text x="527.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#48288</text>
+<rect x="555.6" y="54" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="70" r="5" fill="var(--live)"/>
+<text x="569.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Step3p7 d</text>
+<text x="569.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="714.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">docs page for </text>
+<text x="714.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#46658</text>
+<rect x="742.4" y="54" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="70" r="5" fill="var(--live)"/>
+<text x="756.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CohereCom</text>
+<text x="756.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="901.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="756.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">docs page for </text>
+<text x="901.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#47878</text>
+<rect x="929.2" y="54" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ESM/ESM-2</text>
+<text x="943.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Model integr</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Generatio</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no MTP specula</text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">supports use_m</text>
+<text x="387.5" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#46658</text>
+<rect x="415.5" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Dynamic i</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">fixed tile gri</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">tiling window </text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#46658</text>
+<rect x="649.0" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CTC greed</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">autoregressive</text>
+<text x="854.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">single forward</text>
+<text x="854.5" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#48288</text>
+<rect x="882.5" y="186" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Trainer/t</text>
+<text x="896.5" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core modelin</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Qwen4Exp </text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="309.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">hybrid archite</text>
+<text x="309.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#48337</text>
+<rect x="337.7" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--live)"/>
+<text x="351.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GraniteSp</text>
+<text x="351.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">conformer CTC </text>
+<text x="465.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#48288</text>
+<rect x="493.3" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Step3p7 m</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">198B sparse Mo</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#46658</text>
+<rect x="649.0" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CohereCom</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">base architect</text>
+<text x="776.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#47878</text>
+<rect x="804.7" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="334" r="5" fill="var(--live)"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ESMC and </text>
+<text x="818.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">ESM-2/ESM-3</text>
+<text x="932.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">new protein la</text>
+<rect x="960.3" y="318" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tokenizat</text>
+<text x="974.3" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Model config</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Qwen4Exp </text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">model config a</text>
+<text x="387.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#48337</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GraniteSp</text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">log-mel(+delta</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#48288</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="466" r="5" fill="var(--live)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Step3p7 c</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="854.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">config-derived</text>
+<text x="854.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#46658</text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Model hub</text>
+<text x="896.5" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Feature-rich model-addition release: five new architectures (Qwen4-Exp, GraniteSpeech5, Step3p7, CohereCompass, ESMC/ESMFold2) with docs, configs, and speculative-decoding support; no removals or breaking changes.</text>
+</svg></div> <figcaption>Dilukis oleh Penyelidikan STAGS</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body"><h1>transformer v5.16.0</h1>
+<h1>Keluarkan v5.16.0</h1>
+<h2>Tambahan Model Baharu</h2>
+<h3>Qwen4-Exp</h3>
+<img width="2241" height="693" alt="image" src="https://github.com/user-attachments/assets/c838b5ba-ffea-42da-baa9-3f66178e3671" />
+Qwen4-Exp membina teks hibrid Qwen3.5 dan seni bina multimodal dengan tiga komponen utama: GatedResidual (GR), Qwen Sparse Attention (QSA) dan Per-Layer Embedding (PLE).
+GR ialah seni bina sisa yang dibangunkan Qwen yang menggabungkan Hyper-Connection dengan GatedNorm. Ia mencampurkan berbilang aliran baki dengan gating berbutir halus sebelum setiap perhatian dan blok Campuran Pakar (MoE), kemudian mengawal berapa banyak output blok disuntik semula ke dalam setiap aliran.
+QSA menggunakan berbilang kepala pertanyaan untuk menjaringkan blok utama yang dimampatkan, memilih blok token bersebelahan yang paling berkaitan dan memastikan blok pengekoran yang tidak lengkap tidak dimampatkan. Pemilihan peringkat blok ini mengurangkan overhed pengindeksan dan meningkatkan lokaliti memori untuk jujukan yang panjang. Digabungkan dengan Gated DeltaNet, QSA menjadikan Qwen4-Exp sebagai seni bina hibrid pertama untuk menyepadukan perhatian linear dan jarang, dengan ketara meningkatkan kecekapan inferens untuk beban kerja konteks panjang.
+PLE memperkayakan lapisan penyahkod terpilih dengan ciri leksikal khusus lapisan yang diperoleh daripada n-gram token cincang dan lilitan mendalam yang diluaskan.
+**Pautan:** [Dokumentasi](https://huggingface.co/docs/transformers/main/en/model_doc/qwen4_exp)
+* Tambahkan model Qwen4Exp (#48337) oleh @Cyrilvallez dalam [#48337](https://github.com/huggingface/transformers/pull/48337)
+### Ucapan Granit5
+<img width="1600" height="1440" alt="image" src="https://github.com/user-attachments/assets/106ef712-9f45-43c9-98b7-ce6e4a7c136d" />
+Pertuturan Granit 5.0 Turbo CTC ialah pengekod konformer ringan (~470M parameter) untuk pengecaman pertuturan automatik, dilatih dengan Pengelasan Temporal Connectionist (CTC) pada sasaran BPE. Ia merupakan ahli pengekod yang pantas dan hanya dalam keluarga [Pertuturan Granit](https://huggingface.co/papers/2505.08699): transkripsi memerlukan satu pas ke hadapan diikuti dengan penyahkodan CTC yang tamak, tanpa penyahkod autoregresif.
+Dari segi seni bina, ia memanjangkan pengekod CTC conformer Pertuturan Granit dengan:
+1. **Tindan bingkai + subsampel masa mengikut blok**: pengekstrak ciri menyusun sepasang bingkai log-mel(+delta) (2x), dan dua penyelaras pertama menyekat setiap masa subsampel sebanyak 2 melalui lilitan mendalam langkah-2 (dengan baki terkumpul min), untuk jumlah pengurangan masa msl hop sebanyak 8x pada 10.
+2. **Sekat perhatian dengan pembenaman kedudukan relatif Shaw**: perhatian dikira ke atas blok bersaiz tetap (jujukan berlapik kanan kepada sejumlah keseluruhan blok, dengan bingkai berlapik bertopeng), menggunakan unjuran pertanyaan/kunci/nilai bebas bias yang berasingan.
+3. **CTC berhawa dingin**: bahagian belakang CTC lapisan tengah diunjurkan dan disalurkan semula ke dalam keadaan tersembunyi, dan kepala CTC dikongsi antara penyaman diri pertengahan lapisan ini dan ramalan akhir.
+**Pautan:** [Dokumentasi](https://huggingface.co/docs/transformers/main/en/model_doc/granite_speech5)
+* Tambah Pertuturan Granit 5.0 - (#48288) oleh @eustlb dalam [#48288](https://github.com/huggingface/transformers/pull/48288)
+### Langkah3p7
+Step-3.7-Flash telah dicadangkan dalam [Langkah 3.7 Flash](https://static.stepfun.com/blog/step-3.7-flash/) oleh StepFun. Ia ialah model bahasa penglihatan Campuran-Pakar yang jarang berparameter 198B, menggandingkan tulang belakang bahasa MoE 196B parameter dengan pengekod penglihatan 1.8B-parameter untuk pemahaman imej asli.
+StepFun belum menerbitkan laporan teknikal untuk Step-3.7-Flash, jadi butiran di bawah diambil daripada konfigurasi pusat pemeriksaan yang dikeluarkan dan bukannya kertas.
+- **Penyahkod MoE jarang**: semua kecuali 3 lapisan penyahkod pertama menghala melalui blok MoE yang terdiri daripada 288 pakar yang dihalakan (8 teratas bagi setiap token) serta pakar kongsi tunggal. Penghala menjaringkan pakar dengan kecenderungan sigmoid dan setiap pakar yang dipelajari dan bukannya kehilangan pengimbangan beban tambahan, strategi yang sama seperti [DeepSeek-V3](./deepseek_v3).
+- **Perhatian berpagar**: setiap lapisan perhatian menambah unjuran tambahan yang keluaran sigmoidnya memayungi keluaran perhatian setiap kepala, sebelum unjuran keluaran — mekanisme *Perhatian Berpagar* yang sama digunakan dalam [Qwen3-Next](./qwen3_next). Subset lapisan menggunakan lebih sedikit kepala dan tetingkap gelongsor dan bukannya perhatian penuh.
+- **Ramalan berbilang token**: beberapa pusat pemeriksaan menghantar lapisan penyahkod tambahan yang dilatih untuk ramalan berbilang token, yang [`~GenerationMixin.generate`] boleh gunakan untuk penyahkodan spekulatif melalui `use_mtp=True`.
+- **Pengekod penglihatan**: ViT gaya SigLIP dengan benam kedudukan berputar 2-D dan skala setiap lapisan yang dipelajari mengenai perhatian dan cawangan MLP. Outputnya dikurangkan 4x dengan dua lilitan langkah-2 sebelum projektor linear memetakannya ke dalam saiz tersembunyi model teks.
+- **Jubin imej dinamik**: bukannya grid jubin tetap, pemproses imej memilih tetingkap jubinnya daripada nisbah aspek setiap imej sendiri, menghasilkan satu paparan global yang dikecilkan ditambah sifar atau lebih pemangkasan resolusi tinggi setempat bagi setiap imej.
+**Pautan:** [Dokumentasi](https://huggingface.co/docs/transformers/main/en/model_doc/step3p7)
+* [model baharu] langkah 3.7 (#46658) oleh @itazap dalam [#46658](https://github.com/huggingface/transformers/pull/46658)
+### CohereCompass
+CohereCompass ialah seni bina asas untuk model bahasa kecil, khusus (penglihatan) yang dilatih oleh Cohere.
+**Pautan:** [Dokumentasi](https://huggingface.co/docs/transformers/main/en/model_doc/cohere_compass)
+* Tambahkan pemodelan CohereCompass (#47878) oleh @calpt dalam [#47878](https://github.com/huggingface/transformers/pull/47878)
+### ESMC dan ESMFold2
+ESMC dan ESMFold2 ialah bahasa protein terkini dan model lipatan daripada BioHub. ESMC dilatih dengan objektif pemodelan bahasa bertopeng, dan ia boleh dipindahkan dengan mudah ke urutan dan tugas pengelasan token untuk protein. Pusat pemeriksaan wujud dalam pelbagai saiz, daripada parameter 300M sehingga parameter 6B. Ia berfungsi sebagai pengganti drop-in untuk model ESM-2 dan ESM-3 yang lebih lama, dengan ketepatan yang jauh lebih tinggi.
+ESMFold2 ialah model lipatan protein tercanggih yang menghasilkan ramalan ketepatan yang tinggi. Ia menggunakan pendekatan resapan berulang yang jauh berbeza daripada ESMFold asal, menawarkan peningkatan besar dalam ketepatan untuk struktur yang lebih kompleks.
+**Pautan:** [Dokumentasi ESMC](https://huggingface.co/docs/transformers/main/en/model_doc/esmc), [Dokumentasi ESMFold2](https://huggingface.co/docs/transformers/main/en/model_doc/esmfold2)
+* Port ESMC dan ESMFold2 ke Transformers (#46419) oleh @Rocketknight1 dalam [#46419](https://github.com/huggingface/transformers/pull/46419)
+## Perubahan yang memberangsangkan
+Pelaksanaan selari tensor warisan telah digantikan dengan bahagian belakang asli DTensor, jadi pengguna yang bergantung pada TP API sebelumnya untuk inferens atau latihan mesti berhijrah ke antara muka berasaskan DTensor baharu.
+* 🚨 TP dtensor API inferens + latihan (#47579) oleh @3outeille
+Penghantaran `attn_implementation="sdpa"` kini disokong dengan betul untuk model wav2vec2_conformer, wav2vec2-bert dan SeamlessM4T/v2, yang mungkin mengubah tingkah laku pemula untuk pengguna yang sebelum ini mengatasi had ini.
+* 🚨[wav2vec2] Sokongan attn_implementation=sdpa dispatch (#46196) oleh @YangKai0616
+`FuyuProcessor` tidak lagi mengembalikan output `image_patch_indices`, jadi sebarang kod yang bergantung pada medan ini mesti dikemas kini untuk mengalih keluar rujukan kepadanya.
+* :rotating_light: Sisa pemproses (#47924) oleh @zucchini-nlp
+## Cache
+Beberapa pepijat berkaitan cache telah dibetulkan dalam keluaran ini, termasuk ralat luar demi satu dalam cache tetingkap gelongsor, rasuah cache penyahkod spekulatif Whisper, kegagalan cache penggunaan CpmAnt, penjanaan Qwen2.5-Omni/Qwen3-Omni-MoE dengan cache yang boleh dikompilasi dan pemuatan tensor tensor termampat pada model KV-cache terkompresi. Dokumentasi juga telah ditambahkan untuk penyingkiran token cache menggunakan nilai negatif, dan sokongan konfigurasi cache setiap lapisan (membolehkan model menggunakan tetapan cache berbeza setiap lapisan) telah diperkenalkan.
+* Cpman betulkan penggunaan cache (#48013) oleh @jiqing-feng dalam [#48013]
+* [dokumen] Pangkas cache (#47950) oleh @stevhliu dalam [#47950]
+* Kembalikan "Sokongan konfigurasi cache setiap lapisan dan pemilihan topeng perhatian" (#48175) oleh @Cyrilvallez dalam [#48175]
+* Sokong konfigurasi cache setiap lapisan dan pemilihan topeng perhatian (#47901) oleh @eladsegal dalam [#47901]
+* Betulkan penjanaan Qwen2.5-Omni / Qwen3-Omni-MoE dengan cache yang boleh dikompilasi (#47872) oleh @jiqing-feng dalam [#47872]
+* Betulkan indeks cache tetingkap gelongsor di luar satu demi satu pada sampul (#47708) oleh @hameedibrh dalam [#47708]
+* [Whisper] Betulkan penyahkodan spekulatif: UnboundLocalError, rasuah cache dan regresi kelajuan (#48000) oleh @ydshieh dalam [#48000]
+* Betulkan pemuatan tensor mampat untuk model terkuantiti KV-cache sahaja (#47904) oleh @kylesayrs dalam [#47904]
+## Generasi
+Keluaran ini membetulkan beberapa pepijat generasi merentas berbilang model, termasuk isu penyahkodan spekulatif Whisper (UnboundLocalError, kerosakan cache, regresi kelajuan dan ID kedudukan kelompok berlapik kiri), penjanaan imej rosak dalam Emu3, output sampah dalam OLMo/GPTNeoX dan Qwen2.5-Omni/Qwen3-Omni-Omni-Moable generation. Selain itu, pengedaran logit untuk penjana calon menggunakan pensampelan kini diselaraskan dengan mengembalikan logit selepas menggunakan pemproses logit.
+* [Whisper] Betulkan penyahkodan spekulatif: kekalkan token sekat yang telah dikosongkan melalui super().generate() (#48108) oleh @ydshieh dalam [#48108]
+* [Whisper] Betulkan ID kedudukan penyahkod untuk kelompok berlapik kiri dalam penjanaan bentuk panjang (#48028) oleh @ydshieh dalam [#48028]
+* [serge] Betulkan 2 ujian integrasi untuk model `generation` yang gagal dengan `import_or_config` (lain (2)) (#48061) oleh @sergereview[bot] dalam [#48061]
+* Jajarkan taburan logit untuk CandidateGenerator menggunakan pensampelan (#48007) oleh @Cyrilvallez dalam [#48007]
+* [GPTNeoX] Betulkan post_processor tidak ditindih apabila memuatkan daripada pralatih (penjanaan sampah OLMo) (#47988) oleh @ydshieh dalam [#47988]
+* [emu3] 🦮 Black Labrador kembali! Betulkan penjanaan imej yang rosak sejak #37033 (#47948) oleh @ydshieh dalam [#47948]
+## Perhatian
+Beberapa pembetulan pepijat berkaitan perhatian telah dibuat dalam keluaran ini, termasuk membetulkan kesilapan dokumentasi SigLIP2, membetulkan ujian penghantaran perhatian Flash/SDPA untuk GPU xcodec2 dan ROCm RDNA, menyelesaikan topeng perhatian silang GPT2 yang dibuang secara senyap dan mendayakan pengisytiharan sokongan SDPA dalam `TimmWrapper`. Konfigurasi cache setiap lapisan dan sokongan pemilihan topeng perhatian turut diperkenalkan, membenarkan model dengan konfigurasi lapisan heterogen menggunakan nilai `sliding_window`, `attention_chunk_size` dan `number_of_conv_states` yang berbeza bagi setiap lapisan.
+* dokumen: Betulkan kesilapan taip dalam contoh kod Perhatian Kilat SigLIP2 (#48197) oleh @VimalN2005 dalam [#48197]
+* [xcodec2] Betulkan perhatian fleksibel dan ujian penghantaran denyar (#48244) oleh @jiqing-feng dalam [#48244]
+* Betulkan pengawal skip denyar ROCm SDPA yang ranap pada GPU RDNA (#47965) oleh @Abdennacer-Badaoui dalam [#47965]
+* [GPT2] Betulkan encoder_attention_mask yang dibuang secara senyap dalam cross-attention (#47946) oleh @DavidJohnQuinlan dalam [#47946]
+* Isytiharkan sokongan sdpa dalam `TimmWrapper` (#47939) oleh @jiqing-feng dalam [#47939]
+## Kuantiti
+Penambahbaikan kuantisasi termasuk menambah sokongan pengkuantitian NVFP4 melalui kernel HF (membolehkan pengkuantitian berat BF16 on-the-fly dengan ~50% pengurangan memori), dan membetulkan beberapa pepijat: mengembalikan regresi dalam `is_quantization_compressed` yang menyebabkan susun atur modul yang salah untuk pusat pemeriksaan format padat, membetulkan kegagalan titik semakan kuantitatif dengan CLIP Persediaan pengkuantitian KV-cache untuk model terkuantiti KV-cache-sahaja.
+* Kembalikan "[Quantization]: Refactor is_quantization_compressed untuk pengesanan berasaskan format" (#48072) oleh @subin9 dalam [#48072]
+* prestasi: tambah kuantiti nvfp4 (#47883) oleh @drbh dalam [#47883]
+* [DeepSeekV2] Betulkan ujian integrasi OOM: gunakan device_map=auto dan bukannya kuantiti 8-bit (#47991) oleh @ydshieh dalam [#47991]
+* Betulkan CLIP _init_weights apabila modul kanak-kanak membawa pemberat terkuantisasi (#47921) oleh @Bluear7878 dalam [#47921]
+## Keselarian
+Memperkenalkan enjin inferens selari saluran paip naif yang menyokong benam berat terikat/diikat dengan penyepaduan `generate()` yang lancar, sambil memulihkan keserasian ke belakang untuk API selari tensor dengan kitaran penamatan untuk `tp_plan` dalam `from_pretrained()`. Selain itu, membetulkan pepijat selari model dalam model BLT yang mempengaruhi carian pancaran.
+* Pulihkan BC untuk tensor-selari API (#48300) oleh @ArthurZucker dalam [#48300]
+* betulkan pepijat untuk pepijat selari model blt (#48327) oleh @kaixuanliu dalam [#48327]
+* Inferens naif selari saluran paip (#47289) oleh @3outeille dalam [#47289]
+## Inti
+Sokongan kernel telah dipertingkatkan dengan kemas kini dokumentasi yang menyerlahkan model yang disokong, pembetulan untuk ranap eksport pada fungsi berhias kernel dengan menambahkan pengawal `is_torchdynamo_exporting`, dan versi kernel hab Flash Attention 2 lalai telah dipasang ke v3 untuk menyelesaikan isu keserasian dengan versi PyTorch yang lebih baharu.
+* [dokumen] Model yang disokong kernel (#48258) oleh @stevhliu dalam [#48258]
+* [Betulkan] Eksport ranap pada fungsi yang dihiasi kernel (#47808) oleh @remi-atau dalam [#47808]
+* Bump versi kernel hab flash-attn2 lalai kepada v3 (#47863) oleh @jiqing-feng dalam [#47863]
+## Pembetulan pepijat dan penambahbaikan
+* Betulkan penukaran modular video-llama (#48336) oleh @zucchini-nlp dalam [#48336]
+* CI: gate the hunyuan-moe slow test (#48330) oleh @tarekziade dalam [#48330]
+* Tambahkan ujian regresi untuk pemeliharaan tandatangan force_accelerate_hooks (#48260) oleh @wtdcode dalam [#48260]
+* Tambahkan topi piksel ikut serta setiap bingkai (cap_pixels_per_frame) pada pemproses video Qwen3-VL (#48071) oleh @dkrisman dalam [#48071]
+* Betulkan jenis `scores` dalam menghentikan rentetan kriteria (#47676) oleh @qgallouedec dalam [#47676]
+* Semakan docstring tidak sepadan dengan beberapa fail - betulkan (#48121) oleh @zucchini-nlp dalam [#48121]
+* Tambah ImageProcessingTester (#47745) yang dikongsi oleh @guarin dalam [#47745]
+* Betulkan AutoTokenizer mengembalikan TokenizersBackend untuk model DeepSeek-R1-Distill-Qwen (#48211) oleh @ydshieh dalam [#48211]
+* [dokumen] Betulkan ujian dokumen yang gagal (#47687) oleh @stevhliu dalam [#47687]
+* Betulkan build_2d_sinusoidal_position_embedding pada MPS (#47897) oleh @guarin dalam [#47897]
+* [Gemma4] Siasat test_generation_beyond_sliding_window_1_eager (#48236) oleh @ydshieh dalam [#48236]
+* Biarkan titik semak kecerunan melangkau lapisan dengan every_n_layers (#48200) oleh @qgallouedec dalam [#48200]
+* Lumpuhkan CI setiap malam setiap hari (#48292) oleh @remi-atau dalam [#48292]
+* gs (#48288) oleh @eustlb dalam [#48288]
+* CI: betulkan muse OOMs (#48284) oleh @tarekziade dalam [#48284]
+* Betulkan `BayesianDetectorModel.from_pretrained()` dengan menghubungi `post_init()` (#48254) oleh @woojinpaik dalam [#48254]
+* [Betulkan] Elakkan pendua ujian dalam CI (#48287) oleh @remi-atau dalam [#48287]
+* [`GDN`] Betulkan sandaran FLA berulang (#48266) oleh @vasqu dalam [#48266]
+* Betulkan `tie_word_embeddings` tidak diangkat daripada `text_config` untuk beberapa konfigurasi VLM (regresi SM) (#45857) oleh @qgallouedec dalam [#45857]
+* gantikan panggilan subproses xpu-smi dalam penanda aras_v2 (#48083) oleh @kaixuanliu dalam [#48083]
+* abaikan fail mlinter ci (#48267) oleh @tarekziade dalam [#48267]
+* Betulkan ketidakpadanan dtype dalam grouped_mm_fallback untuk latihan LoRA di Mamba+… (#47933) oleh @adh-aakriti dalam [#47933]
+* Kira kehilangan pengimbangan beban MoE setiap lapisan untuk mengelakkan kewujudan satu-panas gergasi −99.7% @ 128k (#48131) oleh @qgallouedec dalam [#48131]
+* pendaftaran penimbal layer_types deterministik dalam berbilang model (#48162) oleh @mowoe dalam [#48162]
+* Betulkan nemotron_h save_pretrained emitting singular backbone.embedding.weight (#48075) oleh @yuekaizhang dalam [#48075]
+* `force_accelerate_hooks` tidak sepatutnya menyembunyikan tandatangan yang dibungkusnya (#48156) oleh @SunMarc dalam [#48156]
+* fix(data_collator): selaraskan TokenClassification numpy_call dengan torch_call (#48212) oleh @<NOT FUND> dalam [#48212]
+* Betulkan kesilapan taip dalam penggunaan medan pembolehubah setempat_ dalam ujian (#48184) oleh @AleksMat dalam [#48184]
+* [serge] Betulkan 2 ujian integrasi yang diregres dengan komit 16780c86b20a (PR #47622) (#48134) oleh @sergereview[bot] dalam [#48134]
+* [Gemma4] Betulkan nilai jangkaan lapuk dalam ujian penyepaduan (#48233) oleh @ydshieh dalam [#48233]
+* [TableTransformer, PI0] Betulkan nilai jangkaan lapuk dan OOM dalam ujian penyepaduan (#48198) oleh @ydshieh dalam [#48198]
+* Siarkan dua lencana CI pada PR: CPU PR CI dan GPU run-slow (#48190) oleh @tarekziade dalam [#48190]
+* Betulkan nilai jangkaan lapuk dalam ujian penyepaduan (regresi cuda sm_86 / Aug04) (#48171) oleh @ydshieh dalam [#48171]
+* Tetapkan penyemak walaupun pemilik kod telah pergi, dan laluan model mengikut modaliti (#48085) oleh @tarekziade dalam [#48085]
+* [VITS] Nyahlangkau test_model_forward (#46375) oleh @blipbyte dalam [#46375]
+* Gunakan keselarian konteks pada laluan penilaian (#48167) oleh @qgallouedec dalam [#48167]
+* Betulkan `gpt_oss` berjalan pada GPU (#48118) oleh @tarekziade dalam [#48118]
+* [EsmFold2] Betulkan nilai logit distogram dijangka lapuk (#48182) oleh @ydshieh dalam [#48182]
+* Betulkan regresi ujian integrasi Apr 05 (cuda sm_86) (#48170) oleh @ydshieh dalam [#48170]
+* Tambahkan sokongan MLU pada is_flash_linear_attention_available (#46995) oleh @atri2549 dalam [#46995]
+* Betulkan nilai jangkaan ujian integrasi untuk cuda sm_86 (regresi 15 Mac) (#48168) oleh @ydshieh dalam [#48168]
+* Betulkan pembinaan semula DynamicCache semasa eksport ExecuTorch (#47900) oleh @eladsegal dalam [#47900]
+* [LLaVA] Betulkan ujian penyepaduan pixtral untuk cuda sm_86 (#48166) oleh @ydshieh dalam [#48166]
+* Port ESMC dan ESMFold2 ke Transformers (#46419) oleh @Rocketknight1 dalam [#46419]
+* [Qwen2.5-Omni] Kemas kini nilai jangkaan basi untuk cuda sm_86 (#48164) oleh @ydshieh dalam [#48164]
+* [Mistral3] Betulkan ujian integrasi berkelompok: padding_side=left + kemas kini nilai dijangka (#48161) oleh @ydshieh dalam [#48161]
+* Betulkan saiz perbendaharaan kata lalai DeepSeek V2 (#48159) oleh @hmellor dalam [#48159]
+* [InternVL] Betulkan nilai jangkaan lapuk untuk ujian penyepaduan Llama (cuda sm_80) (#48153) oleh @ydshieh dalam [#48153]
+* Cuba semula ralat rangkaian sementara (RemoteDisconnected) dalam github_utils (#48124) oleh @ydshieh dalam [#48124]
+* betulkan pepijat untuk model clvp (#47127) oleh @kaixuanliu dalam [#47127]
+* Sentiasa ikat benam untuk LongT5 dan Pop2Piano (#47620) oleh @jiqing-feng dalam [#47620]
+* Gunakan penjana dengan benih untuk LengthGroupedSampler dalam Trainer._get_eval_sampler untuk susunan eval yang menentukan dengan per_device_eval_batch_size > 1 (#48025) oleh @philipshurpik dalam [#48025]
+* Dayakan artifak penemuan mlinter untuk ulasan PR sebaris (#48117) oleh @ydshieh dalam [#48117]
+* Betulkan pemuatan CpmAnt: saiz lm_head kepada vocab_size (#48012) oleh @jiqing-feng dalam [#48012]
+* Padamkan ulasan ulasan mlinter lama sebelum menyiarkan ulasan baharu (#48107) oleh @ydshieh dalam [#48107]
+* [Video] Beri amaran dan kembalikan semua bingkai apabila num_frames melebihi jumlah_num_frames (#48074) oleh @carlszk dalam [#48074]
+* Terima dir artifak sebagai hujah dalam post_mlinter_review.py (#48106) oleh @ydshieh dalam [#48106]
+* Betulkan laluan artifak mlinter (#48088) oleh @ydshieh dalam [#48088]
+* [Video] Betulkan penghirisan saluran convert_to_rgb dan pengadunan alfa untuk video RGBA (#48053) oleh @<NOT FOUND> dalam [#48053]
+* [PE] Langkau test_sdpa_can_dispatch_on_flash untuk model yang disokong TimmWrapper (#48064) oleh @ydshieh dalam [#48064]
+* betulkan(talian paip): kekalkan keutamaan model.generation_config berbanding lalai saluran paip (#47752) (#47953) oleh @nithin42 dalam [#47953]
+* [Gemma3] Kemas kini nilai jangkaan ujian integrasi untuk A10G (#48036) oleh @ydshieh dalam [#48036]
+* Berundur daripada 'lanczos' kepada 'bicubic' apabila menggunakan cuda (#48026) oleh @zucchini-nlp dalam [#48026]
+* [serge] Betulkan 2 ujian integrasi yang diregres oleh commit b9090ae58cda (PR #47096) (#48060) oleh @sergereview[bot] dalam [#48060]
+* [Betulkan] Kegagalan ujian kecil berkaitan FA dalam CB (#47341) oleh @remi-atau dalam [#47341]
+* betulkan: hormati processor_kwargs kosong={} dalam saluran paip berbilang mod (#48044) oleh @<NOT FUND> dalam [#48044]
+* [CircleCI] Dayakan CI untuk garpu peribadi, tiada operasi untuk repo awam (#48056) oleh @ydshieh dalam [#48056]
+* Sokong `BatchFeature` dalam sampel kumpulan panjang (#48034) oleh @qgallouedec dalam [#48034]
+* Betulkan EOS untuk penjana calon (#47931) oleh @<NOT FUND> dalam [#47931]
+* [Gemma3n] Kemas kini nilai jangkaan ujian integrasi untuk A10G + obor 2.13 (#48035) oleh @ydshieh dalam [#48035]
+* betulkan kes ujian yang gagal untuk muse_glimmer (#48011) oleh @kaixuanliu dalam [#48011]
+* Ujian kompas Cohere (#47895) oleh @zucchini-nlp dalam [#47895]
+* dokumen: gunakan laluan relatif untuk menu bahasa README dan tambahkan entri fa/ro (#47777) oleh @Priyans-Lathiya dalam [#47777]
+* Memindahkan mlinter ke 0.1.4 (#47918) oleh @tarekziade dalam [#47918]
+* [MoE] Betulkan ranap GPU Blackwell dengan obor._grouped_mm pada obor <= 2.8 (#48014) oleh @<NOT FUND> dalam [#48014]
+* [dokumen] Muse Glimmer (#47882) oleh @stevhliu dalam [#47882]
+* [Florence2] Betulkan dua kegagalan ujian integrasi yang disebabkan oleh obor 2.13 dan auto-dtype (#48031) oleh @ydshieh dalam [#48031]
+* Pemisahan ujian yang betul (#47943) oleh @zucchini-nlp dalam [#47943]
+* nyahpin `pytest` dalam deps `examples_torch` (#48023) oleh @tarekziade dalam [#48023]
+* [CI] Betulkan kegagalan permulaan dalam aliran kerja pr_build_doc_with_comment dengan menambahkan kebergantungan nombor get-pr yang tiada (#47971) oleh @<NOT FUND> dalam [#47971]
+* Biarkan GPU mengesahkan pemanggil menghidupkan probe memori (#48001) oleh @tarekziade dalam [#48001]
+* Betulkan konfigurasi MTP apabila mlp_layer_types tiada (#48015) oleh @Cyrilvallez dalam [#48015]
+* Alih keluar tugasan block_sparse_moe pendua dalam GraniteMoeDecoderLayer (#47876) oleh @Aman2394 dalam [#47876]
+* [ModernVBERT] Betulkan pusat pemeriksaan ujian integrasi (404 sejak April) (#48009) oleh @ydshieh dalam [#48009]
+* Betulkan pemangkasan (#48006) oleh @Cyrilvallez dalam [#48006]
+* Betulkan ketidakpadanan peranti token calon DFlash dengan device_map="auto" (#47877) oleh @sywangyi dalam [#47877]
+* :red_circle: Benarkan tokenizer 0.23.1 (#46381) oleh @ArthurZucker dalam [#46381]
+* [Whisper] Betulkan decode_with_timestamps batch dalam WhisperTokenizer.decode() (#47997) oleh @ydshieh dalam [#47997]
+* [OLMoE] Kemas kini logit yang dijangkakan untuk A10G dan tambahkan torch.no_grad() (#47989) oleh @ydshieh dalam [#47989]
+* [OLMo] Betulkan OOM dalam ujian logit dengan menambahkan torch.no_grad() (#47986) oleh @ydshieh dalam [#47986]
+* [AXK1] Betulkan logit dijangka untuk CUDA A10G (#47980) oleh @ydshieh dalam [#47980]
+* [Gemma] Kemas kini nilai dijangka untuk A10G (#47976) oleh @ydshieh dalam [#47976]
+* Betulkan video gemma4 pada peranti (#47896) oleh @guarin dalam [#47896]
+* Alih keluar lapuk (Tiada, Tiada) sandaran dalam ujian qwen2_5_vl batch_different_resolutions (#47972) oleh @ydshieh dalam [#47972]
+* Potensi pembetulan untuk amaran pengimbasan kod no. 267: Keracunan artifak (#47949) oleh @tarekziade dalam [#47949]
+* Betulkan GatedDeltaNet A_log dtype untuk mencegah -inf di bawah bfloat16 init (#47944) oleh @Nkluge-correa dalam [#47944]
+* [serge] Betulkan 2 ujian penyepaduan untuk model `got_ocr2` gagal dengan `other` (lain (2)) (#47937) oleh @sergereview[bot] dalam [#47937]
+* Betulkan pengakhiran blok Jinja dalam CHAT WITH MODELS' Menulis templat sembang … (#47960) oleh @ak1for2business-prog dalam [#47960]
+* [ujian] Betulkan output yang dijangkakan untuk Qwen2.5-VL batch_wo_image pada CUDA (#47968) oleh @ydshieh dalam [#47968]
+* [serge] Betulkan 2 ujian integrasi untuk model `opt` gagal dengan `other` (lain (2)) (#47909) oleh @sergereview[bot] dalam [#47909]
+* Imbas perbezaan dalam trufflehog, bukan keseluruhan sejarah repo (#47945) oleh @tarekziade dalam [#47945]
+* [serge] Betulkan 2 ujian integrasi untuk model `vivit` yang gagal dengan `output_mismatch` (nilai tensor berbeza (2)) (#47566) oleh @sergereview[bot] dalam [#47566]
+* Betulkan Gemma `sliding_window` dipotong separuh pada setiap konfigurasi simpan/muat semula (#47940) oleh @Bluear7878 dalam [#47940]
+* dokumen: betulkan pautan sauh PEFT yang salah dalam bahagian penalaan halus (#47927) oleh @dsulot dalam [#47927]
+* CI: tambah pekerjaan vllm-test-init dan vllm-test-transformers pada pelari berdedikasi (#47934) oleh @ydshieh dalam [#47934]
+* Jadikan muse glimmer boleh dieksport (#47871) oleh @IlyasMoutawwakil dalam [#47871]
+* dokumen: tambahkan arahan pemasangan untuk peranti NVIDIA Spark (ARM64) (#47906) oleh @mfuntowicz dalam [#47906]
+* [CohereCompass] Pembetulan dokumen kecil (#47903) oleh @calpt dalam [#47903]
+* betulkan: pusat pemeriksaan yang betul, anotasi konfigurasi dan penambahbaikan create_dummy_models (#47902) oleh @ydshieh dalam [#47902]
+* Ubah laluan dan ulangi penyertaan untuk penghuraian respons (#47648) oleh @Rocketknight1 dalam [#47648]
+* [dokumen] Kemas kini toctree (#47781) oleh @stevhliu dalam [#47781]
+* Tambahkan `CI_CPU_MEMORY_LIMIT_GB` pada aliran kerja check_failed_tests (#47884) oleh @ydshieh dalam [#47884]
+* Gunakan pusat pemeriksaan Hab kecil dalam ujian pemproses Qwen3ASR (#47833) oleh @ydshieh dalam [#47833]
+* Kemas kini bahagian belakang AutoRound XPU/CPU (#47826) oleh @yiliu30 dalam [#47826]
+* dokumen(ujian): betulkan kesilapan silap dalam ulasan ujian (#47859) oleh @zhaoxinyi02 dalam [#47859]
+* Kemas kini keluaran siaran versi (#47870) oleh @Cyrilvallez dalam [#47870]
+## Sumbangan komuniti yang penting
+Penyumbang berikut telah membuat perubahan ketara pada perpustakaan sepanjang keluaran terakhir:
+* @tarekziade
+    * CI: get the hunyuan-moe slow test (#48330)
+    * CI: betulkan OOM muse (#48284)
+    * abaikan fail mlinter ci (#48267)
+    * Siarkan dua lencana CI pada PR: CPU PR CI dan GPU run-slow (#48190)
+    * Tetapkan penyemak walaupun pemilik kod telah pergi, dan laluan model mengikut modaliti (#48085)
+* Betulkan `gpt_oss` berjalan pada GPU (#48118)
+    * Memindahkan mlinter ke 0.1.4 (#47918)
+    * nyahsemat `pytest` dalam deps `examples_torch` (#48023)
+    * Biarkan GPU mengesahkan pemanggil menghidupkan probe memori (#48001)
+    * Potensi pembetulan untuk amaran pengimbasan kod no. 267: Keracunan artifak (#47949)
+    * Imbas perbezaan dalam trufflehog, bukan keseluruhan sejarah repo (#47945)
+* @dkrisman
+    * Tambahkan topi piksel ikut serta setiap bingkai (cap_pixels_per_frame) pada pemproses video Qwen3-VL (#48071)
+* @jiqing-feng
+    * Cpman membetulkan penggunaan cache (#48013)
+    * [xcodec2] Betulkan perhatian fleksibel dan ujian penghantaran denyar (#48244)
+    * Sentiasa ikat benam untuk LongT5 dan Pop2Piano (#47620)
+    * Betulkan pemuatan CpmAnt: saiz lm_head kepada vocab_size (#48012)
+    * Betulkan penjanaan Qwen2.5-Omni / Qwen3-Omni-MoE dengan cache yang boleh dikompilasi (#47872)
+    * Bump versi kernel hab flash-attn2 lalai kepada v3 (#47863)
+    * Isytiharkan sokongan sdpa dalam `TimmWrapper` (#47939)
+* @ydshieh
+    * Betulkan AutoTokenizer mengembalikan TokenizersBackend untuk model DeepSeek-R1-Distill-Qwen (#48211)
+    * [Gemma4] Siasat test_generation_beyond_sliding_window_1_eager (#48236)
+    * [Gemma4] Betulkan nilai jangkaan lapuk dalam ujian penyepaduan (#48233)
+    * [TableTransformer, PI0] Betulkan nilai jangkaan lapuk dan OOM dalam ujian penyepaduan (#48198)
+    * Betulkan nilai jangkaan lapuk dalam ujian penyepaduan (regresi cuda sm_86 / Aug04) (#48171)
+    * [EsmFold2] Betulkan nilai logit distogram dijangka lapuk (#48182)
+    * Betulkan regresi ujian integrasi Apr 05 (cuda sm_86) (#48170)
+    * Betulkan nilai jangkaan ujian integrasi untuk cuda sm_86 (regresi 15 Mac) (#48168)
+    * [LLaVA] Betulkan ujian penyepaduan pixtral untuk cuda sm_86 (#48166)
+    * [Qwen2.5-Omni] Kemas kini nilai jangkaan basi untuk cuda sm_86 (#48164)
+    * [Mistral3] Betulkan ujian integrasi berkelompok: padding_side=left + kemas kini nilai yang dijangkakan (#48161)
+    * [InternVL] Betulkan nilai dijangka lapuk untuk ujian penyepaduan Llama (cuda sm_80) (#48153)
+    * Cuba semula ralat rangkaian sementara (RemoteDisconnected) dalam github_utils (#48124)
+    * [Whisper] Betulkan penyahkodan spekulatif: kekalkan token sekat yang dikosongkan melalui super().generate() (#48108)
+    * Dayakan artifak penemuan mlinter untuk ulasan PR sebaris (#48117)
+    * Padamkan ulasan ulasan mlinter lama sebelum menyiarkan yang baharu (#48107)
+    * Terima dir artifak sebagai hujah dalam post_mlinter_review.py (#48106)
+    * Betulkan laluan artifak mlinter (#48088)
+    * [Whisper] Betulkan ID kedudukan penyahkod untuk kelompok berlapik kiri dalam penjanaan bentuk panjang (#48028)
+    * [PE] Langkau test_sdpa_can_dispatch_on_flash untuk model yang disokong TimmWrapper (#48064)
+    * [Gemma3] Kemas kini nilai jangkaan ujian integrasi untuk A10G (#48036)
+    * [CircleCI] Dayakan CI untuk garpu peribadi, tiada operasi untuk repo awam (#48056)
+    * [Gemma3n] Kemas kini nilai jangkaan ujian integrasi untuk A10G + obor 2.13 (#48035)
+    * [Florence2] Betulkan dua kegagalan ujian integrasi yang disebabkan oleh obor 2.13 dan auto-dtype (#48031)
+    * [ModernVBERT] Betulkan pusat pemeriksaan ujian integrasi (404 sejak April) (#48009)
+    * [Whisper] Betulkan penyahkodan spekulatif: UnboundLocalError, kerosakan cache dan regresi kelajuan (#48000)
+    * [Whisper] Betulkan decode_with_timestamps dalam WhisperTokenizer.decode() (#47997)
+    * [Whisper] Betulkan kegagalan ujian integrasi pada A10G (dtype, nilai lapuk, perubahan API) (#47995)
+    * [DeepSeekV2] Betulkan ujian integrasi OOM: gunakan device_map=auto dan bukannya kuantiti 8-bit (#47991)
+* [OLMoE] Kemas kini logit yang dijangkakan untuk A10G dan tambahkan torch.no_grad() (#47989)
+    * [OLMo] Betulkan OOM dalam ujian logit dengan menambahkan torch.no_grad() (#47986)
+    * [GPTNeoX] Betulkan post_processor tidak ditindih apabila memuatkan daripada pralatih (penjanaan sampah OLMo) (#47988)
+    * [AXK1] Betulkan logit yang dijangkakan untuk CUDA A10G (#47980)
+    * [Gemma] Kemas kini nilai dijangka untuk A10G (#47976)
+    * [emu3] 🦮 Black Labrador kembali! Betulkan penjanaan imej yang rosak sejak #37033 (#47948)
+    * Alih keluar lapuk (Tiada, Tiada) sandaran dalam ujian qwen2_5_vl batch_different_resolutions (#47972)
+    * [ujian] Betulkan output yang dijangkakan untuk Qwen2.5-VL batch_wo_image pada CUDA (#47968)
+    * CI: tambah pekerjaan vllm-test-init dan vllm-test-transformers pada pelari berdedikasi (#47934)
+    * betulkan: pusat pemeriksaan yang betul, anotasi konfigurasi dan penambahbaikan create_dummy_models (#47902)
+    * Tambahkan `CI_CPU_MEMORY_LIMIT_GB` pada aliran kerja check_failed_tests (#47884)
+    * Gunakan pusat pemeriksaan Hab kecil dalam ujian pemproses Qwen3ASR (#47833)
+* @eustlb
+    * gs (#48288)
+* @eladsegal
+    * Betulkan pembinaan semula DynamicCache semasa eksport ExecuTorch (#47900)
+    * Menyokong konfigurasi cache setiap lapisan dan pemilihan topeng perhatian (#47901)
+* @YangKai0616
+    * 🚨[wav2vec2] Sokongan attn_implementation=sdpa dispatch (#46196)
+* @drbh
+    * prestasi: tambah kuantiti nvfp4 (#47883)
+* @Priyans-Lathiya
+    * dokumen: gunakan laluan relatif untuk menu bahasa README dan tambah entri fa/ro (#47777)
+* @itazap
+    * [model baharu] langkah 3.7 (#46658)
+* @calpt
+    * [CohereCompass] Pembetulan dokumen kecil (#47903)
+    * Tambah pemodelan CohereCompass (#47878)
+---
+> **Sumber** [huggingface/transformers](https://github.com/huggingface/transformers) · `v5.16.0` · 2026-08-26 · [keluaran huluan](https://github.com/huggingface/transformers/releases/tag/v5.16.0)
+* Verbatim bercermin untuk pengindeksan. Semua hak milik projek huluan.*</section>  <p class="upstream-link"> <a href="https://github.com/huggingface/transformers/releases/tag/v5.16.0" target="_blank" rel="noopener"> Tukar senarai · Asal pada GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/transformers/5.16.1"> <span class="k">← Se</span> <span class="t">v5.16.1</span> </a> <a href="/releases/transformers/5.15.1"> <span class="k">Sebelumnya →</span> <span class="t">v5.15.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sumber</div> <ul class="rail-list"> <li> <a href="https://github.com/huggingface/transformers/releases/tag/v5.16.0" target="_blank" rel="noopener"> <span>Asal pada GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/huggingface/transformers" target="_blank" rel="noopener"> <span>huggingface/transformers</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Pada halaman ini</summary> <nav> <a href="#" class>Tambahan Model Baharu</a><a href="#" class="lv3">Qwen4-Exp</a><a href="#" class="lv3">Ucapan Granit5</a><a href="#" class="lv3">Langkah3p7</a><a href="#" class="lv3">CohereCompass</a><a href="#" class="lv3">ESMC dan ESMFold2</a><a href="#" class>Perubahan yang memberangsangkan</a><a href="#" class>Cache</a><a href="#" class>Generasi</a><a href="#" class>Perhatian</a><a href="#" class>Kuantiti</a><a href="#" class>Keselarian</a><a href="#" class>Inti</a><a href="#" class>Pembetulan pepijat dan penambahbaikan</a><a href="#" class>Sumbangan komuniti yang penting</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Sejarah versi</summary> <ul class="rail-list"> <li> <a href="/releases/transformers/5.23.0"> <span class="v">v5.23.0</span> <span class="d">26-11-13</span> </a> </li><li> <a href="/releases/transformers/5.22.2"> <span class="v">v5.22.2</span> <span class="d">26-11-06</span> </a> </li><li> <a href="/releases/transformers/5.22.1"> <span class="v">v5.22.1</span> <span class="d">26-10-30</span> </a> </li><li> <a href="/releases/transformers/5.22.0"> <span class="v">v5.22.0</span> <span class="d">26-10-29</span> </a> </li><li> <a href="/releases/transformers/5.21.1"> <span class="v">v5.21.1</span> <span class="d">26-10-29</span> </a> </li><li> <a href="/releases/transformers/5.21"> <span class="v">v5.21</span> <span class="d">26-10-26</span> </a> </li><li> <a href="/releases/transformers/5.20.2"> <span class="v">v5.20.2</span> <span class="d">26-10-19</span> </a> </li><li> <a href="/releases/transformers/5.20.1"> <span class="v">v5.20.1</span> <span class="d">26-10-16</span> </a> </li> </ul> <a href="/ms/releases/transformers" class="mono rail-all"> Lihat semua 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ms/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Perisikan keluaran sumber terbuka, diterbitkan setiap hari.</p> </div> <div class="footer-col"> <h3>Jejak</h3> <ul> <li><a href="/ms/releases">Keluaran</a></li> <li><a href="/ms/projects">Projek</a></li> <li><a href="/ms/releases.xml">suapan RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arkib</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arkib Cina</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Nota teknikal</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Dasar privasi</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note tergolong dalam projek huluan mereka.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Keluaran carian"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Keluaran carian, projek, versi…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

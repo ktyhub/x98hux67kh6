@@ -1,0 +1,402 @@
+<!DOCTYPE html><html lang="bg" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>druid 0.23.0 Performance — STAGS NextStack</title><meta name="description" content="Apache Druid 0.23.0 contains over 450 new features, bug fixes, performance enhancements, documentation improvements, and additional test coverage from 81 c"><meta name="keywords" content="release notes с отворен код, инструмент за проследяване на версиите, агрегатор changelog, прекъсващи промени, тракер за оттегляне, версии на Kafka, версии на Spring Boot, версии на Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/bg/releases/druid/0.23.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/bg/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="druid 0.23.0 Performance — STAGS NextStack"><meta property="og:description" content="Apache Druid 0.23.0 contains over 450 new features, bug fixes, performance enhancements, documentation improvements, and additional test coverage from 81 c"><meta property="og:url" content="https://www.stags.cn/bg/releases/druid/0.23.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="bg"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"bg","description":"STAGS индексира release notes от инфраструктурни и AI проекти — прекъсващи промени, отхвърляне и миграции — в една емисия на английски език.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/bg/releases/druid/0.23.0/#article","headline":"druid 0.23.0 Performance","datePublished":"2022-06-23","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/druid"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Преминете към съдържанието</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/bg/" class="brand" aria-label="STAGS NextStack — Разузнаване за освобождаване с отворен код"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/bg/releases">Издания</a><a href="/bg/projects">проекти</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/bg/releases" class="navmenu-item">Издания</a><a href="/bg/projects" class="navmenu-item">проекти</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Търсене на издания"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Търсене</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="език"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">BG</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="език"> <p class="langmenu-head">език</p> <a class="langmenu-item" href="/releases/druid/0.23.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/druid/druid_druid-0.23.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/druid/0.23.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/druid/0.23.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/druid/0.23.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/druid/0.23.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/druid/0.23.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/druid/0.23.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/druid/0.23.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/druid/0.23.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/druid/0.23.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/druid/0.23.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/druid/0.23.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/druid/0.23.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/druid/0.23.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/druid/0.23.0/" hreflang="bg" lang="bg" aria-current="true" data-on="true"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/druid/0.23.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/druid/0.23.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/druid/0.23.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/druid/0.23.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/druid/0.23.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/druid/0.23.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/druid/0.23.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/druid/0.23.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/druid/0.23.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/druid/0.23.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/druid/0.23.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/druid/0.23.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/druid/0.23.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/druid/0.23.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/druid/0.23.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/druid/0.23.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/druid/0.23.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/druid/0.23.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/druid/0.23.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/bg/">Начало</a> <span class="sep">/</span> <a href="/bg/releases">Издания</a> <span class="sep">/</span> <a href="/bg/releases/druid">druid</a> </nav> <h1 class="detail-title"> <span class="p">druid</span> 0.23.0 </h1> <div class="byline" role="group" aria-label="文章信息">  <span class="by-author"> <span>STAGS 研究组</span> </span> <span class="by-role">Редакция</span>  <span class="sep" aria-hidden="true"></span> <span>3467 думи · 16 мин. прочетено</span>  <span class="by-mode mode-analysis">STAGS анализ</span> </div> <div class="detail-meta"> <span class="chip chip--minor">второстепенен</span> <span><span class="k">Публикувано</span>Jun 23, 2022</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/bg/releases/druid/0.23.0/">Копиране на връзката</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Тази страница е преведена автоматично. Оригиналният английски текст е авторитетният източник.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">АНАЛИЗ STAGS</p> <div class="verdict-hd"> <h2 id="verdict-h">Присъда за надграждане</h2> <span class="verdict-level level-upgrade">Препоръчителен ъпгрейд</span> </div>    <div class="verdict-row verdict-evidence"> <span class="verdict-k">Доказателство</span> <span class="verdict-links"> <a href="https://github.com/apache/druid/pull/12078" target="_blank" rel="noopener">Доказателство 1 ↗</a><a href="https://github.com/apache/druid/pull/12253" target="_blank" rel="noopener">Доказателство 2 ↗</a><a href="https://github.com/apache/druid/pull/11949" target="_blank" rel="noopener">Доказателство 3 ↗</a> </span> </div> <p class="verdict-neutral">3 доказателства</p> </section>    <section data-strength="strong" class="prose analysis-body"><h1>друид друид-0.23.0</h1>
+<h2>Акценти</h2>
+<ul>
+<li><strong>Повърхност на заявки и SQL</strong> — GroupBy вече може да групира измерение с множество стойности като масив чрез <code>mv_to_array(...)</code> / <code>ARRAY&lt;STRING&gt;</code>, вместо да го разрушава (#12078, #12253); нови <code>MV_FILTER_ONLY</code>/<code>MV_FILTER_NONE</code>, <code>ARRAY_CONCAT_AGG</code> и функция за безопасно разделяне се присъединяват към <code>LATEST_BY</code>/<code>EARLIEST_BY</code>, което позволява на <code>*first</code>/<code>*last</code> да сравнява в колона, различна от <code>__time</code> (#11949, #12145). Практически победи: грешките вече определят неподдържания SQL фрагмент (#11911), истинското отмяна на SQL API спира заявката, вместо просто да затвори връзката client (#11643, #11738, #11710), JDBC вече не се нуждае от завършващ <code>/</code> (#11737) и <code>useNativeQueryExplain</code> връща пълния естествен план (#11908). Обърнете внимание на два превключвателя на поведението: <code>druid.expressions.useStrictBooleans</code> прави изразите съвместими с SQL, но е изключен по подразбиране (#11184), докато векторизираната обработка на виртуални колони вече е включена по подразбиране (#12520) — очаквайте по-бързи заявки, но проверете отново крайните изрази.</li>
+<li><strong>Поглъщане и уплътняване</strong> — Поточното предаване получава входен формат на Kafka, който поглъща ключа на събитието, заглавките, времето на Kafka и полезния товар (#11630); Kinesis може да игнорира междинни празни сегменти с <code>skipIgnorableShards</code> (#12235) и да замени остарелия <code>DescribeStream</code> чрез <code>useListShards</code> (#12161), но този път изисква <code>listShards</code> API достъп до потока. Партидата получава разделяне на многоизмерен обхват (#11848, #11973) и <code>includeAllDimensions</code> (#12276), а <code>dropExisting: true</code> вече записва надгробни плочи върху празни времеви отрязъци, вместо да запазва остарели данни (#12137) — реална промяна за замяна на семантиката. Автоматичното уплътняване е много по-способно: сложни измерения (#11924), припокриващи се интервали (#12062) и промяна на детайлността на заявката, схема на размери, филтри, показатели и сбор; по подразбиране <code>inputSegmentSizeBytes</code> скача до ~100 TB (#12534).</li>
+<li><strong>Взломни промени — изисква се миграция</strong> — Най-висок риск: автоматичното унищожаване на неизползвани сегменти е активирано по подразбиране (#12187), изтривайки сегменти, по-стари от 90 дни, веднага след като бъдат маркирани като неизползвани; изрично го деактивирайте, ако това е неприемливо, и имайте предвид, че поддържащите го маркират като вероятно да бъде върнат или променен в следващото издание (#12693). Авторите на разширението трябва да преминат от неподдържан <code>io.airlift:airline</code> към Airline 2 (#12270) — обратно несъвместим за персонализирани реализации на <code>CliCommandCreator</code> — и <code>ResponseContext</code> ключовете се променят от базирани на enum към базирани на обекти (#11828). HTTP clients трябва да се адаптират към 404 вместо 400 за неизвестни надзорници/задачи (#11724) и 400 вместо 500 за непланируем SQL (#12033). Също така: <code>SingleServerInventoryView</code> премахнат (#11770), <code>LocalInputSource</code> вече не поглъща един и същ файл два пъти (#11965), <code>PostAggregator.getType()</code> отхвърлен в полза на <code>getType(ColumnInspector)</code> (#11818), <code>percentOfSegmentsToConsiderPerMove</code> отхвърлен в полза на <code>useBatchedSegmentSampler</code> (#11960) и библиотеките на Kafka client надстроен до 3.0.0 (#11735).</li>
+<li><strong>Сигурност и оперативност</strong> — Log4j2 е надстроен до 2.17.1 (#12106), което само по себе си е сериозна причина да дадем приоритет на тази версия. Параметрите на контекста на заявката могат да бъдат ограничени за потребителска роля чрез <code>Druid.auth.authorizeQueryContextParams</code> (#12396) и системните таблици на Druid могат по избор да бъдат разрешени (#11720); и двете са включени, така че надстройките остават гладки. Оперативно излъчвателят Prometheus се доставя по подразбиране (#11812), показателите на заявките получават измерение <code>vectorized</code> (#12464), автоматичното уплътняване отчита показателите на задълженията с измерение на групата на задълженията (#12352), а <code>druid.global.http.eagerInitialization=false</code> смекчава претоварването на връзката на координатора с TLS.</li>
+<li><strong>Присъда за надстройка</strong> — Това е версия на съществена функция (450+ промени, 68+ корекции на грешки, 81 сътрудници), а не повторно етикетиране или без операция само с метаданни. Надстройте, ако искате подобренията на SQL/масивните заявки, по-богато поглъщане и уплътняване или корекцията на Log4j2; бюджетно време специално за автоматичното унищожаване по подразбиране и прекъсванията на разширението/API. Можете разумно да отложите 0.22.x, ако сте стабилни, нямате излагане на Log4j2, разчитате на персонализирани разширения <code>CliCommandCreator</code>/<code>ResponseContext</code>, които не можете да прекомпилирате, или стартирате Kinesis без разрешения за <code>listShards</code> — първо изчистете тези блокери, след това надстройте.
+Apache Druid 0.23.0 съдържа над 450 нови функции, корекции на грешки, подобрения на производителността, подобрения на документацията и допълнително покритие от тестове от 81 участници. <a href="https://github.com/apache/druid/milestone/45?closed=1">Вижте пълния набор от промени за допълнителни подробности</a>.</li>
+</ul>
+<h1><a name="0.23.0-new-features" href="#0.23.0-new-features">#</a> Нови функции</h1>
+<h2><a name="0.23.0-new-features-query-engine" href="#0.23.0-new-features-query-engine">#</a> Механизъм за заявки</h2>
+<h3><a name="0.23.0-new-features-query-engine-grouping-on-arrays-without-exploding-the-arrays" href="#0.23.0-new-features-query-engine-grouping-on-arrays-without-exploding-the-arrays">#</a> Групиране върху масиви без разгъване на масивите</h3>
+<p>Вече можете да групирате измерение с множество стойности като масив. За източник на данни, наречен &quot;тест&quot;:</p>
+<pre><code>{&quot;timestamp&quot;: &quot;2011-01-12T00:00:00.000Z&quot;, &quot;tags&quot;: [&quot;t1&quot;,&quot;t2&quot;,&quot;t3&quot;]}  #row1
+{&quot;timestamp&quot;: &quot;2011-01-13T00:00:00.000Z&quot;, &quot;tags&quot;: [&quot;t3&quot;,&quot;t4&quot;,&quot;t5&quot;]}  #row2
+{&quot;timestamp&quot;: &quot;2011-01-14T00:00:00.000Z&quot;, &quot;tags&quot;: [&quot;t5&quot;,&quot;t6&quot;,&quot;t7&quot;]}  #row3
+{&quot;timestamp&quot;: &quot;2011-01-14T00:00:00.000Z&quot;, &quot;tags&quot;: []}                #row4
+</code></pre>
+<p>Следната заявка:</p>
+<pre><code class="language-json">{
+  &quot;queryType&quot;: &quot;groupBy&quot;,
+  &quot;dataSource&quot;: &quot;test&quot;,
+  &quot;intervals&quot;: [
+    &quot;1970-01-01T00:00:00.000Z/3000-01-01T00:00:00.000Z&quot;
+  ],
+  &quot;granularity&quot;: {
+    &quot;type&quot;: &quot;all&quot;
+  },
+  &quot;virtualColumns&quot; : [ {
+    &quot;type&quot; : &quot;expression&quot;,
+    &quot;name&quot; : &quot;v0&quot;,
+    &quot;expression&quot; : &quot;mv_to_array(\&quot;tags\&quot;)&quot;,
+    &quot;outputType&quot; : &quot;ARRAY&lt;STRING&gt;&quot;
+  } ],
+  &quot;dimensions&quot;: [
+    {
+      &quot;type&quot;: &quot;default&quot;,
+      &quot;dimension&quot;: &quot;v0&quot;,
+      &quot;outputName&quot;: &quot;tags&quot;
+      &quot;outputType&quot;:&quot;ARRAY&lt;STRING&gt;&quot;
+    }
+  ],
+  &quot;aggregations&quot;: [
+    {
+      &quot;type&quot;: &quot;count&quot;,
+      &quot;name&quot;: &quot;count&quot;
+    }
+  ]
+}
+</code></pre>
+<p>Връща следното:</p>
+<pre><code>[
+ {
+    &quot;timestamp&quot;: &quot;1970-01-01T00:00:00.000Z&quot;,
+    &quot;event&quot;: {
+      &quot;count&quot;: 1,
+      &quot;tags&quot;: &quot;[]&quot;
+    }
+  },
+  {
+    &quot;timestamp&quot;: &quot;1970-01-01T00:00:00.000Z&quot;,
+    &quot;event&quot;: {
+      &quot;count&quot;: 1,
+      &quot;tags&quot;: &quot;[&quot;t1&quot;,&quot;t2&quot;,&quot;t3&quot;]&quot;
+    }
+  },
+  {
+    &quot;timestamp&quot;: &quot;1970-01-01T00:00:00.000Z&quot;,
+    &quot;event&quot;: {
+      &quot;count&quot;: 1,
+      &quot;tags&quot;: &quot;[t3&quot;,&quot;t4&quot;,&quot;t5&quot;]&quot;
+    }
+  },
+  {
+    &quot;timestamp&quot;: &quot;1970-01-01T00:00:00.000Z&quot;,
+    &quot;event&quot;: {
+      &quot;count&quot;: 2,
+      &quot;tags&quot;: &quot;[&quot;t5&quot;,&quot;t6&quot;,&quot;t7&quot;]&quot;
+    }
+  }
+]
+</code></pre>
+<p>(#12078)
+(#12253)</p>
+<h3><a name="0.23.0-new-features-query-engine-specify-a-column-other-than-__time-column-for-row-comparison-in-first%2Flast-aggregators" href="#0.23.0-new-features-query-engine-specify-a-column-other-than-__time-column-for-row-comparison-in-first%2Flast-aggregators">#</a> Посочете колона, различна от __time колона за сравнение на редове в първия/последния агрегатори</h3>
+<p>Можете да предавате колона за време в <code>*first</code>/<code>*last</code> агрегатори, като използвате <code>LATEST_BY</code> / <code>EARLIEST_BY</code> SQL функции. Това осигурява поддръжка за случаите, когато времето се съхранява като част от колона, различна от &quot;__time&quot;. Можете също така да посочите друга колона за логическо време.
+(#11949)
+(#12145)</p>
+<h3><a name="0.23.0-new-features-query-engine-improvements-to-querying-user-experience" href="#0.23.0-new-features-query-engine-improvements-to-querying-user-experience">#</a> Подобрения в изживяването на потребителите при заявки</h3>
+<p>Тази версия включва няколко подобрения за заявки:</p>
+<ul>
+<li>Добавен е ID на SQL заявката към заглавката на отговора за неуспешна SQL заявка, за да помогне при намирането на съобщенията за грешка (#11756)</li>
+<li>Добавено валидиране на типа вход за DataSketches HLL (#12131)</li>
+<li>Подобрено регистриране на JDBC (#11676)</li>
+<li>Добавени са SQL функции MV_FILTER_ONLY и MV_FILTER_NONE за филтриране на редове от измерения на низове с много стойности, за да включват само предоставения списък със стойности или съответно нито една от тях (#11650)</li>
+<li>Добавен ARRAY_CONCAT_AGG за агрегиране на въведените масиви заедно в един масив (#12226)</li>
+<li>Добавена е възможност за разрешаване на използването на параметри на контекста на заявката (#12396)</li>
+<li>Подобрени идентификатори на заявки, за да се улесни свързването на заявки и подзаявки за видимост на заявките от край до край (#11809)</li>
+<li>Добавена е функция за безопасно разделяне за защита срещу деление с 0 (#11904)</li>
+<li>Вече можете да добавите контекст на заявка към вътрешно генерирана заявка <code>SegmentMetadata</code> (#11429)</li>
+<li>Добавена е поддръжка за сложни типове на Druid към собствената система за обработка на изрази, за да направят всички данни на Druid използваеми в рамките на изрази (#11853, #12016)</li>
+<li>Можете да контролирате размера на речника на ниво сегмент на купчина чрез <code>druid.query.groupBy.maxSelectorDictionarySize</code>, когато групирате изрази със стойност на низ или масив, които нямат съществуващи речници.</li>
+<li>Имате по-добра защита срещу експлозия на филтъра по време на CNF преобразуване (#12314) (#12324)</li>
+<li>Можете да получите пълната естествена заявка при обяснение на SQL заявката, като зададете <code>useNativeQueryExplain</code> на true в контекста на заявката (#11908)</li>
+<li>Можете да накарате брокера да игнорира възли в реално време или конкретни исторически нива. (#11766) (#11732)</li>
+</ul>
+<h2><a name="0.23.0-new-features-streaming-ingestion" href="#0.23.0-new-features-streaming-ingestion">#</a> Поглъщане на поточно предаване</h2>
+<h3><a name="0.23.0-new-features-streaming-ingestion-kafka-input-format-for-parsing-headers-and-key" href="#0.23.0-new-features-streaming-ingestion-kafka-input-format-for-parsing-headers-and-key">#</a> Kafka входен формат за анализ на заглавки и ключ</h3>
+<p>Въведохме входен формат на Kafka, така че можете да приемате заглавни данни в допълнение към съдържанието на съобщението. Например:</p>
+<ul>
+<li>полето за ключ на събитието</li>
+<li>заглавки на събития</li>
+<li>клеймото на събитието Kafka</li>
+<li>стойността на събитието Kafka, която съхранява полезния товар.
+(#11630)</li>
+</ul>
+<h3><a name="0.23.0-new-features-streaming-ingestion-kinesis-ingestion---improvements" href="#0.23.0-new-features-streaming-ingestion-kinesis-ingestion---improvements">#</a> Кинезис поглъщане - Подобрения</h3>
+<p>Направихме следните подобрения в поглъщането на кинезис</p>
+<ul>
+<li>Повторното споделяне може да повлияе и да забави поглъщането, тъй като се създават много междинни празни сегменти. Тези сегменти се присвояват на задачи, причинявайки дисбаланс в разпределението на натоварването. Можете да зададете <code>skipIgnorableShards</code> на <code>true</code> в конфигурацията за настройка на кинезис, за да игнорирате такива фрагменти. (#12235)</li>
+<li>В момента поглъщането на kinesis използва <code>DescribeStream</code> за извличане на списъка с фрагменти. Това повикване е отхвърлено и е по-бавно. В тази версия можете да преминете към по-нов API <code>listShards</code>, като зададете <code>useListShards</code> на <code>true</code> в конфигурацията за настройка на кинезис. (#12161)</li>
+</ul>
+<h2><a name="0.23.0-new-features-native-batch-ingestion" href="#0.23.0-new-features-native-batch-ingestion">#</a> Нативно пакетно приемане</h2>
+<h3><a name="0.23.0-new-features-native-batch-ingestion-multi-dimension-range-partitioning" href="#0.23.0-new-features-native-batch-ingestion-multi-dimension-range-partitioning">#</a> Многомерно разделяне на диапазон</h3>
+<p>Разделянето на многомерен обхват позволява на потребителите да разделят своите данни върху диапазоните на произволен брой измерения. Той доразвива концепциите зад разделянето на &quot;single-dim&quot; и сега може би е най-предпочитаното вторично разделяне, както за производителност на заявки, така и за ефективност на съхранение.
+(#11848)
+(#11973)</p>
+<h3><a name="0.23.0-new-features-native-batch-ingestion-improved-replace-data-behavior" href="#0.23.0-new-features-native-batch-ingestion-improved-replace-data-behavior">#</a> Подобрено поведение при замяна на данни</h3>
+<p>В предишни версии на Druid, ако бъдат погълнати данни с флаг <code>dropExisting</code> за замяна на данни, Druid ще запази съществуващите данни за определен период от време, ако няма нови данни, които да ги заменят. Сега, ако зададете <code>dropExisting</code> на <code>true</code> във вашия <code>ioSpec</code> и приемете данни за времеви диапазон, който включва времева част без данни, Druid използва надгробен камък, за да засенчи съществуващите данни в празната времева част.
+(#12137)
+Тази версия включва няколко подобрения за нативно пакетно приемане:</p>
+<ul>
+<li>Druid вече излъчва нов показател, когато групова задача приключи в очакване на наличност на сегмента. (#11090)</li>
+<li>Добавен е <code>segmentAvailabilityWaitTimeMs</code>, продължителността в милисекунди, през която дадена задача е чакала своите сегменти да бъдат предадени на исторически възли, към <code>IngestionStatsAndErrorsTaskReportData</code> (#11090)</li>
+<li>Добавена функционалност за запазване на съществуващи показатели по време на приемане (#12185)</li>
+<li>Паралелната нативна групова задача вече може да предоставя отчети за задачи за последователен и еднофазов режим (напр. използван с динамично разделяне), както и подзадачи в еднофазов режим (#11688)</li>
+<li>Добавена поддръжка за <code>RowStats</code> в <code>druid/indexer/v1/task/{task_id}/reports</code> API за задача за многофазово паралелно индексиране (#12280)</li>
+<li>Коригирани грешки на OOM във фазата на разпределение на размери на паралелно индексиране (#12331)</li>
+<li>Добавена е поддръжка за обработка на нулеви стойности на измерение при създаване на граници на дял (#11973)</li>
+</ul>
+<h2><a name="0.23.0-new-features-improvements-to-ingestion-in-general" href="#0.23.0-new-features-improvements-to-ingestion-in-general">#</a> Подобрения на приемането като цяло</h2>
+<p>Тази версия включва няколко подобрения за поглъщане като цяло:</p>
+<ul>
+<li>Премахнат модификатора на шаблона от <code>IncrementalIndex&lt;AggregatorType&gt;</code>, защото вече не е необходим</li>
+<li>Вече можете да използвате <code>JsonPath</code> функции в <code>JsonPath</code> изрази по време на приемане (#11722)</li>
+<li>Druid вече не създава материализиран списък от сегментни файлове и елиминира примките върху файловете, за да намали проблемите с OOM (#11903)</li>
+<li>Добавен междинен персист <code>IndexSpec</code> към основния метод за &quot;сливане&quot; в <code>IndexMerger</code> (#11940)</li>
+<li><code>Granularity.granularitiesFinerThan</code> вече връща ALL, ако подадете ALL (#12003)</li>
+<li>Добавен е конфигурационен параметър за добавяне на задачи, за да им позволи да използват СПОДЕЛЕНО заключване (#12041)</li>
+<li><code>SchemaRegistryBasedAvroBytesDecoder</code> вече хвърля <code>ParseException</code> вместо RE, когато не успее да извлече схема (#12080)</li>
+<li>Добавен <code>includeAllDimensions</code> към <code>dimensionsSpec</code>, за да постави всички изрични размери първо в <code>InputRow</code> и впоследствие всички други размери, намерени във входните данни (#12276)</li>
+<li>Добавена е възможност за съхраняване на нулеви колони в сегменти (#12279)</li>
+</ul>
+<h2><a name="0.23.0-new-features-compaction" href="#0.23.0-new-features-compaction">#</a> Уплътняване</h2>
+<p>Тази версия включва няколко подобрения за уплътняване:</p>
+<ul>
+<li>Автоматичното уплътняване вече поддържа сложни размери (#11924)</li>
+<li>Автоматичното уплътняване вече поддържа припокриващи се сегментни интервали (#12062)</li>
+<li>Вече можете да конфигурирате автоматично уплътняване, за да изчислите съотношението на наличните слотове за задачи за уплътняване от максималните слотове, включително максималните работни възли на автоматичното мащабиране (#12263)</li>
+<li>Вече можете да конфигурирате работния период за автоматично уплътняване на координатора отделно от другите задължения за индексиране (#12263)</li>
+<li>Стандартният inputSegmentSizeBytes вече е променен на ~ 100 TB (#12534)</li>
+<li>Можете да промените детайлността на заявката, да промените схемата на размери, да филтрирате данни, да добавите показатели чрез автоматично уплътняване (#11856) (#11874) (#11922) (#12125)</li>
+<li>Можете също да контролирате навиването за автоматично и ръчно уплътняване (#11850)</li>
+</ul>
+<h2><a name="0.23.0-new-features-sql" href="#0.23.0-new-features-sql">#</a> SQL</h2>
+<h3><a name="0.23.0-new-features-sql-human-readable-and-actionable-sql-error-messages" href="#0.23.0-new-features-sql-human-readable-and-actionable-sql-error-messages">#</a> Четени от човека и приложими SQL съобщения за грешка</h3>
+<p>До версия 0.22.1, ако подадете неподдържана SQL заявка, Druid изхвърля много загадъчни и безполезни съобщения за грешка. С тази промяна съобщенията за грешка включват точно частта от SQL заявката, която не се поддържа в Druid. Например, ако изпълните заявка за сканиране, която е подредена по измерение, различно от колоната за време.
+(#11911)</p>
+<h3><a name="0.23.0-new-features-sql-cancel-api-for-sql-queries" href="#0.23.0-new-features-sql-cancel-api-for-sql-queries">#</a> Анулиране на API за SQL заявки</h3>
+<p>Добавихме нов API за анулиране на SQL заявки, така че вече можете да отменяте SQL заявки точно както можете да отменяте собствени заявки. Можете да използвате API от уеб конзолата. В предишни версии анулирането от конзолата затваряше само връзката client, ​​докато SQL заявката продължаваше да се изпълнява на Druid.
+(#11643)
+(#11738)
+(#11710)</p>
+<h3><a name="0.23.0-new-features-sql-improved-sql-compatibility" href="#0.23.0-new-features-sql-improved-sql-compatibility">#</a> Подобрена SQL съвместимост</h3>
+<p>Направихме промени в изразите, които правят оценката на изрази по-съвместима с SQL. Това ново поведение е деактивирано по подразбиране. Може да се активира чрез настройка на <code>druid.expressions.useStrictBooleans</code> на <code>true</code>. Препоръчваме да активирате това поведение, тъй като в някои случаи е и по-производително.
+(#11184)</p>
+<h3><a name="0.23.0-new-features-sql-improvements-to-sql-user-experience" href="#0.23.0-new-features-sql-improvements-to-sql-user-experience">#</a> Подобрения в SQL потребителското изживяване</h3>
+<p>Тази версия включва няколко допълнителни подобрения за SQL:</p>
+<ul>
+<li>Вече не е необходимо да включвате крайна наклонена черта <code>/</code> за JDBC връзки към Druid (#11737)</li>
+<li>Вече можете да използвате сканиране като външни заявки (#11831)</li>
+<li>Добавен е клас за дезинфекция на JDBC изключения и за записването им (#11843)</li>
+<li>Добавени заглавки на типове към формата на отговора, за да улеснят clients да интерпретират резултатите от SQL заявки (#11914)</li>
+<li>Подобрен е начинът, по който <code>DruidRexExecutor</code> обработва числови масиви (#11968)</li>
+<li>Druid вече връща празен резултат след оптимизиране на заявка GROUP BY към заявка за времеви серии (#12065)</li>
+<li>Като администратор вече можете да конфигурирате изпълнението за APPROX_COUNT_DISTINCT и COUNT(DISTINCT израз) в приблизителен режим (#11181)</li>
+</ul>
+<h2><a name="0.23.0-new-features-coordinator%2Foverlord" href="#0.23.0-new-features-coordinator%2Foverlord">#</a> Координатор/Владетел</h2>
+<ul>
+<li>Координаторът може да бъде претоварен от връзките от други друид услуги, особено когато TLS е активиран. Можете да смекчите това, като зададете <code>druid.global.http.eagerInitialization</code> на <code>false</code> в общи свойства по време на изпълнение.</li>
+</ul>
+<h2><a name="0.23.0-new-features-web-console" href="#0.23.0-new-features-web-console">#</a> Уеб конзола</h2>
+<ul>
+<li>Изгледът на заявка вече може да отмени всички заявки, издадени от него (#11738)</li>
+<li>Функциите за автоматично опресняване вече ще се изпълняват само на преден план (#11750), това предотвратява забравените фонови раздели на конзолата да натоварват клъстера.</li>
+<li>Добавяне на колона <code>Segment size</code> (в байтове) към изгледа на източници на данни (#11797)
+<img width="264" alt="image" src="https://user-images.githubusercontent.com/177816/167921423-b6ca2a24-4af7-4b48-bff7-3c16e3e9c398.png"></li>
+<li>Форматирайте числата със запетаи в изгледа на заявката (#12031)</li>
+<li>Добавяне на JSON Diff изглед за спецификациите на надзора (#12085)
+<img src="https://user-images.githubusercontent.com/177816/167922122-32466a67-0364-4f7e-93d0-0675abc29158.png" alt="изображение" /></li>
+<li>Подобрете форматирането и информационното съдържание на документите за автоматично предлагане на код (#12085)
+<img src="https://user-images.githubusercontent.com/177816/167922311-99c79f49-0aa1-4ae4-903d-097fae7ee3f4.png" alt="изображение" /></li>
+<li>Добавяне на колона с подробности за сегменти към изглед на сегменти (#12212)
+<img src="https://user-images.githubusercontent.com/177816/167922493-8e621a41-631c-4eae-9005-359c5aab7473.png" alt="изображение" /></li>
+<li>Избягвайте опресняване на таблици, ако менюто е отворено (#12435)</li>
+<li>Разни други корекции на грешки и подобрения в използваемостта</li>
+</ul>
+<h2><a name="0.23.0-new-features-metrics" href="#0.23.0-new-features-metrics">#</a> показатели</h2>
+<h3><a name="0.23.0-new-features-metrics-query-metrics-now-also-set-the-%60vectorized%60-dimension-by-default.-this-can-be-helpful-in-understanding-performance-profile-of-queries." href="#0.23.0-new-features-metrics-query-metrics-now-also-set-the-%60vectorized%60-dimension-by-default.-this-can-be-helpful-in-understanding-performance-profile-of-queries.">#</a> Метриките на заявките сега също задават измерението <code>vectorized</code> по подразбиране. Това може да бъде полезно при разбирането на профила на ефективността на заявките.</h3>
+<p><a href="https://github.com/apache/druid/pull/12464">12464</a></p>
+<h3><a name="0.23.0-new-features-metrics-auto-compaction-duty-also-report-duty-metrics-now.-a-dimension-to-indicate-the-duty-group-has-also-been-added." href="#0.23.0-new-features-metrics-auto-compaction-duty-also-report-duty-metrics-now.-a-dimension-to-indicate-the-duty-group-has-also-been-added.">#</a> Задължението за автоматично уплътняване също отчита показатели за задълженията сега. Добавено е и измерение за указване на дежурната група.</h3>
+<p><a href="https://github.com/apache/druid/pull/12352">12352</a>
+Тази версия включва няколко допълнителни подобрения за показателите:</p>
+<ul>
+<li>Druid включва излъчвателя Prometheus по подразбиране (#11812)</li>
+<li>Поправен е липсващият <code>conversionFactor</code> в емитер Prometheus (12338)</li>
+<li>Коригиран проблем с показателя <code>ingest/events/messageGap</code> (#12337)</li>
+<li>Добавени показатели за Shenandoah GC (#12369)</li>
+<li>Добавени показатели, както следва: <code>Cpu</code> и <code>CpuSet</code> до <code>java.util.metrics.cgroups</code>, <code>ProcFsUtil</code> за <code>procfs</code> информация и <code>CgroupCpuMonitor</code> и <code>CgroupCpuSetMonitor</code> (#11763)</li>
+<li>Добавена е поддръжка за маршрутизиране на данни през HTTP прокси (#11891)</li>
+<li>Добавени са още показатели за използване на пула от нишки на Jetty сървър (#11113)</li>
+<li>Добавена категория работник като измерение TaskSlot показател на услугата за индексиране (#11554)</li>
+<li>Добавено измерение <code>partitioningType</code> към показателя <code>segment/added/bytes</code> за проследяване на използването на различни схеми за разделяне (#11902)</li>
+<li>Добавени са показатели за ленти на заявки за визуализиране на присвояването на ленти (#12111)</li>
+</ul>
+<h2><a name="0.23.0-new-features-cloud-integrations" href="#0.23.0-new-features-cloud-integrations">#</a> Облачни интеграции</h2>
+<h3><a name="0.23.0-new-features-cloud-integrations-allow-authenticating-via-shared-access-resource-for-azure-storage" href="#0.23.0-new-features-cloud-integrations-allow-authenticating-via-shared-access-resource-for-azure-storage">#</a> Разрешаване на удостоверяване чрез споделен ресурс за достъп за хранилище в Azure</h3>
+<p><a href="https://github.com/apache/druid/pull/12266">12266</a></p>
+<h2><a name="0.23.0-new-features-other-changes" href="#0.23.0-new-features-other-changes">#</a> Други промени</h2>
+<ul>
+<li>Druid вече обработва грешки при зареждане при търсене по-бързо (#12397)</li>
+<li><code>BalanceSegments#balanceServers</code> вече излиза рано, когато няма работа за балансиране (#11768)</li>
+<li><code>DimensionHandler</code> вече ви позволява да дефинирате <code>DimensionSpec</code>, подходящ за вида на измерението, което да обработвате (#11873)</li>
+<li>Добавен е интерфейс за външни доставчици на схеми към Druid SQL (#12043)</li>
+</ul>
+<h1><a name="0.23.0-security-fixes" href="#0.23.0-security-fixes">#</a> Корекции на сигурността</h1>
+<h2><a name="0.23.0-security-fixes-support-for-access-control-on-setting-query-contexts" href="#0.23.0-security-fixes-support-for-access-control-on-setting-query-contexts">#</a> Поддръжка за контрол на достъпа при задаване на контексти на заявка</h2>
+<p>Днес всички контекстни параметри са разрешени за потребителите. Това може да причини 1) лош потребителски интерфейс, ако контекстният параметър все още не е узрял или 2) дори неуспешна заявка или системна грешка в най-лошия случай, ако се злоупотребява с чувствителен параметър, напр.) maxSubqueryRows. Druid вече има възможност да ограничава контекстните параметри за потребителска роля. Това означава, че заявка ще бъде неуспешна, ако имате контекстен параметър, зададен в заявката, който не ви е разрешен.
+Упълномощаването на контекстния параметър може да бъде активирано с помощта на Druid.<code>auth.authorizeQueryContextParam</code>s. Това е деактивирано по подразбиране, за да позволи по-плавно надграждане.
+(#12396)</p>
+<h2><a name="0.23.0-security-fixes-other-security-improvements" href="#0.23.0-security-fixes-other-security-improvements">#</a> Други подобрения в сигурността</h2>
+<p>Тази версия включва няколко допълнителни подобрения за сигурност:</p>
+<ul>
+<li>Вече можете по избор да активирате оторизация на системни таблици на Druid (#11720)</li>
+<li>Log4j2 е надстроен до 2.17.1 (#12106)</li>
+</ul>
+<h1><a name="0.23.0-security-fixes-performance-improvements" href="#0.23.0-security-fixes-performance-improvements">#</a> Подобрения в производителността</h1>
+<h3><a name="0.23.0-security-fixes-performance-improvements-ingestion" href="#0.23.0-security-fixes-performance-improvements-ingestion">#</a> Поглъщане</h3>
+<ul>
+<li>По-точни оценки на паметта при изграждане на инкрементален индекс на купчина. Вместо да използва максималния възможен агрегиран размер на реда, Druid вече може да използва (въз основа на флаг на контекста на задачата) по-близка оценка на действителния отпечатък на купчина на агрегиран ред. Това позволява на индексатора да побере повече редове в паметта, преди да извърши междинно запазване. (#12073)</li>
+</ul>
+<h3><a name="0.23.0-security-fixes-performance-improvements-sql" href="#0.23.0-security-fixes-performance-improvements-sql">#</a> SQL</h3>
+<ul>
+<li>Обработката на векторизирани виртуални колони е активирана по подразбиране. Това ще подобри производителността за повечето от заявките. (#12520)</li>
+<li>Подобрена производителност за SQL заявки с големи IN филтри. Можете да постигнете по-добра производителност чрез намаляване на <code>inSubQueryThreshold</code> в контекста на SQL заявка. (#12357)</li>
+<li><code>time_shift</code> вече е векторизиран (#12254)</li>
+</ul>
+<h1><a name="0.23.0-bug-fixes" href="#0.23.0-bug-fixes">#</a> корекции на грешки</h1>
+<p>Druid 0.23.0 съдържа над 68 корекции на грешки. Можете да намерите пълния списък [тук] (https://github.com/apache/druid/issues?q=milestone%3A0.23.0+label%3ABug)</p>
+<h1><a name="0.23.0-upgrading-to-0.23.0" href="#0.23.0-upgrading-to-0.23.0">#</a> Надграждане до 0.23.0</h1>
+<p>Имайте предвид следните промени и актуализации, когато надграждате от Druid 0.22.x до 0.23.0. Ако актуализирате от по-стара версия от 0.22.1, вижте release notes на съответните междинни версии.</p>
+<h2><a name="0.23.0-upgrading-to-0.23.0-autokill" href="#0.23.0-upgrading-to-0.23.0-autokill">#</a> Автоматично убиване на сегменти</h2>
+<p>В <code>0.23.0</code> автоматичното убиване на сегменти вече е активирано по подразбиране (#12187). Новите настройки по подразбиране трябва да унищожат всички неизползвани сегменти, по-стари от 90 дни. Ако потребителите не желаят това поведение при надграждане, те трябва изрично да деактивират поведението. Това е рискована промяна, тъй като в зависимост от интервала, сегментите ще бъдат унищожени веднага след като бъдат маркирани като неизползвани. това поведение ще бъде върнато или променено в следващото издание на друид. Моля, вижте (#12693) за повече подробности.</p>
+<h2><a name="0.23.0-upgrading-to-0.23.0-other-changes" href="#0.23.0-upgrading-to-0.23.0-other-changes">#</a> Други промени</h2>
+<ul>
+<li>Поглъщането на Kinesis изисква <code>listShards</code> API достъп до потока.</li>
+<li>Библиотеките на Kafka clients са надстроени до <code>3.0.0</code> (#11735)</li>
+<li>Конфигурацията на динамичния координатор, percentOfSegmentsToConsiderPerMove, е отхвърлена и ще бъде премахната в бъдеща версия на Druid. Тя се заменя от нова стратегия за избиране на сегменти, въведена в (#11257). Тази нова стратегия в момента е изключена по подразбиране, но може да бъде включена, ако зададете конфигурацията на динамичния координатор useBatchedSegmentSampler на true. Задаването на това като такова ще деактивира използването на остарелия percentOfSegmentsToConsiderPerMove. В бъдещо издание useBatchedSegmentSampler ще стане постоянно true. (#11960)</li>
+</ul>
+<h1><a name="0.23.0-developer-notices" href="#0.23.0-developer-notices">#</a> Бележки за програмисти</h1>
+<h2><a name="0.23.0-developer-notices-updated-airline-dependency-to-2.x" href="#0.23.0-developer-notices-updated-airline-dependency-to-2.x">#</a> актуализирана зависимост на авиокомпанията до 2.x</h2>
+<p>https://github.com/airlift/airline вече не се поддържа и затова druid надстрои до https://github.com/rvesse/airline (Airline 2), за да използва активно
+поддържана версия, като същевременно се минимизират прекъсващите промени.
+Това е обратна несъвместима промяна и потребителските разширения, разчитащи на точката на разширение CliCommandCreator, също ще трябва да бъдат актуализирани.
+<a href="https://github.com/apache/druid/pull/12270">12270</a></p>
+<h2><a name="0.23.0-developer-notices-return-404-instead-of-400-for-unknown-supervisors-or-tasks" href="#0.23.0-developer-notices-return-404-instead-of-400-for-unknown-supervisors-or-tasks">#</a> Връща 404 вместо 400 за неизвестни ръководители или задачи</h2>
+<p>По-ранна крайна точка на надзорник/задача връща 400, когато надзорник или задача не са намерени. Този код на състоянието не е приятелски настроен и объркващ за 3-та система. И според дефиницията на HTTP статус код, 404 е правилният код за такъв случай. Затова променихме кода на състоянието от 400 на 404, за да елиминираме двусмислието. Всички clients на тези крайни точки трябва съответно да променят обработката на кода за отговор.
+<a href="https://github.com/apache/druid/pull/11724">11724</a></p>
+<h2><a name="0.23.0-developer-notices-return-400-instead-of-500-when-sql-query-cannot-be-planned" href="#0.23.0-developer-notices-return-400-instead-of-500-when-sql-query-cannot-be-planned">#</a> Връща 400 вместо 500, когато SQL заявката не може да бъде планирана</h2>
+<p>Всяка SQL заявка, която не може да бъде планирана от Druid, не се счита за лоша заявка. За такива заявки сега връщаме 400. Разработчиците, използващи SQL API, трябва да променят обработката на кода за отговор, ако е необходимо.
+<a href="https://github.com/apache/druid/pull/12033">12033</a></p>
+<h2><a name="0.23.0-developer-notices-responsecontext-refactoring" href="#0.23.0-developer-notices-responsecontext-refactoring">#</a> Рефакторинг на ResponseContext</h2>
+<p><code>0.23.0</code> променя <code>ResponseContext</code> и неговите ключове по чупещ начин. Предишната версия на контекста на отговора предполагаше ключовете да бъдат дефинирани в enum, след което да бъдат регистрирани. Тази версия предлага ключовете да бъдат дефинирани като обекти, след което регистрирани. Вижте самия клас <code>ResponseContext</code> за подробности.
+(#11828)</p>
+<h2><a name="0.23.0-developer-notices-other-changes" href="#0.23.0-developer-notices-other-changes">#</a> Други промени</h2>
+<ul>
+<li><code>SingleServerInventoryView</code> е премахнат. (#11770)</li>
+<li><code>LocalInputSource</code> не позволява поглъщане на един и същ файл няколко пъти. (#11965)</li>
+<li><code>getType()</code> в <code>PostAggregator</code> е отхвърлен в полза на <code>getType(ColumnInspector)</code> (#11818)</li>
+</ul>
+<h1><a name="0.23.0-known-issues" href="#0.23.0-known-issues">#</a> Известни проблеми</h1>
+<p>За пълен списък с отворени проблеми, моля, вижте <a href="https://github.com/apache/druid/labels/Bug">Bug</a> .</p>
+<h1><a name="0.23.0-credits" href="#0.23.0-credits">#</a> кредита</h1>
+<h2>Благодарим на всички, които допринесоха за това издание!
+@2bethere
+@317брайън
+@a2l007
+@abhishekagarwal87
+@adarshsanjeev
+@aggarwalakshay
+@АлександърСайдаков
+@AmatyaAvadhanula
+@andreacyc
+@ApoorvGuptaAi
+@arunramani
+@asdf2014
+@АшишКапур
+@benkrug
+@capistrant
+@Каролайн1000
+@чедър
+@chenhuiyeh
+@churromorales
+@clintropolis
+@cryptoe
+@davidferlay
+@dbardbar
+@dependabot[бот]
+@didip
+@dkoepke
+@dungdm93
+@ektravel
+@emirot
+@ ФранкЧен021
+@gianm
+@hqx871
+@iMichka
+@imply-cheddar
+@isandeep41
+@ИванВан
+@jacobtolar
+@jasonk000
+@jgoz
+@jihoonson
+@jon-wei
+@josephglanville
+@joyking7
+@kfaraz
+@klarose
+@LakshSingla
+@liran-funaro
+@lokesh-lingarajan
+@loquisgon
+@маркиране-подразбира
+@maytasm
+@mchades
+@nikhil-ddu
+@paul-rogers
+@petermarshallio
+@pjain1
+@pjfanning
+@rohangarg
+@samarthjain
+@sergioferragut
+@шалада
+@somu-подразбира
+@sthetland
+@suneet-s
+@syacobovitz
+@Tassatux
+@techdocsmith
+@tejaswini-подразбира
+@themarcelor
+@TSFenwick
+@uschindler
+@v-vishwa
+@Vespira
+@vogievetsky
+@vtlim
+@wangxiaobaidu11
+@williamhyun
+@wjhypo
+@xvrl
+@yuanlihan
+@zachjsh</h2>
+<blockquote>
+<p><strong>Източник</strong> <a href="https://github.com/apache/druid">apache/druid</a> · <code>druid-0.23.0</code> · 2022-06-23 · <a href="https://github.com/apache/druid/releases/tag/druid-0.23.0">версия нагоре</a>
+<em>Огледално дословно за индексиране. Всички права принадлежат на проекта нагоре по веригата.</em></p>
+</blockquote></section>  <p class="upstream-link"> <a href="https://github.com/apache/druid/releases/tag/0.23.0" target="_blank" rel="noopener"> Промяна на списъка · Оригинал на GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/druid/24.0.0"> <span class="k">← Следваща</span> <span class="t">24.0.0</span> </a> <a href="/releases/druid/0.22.1"> <span class="k">Предишен →</span> <span class="t">0.22.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Източник</div> <ul class="rail-list"> <li> <a href="https://github.com/apache/druid/releases/tag/0.23.0" target="_blank" rel="noopener"> <span>Оригинал на GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/apache/druid" target="_blank" rel="noopener"> <span>apache/druid</span> <span class="d">↗</span> </a> </li> </ul> </div> <div class="rail-card"> <div class="rail-title">Project deep dive</div> <ul class="rail-list"> <li> <a href="/zh/analysis/druid/"> <span>Project deep dive →（中文）</span> <span class="d">↗</span> </a> </li> </ul> </div> <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">На тази страница</summary> <nav> <a href="#" class>Акценти</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-query-engine&quot; href=&quot;#0.23.0-new-features-query-engine&quot;&gt;#&lt;/a&gt; Механизъм за заявки</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-query-engine-grouping-on-arrays-without-exploding-the-arrays&quot; href=&quot;#0.23.0-new-features-query-engine-grouping-on-arrays-without-exploding-the-arrays&quot;&gt;#&lt;/a&gt; Групиране върху масиви без разгъване на масивите</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-query-engine-specify-a-column-other-than-time-column-for-row-comparison-in-first%2Flast-aggregators&quot; href=&quot;#0.23.0-new-features-query-engine-specify-a-column-other-than-time-column-for-row-comparison-in-first%2Flast-aggregators&quot;&gt;#&lt;/a&gt; Посочете колона, различна от time колона за сравнение на редове в първия/последния агрегатори</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-query-engine-improvements-to-querying-user-experience&quot; href=&quot;#0.23.0-new-features-query-engine-improvements-to-querying-user-experience&quot;&gt;#&lt;/a&gt; Подобрения в изживяването на потребителите при заявки</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-streaming-ingestion&quot; href=&quot;#0.23.0-new-features-streaming-ingestion&quot;&gt;#&lt;/a&gt; Поглъщане на поточно предаване</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-streaming-ingestion-kafka-input-format-for-parsing-headers-and-key&quot; href=&quot;#0.23.0-new-features-streaming-ingestion-kafka-input-format-for-parsing-headers-and-key&quot;&gt;#&lt;/a&gt; Kafka входен формат за анализ на заглавки и ключ</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-streaming-ingestion-kinesis-ingestion---improvements&quot; href=&quot;#0.23.0-new-features-streaming-ingestion-kinesis-ingestion---improvements&quot;&gt;#&lt;/a&gt; Кинезис поглъщане - Подобрения</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-native-batch-ingestion&quot; href=&quot;#0.23.0-new-features-native-batch-ingestion&quot;&gt;#&lt;/a&gt; Нативно пакетно приемане</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-native-batch-ingestion-multi-dimension-range-partitioning&quot; href=&quot;#0.23.0-new-features-native-batch-ingestion-multi-dimension-range-partitioning&quot;&gt;#&lt;/a&gt; Многомерно разделяне на диапазон</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-native-batch-ingestion-improved-replace-data-behavior&quot; href=&quot;#0.23.0-new-features-native-batch-ingestion-improved-replace-data-behavior&quot;&gt;#&lt;/a&gt; Подобрено поведение при замяна на данни</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-improvements-to-ingestion-in-general&quot; href=&quot;#0.23.0-new-features-improvements-to-ingestion-in-general&quot;&gt;#&lt;/a&gt; Подобрения на приемането като цяло</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-compaction&quot; href=&quot;#0.23.0-new-features-compaction&quot;&gt;#&lt;/a&gt; Уплътняване</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-sql&quot; href=&quot;#0.23.0-new-features-sql&quot;&gt;#&lt;/a&gt; SQL</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-sql-human-readable-and-actionable-sql-error-messages&quot; href=&quot;#0.23.0-new-features-sql-human-readable-and-actionable-sql-error-messages&quot;&gt;#&lt;/a&gt; Четени от човека и приложими SQL съобщения за грешка</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-sql-cancel-api-for-sql-queries&quot; href=&quot;#0.23.0-new-features-sql-cancel-api-for-sql-queries&quot;&gt;#&lt;/a&gt; Анулиране на API за SQL заявки</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-sql-improved-sql-compatibility&quot; href=&quot;#0.23.0-new-features-sql-improved-sql-compatibility&quot;&gt;#&lt;/a&gt; Подобрена SQL съвместимост</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-sql-improvements-to-sql-user-experience&quot; href=&quot;#0.23.0-new-features-sql-improvements-to-sql-user-experience&quot;&gt;#&lt;/a&gt; Подобрения в SQL потребителското изживяване</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-coordinator%2Foverlord&quot; href=&quot;#0.23.0-new-features-coordinator%2Foverlord&quot;&gt;#&lt;/a&gt; Координатор/Владетел</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-web-console&quot; href=&quot;#0.23.0-new-features-web-console&quot;&gt;#&lt;/a&gt; Уеб конзола</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-metrics&quot; href=&quot;#0.23.0-new-features-metrics&quot;&gt;#&lt;/a&gt; показатели</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-metrics-query-metrics-now-also-set-the-%60vectorized%60-dimension-by-default.-this-can-be-helpful-in-understanding-performance-profile-of-queries.&quot; href=&quot;#0.23.0-new-features-metrics-query-metrics-now-also-set-the-%60vectorized%60-dimension-by-default.-this-can-be-helpful-in-understanding-performance-profile-of-queries.&quot;&gt;#&lt;/a&gt; Метриките на заявките сега също задават измерението vectorized по подразбиране. Това може да бъде полезно при разбирането на профила на ефективността на заявките.</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-metrics-auto-compaction-duty-also-report-duty-metrics-now.-a-dimension-to-indicate-the-duty-group-has-also-been-added.&quot; href=&quot;#0.23.0-new-features-metrics-auto-compaction-duty-also-report-duty-metrics-now.-a-dimension-to-indicate-the-duty-group-has-also-been-added.&quot;&gt;#&lt;/a&gt; Задължението за автоматично уплътняване също отчита показатели за задълженията сега. Добавено е и измерение за указване на дежурната група.</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-cloud-integrations&quot; href=&quot;#0.23.0-new-features-cloud-integrations&quot;&gt;#&lt;/a&gt; Облачни интеграции</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">История на версиите</summary> <ul class="rail-list"> <li> <a href="/releases/druid/39.0.0"> <span class="v">39.0.0</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/druid/38.0.0"> <span class="v">38.0.0</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/druid/37.0.0"> <span class="v">37.0.0</span> <span class="d">26-05-08</span> </a> </li><li> <a href="/releases/druid/36.0.0"> <span class="v">36.0.0</span> <span class="d">26-02-09</span> </a> </li><li> <a href="/releases/druid/35.0.1"> <span class="v">35.0.1</span> <span class="d">25-12-15</span> </a> </li><li> <a href="/releases/druid/35.0.0"> <span class="v">35.0.0</span> <span class="d">25-11-18</span> </a> </li><li> <a href="/releases/druid/34.0.0"> <span class="v">34.0.0</span> <span class="d">25-08-11</span> </a> </li><li> <a href="/releases/druid/33.0.0"> <span class="v">33.0.0</span> <span class="d">25-04-29</span> </a> </li> </ul> <a href="/bg/releases/druid" class="mono rail-all"> Вижте всички 71 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/bg/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Интелигентни данни за издаване с отворен код, публикувани ежедневно.</p> </div> <div class="footer-col"> <h3>Писта</h3> <ul> <li><a href="/bg/releases">Издания</a></li> <li><a href="/bg/projects">проекти</a></li> <li><a href="/bg/releases.xml">RSS канал</a></li> </ul> </div> <div class="footer-col"> <h3>Архив</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">китайски архив</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Технически бележки</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Мета</h3> <ul> <li><a href="/privacy">Политика за поверителност</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note принадлежат към техните проекти нагоре по веригата.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Търсене на издания"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Търсете издания, проекти, версии..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

@@ -1,0 +1,323 @@
+<!DOCTYPE html><html lang="ms" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DeepSpeed v0.19.9 Upgrade planning — STAGS NextStack</title><meta name="description" content="Update version post 0.19.8 release · Update to filter out version.txt from PR gates. · Skip the accelerator-only CPU optimizer tests on the cpu accelerator"><meta name="keywords" content="release note sumber terbuka, penjejak keluaran, pengagregat changelog, perubahan pecah, penjejak penamatan, keluaran Kafka, keluaran Spring Boot, keluaran Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ms/releases/deepspeed/0.19.9/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ms/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="DeepSpeed v0.19.9 Upgrade planning — STAGS NextStack"><meta property="og:description" content="Update version post 0.19.8 release · Update to filter out version.txt from PR gates. · Skip the accelerator-only CPU optimizer tests on the cpu accelerator"><meta property="og:url" content="https://www.stags.cn/ms/releases/deepspeed/0.19.9/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ms"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ms","description":"STAGS mengindeks release note daripada projek infrastruktur dan AI — memecahkan perubahan, penamatan dan migrasi — dalam satu suapan yang mengutamakan bahasa Inggeris.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ms/releases/deepspeed/0.19.9/#article","headline":"DeepSpeed v0.19.9 Upgrade planning","datePublished":"2026-10-29","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/deepspeedai/DeepSpeed"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Langkau ke kandungan</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ms/" class="brand" aria-label="STAGS NextStack — Perisikan keluaran sumber terbuka"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ms/releases">Keluaran</a><a href="/ms/projects">Projek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ms/releases" class="navmenu-item">Keluaran</a><a href="/ms/projects" class="navmenu-item">Projek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Keluaran carian"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Cari</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Bahasa"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">MS</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Bahasa"> <p class="langmenu-head">Bahasa</p> <a class="langmenu-item" href="/releases/deepspeed/0.19.9/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/DeepSpeed/DeepSpeed_v0.19.9" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/deepspeed/0.19.9/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/deepspeed/0.19.9/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/deepspeed/0.19.9/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/deepspeed/0.19.9/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/deepspeed/0.19.9/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/deepspeed/0.19.9/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/deepspeed/0.19.9/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/deepspeed/0.19.9/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/deepspeed/0.19.9/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/deepspeed/0.19.9/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/deepspeed/0.19.9/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/deepspeed/0.19.9/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/deepspeed/0.19.9/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/deepspeed/0.19.9/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/deepspeed/0.19.9/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/deepspeed/0.19.9/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/deepspeed/0.19.9/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/deepspeed/0.19.9/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/deepspeed/0.19.9/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/deepspeed/0.19.9/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/deepspeed/0.19.9/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/deepspeed/0.19.9/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/deepspeed/0.19.9/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/deepspeed/0.19.9/" hreflang="ms" lang="ms" aria-current="true" data-on="true"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/deepspeed/0.19.9/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/deepspeed/0.19.9/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/deepspeed/0.19.9/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/deepspeed/0.19.9/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/deepspeed/0.19.9/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/deepspeed/0.19.9/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/deepspeed/0.19.9/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/deepspeed/0.19.9/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/deepspeed/0.19.9/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ms/">Re</a> <span class="sep">/</span> <a href="/ms/releases">Keluaran</a> <span class="sep">/</span> <a href="/ms/releases/deepspeed">DeepSpeed</a> </nav> <h1 class="detail-title"> <span class="p">DeepSpeed</span> v0.19.9 </h1> <div class="byline" role="group" aria-label="文章信息">  <span class="by-author"> <span>STAGS 研究组</span> </span> <span class="by-role">Editorial</span>  <span class="sep" aria-hidden="true"></span> <span>1005 perkataan · 5 min baca</span>  <span class="by-mode mode-analysis">Analisis STAGS</span> </div> <div class="detail-meta"> <span class="chip chip--patch">te</span> <span><span class="k">Diterbitkan</span>Oct 29, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ms/releases/deepspeed/0.19.9/">Salin pautan</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Halaman ini diterjemahkan secara automatik. Teks asal bahasa Inggeris ialah rujukan.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">ANALISIS STAGS</p> <div class="verdict-hd"> <h2 id="verdict-h">Keputusan naik taraf</h2> <span class="verdict-level level-schedule">Jadualkan apabila sesuai</span> </div>  <div class="verdict-row"> <span class="verdict-k">Siapa yang patut ambil berat</span> <span class="verdict-tags"> <span class="tag">MoE</span><span class="tag">profiling</span> </span> </div>  <div class="verdict-row verdict-evidence"> <span class="verdict-k">Bukti</span> <span class="verdict-links"> <a href="https://github.com/deepspeedai/DeepSpeed/pull/8871" target="_blank" rel="noopener">Bukti 1 ↗</a> </span> </div>  </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Tukar seni bina</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：DeepSpeed v0.19.9" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">DeepSpeed v0.19.9 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Docs, CI con</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="285.4" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Docs dead</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">~30 broken lin</text>
+<text x="287.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Links fixed</text>
+<text x="287.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8688</text>
+<rect x="315.4" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="418.9" cy="70" r="5" fill="var(--live)"/>
+<text x="329.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Docs dead</text>
+<text x="329.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Broken links i</text>
+<text x="420.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="329.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Links fixed</text>
+<text x="420.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8894</text>
+<rect x="448.9" y="54" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="552.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="462.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CI Python</text>
+<text x="462.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Python 3.10</text>
+<text x="554.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="462.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Python 3.12</text>
+<text x="554.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8902</text>
+<rect x="582.3" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="70" r="5" fill="var(--live)"/>
+<text x="596.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CI sandbo</text>
+<text x="596.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Default TORCHI</text>
+<text x="687.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">TORCHINDUCTOR_</text>
+<text x="687.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8914</text>
+<rect x="715.7" y="54" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="819.1" cy="70" r="5" fill="var(--accent)"/>
+<text x="729.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Version m</text>
+<text x="729.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Post 0.19.8 ve</text>
+<text x="821.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="729.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Version bumped</text>
+<text x="821.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8871</text>
+<rect x="849.1" y="54" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="863.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">README</text>
+<text x="863.1" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="982.6" y="54" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tutorials</text>
+<text x="996.6" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">RL rollout f</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OPSD Hybr</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Requests full </text>
+<text x="309.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Requests last-</text>
+<text x="309.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8839</text>
+<rect x="337.7" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="351.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Resume-wi</text>
+<text x="351.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Fresh optimize</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fp32 master we</text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8891</text>
+<rect x="493.3" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--accent)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CPU optim</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Accelerator-on</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Tests skipped </text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8836</text>
+<rect x="649.0" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Mixed Aut</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Race between f</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Race fixed</text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8943</text>
+<rect x="804.7" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">RLHF/on-p</text>
+<text x="818.7" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CI PR gat</text>
+<text x="974.3" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="210.4" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Vocab-par</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Full logits ga</text>
+<text x="212.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Triton kernels</text>
+<text x="212.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8838</text>
+<rect x="240.4" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="268.8" cy="334" r="5" fill="var(--live)"/>
+<text x="254.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Triton ma</text>
+<text x="254.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Numerical inst</text>
+<text x="270.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="254.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Stability fixe</text>
+<text x="270.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8782</text>
+<rect x="298.8" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="327.1" cy="334" r="5" fill="var(--live)"/>
+<text x="312.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AutoTP ou</text>
+<text x="312.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Shape mismatch</text>
+<text x="329.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="312.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Row-parallel o</text>
+<text x="329.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8855</text>
+<rect x="357.1" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--live)"/>
+<text x="371.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Yuan o_pr</text>
+<text x="371.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Bias sharded/m</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="371.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Bias kept whol</text>
+<text x="387.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8857</text>
+<rect x="415.5" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="443.9" cy="334" r="5" fill="var(--accent)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AffineIR </text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Assumed static</text>
+<text x="445.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Plans transfer</text>
+<text x="445.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8800</text>
+<rect x="473.9" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="502.2" cy="334" r="5" fill="var(--live)"/>
+<text x="487.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AutoEP ex</text>
+<text x="487.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unfused clampe</text>
+<text x="504.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="487.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fused Triton k</text>
+<text x="504.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8652</text>
+<rect x="532.2" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="560.6" cy="334" r="5" fill="var(--live)"/>
+<text x="546.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AutoEP al</text>
+<text x="546.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Nondeterminist</text>
+<text x="562.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="546.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Deterministic </text>
+<text x="562.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8876</text>
+<rect x="590.6" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="604.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Column-sp</text>
+<text x="604.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No validation </text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="604.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Write location</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8922</text>
+<rect x="649.0" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="677.4" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ZeRO stag</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">fp16 hysteresi</text>
+<text x="679.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fp16 hysteresi</text>
+<text x="679.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8647</text>
+<rect x="707.4" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="735.8" cy="334" r="5" fill="var(--live)"/>
+<text x="721.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Scalar pa</text>
+<text x="721.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">0-d tensors co</text>
+<text x="737.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="721.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fixed</text>
+<text x="737.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8642</text>
+<rect x="765.8" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="794.1" cy="334" r="5" fill="var(--live)"/>
+<text x="779.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CPU Adam</text>
+<text x="779.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No RISC-V supp</text>
+<text x="796.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="779.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">RVV vectorized</text>
+<text x="796.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8817</text>
+<rect x="824.1" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--live)"/>
+<text x="838.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Comms log</text>
+<text x="838.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Throughput reg</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="838.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Regression and</text>
+<text x="854.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8909</text>
+<rect x="882.5" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="910.9" cy="334" r="5" fill="var(--live)"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Profiling</text>
+<text x="896.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Accelerator sy</text>
+<text x="912.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="896.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Synchronizatio</text>
+<text x="912.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8795</text>
+<rect x="940.9" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="969.2" cy="334" r="5" fill="var(--accent)"/>
+<text x="954.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">NVTX doma</text>
+<text x="954.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Module-level A</text>
+<text x="971.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="954.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Uses NVTX modu</text>
+<text x="971.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8900</text>
+<rect x="999.2" y="318" width="46.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ZeRO-3 en</text>
+<text x="1013.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1057.6" y="318" width="46.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1071.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CPU offlo</text>
+<text x="1071.6" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Checkpoint l</text>
+<rect x="182.0" y="450" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="285.4" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Replicate</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Sharded bias s</text>
+<text x="287.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Yuan o_proj bi</text>
+<text x="287.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8857</text>
+<rect x="315.4" y="450" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="418.9" cy="466" r="5" fill="var(--live)"/>
+<text x="329.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ZeRO-1/2 </text>
+<text x="329.4" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Masters rebuil</text>
+<text x="420.9" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="329.4" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fp32 master we</text>
+<text x="420.9" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8891</text>
+<rect x="448.9" y="450" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="552.3" cy="466" r="5" fill="var(--accent)"/>
+<text x="462.9" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Affine st</text>
+<text x="462.9" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Built over ass</text>
+<text x="554.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="462.9" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Built over liv</text>
+<text x="554.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8800</text>
+<rect x="582.3" y="450" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="466" r="5" fill="var(--live)"/>
+<text x="596.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Shard wri</text>
+<text x="596.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unvalidated wr</text>
+<text x="687.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Validated writ</text>
+<text x="687.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8922</text>
+<rect x="715.7" y="450" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="819.1" cy="466" r="5" fill="var(--live)"/>
+<text x="729.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">0-d tenso</text>
+<text x="729.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Byte-view broa</text>
+<text x="821.1" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="729.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Correct byte-v</text>
+<text x="821.1" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8642</text>
+<rect x="849.1" y="450" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="863.1" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Checkpoin</text>
+<text x="863.1" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="982.6" y="450" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Optimizer</text>
+<text x="996.6" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Numerics-and-correctness release: AutoTP/MoE layouts become loadable, ZeRO resume and fp16 behavior change numerics (revalidate convergence), profiling gets faster, no breaking API changes.</text>
+</svg></div> <figcaption>Dilukis oleh Penyelidikan STAGS</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>Kelajuan Dalam v0.19.9</h1>
+<h2>Sorotan</h2>
+<ul>
+<li><strong>Angka selari vocab dan AutoTP matang</strong> — PR #8838 menambah biji Triton untuk logprob, entropi dan pengiraan KL selari vocab; Yang penting ialah kerugian ini tidak lagi memerlukan pengumpulan/pewujudan logit penuh merentasi kumpulan selari tensor, jadi RL dan objektif latihan yang menyentuh perbendaharaan kata akhirnya berskala bersih dengan TP. Digabungkan dengan pembetulan kestabilan masked-softmax #8782 dan #8855 mengikat kepala keluaran selari baris ke pembenaman (ditambah #8857 mengekalkan berat sebelah <code>o_proj</code> Yuan secara keseluruhan dan direplikasi pada setiap peringkat), kesan praktikalnya ialah reka letak AutoTP yang sebelum ini menghasilkan ketidakpadanan bentuk atau NaN yang disiarkan semula sebelum ini menjadi fail boleh dimuatkan di bawah konfigurasi NaN yang berbaloi. semantik bias replika kini berbeza daripada yang dipecahkan di pusat pemeriksaan anda.</li>
+<li><strong>Penempatan MoE disiarkan secara langsung dan dinamik</strong> — Kerja AffineIR (#8800, #8885) merancang pemindahan pakar daripada peletakan masa jalan sebenar dan membina peta storan affine melalui parameter ZeRO langsung dan keadaan pengoptimum dan bukannya menganggap susun atur statik — langkah sebenar ke arah keselarian pakar anjal/dimuat. AutoEP memperoleh inti Triton bersatu untuk pengaktifan pakar yang diapit (#8652) dan pembetulan untuk pesanan kumpulan partition berkumpul semua yang tidak ditentukan di bawah ZeRO-3 (#8876); bahawa pepijat pesanan adalah bahaya kebolehulangan senyap, jadi garis dasar semula keluk kerugian MoE. Dua pembetulan pengerasan — #8943 (perlumbaan antara beban pusat pemeriksaan terlipat dan penurunan metadata dalam AutoEP+AutoTP) dan #8922 (mengesahkan tempat kepingan-kepingan lajur menulis dalam serpihan) — penting jika anda telah melihat pemulihan pusat pemeriksaan mengelupas dalam larian AutoEP/AutoTP bercampur.</li>
+<li><strong>Keadaan pengoptimum sifar dan ketepatan sambung semula</strong> — #8891 mengekalkan pemberat induk fp32 pada ZeRO-1/ZeRO-2 apabila resume melangkau keadaan pengoptimum, menutup perangkap halus di mana pengoptimum baharu membina semula induk daripada bf16/fp16 dan kehilangan ketepatan secara senyap-senyap. #8647 memulihkan pengendalian histerisis fp16 dalam pengoptimum fp16 peringkat-0, menjajarkan gelagat penskalaan kerugian merentas peringkat dan #8642 membetulkan siaran paparan bait parameter skalar yang boleh merosakkan tensor 0-d. Jika anda bergantung pada penskalaan kerugian peringkat-0 fp16 atau aliran kerja resume-tanpa-pengoptimum, peningkatan mengubah tingkah laku berangka — mengesahkan semula penumpuan dan bukannya menganggap titik semak yang serupa.</li>
+<li><strong>CPU Adam mendapat vektorisasi RISC-V</strong> — #8817 menambahkan kernel RVV (RISC-V Vector) FP32 pada CPU Adam, memberikan keuntungan daya pemprosesan tulen untuk CPU-offload atau latihan CPU sahaja pada perkakasan banyak teras RISC-V yang muncul tanpa perubahan kod; penghantaran adalah automatik, jadi pengguna x86 tidak melihat sebarang perubahan. Di samping suite CPU berbilang peringkat v1 baharu (#8926, penghantaran manual buat masa ini) dan pembetulan melangkau ujian pengoptimum pemecut sahaja pada pemecut CPU (#8836), ini menandakan pelaburan yang berterusan dalam laluan CPU — petanda yang baik jika pemunggahan CPU adalah sebahagian daripada timbunan anda.</li>
+<li><strong>Pemprofilan menjadi lebih murah dan lebih serasi</strong> — #8909 membetulkan regresi pemprosesan yang diperkenalkan oleh logger comms (ditambah pepijat dalam <code>comms_logger.enabled</code>), dan #8795 melangkau penyegerakan pemecut untuk ops komunikasi tidak berprofil; kedua-duanya adalah pemulihan masa langkah langsung, jadi ukur semula jika anda melihat kelembapan selepas mendayakan pemprofilan. #8900 beralih ke API peringkat modul NVTX supaya julat domain dipaparkan pada keluaran NVTX yang lebih lama, bermakna jejak sedia ada memperoleh label domain yang betul tanpa peningkatan rantai alat. Net: pemprofilan adalah lebih ringan dan lebih luas, tetapi garis masa yang ditangkap mungkin kelihatan berbeza daripada sebelumnya.</li>
+<li><strong>Kecekapan pelancaran RL dan kebersihan CI/dokumen</strong> — #8839 menjadikan permintaan praisi pelancaran HybridEngine OPSD hanya logit kedudukan terakhir, pemangkasan memori dan pengiraan pada generasi lama — relevan secara langsung untuk penjanaan mengikut dasar/gaya RLHF. Selebihnya ialah penyelenggaraan tanpa impak API masa jalan: CI Python bertembung dengan 3.12 (#8902, #8921), <code>TORCHINDUCTOR_COMPILE_THREADS=1</code> untuk menghapuskan tamat masa 300-an (#8914), dan ~35 pembetulan pautan mati merentas dokumen EN/CN (#88 CI948 yang rosak), dan patah pada papan merah (#88 CI998) pautan.
+Tiada perubahan pecah dilaporkan dalam keluaran ini.</li>
+</ul>
+<h2>Apa yang Berubah</h2>
+<ul>
+<li>Kemas kini versi selepas keluaran 0.19.8 oleh @loadams dalam https://github.com/deepspeedai/DeepSpeed/pull/8871</li>
+<li>Kemas kini untuk menapis keluar version.txt daripada gerbang PR. oleh @loadams dalam https://github.com/deepspeedai/DeepSpeed/pull/8872</li>
+<li>Langkau ujian pengoptimum CPU pemecut sahaja pada pemecut cpu oleh @delock dalam https://github.com/deepspeedai/DeepSpeed/pull/8836</li>
+<li>Kekalkan berat sebelah o_proj Yuan pada setiap peringkat dan huraikannya sebagai direplikasi oleh @Achyuthan-S dalam https://github.com/deepspeedai/DeepSpeed/pull/8857</li>
+<li>Jangkakan AutoTP untuk memastikan kepala keluaran selari baris terikat pada pembenaman oleh @jinyouzhi dalam https://github.com/deepspeedai/DeepSpeed/pull/8855</li>
+<li>Tambahkan biji Triton untuk logprob selari vocab, entropi dan KL oleh @jinyouzhi dalam https://github.com/deepspeedai/DeepSpeed/pull/8838</li>
+<li>Betulkan kestabilan berangka dalam softmax bertopeng Triton oleh @arcusbuilds dalam https://github.com/deepspeedai/DeepSpeed/pull/8782</li>
+<li>Tambahkan kernel FP32 vektor RVV ke CPU Adam oleh @zhangjian29 dalam https://github.com/deepspeedai/DeepSpeed/pull/8817</li>
+<li>[OPSD] Minta logit kedudukan terakhir hanya dalam praisi pelancaran HybridEngine oleh @jinyouzhi dalam https://github.com/deepspeedai/DeepSpeed/pull/8839</li>
+<li>dokumen: betulkan 30 pautan mati merentas README, halaman dokumen, tutorial dan siaran oleh @pratikgx dalam https://github.com/deepspeedai/DeepSpeed/pull/8688</li>
+<li>dokumen: betulkan baki pautan mati dalam README Cina, tutorial dan blog oleh @woodforestsen dalam https://github.com/deepspeedai/DeepSpeed/pull/8894</li>
+<li>Bump modal-torch-terkini CI Python dari 3.10 ke 3.12 oleh @delock dalam https://github.com/deepspeedai/DeepSpeed/pull/8902</li>
+<li>[AffineIR] Rancang pemindahan pakar daripada penempatan masa jalan secara langsung oleh @jinyouzhi dalam https://github.com/deepspeedai/DeepSpeed/pull/8800</li>
+<li>Tetapkan TORCHINDUCTOR_COMPILE_THREADS=1 dalam kotak pasir CI modal untuk menghentikan tamat masa ujian 300s oleh @delock dalam https://github.com/deepspeedai/DeepSpeed/pull/8914</li>
+<li>Betulkan siaran byte-view parameter skalar oleh @adenzhou1350 dalam https://github.com/deepspeedai/DeepSpeed/pull/8642</li>
+<li>Hormati histeresis fp16 dalam pengoptimum ZeRO peringkat 0 fp16 oleh @vineethsaivs dalam https://github.com/deepspeedai/DeepSpeed/pull/8647</li>
+<li>Tanggalkan kod warna ANSI sebelum menghuraikan baris GAGAL dalam cpu-multi-triage oleh @delock dalam https://github.com/deepspeedai/DeepSpeed/pull/8882</li>
+<li>Bump kapasiti-sandaran AWS Python dari 3.10.13 ke 3.12.14 oleh @delock dalam https://github.com/deepspeedai/DeepSpeed/pull/8921</li>
+<li>AutoEP: inti Triton digabungkan untuk pengaktifan pakar yang diapit oleh @pengdurice dalam https://github.com/deepspeedai/DeepSpeed/pull/8652</li>
+<li>Kekalkan induk fp32 pada ZeRO-1 dan ZeRO-2 apabila resume melangkau keadaan pengoptimum oleh @sfc-gh-truwase dalam https://github.com/deepspeedai/DeepSpeed/pull/8891</li>
+<li>Langkau penyegerakan pemecut untuk komunikasi yang tidak diprofilkan oleh @guptaishaan dalam https://github.com/deepspeedai/DeepSpeed/pull/8795</li>
+<li>Betulkan regresi prestasi yang disebabkan oleh comms logger dan pepijat dalam comms_logger.enabled oleh @hwchen2017 dalam https://github.com/deepspeedai/DeepSpeed/pull/8909</li>
+<li>Gunakan API peringkat modul nvtx supaya julat domain NVTX berfungsi pada keluaran nvtx lama oleh @hwchen2017 dalam https://github.com/deepspeedai/DeepSpeed/pull/8900</li>
+<li>[AffineIR] Affine peta storan untuk parameter ZeRO langsung dan keadaan pengoptimum oleh @jinyouzhi dalam https://github.com/deepspeedai/DeepSpeed/pull/8885</li>
+<li>Tambahkan suite CPU berbilang pangkat v1 (penghantaran manual dahulu) oleh @delock dalam https://github.com/deepspeedai/DeepSpeed/pull/8926</li>
+<li>[AutoEP] Pastikan susunan kumpulan partition yang konsisten dalam pengumpulan semua apabila ZeRO-3 oleh @jinyouzhi dalam https://github.com/deepspeedai/DeepSpeed/pull/8876</li>
+<li>Betulkan perlumbaan antara beban pusat pemeriksaan terlipat dan penurunan metadata dalam ujian AutoEP+AutoTP oleh @jinyouzhi dalam https://github.com/deepspeedai/DeepSpeed/pull/8943</li>
+<li>Periksa di mana bahagian-bahagian lajur ditulis dalam serpihan oleh @Achyuthan-S dalam https://github.com/deepspeedai/DeepSpeed/pull/8922</li>
+</ul>
+<h2>Penyumbang Baharu</h2></section>  <p class="upstream-link"> <a href="https://github.com/deepspeedai/DeepSpeed/releases/tag/v0.19.9" target="_blank" rel="noopener"> Tukar senarai · Asal pada GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/deepspeed/0.20.0"> <span class="k">← Se</span> <span class="t">v0.20.0</span> </a> <a href="/releases/deepspeed/0.19.8"> <span class="k">Sebelumnya →</span> <span class="t">v0.19.8</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sumber</div> <ul class="rail-list"> <li> <a href="https://github.com/deepspeedai/DeepSpeed/releases/tag/v0.19.9" target="_blank" rel="noopener"> <span>Asal pada GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/deepspeedai/DeepSpeed" target="_blank" rel="noopener"> <span>deepspeedai/DeepSpeed</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Pada halaman ini</summary> <nav> <a href="#" class>Sorotan</a><a href="#" class>Apa yang Berubah</a><a href="#" class>Penyumbang Baharu</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Sejarah versi</summary> <ul class="rail-list"> <li> <a href="/releases/deepspeed/0.20.1"> <span class="v">v0.20.1</span> <span class="d">26-11-24</span> </a> </li><li> <a href="/releases/deepspeed/0.20.0"> <span class="v">v0.20.0</span> <span class="d">26-11-12</span> </a> </li><li> <a href="/releases/deepspeed/0.19.9" aria-current="true"> <span class="v">v0.19.9</span> <span class="d">26-10-29</span> </a> </li><li> <a href="/releases/deepspeed/0.19.8"> <span class="v">v0.19.8</span> <span class="d">26-10-20</span> </a> </li><li> <a href="/releases/deepspeed/0.19.7"> <span class="v">v0.19.7</span> <span class="d">26-09-16</span> </a> </li><li> <a href="/releases/deepspeed/0.19.6"> <span class="v">v0.19.6</span> <span class="d">26-08-27</span> </a> </li><li> <a href="/releases/deepspeed/0.19.5"> <span class="v">v0.19.5</span> <span class="d">26-08-10</span> </a> </li><li> <a href="/releases/deepspeed/0.19.4"> <span class="v">v0.19.4</span> <span class="d">26-08-06</span> </a> </li> </ul> <a href="/ms/releases/deepspeed" class="mono rail-all"> Lihat semua 40 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ms/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Perisikan keluaran sumber terbuka, diterbitkan setiap hari.</p> </div> <div class="footer-col"> <h3>Jejak</h3> <ul> <li><a href="/ms/releases">Keluaran</a></li> <li><a href="/ms/projects">Projek</a></li> <li><a href="/ms/releases.xml">suapan RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arkib</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arkib Cina</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Nota teknikal</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Dasar privasi</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note tergolong dalam projek huluan mereka.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Keluaran carian"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Keluaran carian, projek, versi…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

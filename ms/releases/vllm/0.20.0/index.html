@@ -1,0 +1,522 @@
+<!DOCTYPE html><html lang="ms" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>vllm v0.20.0 Upgrade call — STAGS NextStack</title><meta name="description" content="vllm v0.20.0 Upgrade call: 752 commits from 320 contributors (123 new)! affects CUDA13.0, PyTorch2.11, Transformers5"><meta name="keywords" content="release note sumber terbuka, penjejak keluaran, pengagregat changelog, perubahan pecah, penjejak penamatan, keluaran Kafka, keluaran Spring Boot, keluaran Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ms/releases/vllm/0.20.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ms/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="vllm v0.20.0 Upgrade call — STAGS NextStack"><meta property="og:description" content="vllm v0.20.0 Upgrade call: 752 commits from 320 contributors (123 new)! affects CUDA13.0, PyTorch2.11, Transformers5"><meta property="og:url" content="https://www.stags.cn/ms/releases/vllm/0.20.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ms"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ms","description":"STAGS mengindeks release note daripada projek infrastruktur dan AI — memecahkan perubahan, penamatan dan migrasi — dalam satu suapan yang mengutamakan bahasa Inggeris.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ms/releases/vllm/0.20.0/#article","headline":"vllm v0.20.0 Upgrade call","datePublished":"2026-04-27","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/vllm-project/vllm"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Langkau ke kandungan</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ms/" class="brand" aria-label="STAGS NextStack — Perisikan keluaran sumber terbuka"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ms/releases">Keluaran</a><a href="/ms/projects">Projek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ms/releases" class="navmenu-item">Keluaran</a><a href="/ms/projects" class="navmenu-item">Projek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Keluaran carian"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Cari</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Bahasa"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">MS</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Bahasa"> <p class="langmenu-head">Bahasa</p> <a class="langmenu-item" href="/releases/vllm/0.20.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/vllm/vllm_v0.20.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/vllm/0.20.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/vllm/0.20.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/vllm/0.20.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/vllm/0.20.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/vllm/0.20.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/vllm/0.20.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/vllm/0.20.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/vllm/0.20.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/vllm/0.20.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/vllm/0.20.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/vllm/0.20.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/vllm/0.20.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/vllm/0.20.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/vllm/0.20.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/vllm/0.20.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/vllm/0.20.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/vllm/0.20.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/vllm/0.20.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/vllm/0.20.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/vllm/0.20.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/vllm/0.20.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/vllm/0.20.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/vllm/0.20.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/vllm/0.20.0/" hreflang="ms" lang="ms" aria-current="true" data-on="true"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/vllm/0.20.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/vllm/0.20.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/vllm/0.20.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/vllm/0.20.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/vllm/0.20.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/vllm/0.20.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/vllm/0.20.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/vllm/0.20.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/vllm/0.20.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ms/">Re</a> <span class="sep">/</span> <a href="/ms/releases">Keluaran</a> <span class="sep">/</span> <a href="/ms/releases/vllm">vllm</a> </nav> <h1 class="detail-title"> <span class="p">vllm</span> v0.20.0 </h1> <div class="byline" role="group" aria-label="文章信息">  <span class="by-author"> <span>STAGS 研究组</span> </span> <span class="by-role">Editorial</span>  <span class="sep" aria-hidden="true"></span> <span>3713 perkataan · 17 min baca</span>  <span class="by-mode mode-analysis">Analisis STAGS</span> </div> <div class="detail-meta"> <span class="chip chip--minor">bawah umur</span> <span><span class="k">Diterbitkan</span>Apr 27, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ms/releases/vllm/0.20.0/">Salin pautan</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Halaman ini diterjemahkan secara automatik. Teks asal bahasa Inggeris ialah rujukan.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">ANALISIS STAGS</p> <div class="verdict-hd"> <h2 id="verdict-h">Keputusan naik taraf</h2> <span class="verdict-level level-upgrade">Naik taraf yang disyorkan</span> </div>  <div class="verdict-row"> <span class="verdict-k">Siapa yang patut ambil berat</span> <span class="verdict-tags"> <span class="tag">CUDA13.0</span><span class="tag">PyTorch2.11</span><span class="tag">Transformers5</span><span class="tag">Python3.14</span> </span> </div>  <div class="verdict-row verdict-evidence"> <span class="verdict-k">Bukti</span> <span class="verdict-links"> <a href="https://github.com/vllm-project/vllm/pull/38510" target="_blank" rel="noopener">Bukti 1 ↗</a> </span> </div>  </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Tukar seni bina</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：vllm v0.20.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">vllm v0.20.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">User-visible</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="285.4" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Python 3.</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Python 3.14 un</text>
+<text x="287.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Added to suppo</text>
+<text x="287.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#34770</text>
+<rect x="315.4" y="54" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="418.9" cy="70" r="5" fill="var(--accent)"/>
+<text x="329.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CUDA inst</text>
+<text x="329.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">CUDA 12.x defa</text>
+<text x="420.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="329.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">CUDA 13.0 defa</text>
+<text x="420.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#39878</text>
+<rect x="448.9" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="70" r="5" fill="var(--live)"/>
+<text x="462.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Online qu</text>
+<text x="462.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No online quan</text>
+<text x="554.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="462.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Docs for new e</text>
+<text x="554.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#39736</text>
+<rect x="582.3" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="70" r="5" fill="var(--live)"/>
+<text x="596.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">New model</text>
+<text x="596.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">DeepSeek V4, H</text>
+<text x="687.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">12+ new archit</text>
+<text x="687.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#40860</text>
+<rect x="715.7" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="819.1" cy="70" r="5" fill="var(--live)"/>
+<text x="729.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Transform</text>
+<text x="729.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">PaddleOCR-VL m</text>
+<text x="821.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="729.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fixed under tr</text>
+<text x="821.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#38629</text>
+<rect x="849.1" y="54" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="863.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vLLM Open</text>
+<text x="863.1" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="982.6" y="54" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Supported</text>
+<text x="996.6" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Engine orche</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="268.8" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Model Run</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Partial CUDA g</text>
+<text x="270.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Full CUDA grap</text>
+<text x="270.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#37588</text>
+<rect x="298.8" y="186" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--accent)"/>
+<text x="312.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MLA prefi</text>
+<text x="312.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">FA4 disabled a</text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="312.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">FA4 re-enabled</text>
+<text x="387.5" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#38819</text>
+<rect x="415.5" y="186" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="502.2" cy="202" r="5" fill="var(--accent)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Online qu</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">experts_int8 a</text>
+<text x="504.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Unified end-to</text>
+<text x="504.2" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#38138</text>
+<rect x="532.2" y="186" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--accent)"/>
+<text x="546.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MoE runne</text>
+<text x="546.2" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">DefaultMoERunn</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="546.2" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">MoERunnerBase </text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#40560</text>
+<rect x="649.0" y="186" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="735.8" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">HYV3 reas</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Absent</text>
+<text x="737.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Added for Huny</text>
+<text x="737.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#40713</text>
+<rect x="765.8" y="186" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="202" r="5" fill="var(--accent)"/>
+<text x="779.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CUDAGraph</text>
+<text x="779.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Disabled by de</text>
+<text x="854.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="779.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Enabled by def</text>
+<text x="854.5" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#38284</text>
+<rect x="882.5" y="186" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Speculati</text>
+<text x="896.5" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="999.2" y="186" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LoRA serv</text>
+<text x="1013.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="245.4" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vLLM IR</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No intermediat</text>
+<text x="247.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Initial IR ske</text>
+<text x="247.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#33825</text>
+<rect x="275.4" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="334" r="5" fill="var(--live)"/>
+<text x="289.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TurboQuan</text>
+<text x="289.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Absent</text>
+<text x="340.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="289.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">2-bit KV cache</text>
+<text x="340.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#38479</text>
+<rect x="368.8" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="432.2" cy="334" r="5" fill="var(--live)"/>
+<text x="382.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DeepSeek </text>
+<text x="382.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Absent</text>
+<text x="434.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Initial suppor</text>
+<text x="434.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#40860</text>
+<rect x="462.2" y="318" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="334" r="5" fill="var(--accent)"/>
+<text x="476.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FlashAtte</text>
+<text x="476.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Older upstream</text>
+<text x="527.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="476.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Upstream sync,</text>
+<text x="527.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#38690</text>
+<rect x="555.6" y="318" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="569.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MoE quant</text>
+<text x="569.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">GPTQMarlinMoEM</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="569.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Reworked with </text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#37990</text>
+<rect x="649.0" y="318" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="712.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Fused rms</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unfused rms no</text>
+<text x="714.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Fused rms norm</text>
+<text x="714.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#40413</text>
+<rect x="742.4" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="805.8" cy="334" r="5" fill="var(--live)"/>
+<text x="756.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">seq_lens_</text>
+<text x="756.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">GPU-to-CPU syn</text>
+<text x="807.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="756.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Sync avoided</text>
+<text x="807.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#40654</text>
+<rect x="835.8" y="318" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="899.2" cy="334" r="5" fill="var(--accent)"/>
+<text x="849.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Multimoda</text>
+<text x="849.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Legacy MRoPE f</text>
+<text x="901.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="849.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">mm_features-ba</text>
+<text x="901.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#39753</text>
+<rect x="929.2" y="318" width="81.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Attention</text>
+<text x="943.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1022.6" y="318" width="81.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1036.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Transform</text>
+<text x="1036.6" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Dependencies</text>
+<rect x="182.0" y="450" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="245.4" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">PyTorch d</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">torch 2.10 (XP</text>
+<text x="247.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">torch 2.11 for</text>
+<text x="247.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#34644</text>
+<rect x="275.4" y="450" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="466" r="5" fill="var(--accent)"/>
+<text x="289.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Transform</text>
+<text x="289.4" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">transformers v</text>
+<text x="340.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="289.4" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">transformers&g</text>
+<text x="340.8" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#30566</text>
+<rect x="368.8" y="450" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="432.2" cy="466" r="5" fill="var(--accent)"/>
+<text x="382.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CUDA buil</text>
+<text x="382.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">CUDA 12.x defa</text>
+<text x="434.2" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">CUDA 13.0.2 de</text>
+<text x="434.2" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#40669</text>
+<rect x="462.2" y="450" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="466" r="5" fill="var(--live)"/>
+<text x="476.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">KV cache </text>
+<text x="476.2" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Higher-bit KV </text>
+<text x="527.6" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="476.2" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">TurboQuant 2-b</text>
+<text x="527.6" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#38479</text>
+<rect x="555.6" y="450" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="569.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">NemotronH</text>
+<text x="569.6" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Non-float32 de</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="569.6" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Default float3</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#39032</text>
+<rect x="649.0" y="450" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="466" r="5" fill="var(--live)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">InductorP</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Recomputed on </text>
+<text x="714.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Cached</text>
+<text x="714.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#39328</text>
+<rect x="742.4" y="450" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="805.8" cy="466" r="5" fill="var(--live)"/>
+<text x="756.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FX-graph </text>
+<text x="756.4" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Deserialized o</text>
+<text x="807.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="756.4" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Skipped on loa</text>
+<text x="807.8" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#40151</text>
+<rect x="835.8" y="450" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="466" r="5" fill="var(--live)"/>
+<text x="849.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GGUF quan</text>
+<text x="849.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Non-standard p</text>
+<text x="901.2" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="849.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Supported</text>
+<text x="901.2" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#39471</text>
+<rect x="929.2" y="450" width="81.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Config da</text>
+<text x="943.2" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1022.6" y="450" width="81.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1036.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Paged KV </text>
+<text x="1036.6" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A major feature-and-platform upgrade: new model/IR/quantization capabilities on top of a breaking toolchain move (CUDA 13, torch 2.11, transformers v5, Python 3.14) with broad MoE and Model Runner V2 refactors.</text>
+</svg></div> <figcaption>Dilukis oleh Penyelidikan STAGS</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>vllm v0.20.0</h1>
+<h1>vLLM v0.20.0</h1>
+<h2>Sorotan</h2>
+<p>Keluaran ini menampilkan 752 komitmen daripada 320 penyumbang (123 baharu)!</p>
+<ul>
+<li><strong>DeepSeek V4</strong>: Sokongan awal DeepSeek V4 mendarat (#40860), dengan pembetulan kebocoran token DSML dalam DSV4/3.2 (#40806), pembetulan IMA DSA + MTP (#40772) dan had pengapit silu pada pakar kongsi (#40950).</li>
+<li><strong>CUDA 13.0 lalai</strong>: Roda CUDA lalai pada imej PyPI dan <code>vllm/vllm-openai:v0.20.0</code> ditukar kepada CUDA 13.0; senarai seni bina dan bina-args dibersihkan (#39878), dan CUDA terjumpa ke 13.0.2 untuk memadankan PyTorch 2.11.0 (#40669). Sebagai peraturan umum, dasar versi CUDA kami mengikut PyTorch. Kami amat mengesyorkan untuk memasang vLLM dengan <code>uv</code> dan menggunakan <code>--torch-backend=cu129</code> jika anda menggunakan CUDA 12.9.</li>
+<li><strong>Naik taraf PyTorch 2.11</strong> (#34644): vLLM dihantar menggunakan obor 2.11 untuk CUDA, dan XPU kini turut menggunakan obor 2.11 (#37947) — XPU tidak lagi disematkan pada 2.10. Ini adalah perubahan yang memecah bagi pergantungan alam sekitar.</li>
+<li><strong>Python 3.14</strong>: Ditambah pada senarai versi Python yang disokong (#34770).</li>
+<li><strong>Transformers v5</strong>: vLLM kini berjalan pada HuggingFace <code>transformers&gt;=5</code> (#30566), dengan pintasan obor pengekod penglihatan.compile (#30518) dan pembetulan kompati v4/v5 yang berterusan termasuk pemproses imej PaddleOCR-VL <code>max_pixels</code> (#38629), dan amaran Mistral YaRN929 Mistral inv_freq pengiraan semula (#39176).</li>
+<li><strong>Model besar baharu</strong>: Pratonton Hunyuan v3 (Hy3) (#40681) dengan penghurai alasan HYV3 (#40713); Granit 4.1 Vision sebagai model multimodal terbina dalam (#40282).</li>
+<li><strong>FlashAttention 4 sebagai praisi MLA lalai</strong>: FA4 didayakan semula sebagai bahagian belakang praisi MLA lalai (#38819) dengan sokongan head-dim 512 dan paged-KV pada SM90+ (#38835), serta penyegerakan FA4 huluan (#38690).</li>
+<li><strong>Cache KV 2-bit TurboQuant</strong>: Bahagian belakang perhatian baharu yang menyampaikan mampatan cache KV 2-bit dengan kapasiti 4× (#38479), kini dengan sokongan praisi FA3/FA4 (#40092).</li>
+<li><strong>Hadapan pengkuantitian dalam talian</strong>: Bahagian hadapan pengkuantitian dalam talian hujung ke hujung baharu (#38138), dengan dokumen (#39736); experts_int8 disatukan ke dalam laluan dalam talian FP8 (#38463); Kuantiti dalam talian MXFP8 dialihkan ke bahagian hadapan baharu (#40152).</li>
+<li><strong>vLLM IR</strong>: Rangka IR awal dengan op rms_norm (#33825), import kernel platform OOT (#38807), gemma_rms_norm diolah semula pada IR (#39014), dan infra ujian/penanda aras IR ditambah (#40167) — asas untuk kerja kernel masa hadapan</li>
+<li><strong>Kemajuan Model Runner V2</strong>: Praisi helang graf CUDA penuh (#37588), mod/saiz cudagraph penyelesaian automatik dari bahagian belakang perhatian (#32936), inti sampel penolakan probabilistik bersatu (#38496), pengesahan konfigurasi untuk ciri yang tidak disokong (#38758), nyahdayakan draf balik sekeping-keping (#39) sokongan prompt-logprobs (#39937), liputan pemanasan praisi (#40746) dan pembetulan untuk regresi ketepatan yang disebabkan oleh token sampel/draf lapuk (#39833).</li>
+<li><strong>Siri refactor MoE</strong>: Berhijrah tanpa kuantiti ke Aliran Oracle Penuh (#36286), CT W8A8 ke Oracle (#39187), kelas SharedExperts (#35153), <code>SharedFusedMoE</code> dialih keluar (#35782), DefaultMoERunner split (#35326) dan kemudiannya ZPH40fused semula jumlah keluaran pakar dialihkan ke <code>MoERunnerBase</code> (#35949), ZeroExpertFusedMoE dalam rangka kerja baharu (#35549), pemisahan <code>compressed_tensors_moe.py</code> (#38960), <code>GPTQMarlinMoEMethod</code> diolah semula dengan MK (#37990), XPU &amp; CUTLASS MoE dipindahkan ke ZZPH405ZZ (, #41ZZ405ZZ) dinamakan semula (#40671), MoE LoRA refactor (#40338) dan MoE DP chunking dialih keluar (#39107).</li>
+<li><strong>Prestasi</strong>: Optimumkan invarian kelompok dengan norma rms bersatu — 2.1% E2E peningkatan kependaman (#40413); elakkan <code>seq_lens_cpu</code> GPU→ penyegerakan CPU (#40654); cache <code>InductorPass.hash_source</code> (#39328); langkau penyahserikatan graf FX semasa memuatkan untuk penyusunan hangat yang lebih pantas (#40151); Pemprofilan memori CUDAGraph didayakan secara lalai untuk perakaunan memori permulaan yang lebih jelas (#38284).</li>
+</ul>
+<h3>Sokongan Model</h3>
+<ul>
+<li>Seni bina baharu: DeepSeek V4 (#40860), pratonton Hunyuan v3 (#40681), Granit 4.1 Vision (#40282), EXAONE-4.5 (#39388), BharatGen Param2MoE (#38000), Phi-4-10modingal (#38000), Phi-4-105B (#38788), telechat3 (#38510), FireRedLID (#39290), jina-reranker-v3 (#38800), Jina Embeddings v5 (#39575), Nemotron-v3 VL Nano/Super (#39747).</li>
+<li>Siri Gemma4: praisi pantas (#38879), MoE terkuantisasi (#39045), Eagle3 (#39450), perhatian blok-tempatan + YaRN untuk Gemma3 (#39823), perhatian penglihatan dua arah untuk lapisan gelongsor (#40534), pembetulan pengulangan token melalui BOS2 dinamik (#398) (#40411), serta rentetan pembetulan penstriman/panggilan alat (#38844, #38909, #38992, #39114, #39679, #39027).</li>
+<li>Format kuantisasi: Sokongan GGUF untuk MiniMax-M2.1 (#36965), jenis kuantiti GGUF bukan standard dengan awalan seperti UD-IQ1_S (#39471).</li>
+<li>Penyahkodan spekulatif: Eagle3 untuk MiniMax-M2 (#37512), Eagle3 untuk Gemma4 (#39450).</li>
+<li>LoRA: Qwen3ASRForConditionalGeneration (#37247), Gemma4ForConditionalGeneration (#39291, #38844), DeepSeek V3.2 (#35077), Qwen3.5 / Step3.x lanjutan asas_lapisan pakar (#37114), # 40 refactor lapisan LoRA 8 (strim dwi-lapisan MoE) (#35721).</li>
+<li>Penyegaran semula MRoPE berbilang mod: MRoPE berasaskan mm_features untuk Ernie-4.5 VL (#39753), Keye-VL / Keye-1.5-VL (#39869), PaddleOCR-VL (#39888).</li>
+<li>Lain-lain: Pembetulan input imej statik Nano-Nemotron-VL (#40724); Qwen3 MoE tidak lagi memanggil gate dua kali (#40664); Pembetulan penurunan ketepatan DeepSeek V2-Lite (#40673); Parakeet UX / peningkatan perf (#39423); ColModernVBERT dikemas kini untuk pusat pemeriksaan HF terkini (#39307); NemotronH lalai <code>mamba_ssm_cache_dtype=float32</code> dengan cangkuk auto NemotronHNanoVLV2 (#39032); gaya pelan TP baharu untuk bahagian belakang Transformers (#40467); Betulkan GLM-5.1 pada ROCm (#40763).</li>
+</ul>
+<h3>Teras Enjin</h3>
+<ul>
+<li><strong>Model Runner V2</strong>: Graf CUDA penuh untuk praisi helang (#37588), mod/saiz cudagraf auto berdasarkan hujung belakang perhatian (#32936), inti sampel penolakan kemungkinan bercantum (#38496), pengesahan konfigurasi (#38758), draf helang sekeping#37b nyahdayakan segera (#39937), liputan pemanasan praisi (#40746), pembetulan ketepatan token sampel/draf lapuk (#39833).</li>
+<li><strong>vLLM IR</strong>: Rangka IR + rms_norm (#33825), cangkuk import kernel OOT (#38807), gemma_rms_norm pada IR (#39014), infra ujian/penanda aras IR (#40167).</li>
+<li><strong>torch.compile</strong>: Objek Legap pada obor 2.11 (#39286), AOT menyusun dengan mod invarian kelompok (#39201), Cache induktor bersarang di bawah dir AOT (#39718), graf FX pisahkan melalui codegen (#38657), kepada pas pra-gradZZ boleh rerchen PH20 (#38944), rentetan dalam ops tersuai tanpa regresi penyusunan (#38123), gabungan MLA + kumpulan FP8 (#38877), pengaktifan SiluMul+pembalik gabungan kuantiti (#39684), <code>donate_graph_module=True</code> untuk <code>standalone_compile</code> (#39733), langkau pemuatan FX &amp;401 konfigurasi functorch dalam kunci kompilasi-cache (#40627), hormati <code>TORCH_COMPILE_DISABLE</code> pada tahap konfigurasi vLLM (#40715), lumpuhkan Keselarian Jujukan untuk kompilasi sekeping (#38373).</li>
+<li><strong>Perhatian</strong>: FA4 sebagai praisi MLA lalai (#38819), malap kepala 512 + berhalaman-KV pada sm90+FA4 (#38835), penyegerakan huluan FA4 (#38690), graf CUDA penuh untuk FlexAttention (#36298), sokongan bukan sebab akibat FlexAttention (#40) triton_unified_attention (#40631), TRTLLM minimax_allreduce_rms dialihkan (#37045), separuh jenis <code>concat_mla_q</code> sahaja (#37892), pemilihan auto bahagian belakang sedar invarian kelompok (#40193), elakkan <code>seq_lens_cpu</code>4 (#4→penyegerakan CPU65).</li>
+<li><strong>Inti Helion</strong>: sokongan torch.compile untuk biji Helion (#38592).</li>
+<li><strong>Pemuatan HMA / KV</strong>: Acara KV sebelah GPU untuk HMA (#37688), cincangan blok kumpulan/ID yang dijejaki (#37109), susun atur memori bersatu untuk pekerja pemunggahan (#37206), <code>shutdown()</code> pada OffloadingConnector (#39182), konteks permintaan yang dilalui melalui pemuatan KV#39185, konteks permintaan melalui pemunggahan KV (#39185) pemindahan pekerja berbilang kumpulan (#38453), carian/muatan/kedai berbilang kumpulan KV (#39401, #39402, #39403).</li>
+<li><strong>Ciri</strong>: Pengikatan NUMA untuk pekerja GPU (#38635), ikut serta dalam cache URL media <code>VLLM_MEDIA_CACHE</code> (#37123), permintaan selamat dibatalkan apabila FSM gagal memajukan (#38663), penyambung KV diutamakan berbanding pendaftaran dalaman (#38301), pemprofilan memori CUDAGraph-rehat dihidupkan secara lalai (4) (#39222), pembetulan carian kelas konfigurasi <code>CONFIG_REGISTRY</code> apabila model_type pada cakera berbeza (#39554), pembetulan kebocoran memori GPU saiz ruang kerja (#39226), kemasukan masa jalan SWA/chunked-local dihadkan kepada pembetulan saiz kumpulan permulaan (#40946).</li>
+<li><strong>Lapisan boleh pasang</strong>: Digunakan pada pembenaman llm_head / vocab (#33465) dan lapisan MoE (#33556).</li>
+<li><strong>Mamba</strong>: Pembundaran stokastik (#35753), reka letak keadaan Penukaran berbeza (#37416), FlashInfer <code>selective_state_update</code> (#36162).</li>
+<li><strong>Metrik &amp; penjadualan</strong>: Metrik pecahan menunggu (kapasiti/tertunda) berlabel (#38435), jabat tangan pelayan API dipermudahkan (#39364), overhed penjadual mm <code>get_num_embed</code> dikurangkan (#40143), <code>request_id</code> pada ZZPH26Z1</li>
+<li><strong>Pelaksana</strong>: RayExecutorV2 diperkenalkan (#36836); pemantauan proses enjin bersatu dengan bahagian belakang Ray (#35862).</li>
+</ul>
+<h3>Perkakasan &amp; Prestasi</h3>
+<ul>
+<li><strong>NVIDIA</strong>: sokongan swapAB untuk SM120 CUTLASS FP8 GEMM (#38325), MXFP4 W4A4 CUTLASS MoE untuk SM100 (#37463), TRTLLM GEN NVFP4 MoE dengan malap tersembunyi bukan sejajar 512 melalui pelapik berat (#395108) Susun atur BlockMajorK (#38993), isirong qknorm+tali bercantum pada SM9.0 (#37376), konfigurasi fused_moe yang ditala untuk RTX PRO 6000 Blackwell (#39183), graf CUDA penuh ViT untuk video Qwen3-VL (#38061), <code>--enable-vit-cuda-graph</code> untuk contoh lalai VLM27ZZ (#4ZPH58) Video ViT CG (#40445), menggabungkan kuantiti keluaran FP8 ke dalam <code>merge_attn_states</code> (#36518), pertukaran KV-cache berkumpulan melalui <code>cuMemcpyBatchAsync</code> (#38460), sm_110 (Jetson Thor) ditambahkan pada sasaran binaan CUDA 13.0 (#39233).</li>
+<li><strong>AMD ROCm</strong>: Bahagian belakang CPU ZenCPU / AMD Zen melalui zentorch (#39967), ID peranti RDNA 3.5/4 (gfx1150/1151/1201) (#38455), gfx1102/gfx1103 ditambah (#40003 EEP37 yang tidak dikuantifikasi), (#37529), binaan MoRI dengan tindanan AMD AINIC (#38371), format mesej MoRI-IO sejajar dengan P2pNcclConnector dan vllm-router (#39565), praisi/nyahkod MORI API pembetulan (#39835), AITER gemm w8a8 integration (#39565), AITER gemm w8a8 pt37 TritonW4A16LinearKernel (#37352), INT8 asimetri dalam <code>TritonInt8ScaledMMLinearKernel</code> (#38501), <code>fused_silu_mul_block_quant</code> didayakan (#38817), shuffle KV-cache untuk <code>paged_attention_common</code> (#32914), keluaran penyahkodan MLA norm3 (#fill MLA) dalam AIS 5TER keluaran sifar-isi RM3 DeepSeek/Kimi-K2 (#39242, dengan pengawal AITer yang lebih lama #40386), penyahkod spesifikasi AITER MLA + Eagle3 (#39616), DFlash pada ROCm (#39703), laluan wvSplitK FP8 untuk RDNA (#37712), GPU↔ionNUMA-node detection (#400detik tanpa perhatian) <code>ROCM_ATTN</code> (#40176), pembetulan kebocoran memori GPU penutupan enjin (#38503), hantaran dtype pembetulan-bias skor untuk DeepSeek/Kimi-K2 (#39999).</li>
+<li><strong>Intel XPU</strong>: obor 2.11 naik taraf untuk XPU (#37947) — tidak lagi disematkan pada 2.10, perhatian GDN awal untuk Qwen3-Next / Qwen3.5 (#33657), torch.compile untuk perhatian XPU GDN (#39466), XPU MXFP8 quant (#39466), XPU MXFP8 quant (#PU8MXFP8 quant) op (#39857), linear FP8 setiap saluran (#38316), cache FP8 KV pada XPU (#37731), <code>round_int8</code> untuk Intel Triton (#38825), MoE Triton dalam pembetulan kuantiti FP8 dalam talian (#40109), <code>current_platform.supports_fp8()</code> dikemas kini untuk NI4PUXL1xperts (#TritonExperts) (#40430), sokongan corak gabungan dilumpuhkan pada XPU (#39789).</li>
+<li><strong>CPU</strong>: Penyahkodan spekulatif model draf CPU (#32662), mod pengiraan int8 CPU dalam AWQ (#35697), saiz_kepala 512 dalam <code>cpu_attn</code> (#38676), gelu dalam <code>cpu_fused_moe</code> (#38770), penggantian OMP (#36487 #36487), LMP (#36487) W4A16 Autoround pada CPU (#38192), pertalian CPU/memori mgmt refactor (#39781), IBM Z s390x obor 2.11 binaan (#39910), rutin exp yang lebih pantas untuk djenis berketepatan lebih rendah (#38112), antara-nod saluran paip selari5V (#4000VR0LE) sasaran (#39478), pembetulan pengesanan platform RISC-V (#40427), pengapit input exp() untuk menghalang NaN pada CPU/RISC-V (#40428).</li>
+<li><strong>TPU</strong>: inferens tpu ditingkatkan kepada 0.18.0 (#40395).</li>
+<li><strong>DeepSeek / MLA / Indexer</strong>: Penjadual TopK yang berterusan untuk penyahkod DSV3.2 DSA (#37421), unjuran pemberat bercantum pengindeks DSV3.2 (#38684), pembetulan prestasi MLA Triton (#33529), pengindeks WK terbalik kepada BF16 untuk gabungan indeks MLA&gt;16 untuk gabungan (#38928) (#39458), pembetulan IMA DSA + MTP (#40772).</li>
+<li><strong>GDN / Mamba</strong>: Gabungan kernel dalam GDN (#37813), TMA diselaraskan dengan FLA huluan (#38981), penyegerakan GPU↔CPU dihapuskan dalam laluan praisi dan penyahkod spesifikasi (#38361, #38047).</li>
+<li><strong>Lain-lain</strong>: DeepGEMM disepadukan ke dalam roda vLLM melalui CMake (#37980), prafetching pusat pemeriksaan Luster FS didayakan secara lalai (#39422), penghalaan Gemma4 bercantum inti Triton (#39083), Gemma4 embed_input_ids GPU/CPU sync dialih keluar (#39234/video praproses imej Nemoprocessing#4), gabungan block-quant v1 (#32996), bilinear_pos_embed Triton kernel untuk ViT (#37948), pengoptimuman penghimpunan min (~5.9% throughput) (#38559), penyingkiran penyegerakan berlebihan untuk pengumpulan (~3.7% throughput) (#391Dapat disalin halaman memori) (#38794), pemula sifar bersatu untuk FP8 DeepGemm block-quant (#39547), batch-invariant fused-rms-norm 2.1% E2E peningkatan kependaman (#40413), <code>InductorPass.hash_source</code> dicache (#39328), bersenandung kernel 56 (#3456).</li>
+</ul>
+<h3>Hidangan Berskala Besar</h3>
+<ul>
+<li><strong>EPLB</strong>: Komunikasi alternatif untuk pertukaran berat EPLB (#33176), komunikator EPLB berasaskan nixl (#36276), pengoptimuman pemetaan dengan rekod penghala untuk praisi (#36261), penyatuan <code>TransferMetadata</code> (#37341), Async EPLB refactor penyegerakan (#37) dialih keluar daripada infrastruktur penyegerakan EPLB Async (#37601). (#40730), pembetulan bias pemilihan replika dalam penghala fused_moe (#40810), ujian penyepaduan Async EPLB ditambah (#40168).</li>
+<li><strong>WideEP</strong>: Naif all2all digantikan dengan allgather + reducescatter (#33728).</li>
+<li><strong>Pemuatan / Penyambung KV</strong>: 3FS KVConnector (#37636), susun atur memori bersatu untuk pekerja pemunggahan (#37206), cache_salt disebarkan melalui penyambung MP untuk pengasingan setiap pengguna (#39837), metrik berbilang penyambung jenis yang sama (#40010), # MCache blok-peristiwa peruntukan MP38 (#38che) (#38810), <code>num_lmcache_extra_cached_token</code> dalam KVTransferParams (#39843), muatkan semua blok KV semasa praisi dalam P/D (#40346), berkas kawalan DP disematkan pada nod GPU pertama pada Ray (#39167), FlashInfer NVLink MNNVL ruang kerja bersaiz kumpulan EP3 (#4089).</li>
+<li><strong>Dipisahkan / NIXL / Mamba</strong>: Sokongan PD penuh untuk model seperti Mamba2 pada penempatan TP Heterogen (#37635), Nixl terjumpa ke 0.10.1 (#39922), <code>TpKVTopology</code> + <code>HeteroTPTransferConfig</code> disatukan menjadi <code>TransferTopology</code> (#395) disatukan dalam <code>TransferTopology</code> (#395) (#40412).</li>
+</ul>
+<h3>Kuantiti</h3>
+<ul>
+<li><strong>Format &amp; kaedah baharu</strong>: Pemampatan cache KV 2-bit TurboQuant (#38479) dengan praisi FA3/FA4 (#40092), kuantisasi cache INT8/FP8 KV per-token-head (#38378), kuantisasi output FP8/NVFP4 tergabung dalam perhatian MLA (#35792 NVFP40nse) dan Hopper melalui emulasi (#35733), sandaran emulasi NVFP4 MoE untuk H100/MI300/MI350 (#35737), kernel kuantisasi bersenandung (#34556).</li>
+<li><strong>Kernels</strong>: MXFP8 dalam Marlin GEMM/MoE dengan refactor Mxfp8LinearOp (#34664), MXFP4 W4A4 CUTLASS MoE untuk SM100 (#37463), NVFP4 dalam <code>reshape_and_cache_flash</code> (#37332), barisan NVFP4 Cutlass (#37332), Flash-invarian 3 bahagian belakang pakar berkumpulan untuk NVFP4 MoE (#38251), khas <code>GptOssMxfp4MoeMethod</code> (#39604), W4A8_FP8 MoE TP&gt;1 pembetulan ketepatan (#40310), NVFP4 CUTLASS MoE OOB-baca pembetulan untuk bukan gabungan berbilang-4/RM403 tanpa pengiraan pakar (1 nt #RM403) Laluan UE8M0 untuk B200 (#40552), Gemma4 terkuantisasi MoE (#39045).</li>
+<li><strong>Tensor termampat</strong>: W8A8 MXFP8 linear/MoE (<code>CompressedTensorsW8A8Mxfp8</code>) (#38815), CT W8A8 dalam struktur Oracle (#39187), muat semula mengikut lapisan model terkuantiti perhatian/KV (#38995), experts_int8 disatukan dengan kuantiti dalam talian FP8463 baharu (#FP8463 quant) (#40152).</li>
+<li><strong>Kuantiti dalam talian</strong>: Pembetulan kegagalan model terkuantiti dengan pemunggahan praambil (#40432), <code>current_platform.supports_fp8()</code> dikemas kini untuk TritonExperts pada XPU/ROCm (#40132).</li>
+<li><strong>XPU / CPU / AMD</strong>: XPU MXFP4 (#39857), XPU MXFP8 GEMM + skema tensor mampat (#38707), XPU FP8 linear setiap saluran (#38316), cache FP8 KV pada XPU (#37731), CPU W4A16 Autoround (#3819A2) (#37986), tidak simetri INT8 <code>TritonInt8ScaledMMLinearKernel</code> pada ROCm (#38501), inferens Quark W8A8 INT8 MoE (#36320).</li>
+<li><strong>Pemberhentian</strong>: Petit NVFP4 dialih keluar (#32694).</li>
+</ul>
+<h3>API &amp; Bahagian Hadapan</h3>
+<ul>
+<li><strong>OpenAI / Anthropic API</strong>: <code>presence_penalty</code> / <code>frequency_penalty</code> pada Respons API (#38613), Respons API penstriman dipindahkan ke penghurai bersatu (#38755), <code>tool_choice</code> / <code>tools</code> padankan pada #38613, Responses API (#38755) Kilang tatabahasa (#38150), sokongan berbilang mod pada <code>/inference/v1/generate</code> (#38405), <code>max_tokens_per_doc</code> dalam kedudukan semula (#38827), Pemarkahan Generatif (#34539), MaxSim didayakan semula pada GPU (#38620), <code>chat_template_kwargs</code> pada Anthropic ZZPH51Zte daripada ZZPH51Zte <code>reasoning_config</code> apabila hanya <code>reasoning_parser</code> ditetapkan (#38214), penghurai penaakulan boleh mengakses konfigurasi model melalui <code>adjust_request</code> (#37848, #39027), kwarg templat sembang yang berkesan dihantar kepada penghurai penaakulan (#40460), penghurai penaakulan mendedahkan ZZPH61Z2/6Z.</li>
+<li><strong>Ekosistem pengumpulan</strong>: Titik masuk pengumpulan dirombak merentas penskoran (#28631), pengumpulan (#39153) dan pembersihan (#39675); prapemprosesan/pasca pemprosesan dipunggah ke kumpulan benang (#39763); penjadualan async dilumpuhkan secara lalai untuk pengumpulan (#39592); <code>logit_scale</code> ditambahkan pada PoolerConfig (#39435), kemudian dinamakan semula <code>logit_bias</code>/<code>logit_scale</code> → <code>logit_mean</code>/<code>logit_sigma</code> untuk penentukuran skor affine (#39530) — pecah. <code>LLM.reward</code> ditamatkan; gunakan <code>LLM.encode</code> sebaliknya (#40688).</li>
+<li><strong>gRPC / penstriman</strong>: Penstriman pada titik akhir penjanaan token (#37171); gRPC pengelogan statistik berkala + pemajuan log perkhidmatan (#38333); pemeriksaan kesihatan <code>grpc.health.v1</code> standard untuk probe asli Kubernetes (#38016).</li>
+<li><strong>Penghuraikan alat / penaakulan</strong>: Anggap <code>&lt;tool_call&gt;</code> sebagai penaakulan tersirat berakhir dalam Qwen3 (#35687), <code>is_reasoning_end_streaming()</code> menimpa untuk GptOssReasoningParser (#35745), Mistral tool parser HF-tokenizer fix (#39294), Mistral parser pre-v11 trailing-out fix 15 Penduaan HTML / rasuah JSON / pembetulan null-as-string (#38909, #38992, #39114, #39679), pembetulan pinjam serentak tokenizer HF dalam penghurai alat (#40059), <code>HYV3ReasoningParser</code> tidak lagi bermutasi <code>chat_template_kwargs</code> ().</li>
+<li><strong>Multimodal</strong>: <code>mm_kwargs</code> yang diproses secara luaran dengan suntikan cache (#39502), bahagian belakang video PyAV untuk penyahkodan serentak (#39986), metadata video tersuai untuk jujukan bingkai yang dipraekstrak (#40133), input bercampur imej+video (setiap gesaan) untuk contoh VLM (#40335 penampan dalam timbunan dalam) (#40145), pemanasan pemproses berbilang mod baca sahaja semasa permulaan pemapar (#40797), <code>mm_processor_kwargs</code> dimajukan dalam <code>generate</code> APIs luar talian (#40251), normalkan gesaan dict salah yang membawa ID token dalam <code>prompt</code> (#40339 hotwords for9), <code>get_generation_prompt()</code> selaras dengan <code>SpeechToTextParams</code> (#36268).</li>
+<li><strong>Frontend / vLLM Omni</strong>: <code>--omni</code> mewakilkan kepada vLLM Omni (#40744); elakkan import <code>mistral_common</code> (#40043).</li>
+<li><strong>LLM / CLI</strong>: Token khas keluaran berstruktur disimpan dalam <code>LLM.chat</code> luar talian (#39352), <code>use_audio_in_video</code> boleh dilalui pada <code>vllm serve</code> untuk nemotron-nano-vl (#38538), import tertunda menjimatkan ~#Z0ZPH5 (6Z) permulaan yang lebih baik (4s ZZPH298) Mesej ralat MM-input-terlalu panjang (#39409), amaran apabila cache FP8 KV terlepas kuantiti pertanyaan praisi (#39752), mesej ralat DCP yang lebih jelas (#28443), amaran penamatan <code>--model</code> dikemas kini (#39518), penghuraian penaakulan/alatan Mimo dipetakan (#40089 ZZZ boleh dibaca manusia), JSON CLI args (#40473).</li>
+</ul>
+<h3>Nyahkod Spec</h3>
+<ul>
+<li>Eagle3 untuk MiniMax-M2 (#37512), Eagle3 untuk Gemma4 (#39450), AITER MLA + Eagle3 pada ROCm (#39616).</li>
+<li>TurboQuant FA3/FA4 untuk laluan praisi (#40092).</li>
+<li>Mamba: lalai kepada mod cache <code>'align'</code> untuk model berasaskan Mamba apabila penyahkodan spekulatif didayakan (#40454).</li>
+<li>Kadar Penerimaan Sintetik Bersatu untuk V1 dan V2 (#40662); <code>SpecDecodeBaseProposer</code> dialih keluar dari <code>eagle.py</code> (#40732); Pembetulan IMA DSA + MTP (#40772).</li>
+</ul>
+<h3>Keselamatan</h3>
+<ul>
+<li>Pembaikan SSRF dalam pelari kelompok <code>download_bytes_from_url</code> (#38482).</li>
+</ul>
+<h3>Kebergantungan</h3>
+<ul>
+<li><strong>PyTorch 2.11</strong> untuk CUDA (#34644) dan XPU (#37947) — XPU tidak lagi disematkan pada 2.10.</li>
+<li><strong>CUDA 13.0</strong> lalai dengan senarai seni bina yang dikemas kini dan binaan binaan yang dibersihkan (#39878); CUDA bertembung dengan 13.0.2 untuk memadankan PyTorch 2.11.0 (#40669); sm_110 (Jetson Thor) ditambah (#39233).</li>
+<li><strong>Python 3.14</strong> ditambahkan pada versi yang disokong (#34770).</li>
+<li><strong>Transformers v5</strong> (#30566), dengan pintasan pengekod penglihatan.compile (#30518) dan pembetulan kompati v4/v5 yang berterusan.</li>
+<li><strong>FlashAttention 4</strong> penyegerakan huluan (#38690) dan tingkah laku symlink-on-install (#38814).</li>
+<li><strong>FlashInfer</strong> terserempak ke 0.6.8 (#39959).</li>
+<li><strong>AITER</strong> triton BUFFER_OPS fix + kemas kini versi (#38580), AITER berbalik kepada v0.1.10.post3 (#39509); <strong>Nixl</strong> terjumpa ke 0.10.1 (#39922) dan disematkan setiap jurusan CUDA dalam CI (#39851); <strong>DeepGEMM</strong> disepadukan ke dalam roda melalui CMake (#37980); <strong>fastsafetensors</strong> ditambahkan pada NVIDIA Dockerfile (#38950); Helion terlanggar 0.3.2 → 0.3.3 (#38062).</li>
+<li><strong>Dialih keluar / dialih</strong>: Kebergantungan <code>resampy</code> digugurkan (#39524), kebergantungan langsung <code>librosa</code> digugurkan (#39079), <code>pyav</code> dan <code>soundfile</code> dialihkan ke keperluan biasa (#39997).</li>
+</ul>
+<h3>Memecahkan Perubahan</h3>
+<ol>
+<li><strong>PyTorch 2.11 + CUDA 13.0(.2) lalai</strong> — perubahan kebergantungan persekitaran, kini digunakan pada XPU juga.</li>
+<li><strong>Transformers v5</strong> ialah garis dasar yang disokong (#30566).</li>
+<li><strong>Pekerjaan semula metrik</strong>: <code>vllm:prompt_tokens_recomputed</code> dialih keluar (#38709); <code>num_cached_tokens</code> / <code>num_external_computed_tokens</code> digantikan dengan <code>PrefillStats</code> (#37460).</li>
+<li><strong>Nama semula konfigurasi pooler</strong>: <code>logit_bias</code>/<code>logit_scale</code> → <code>logit_mean</code>/<code>logit_sigma</code> (#39530).</li>
+<li><strong>Penjadualan async lalai DIMATIKAN untuk model pengumpulan</strong> (#39592).</li>
+<li><strong>Profil memori CUDAGraph kini HIDUP secara lalai</strong> (#38284) — perubahan perakaunan memori permulaan.</li>
+<li><strong>Kuantiti Petit NVFP4 dialih keluar</strong> (#32694); <code>LLM.reward</code> ditamatkan, gunakan <code>LLM.encode</code> (#40688); <code>cprofile</code> / <code>cprofile_context</code> ditamatkan (#39100); V0 <code>accept output buffer</code> ditamatkan (#39125).</li>
+</ol>
+<h3>Penamatan V0</h3>
+<ul>
+<li>Petit NVFP4 (#32694), <code>accept output buffer</code> dalam perhatian (#39125), <code>cprofile</code> / <code>cprofile_context</code> (#39100), <code>LLM.reward</code> luar talian API (#40688).</li>
+</ul>
+<h2>Penyumbang Baharu</h2>
+<ul>
+<li>@1096125073 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38510</li>
+<li>@2imi9 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38970</li>
+<li>@AAISSJ membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/37831</li>
+<li>@abatilo membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38987</li>
+<li>@aditi-amd membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39953</li>
+<li>@aeon-x membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39843</li>
+<li>@Alchuang22-dev membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/40339</li>
+<li>@aleksandaryanakiev membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/40125</li>
+<li>@aliialsaeedii membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38253</li>
+<li>@artem-spector membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/40282</li>
+<li>@bai membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39959</li>
+<li>@bhargav-patel-29 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38000</li>
+<li>@bingshuailiu membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38788</li>
+<li>@Bortlesboat membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39123</li>
+<li>@BugenZhao membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/40460</li>
+<li>@carlyou membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/36205</li>
+<li>@Chinmay-Kulkarni-AMD membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39967</li>
+<li>@crawfordxx membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38722</li>
+<li>@daiyu1111 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/40011</li>
+<li>@dalistarh membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/40194</li>
+<li>@daniebrill membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/36934</li>
+<li>@dhonnappa-amd membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38238</li>
+<li>@dondetir membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38455</li>
+<li>@efortin membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39183</li>
+<li>@elenalil-aws membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38927</li>
+<li>@elwhyjay membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39526</li>
+<li>@EricccYang membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/37376</li>
+<li>@evezhier membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/36540</li>
+<li>@ezylopx5 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/37051</li>
+<li>@fergusfinn membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/35745</li>
+<li>@foreverlms membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/31113</li>
+<li>@frgossen membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38944</li>
+<li>@Galigator membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/40161</li>
+<li>@ganeshr10 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/32662</li>
+<li>@hangy-amd membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39703</li>
+<li>@heachary membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39999</li>
+<li>@hhk7734 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/37171</li>
+<li>@hnt2601 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39892</li>
+<li>@hospedales membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38847</li>
+<li>@huangzhilin-hzl membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/40092</li>
+<li>@ianliuy membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39473</li>
+<li>@ibifrost membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/37636</li>
+<li>@ibrahim1023 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39169</li>
+<li>@ichbinblau membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38371</li>
+<li>@jackcfwang membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38794</li>
+<li>@jaseelmohd2 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39986</li>
+<li>@jatseng-ai membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/37352</li>
+<li>@JeanPaulShapo membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/35736</li>
+<li>@jefp membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39435</li>
+<li>@jesus-talavera-ibm membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38714</li>
+<li>@jigangz membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39780</li>
+<li>@JoursBleu membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/36965</li>
+<li>@khairulkabir1661 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38388</li>
+<li>@khushali9 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/40409</li>
+<li>@kibitzing membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/37501</li>
+<li>@KimuGenie membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39679</li>
+<li>@kkyyxhll membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38517</li>
+<li>@kot-begemot-uk membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/36487</li>
+<li>@krishung5 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39502</li>
+<li>@KyleMylonakisProtopia membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38699</li>
+<li>@lalit10 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38955</li>
+<li>@larryli2-amd membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39616</li>
+<li>@lesj0610 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/40359</li>
+<li>@liuchenbing2026 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/37512</li>
+<li>@lyd1992 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/40428</li>
+<li>@MekayelAnik membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39085</li>
+<li>@menogrey membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/37989</li>
+<li>@mieshkiwrk membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38825</li>
+<li>@misaAle membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39554</li>
+<li>@Monishver11 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/32996</li>
+<li>@mukesh-hai membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38435</li>
+<li>@namgyu-youn membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38799</li>
+<li>@nemanjaudovic membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38114</li>
+<li>@nithinvc membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38405</li>
+<li>@noobHappylife membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38519</li>
+<li>@pedrar membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39650</li>
+<li>@petern48 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/37247</li>
+<li>@philip-essential membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39823</li>
+<li>@pinsiagamd membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/37529</li>
+<li>@Prathmesh234 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/36466</li>
+<li>@puririshi98 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39206</li>
+<li>@qiching membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39752</li>
+<li>@qmx membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/35687</li>
+<li>@rbrugaro-amd membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39242</li>
+<li>@rishaps membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39092</li>
+<li>@Roy214 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39575</li>
+<li>@San-Nguyen membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/40324</li>
+<li>@SandishKumarHN membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/35431</li>
+<li>@SeraphimSerapis membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39861</li>
+<li>@ShubyM membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38844</li>
+<li>@shunting314 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/36298</li>
+<li>@skavulya membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/40430</li>
+<li>@starkwj membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38726</li>
+<li>@stevenkuang-tencent membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/40681</li>
+<li>@storyicon membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/40133</li>
+<li>@talorabr membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/36029</li>
+<li>@thomasmaindron membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39293</li>
+<li>@TihoElek membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38849</li>
+<li>@triangleXIV membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39102</li>
+<li>@ultranasionalisme membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/40191</li>
+<li>@USTCKAY membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39181</li>
+<li>@V2arK membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38016</li>
+<li>@vedantjh2 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/34539</li>
+<li>@velonica0 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39478</li>
+<li>@vibhavagarwal5 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39064</li>
+<li>@VinayakMishra95 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/40729</li>
+<li>@Wangxiaoxiaoa membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/40455</li>
+<li>@wincent8 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/37841</li>
+<li>@wojciech-wais membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/34844</li>
+<li>@wufann membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38615</li>
+<li>@wuyingjun-lucky membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/40251</li>
+<li>@YifanLi3 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/40266</li>
+<li>@yintong-lu membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/35697</li>
+<li>@YM2132 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38427</li>
+<li>@yoke233 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38909</li>
+<li>@yubofredwang membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39160</li>
+<li>@yurun00 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/37766</li>
+<li>@yuwenzho membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39466</li>
+<li>@Yuyi-Ao membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38052</li>
+<li>@z1ying membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/39518</li>
+<li>@zhangj1an membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/40629</li>
+<li>@Zhenzhong1 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38192</li>
+<li>@zxd1997066 membuat sumbangan pertama mereka dalam https://github.com/vllm-project/vllm/pull/38899</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>Sumber</strong> <a href="https://github.com/vllm-project/vllm">vllm-project/vllm</a> · <code>v0.20.0</code> · 2026-04-27 · <a href="https://github.com/vllm-project/vllm/releases/tag/v0.20.0">keluaran huluan</a></p>
+</blockquote>
+<ul>
+<li>Verbatim bercermin untuk pengindeksan. Semua hak milik projek huluan.*</li>
+</ul></section>  <p class="upstream-link"> <a href="https://github.com/vllm-project/vllm/releases/tag/v0.20.0" target="_blank" rel="noopener"> Tukar senarai · Asal pada GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/vllm/0.20.1"> <span class="k">← Se</span> <span class="t">v0.20.1</span> </a> <a href="/releases/vllm/0.19.1"> <span class="k">Sebelumnya →</span> <span class="t">v0.19.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sumber</div> <ul class="rail-list"> <li> <a href="https://github.com/vllm-project/vllm/releases/tag/v0.20.0" target="_blank" rel="noopener"> <span>Asal pada GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/vllm-project/vllm" target="_blank" rel="noopener"> <span>vllm-project/vllm</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Pada halaman ini</summary> <nav> <a href="#" class>Sorotan</a><a href="#" class="lv3">Sokongan Model</a><a href="#" class="lv3">Teras Enjin</a><a href="#" class="lv3">Perkakasan &amp; Prestasi</a><a href="#" class="lv3">Hidangan Berskala Besar</a><a href="#" class="lv3">Kuantiti</a><a href="#" class="lv3">API &amp; Bahagian Hadapan</a><a href="#" class="lv3">Nyahkod Spec</a><a href="#" class="lv3">Keselamatan</a><a href="#" class="lv3">Kebergantungan</a><a href="#" class="lv3">Memecahkan Perubahan</a><a href="#" class="lv3">Penamatan V0</a><a href="#" class>Penyumbang Baharu</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Sejarah versi</summary> <ul class="rail-list"> <li> <a href="/releases/vllm/0.34.0"> <span class="v">v0.34.0</span> <span class="d">26-11-16</span> </a> </li><li> <a href="/releases/vllm/0.33.0rc3"> <span class="v">v0.33.0rc3</span> <span class="d">26-11-02</span> </a> </li><li> <a href="/releases/vllm/0.32.0"> <span class="v">v0.32.0</span> <span class="d">26-10-18</span> </a> </li><li> <a href="/releases/vllm/0.31.0"> <span class="v">v0.31.0</span> <span class="d">26-10-05</span> </a> </li><li> <a href="/releases/vllm/0.30.0"> <span class="v">v0.30.0</span> <span class="d">26-09-22</span> </a> </li><li> <a href="/releases/vllm/0.29.0"> <span class="v">v0.29.0</span> <span class="d">26-09-09</span> </a> </li><li> <a href="/releases/vllm/0.28.0"> <span class="v">v0.28.0</span> <span class="d">26-08-26</span> </a> </li><li> <a href="/releases/vllm/0.27.1"> <span class="v">v0.27.1</span> <span class="d">26-08-11</span> </a> </li> </ul> <a href="/ms/releases/vllm" class="mono rail-all"> Lihat semua 21 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ms/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Perisikan keluaran sumber terbuka, diterbitkan setiap hari.</p> </div> <div class="footer-col"> <h3>Jejak</h3> <ul> <li><a href="/ms/releases">Keluaran</a></li> <li><a href="/ms/projects">Projek</a></li> <li><a href="/ms/releases.xml">suapan RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arkib</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arkib Cina</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Nota teknikal</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Dasar privasi</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note tergolong dalam projek huluan mereka.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Keluaran carian"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Keluaran carian, projek, versi…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

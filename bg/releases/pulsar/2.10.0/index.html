@@ -1,0 +1,466 @@
+<!DOCTYPE html><html lang="bg" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>pulsar v2.10.0 Performance — STAGS NextStack</title><meta name="description" content="pulsar v2.10.0 Performance: from mirrored upstream notes"><meta name="keywords" content="release notes с отворен код, инструмент за проследяване на версиите, агрегатор changelog, прекъсващи промени, тракер за оттегляне, версии на Kafka, версии на Spring Boot, версии на Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/bg/releases/pulsar/2.10.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/bg/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="pulsar v2.10.0 Performance — STAGS NextStack"><meta property="og:description" content="pulsar v2.10.0 Performance: from mirrored upstream notes"><meta property="og:url" content="https://www.stags.cn/bg/releases/pulsar/2.10.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="bg"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"bg","description":"STAGS индексира release notes от инфраструктурни и AI проекти — прекъсващи промени, отхвърляне и миграции — в една емисия на английски език.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/bg/releases/pulsar/2.10.0/#article","headline":"pulsar v2.10.0 Performance","datePublished":"2022-04-18","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/pulsar"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Преминете към съдържанието</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/bg/" class="brand" aria-label="STAGS NextStack — Разузнаване за освобождаване с отворен код"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/bg/releases">Издания</a><a href="/bg/projects">проекти</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/bg/releases" class="navmenu-item">Издания</a><a href="/bg/projects" class="navmenu-item">проекти</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Търсене на издания"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Търсене</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="език"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">BG</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="език"> <p class="langmenu-head">език</p> <a class="langmenu-item" href="/releases/pulsar/2.10.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/pulsar/pulsar_v2.10.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/pulsar/2.10.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/pulsar/2.10.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/pulsar/2.10.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/pulsar/2.10.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/pulsar/2.10.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/pulsar/2.10.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/pulsar/2.10.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/pulsar/2.10.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/pulsar/2.10.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/pulsar/2.10.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/pulsar/2.10.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/pulsar/2.10.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/pulsar/2.10.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/pulsar/2.10.0/" hreflang="bg" lang="bg" aria-current="true" data-on="true"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/pulsar/2.10.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/pulsar/2.10.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/pulsar/2.10.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/pulsar/2.10.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/pulsar/2.10.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/pulsar/2.10.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/pulsar/2.10.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/pulsar/2.10.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/pulsar/2.10.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/pulsar/2.10.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/pulsar/2.10.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/pulsar/2.10.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/pulsar/2.10.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/pulsar/2.10.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/pulsar/2.10.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/pulsar/2.10.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/pulsar/2.10.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/pulsar/2.10.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/pulsar/2.10.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/bg/">Начало</a> <span class="sep">/</span> <a href="/bg/releases">Издания</a> <span class="sep">/</span> <a href="/bg/releases/pulsar">pulsar</a> </nav> <h1 class="detail-title"> <span class="p">pulsar</span> v2.10.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> Съдържанието идва от оригиналните release notes, без промени. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Оригинален източник</span> <a href="https://github.com/apache/pulsar" target="_blank" rel="noopener">apache/pulsar ↗</a>  <span class="sep" aria-hidden="true"></span> <span>2825 думи · 13 мин. прочетено</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--minor">второстепенен</span> <span><span class="k">Публикувано</span>Apr 18, 2022</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/bg/releases/pulsar/2.10.0/">Копиране на връзката</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Тази страница е преведена автоматично. Оригиналният английски текст е авторитетният източник.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Промяна на архитектурата</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：pulsar v2.10.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">pulsar v2.10.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI and conf</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">dockerNon</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Docker images </text>
+<text x="387.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Docker images </text>
+<text x="387.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#13376</text>
+<rect x="415.5" y="54" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="429.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">loadShedd</text>
+<text x="429.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">default loadSh</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">ThresholdShedd</text>
+<text x="621.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#13733</text>
+<rect x="649.0" y="54" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">configDef</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">defaults in br</text>
+<text x="854.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">aligned defaul</text>
+<text x="854.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#13272</text>
+<rect x="882.5" y="54" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">cliDocume</text>
+<text x="896.5" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Business flo</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">clientMem</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">client memory </text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">enabled by def</text>
+<text x="387.5" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#13344</text>
+<rect x="415.5" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--accent)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">keyShared</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">consistent has</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">consistent has</text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#13352</text>
+<rect x="649.0" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="202" r="5" fill="var(--accent)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">clusterAu</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no client-side</text>
+<text x="854.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">client-side cl</text>
+<text x="854.5" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#13316</text>
+<rect x="882.5" y="186" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">applicati</text>
+<text x="896.5" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">pluggable</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">single metadat</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">pluggable meta</text>
+<text x="387.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12536</text>
+<rect x="415.5" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">chunkMess</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no chunk messa</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">chunk message </text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12403</text>
+<rect x="649.0" y="318" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">redeliver</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Redeliver comm</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Redeliver comm</text>
+<text x="854.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#10478</text>
+<rect x="882.5" y="318" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">capabilit</text>
+<text x="896.5" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage, ind</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">rocksDBMe</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no RocksDB met</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">RocksDB metada</text>
+<text x="387.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12776</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--amber)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">jvmResize</text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">-XX:-ResizePLA</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">option removed</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12940</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="466" r="5" fill="var(--live)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">multiTier</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no multi-tiere</text>
+<text x="854.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">multi-tiered s</text>
+<text x="854.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12173</text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">dataBasel</text>
+<text x="896.5" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Major upgrade with metadata store pluggability improvements, configuration alignment, Docker/OpenShift compliance, and enhanced client capabilities</text>
+</svg></div> <figcaption>Начертано от STAGS Research</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body"><h1>пулсар v2.10.0</h1>
+<h3>Важно забележка</h3>
+<ul>
+<li>Премахване на опцията -XX:-ResizePLAB JVM, която влошава производителността на JDK11 <a href="https://github.com/apache/pulsar/pull/12940">#12940</a></li>
+<li>Активиране на TCP keepAlive флаг на сокети <a href="https://github.com/apache/pulsar/pull/12982">#12982</a></li>
+<li>Намаляване на времето, необходимо за разтоварване на пакет от пространство на имена до изчакване <a href="https://github.com/apache/pulsar/pull/12995">#12995</a></li>
+<li>Подравняване на конфигурациите по подразбиране между файла по подразбиране и Java обекта (broker.conf, proxy.conf, websocket.conf) <a href="https://github.com/apache/pulsar/pull/13272">#13272</a></li>
+<li>[PIP 118] Не рестартирайте брокерите, когато сесията ZooKeeper изтече по подразбиране <a href="https://github.com/apache/pulsar/pull/13341">#13341</a></li>
+<li>[PIP 119] Активиране на последователно хеширане по подразбиране в диспечера на споделени абонаменти <a href="https://github.com/apache/pulsar/pull/13352">#13352</a></li>
+<li>[PIP 120] Активиране на контролера за ограничение на паметта client по подразбиране <a href="https://github.com/apache/pulsar/pull/13344">#13344</a></li>
+<li>Направете изображенията Docker не-root по подразбиране и съвместими с OpenShift <a href="https://github.com/apache/pulsar/pull/13376">#13376</a></li>
+<li>[PIP 122] Промяна на loadSheddingStrategy по подразбиране на loadBalancer на ThresholdShedder <a href="https://github.com/apache/pulsar/pull/13733">#13733</a></li>
+<li>Коригиране на връщането на netcat по-рано за сонда <a href="https://github.com/apache/pulsar/pull/14088">#14088</a></li>
+</ul>
+<h3>КВК</h3>
+<ul>
+<li>[PIP 79] Добавяне на функция за отложено зареждане към PartitionedProducer <a href="https://github.com/apache/pulsar/pull/10279">#10279</a></li>
+<li>[PIP 84] Pulsar client: Повторно изпращане на команда за добавяне на епоха <a href="https://github.com/apache/pulsar/pull/10478">#10478</a></li>
+<li>[PIP 86] Функции на Pulsar: Предварително зареждане и освобождаване на външни ресурси <a href="https://github.com/apache/pulsar/pull/13205">#13205</a></li>
+<li>[PIP 92] Правила за теми в множество клъстери <a href="https://github.com/apache/pulsar/pull/12517">#12517</a></li>
+<li>[PIP 104] Добавяне на нов потребителски тип: TableView <a href="https://github.com/apache/pulsar/pull/12838">#12838</a></li>
+<li>[PIP-105] Поддръжка на филтър за влизане в диспечер <a href="https://github.com/apache/pulsar/pull/12869">#12869</a> <a href="https://github.com/apache/pulsar/pull/12970">#12970</a> <a href="https://github.com/apache/pulsar/pull/12979">#12979</a></li>
+<li>[PIP 106] Разширения на брокера, за да осигурят на операторите на корпоративни клъстери по-добър контрол и гъвкавост <a href="https://github.com/apache/pulsar/pull/12536">#12536</a></li>
+<li>[PIP 107] Въведете ID на съобщението за парче <a href="https://github.com/apache/pulsar/pull/12403">#12403</a></li>
+<li>[PIP 110] Метаданни на темата за поддръжка - ЧАСТ-1 създаване на тема със свойства <a href="https://github.com/apache/pulsar/pull/12818">#12818</a></li>
+<li>[PIP 121] Автоматичен отказ на ниво Pulsar клъстер от страна на client <a href="https://github.com/apache/pulsar/pull/13316">#13316</a></li>
+<li>[PIP-124] Създаване на първоначален абонамент преди изпращане на съобщение до DLQ <a href="https://github.com/apache/pulsar/pull/13355">#13355</a></li>
+<li>[PIP-130] Прилагане на политика за забавяне на повторното доставяне за таймаут на потвърждение <a href="https://github.com/apache/pulsar/pull/13707">#13707</a></li>
+<li>[PIP 131] Разрешаване на съобщения за генериране на парче неуспешно, когато е зададен maxMessageSize на ниво тема <a href="https://github.com/apache/pulsar/pull/13599">#13599</a></li>
+<li>[PIP 135] Включете бекенда на MetadataStore за Etcd <a href="https://github.com/apache/pulsar/pull/13225">#13225</a></li>
+</ul>
+<h3>Брокер</h3>
+<ul>
+<li>[PIP 45] Сменяем интерфейс за метаданни
+<ul>
+<li>Добавете адаптер за метаданни на BookKeeper, базиран на MetadataStore <a href="https://github.com/apache/pulsar/pull/12770">#12770</a></li>
+<li>Добавяне на хранилище за метаданни на Rocksdb <a href="https://github.com/apache/pulsar/pull/12776">#12776</a></li>
+<li>Конвертиране на BookieRackAffinityMapping за използване на MetadataStore <a href="https://github.com/apache/pulsar/pull/12841">#12841</a></li>
+<li>Разрешаване на конфигуриране на URL адреса на хранилището на метаданни в broker.conf <a href="https://github.com/apache/pulsar/pull/13077">#13077</a></li>
+<li>Премахване на стари реализации на ZK кеш <a href="https://github.com/apache/pulsar/pull/13075">#13075</a></li>
+<li>Разрешаване на стартиране на букмейкър с бекенда на магазина за метаданни Pulsar <a href="https://github.com/apache/pulsar/pull/13296">#13296</a></li>
+<li>Премахване на ZooKeeperClientFactory <a href="https://github.com/apache/pulsar/pull/13303">#13303</a></li>
+<li>Използване на преброяване на препратки в хранилището на метаданни RocksDB <a href="https://github.com/apache/pulsar/pull/13309">#13309</a></li>
+<li>Разрешаване на конфигуриране на URL на хранилището на метаданни в proxy.conf <a href="https://github.com/apache/pulsar/pull/13777">#13777</a></li>
+<li>Разрешаване на конфигуриране на URL адреса на магазина за метаданни в functions_worker.yml <a href="https://github.com/apache/pulsar/pull/13782">#13782</a></li>
+<li>Добавяне на URL адрес за съхранение на метаданни за конфигурация в WebSocket <a href="https://github.com/apache/pulsar/pull/13786">#13786</a></li>
+<li>Позволява конфигуриране на configurationMetadataStore при инициализиране на метаданните на клъстера <a href="https://github.com/apache/pulsar/pull/13889">#13889</a></li>
+<li>Използване на името на последователната схема за съхранение на метаданни <a href="https://github.com/apache/pulsar/pull/13937">#13937</a></li>
+<li>Разрешаване на конфигуриране на <code>metadataStoreUrl</code> в <code>pulsar-perf managed-ledger</code> <a href="https://github.com/apache/pulsar/pull/14145">#14145</a></li>
+<li>Отхвърляне на настройките на zookeeper <a href="https://github.com/apache/pulsar/pull/14147">#14147</a></li>
+<li>Коригиране на несъответствие в кеша на метаданните при извършване на опресняване <a href="https://github.com/apache/pulsar/pull/14283">#14283</a></li>
+</ul>
+</li>
+<li>Ограничител на скоростта на изпращане на ниво брокер за поддръжка <a href="https://github.com/apache/pulsar/pull/11325">#11325</a></li>
+<li>Поддържа настройка на клъстери за гео-репликация на ниво тема <a href="https://github.com/apache/pulsar/pull/12136">#12136</a></li>
+<li>Добавяне на многослоен ключ за съхранение към broker.conf <a href="https://github.com/apache/pulsar/pull/12173">#12173</a></li>
+<li>Конфигуриране на поддръжка за изпращане на ограничение на скоростта на групово съобщение [#12294] (https://github.com/apache/pulsar/pull/12294)</li>
+<li>Поддръжка за разделяне на най-големия пакет от пространството от имена <a href="https://github.com/apache/pulsar/pull/12361">#12361</a></li>
+<li>Подкрепа за създаване на абонамент чрез посочване на най-ранната или най-новата позиция [#12872] (https://github.com/apache/pulsar/pull/12872)</li>
+<li>Поддръжка на преобръщащи се регистри за неактивни теми <a href="https://github.com/apache/pulsar/pull/13073">#13073</a></li>
+<li>Поддържа грациозно изключване за брокер <a href="https://github.com/apache/pulsar/pull/14114">#14114</a></li>
+<li>Прозрачно групиране на ZK операции <a href="https://github.com/apache/pulsar/pull/13043">#13043</a></li>
+<li>Добавяне на еднаква стратегия за намаляване на натоварването за равномерно разпределяне на трафика между брокерите <a href="https://github.com/apache/pulsar/pull/12902">#12902</a></li>
+<li>Предоставяне на опция за разделяне на пакет въз основа на натоварване <a href="https://github.com/apache/pulsar/pull/12378">#12378</a></li>
+<li>Използвайте AuthorizationService#grantPermissionAsync, за да предоставите разрешение за тема <a href="https://github.com/apache/pulsar/pull/12515">#12515</a></li>
+<li>Съхранявайте данните за удостоверяване само след завършване на удостоверяването <a href="https://github.com/apache/pulsar/pull/12077">#12077</a></li>
+<li>Разрешаване на различни екземпляри LocalMemoryMetadataStore, които споделят едно и също състояние <a href="https://github.com/apache/pulsar/pull/12390">#12390</a></li>
+<li>Разрешаване на <code>GetTopicsOfNamespace</code> op с разрешение <code>consume</code> <a href="https://github.com/apache/pulsar/pull/12600">#12600</a></li>
+<li>Добавяне на бекенд на локална файлова система за мениджър на пакети <a href="https://github.com/apache/pulsar/pull/12708">#12708</a></li>
+<li>Добавяне на логика за спиране на производителя на репликатор, когато стартирането на клъстер на репликатор е неуспешно [#12724] (https://github.com/apache/pulsar/pull/12724)</li>
+<li>Прилагане на PolicyHierarchyValue към inactiveTopicPolicies <a href="https://github.com/apache/pulsar/pull/12687">#12687</a></li>
+<li>Поправка не може да получи водещ брокер в последователни брокери <a href="https://github.com/apache/pulsar/pull/11353">#11353</a></li>
+<li>Коригирайте опциите за журнал на gc на брокера <a href="https://github.com/apache/pulsar/pull/11285">#11285</a></li>
+<li>Коригирайте NPE на ZkBookieRackAffinityMapping <a href="https://github.com/apache/pulsar/pull/11947">#11947</a></li>
+<li>Коригирайте настройката на префикса в JWT authn и избягвайте многократни извиквания за getProperty <a href="https://github.com/apache/pulsar/pull/12132">#12132</a></li>
+<li>Коригиране на пропусната проверка на изходния код на стоп преди извикване на старт <a href="https://github.com/apache/pulsar/pull/12368">#12368</a></li>
+<li>Коригиране на получаване на деца на родителски възли в LocalMemoryMetadataStore <a href="https://github.com/apache/pulsar/pull/12491">#12491</a></li>
+<li>Коригиране на грешка при събиране в ResourceGroupService <a href="https://github.com/apache/pulsar/pull/12499">#12499</a></li>
+<li>Коригиране на блокиране в нишка за обратно извикване на хранилище на метаданни <a href="https://github.com/apache/pulsar/pull/12753">#12753</a></li>
+<li>Подобряване на изключенията, хвърляни при обработка на ресурса на схемата <a href="https://github.com/apache/pulsar/pull/12155">#12155</a></li>
+<li>Изрязване на име на тема <a href="https://github.com/apache/pulsar/pull/12453">#12453</a></li>
+<li>Избягвайте ненужното преизчисляване на maxSubscriptionsPerTopic в AbstractTopic <a href="https://github.com/apache/pulsar/pull/12658">#12658</a></li>
+<li>Оптимизирайте проверката на isValidPath в MetadataStore <a href="https://github.com/apache/pulsar/pull/12663">#12663</a></li>
+<li>Затворете връзката след получаване на неочаквана SendCommand <a href="https://github.com/apache/pulsar/pull/12780">#12780</a></li>
+<li>Уверете се, че кешът е обновен (а не просто невалиден) след запис в магазин [#12788] (https://github.com/apache/pulsar/pull/12788)</li>
+<li>Оптимизиране на topicMaxMessageSize с локален кеш на тема. <a href="https://github.com/apache/pulsar/pull/12830">#12830</a></li>
+<li>Оптимизиране на блокирането backlogQuotaCheck до неблокиране в ServerCnx#handleProducer <a href="https://github.com/apache/pulsar/pull/12874">#12874</a></li>
+<li>Опреснявайте метаданните само ако пътят вече е в кеша след запис. <a href="https://github.com/apache/pulsar/pull/12896">#12896</a></li>
+<li>Оптимизиране на методите put и get в AbstractMetadataStore <a href="https://github.com/apache/pulsar/pull/12916">#12916</a></li>
+<li>Коригиране на изтичане на zk-възел на администраторския път <a href="https://github.com/apache/pulsar/pull/12972">#12972</a></li>
+<li>Оптимизиране на TopicPolicy#deduplicationEnabled с HierarchyTopicPolicies <a href="https://github.com/apache/pulsar/pull/13000">#13000</a></li>
+<li>Коригирайте състоянието на състезание в FaultInjectionMetadataStore#programmedFailure <a href="https://github.com/apache/pulsar/pull/13007">#13007</a></li>
+<li>Коригиране на използването на PULSAR_EXTRA_OPTS/BOOKIE_EXTRA_OPTS в стартиращи скриптове <a href="https://github.com/apache/pulsar/pull/13025">#13025</a></li>
+<li>Обмислете темите в пространството на имена на пулсар/система като системни теми <a href="https://github.com/apache/pulsar/pull/13050">#13050</a></li>
+<li>Коригиране на грешен резултат за търсене на несъществуваща тема от rest api <a href="https://github.com/apache/pulsar/pull/13055">#13055</a></li>
+<li>Key_Shared dispatcher без свързани потребители трябва да бъде пресъздаден, ако allowOutOfOrderDelivery промени <a href="https://github.com/apache/pulsar/pull/13063">#13063</a></li>
+<li>Направете конфигурацията на балансиращото натоварване динамична за настройката на времето за изпълнение <a href="https://github.com/apache/pulsar/pull/13074">#13074</a></li>
+<li>Оптимизиране на TopicPolicy#maxProducersPerTopic с HierarchyTopicPolicies <a href="https://github.com/apache/pulsar/pull/13082">#13082</a></li>
+<li>Балансиращото натоварване поддържа деактивиране на максималната сесия за разделяне на пакет [#13108] (https://github.com/apache/pulsar/pull/13108)</li>
+<li>Оптимизиране на TopicPolicies#subscriptionTypesEnabled с HierarchyTopicPolicies <a href="https://github.com/apache/pulsar/pull/13121">#13121</a></li>
+<li>Регистрирайте дъмпа на нишката, когато сесията на Zookeeper изтече, за да помогне за откриване на възможни блокирания <a href="https://github.com/apache/pulsar/pull/13124">#13124</a></li>
+<li>Добавяне на метод за премахване на MaxConsumersPerSubscription за v1 пространство от имена <a href="https://github.com/apache/pulsar/pull/13192">#13192</a></li>
+<li>Коригиране на стойност на грешка за 1MB в показатели <a href="https://github.com/apache/pulsar/pull/13213">#13213</a></li>
+<li>Оптимизиране на TopicPolicies#messageTTLInSeconds с HierarchyTopicPolicies <a href="https://github.com/apache/pulsar/pull/13241">#13241</a></li>
+<li>Добавете стратегия за съвместимост на схемата на ниво тема <a href="https://github.com/apache/pulsar/pull/13297">#13297</a></li>
+<li>Оптимизиране на TopicPolicies#maxConsumerPerTopic с HierarchyTopicPolicies <a href="https://github.com/apache/pulsar/pull/13361">#13361</a></li>
+<li>Оптимизиране на TopicPolicies#replicationClusters с HierarchyTopicPolicies <a href="https://github.com/apache/pulsar/pull/13495">#13495</a></li>
+<li>Коригиране на проблем със съвместимостта с други реализации на хранилище на метаданни в ресурси <a href="https://github.com/apache/pulsar/pull/13394">#13394</a></li>
+<li>Коригиране на състоянието на състезание при спиране на репликатора, докато стартира <a href="https://github.com/apache/pulsar/pull/13412">#13412</a></li>
+<li>Поддържа квота за изоставане в множество клъстери <a href="https://github.com/apache/pulsar/pull/13445">#13445</a></li>
+<li>Върнете null вместо RestException при получаване на bookieAffinityGroup <a href="https://github.com/apache/pulsar/pull/13462">#13462</a></li>
+<li>Корекция неуспешно получаване на разделени метаданни за проверка на здравето <a href="https://github.com/apache/pulsar/pull/13525">#13525</a></li>
+<li>Оптимизиране на TopicPolicies#maxConsumersPerSubscription с HierarchyTopicPolicies <a href="https://github.com/apache/pulsar/pull/13548">#13548</a></li>
+<li>Коригирайте необработеното използване на генерични типове в OwnershipCache <a href="https://github.com/apache/pulsar/pull/13592">#13592</a></li>
+<li>Оптимизиране на TopicPolicies#maxUnackedMessagesOnConsumer с HierarchyTopicPolicies <a href="https://github.com/apache/pulsar/pull/13618">#13618</a></li>
+<li>Оптимизиране на TopicPolicies#delayedDelivery Enabled и TickTimeMillis с HierarchyTopicPolicies <a href="https://github.com/apache/pulsar/pull/13649">#13649</a></li>
+<li>Оптимизиране на TopicPolicies#compactionThreshold с HierarchyTopicPolicies <a href="https://github.com/apache/pulsar/pull/13710">#13710</a></li>
+<li>Добавяне на метод deleteSubscriptionDispatchRate за v1 пространство от имена <a href="https://github.com/apache/pulsar/pull/13711">#13711</a></li>
+<li>Коригиране на NPE на checkReplication <a href="https://github.com/apache/pulsar/pull/13720">#13720</a></li>
+<li>Оптимизиране на дедупликацията SnapshotIntervalSeconds с HierarchyTopicPolicies <a href="https://github.com/apache/pulsar/pull/13769">#13769</a></li>
+<li>Използвайте споделени изпълнители за брокер и георепликация clients <a href="https://github.com/apache/pulsar/pull/13839">#13839</a></li>
+<li>Коригирайте метода за синхронизиране на повиквания в асинхронен остатък api за
+<ul>
+<li>за internalDeletePartitionedTopic <a href="https://github.com/apache/pulsar/pull/13805">#13805</a></li>
+<li>за вътрешенCreateSubscription. <a href="https://github.com/apache/pulsar/pull/13873">#13873</a></li>
+<li>за internalGetBacklogSizeByMessageId <a href="https://github.com/apache/pulsar/pull/13871">#13871</a></li>
+<li>за internalTriggerCompaction <a href="https://github.com/apache/pulsar/pull/13853">#13853</a></li>
+<li>за internalGetManagedLedgerInfo <a href="https://github.com/apache/pulsar/pull/13847">#13847</a></li>
+<li>за internalGetSubscriptions <a href="https://github.com/apache/pulsar/pull/13846">#13846</a></li>
+<li>за internalUnloadTopic <a href="https://github.com/apache/pulsar/pull/13845">#13845</a></li>
+<li>за internalGetLastMessageId <a href="https://github.com/apache/pulsar/pull/13882">#13882</a></li>
+<li>за internalExpireMessagesByTimestamp <a href="https://github.com/apache/pulsar/pull/13880">#13880</a></li>
+<li>за internalResetCursorOnPosition <a href="https://github.com/apache/pulsar/pull/13879">#13879</a></li>
+<li>за internalExpireMessagesByPosition <a href="https://github.com/apache/pulsar/pull/13878">#13878</a></li>
+<li>за internalGetMessageById. <a href="https://github.com/apache/pulsar/pull/13876">#13876</a></li>
+<li>за internalSetReplicatedSubscriptionStatus <a href="https://github.com/apache/pulsar/pull/13887">#13887</a></li>
+<li>за internalGetPartitionedStats <a href="https://github.com/apache/pulsar/pull/13886">#13886</a></li>
+<li>за onPoliciesUpdate метод <a href="https://github.com/apache/pulsar/pull/13885">#13885</a></li>
+<li>за internalGetPartitionedStatsInternal <a href="https://github.com/apache/pulsar/pull/13884">#13884</a></li>
+<li>за internalTerminatePartitionedTopic <a href="https://github.com/apache/pulsar/pull/13890">#13890</a></li>
+<li>за вътрешни SkipAllMessages <a href="https://github.com/apache/pulsar/pull/13901">#13901</a></li>
+<li>за предварително валидиране <a href="https://github.com/apache/pulsar/pull/13962">#13962</a></li>
+<li>за internalSetReplicationClusters и internalRemoveReplicationClusters <a href="https://github.com/apache/pulsar/pull/13961">#13961</a></li>
+</ul>
+</li>
+<li>Направете PulsarAuthorizationProvider#grantPermissionAsync действително асинхронен <a href="https://github.com/apache/pulsar/pull/13897">#13897</a></li>
+<li>Коригиране на липса на стойност при актуализиране на скоростта на изпращане <a href="https://github.com/apache/pulsar/pull/13900">#13900</a></li>
+<li>Оптимизиране на правилата за задържане с HierarchyTopicPolicies <a href="https://github.com/apache/pulsar/pull/13909">#13909</a></li>
+<li>Подобрено съобщение за отговор 403 с разрешение за използване на пространство от имена [#13912] (https://github.com/apache/pulsar/pull/13912)</li>
+<li>Коригиране на аритметично изключение за разпределител на равномерно натоварване <a href="https://github.com/apache/pulsar/pull/13914">#13914</a></li>
+<li>Добавяне на праг за всеки кръг на разтоварване за разпределител на равномерно натоварване <a href="https://github.com/apache/pulsar/pull/13915">#13915</a></li>
+<li>Коригиране на метода за синхронизиране на повикване в асинхронен остатък api за internalDeleteSubscription #13884 <a href="https://github.com/apache/pulsar/pull/13917">#13917</a></li>
+<li>Променете <code>BrokersBase</code> api <code>getActiveBrokers</code> and <code>getLeaderBroker</code> на чист асинхронен. <a href="https://github.com/apache/pulsar/pull/13935">#13935</a></li>
+<li>Не създавайте липсваща тема при зареждане на пространство от имена <a href="https://github.com/apache/pulsar/pull/13948">#13948</a></li>
+<li>Отговорете на client само когато кодът завърши producerFuture <a href="https://github.com/apache/pulsar/pull/13949">#13949</a></li>
+<li>Подобрено регистриране на грешки за тема, която не е намерена <a href="https://github.com/apache/pulsar/pull/13950">#13950</a></li>
+<li>Направете метода validateTenantOperation асинхронен в PulsarWebResource <a href="https://github.com/apache/pulsar/pull/14008">#14008</a></li>
+<li>Оптимизиране на maxUnackedMessagesOnSubscription с HierarchyTopicPolicies <a href="https://github.com/apache/pulsar/pull/14011">#14011</a></li>
+<li>Задайте стойност по подразбиране на приложено към false в getSchemaCompatibilityStrategy <a href="https://github.com/apache/pulsar/pull/14012">#14012</a></li>
+<li>Направете метода validateTopicPolicyOperation асинхронен в PulsarWebResource <a href="https://github.com/apache/pulsar/pull/14024">#14024</a></li>
+<li>Коригирайте producerFuture.completeExceptionally не се извиква преди sendErrorResponse <a href="https://github.com/apache/pulsar/pull/14025">#14025</a></li>
+<li>Направете метода на triggerOffload асинхронен <a href="https://github.com/apache/pulsar/pull/14027">#14027</a></li>
+<li>Направете метода на offloadStatus асинхронен <a href="https://github.com/apache/pulsar/pull/14029">#14029</a></li>
+<li>Направете метода validateNamespacePolicyOperation асинхронен в PulsarWebResource <a href="https://github.com/apache/pulsar/pull/14033">#14033</a></li>
+<li>Направете метода на internalSkipMessages асинхронен <a href="https://github.com/apache/pulsar/pull/14045">#14045</a></li>
+<li>Направете PersistentTopicsBase#internalSetBacklogQuota async <a href="https://github.com/apache/pulsar/pull/14051">#14051</a></li>
+<li>Коригиране на валидирането за схема на правила CompatibilityStrategy <a href="https://github.com/apache/pulsar/pull/14061">#14061</a></li>
+<li>Премахване на постоянни теми v3 API - вместо това използвайте персонализиран тип медия <a href="https://github.com/apache/pulsar/pull/14117">#14117</a></li>
+<li>Коригирайте условието за състезание в PulsarLedgerIdGenerator#generateShortLedgerId <a href="https://github.com/apache/pulsar/pull/14118">#14118</a></li>
+<li>Оптимизиране на правилата за теми с HierarchyTopicPolicies относно subscriptionDispatchRate <a href="https://github.com/apache/pulsar/pull/14151">#14151</a></li>
+<li>Превърнете <code>BrokerBase#deleteDynamicConfiguration</code> в чист асинхронен метод <a href="https://github.com/apache/pulsar/pull/14163">#14163</a></li>
+<li>Задаване на стойност по подразбиране на приложено към невярно в правилата на темата <a href="https://github.com/apache/pulsar/pull/14181">#14181</a></li>
+<li>Промяна на нивото на регистрационния файл на брокера на производителя <a href="https://github.com/apache/pulsar/pull/14196">#14196</a></li>
+<li>Премахване на дублиран филтър за UniformLoadShedder#findBundlesForUnloading <a href="https://github.com/apache/pulsar/pull/14198">#14198</a></li>
+<li>Коригиране на логиката за проверка на съществуване на тема в процеса на http търсене <a href="https://github.com/apache/pulsar/pull/14199">#14199</a></li>
+<li>Коригиране на NPE на internalExpireMessagesByTimestamp <a href="https://github.com/apache/pulsar/pull/14243">#14243</a></li>
+<li>Коригирайте политиката за поставяне на rackaware, която не влиза в сила след изтриване на конфигурацията на стелажа <a href="https://github.com/apache/pulsar/pull/14248">#14248</a></li>
+<li>Коригиране на журнала за грешки при печат при пренасочване на връщане от сървъра (http код 307) <a href="https://github.com/apache/pulsar/pull/14259">#14259</a></li>
+<li>Оптимизиране на правилата за темата с HierarchyTopicPolicies относно publishRate <a href="https://github.com/apache/pulsar/pull/14267">#14267</a></li>
+<li>Коригиране на ack-hole и backlog за постоянен репликатор <a href="https://github.com/apache/pulsar/pull/14282">#14282</a></li>
+<li>Коригиране на NPE във internalSkipMessages <a href="https://github.com/apache/pulsar/pull/14297">#14297</a></li>
+<li>Потвърдете празно рекламирано име на слушател <a href="https://github.com/apache/pulsar/pull/14306">#14306</a></li>
+<li>Оставете записите да изтекат в кешовете на метаданни <a href="https://github.com/apache/pulsar/pull/14154">#14154</a></li>
+<li>Коригиране на създаването на цикъл на тема на системата за транзакции <a href="https://github.com/apache/pulsar/pull/12749">#12749</a></li>
+<li>Коригиране на нулева снимка на буфера за транзакции на тема <a href="https://github.com/apache/pulsar/pull/12758">#12758</a></li>
+<li>Оптимизиране на метода changeToCloseState <a href="https://github.com/apache/pulsar/pull/14277">#14277</a></li>
+</ul>
+<h3>Clients</h3>
+<ul>
+<li>[Java] Поддръжка за създаване на потребител в състояние на пауза <a href="https://github.com/apache/pulsar/pull/11974">#11974</a></li>
+<li>[Java] Поддръжка на преминаване на съществуващи доставчици на изпълнители към client <a href="https://github.com/apache/pulsar/pull/12037">#12037</a></li>
+<li>[Java] Коригирайте OOM на производителя, ако получите изключение при добавяне на съобщения към партиден контейнер <a href="https://github.com/apache/pulsar/pull/12170">#12170</a></li>
+<li>[Java] Разрешаване на конфигуриране на client политика за разпределение на паметта <a href="https://github.com/apache/pulsar/pull/12200">#12200</a></li>
+<li>[Java] Поддръжка на отказ за повторно доставяне на отрицателно потвърждение <a href="https://github.com/apache/pulsar/pull/12566">#12566</a></li>
+<li>[Java] Коригиране на объркващи регистрационни файлове в UnAckedMessageTracker <a href="https://github.com/apache/pulsar/pull/13017">#13017</a></li>
+<li>[Java] Коригиране на метода parseProtobufSchema ще бъде извикан два пъти <a href="https://github.com/apache/pulsar/pull/13163">#13163</a></li>
+<li>[Java] Добавяне на метод getNumPartitions в PartitionedProducerImpl <a href="https://github.com/apache/pulsar/pull/13239">#13239</a></li>
+<li>[Java] Разрешаване на конфигурация client dns свързване на адрес и порт <a href="https://github.com/apache/pulsar/pull/13390">#13390</a></li>
+<li>[Java] Поддържа добавяне на персонализирани свойства за интерфейса reconsumeLater <a href="https://github.com/apache/pulsar/pull/13461">#13461</a></li>
+<li>[Java] Разрешаване на Client Builder задаване на параметри на Dnslookup <a href="https://github.com/apache/pulsar/pull/13503">#13503</a></li>
+<li>[Java] Избягвайте многократното задаване на startMessageIdData на нула за ConsumerImpl <a href="https://github.com/apache/pulsar/pull/13606">#13606</a></li>
+<li>[Java] Нека 'свойствата' да бъдат празни за ConsumerBuilder и ProducerBuilder <a href="https://github.com/apache/pulsar/pull/14074">#14074</a></li>
+<li>[Java] Производител на регистрационни файлове batchSize и msgSize процентили <a href="https://github.com/apache/pulsar/pull/14229">#14229</a></li>
+<li>[C++] Добавяне на Wireshark cmake и коригиране на компилация с най-новия Wireshark <a href="https://github.com/apache/pulsar/pull/13236">#13236</a></li>
+<li>[C++] Именуването на дисектора на Wireshark Pulsar заменя yahoo с apache <a href="https://github.com/apache/pulsar/pull/13251">#13251</a></li>
+<li>[C++] Поддръжка на arm64 оптимизирани CRC32c хардуерни инструкции <a href="https://github.com/apache/pulsar/pull/13246">#13246</a></li>
+<li>[C++] Поддръжка на повече имена и версии на пулсарни команди в дисектора на Wireshark <a href="https://github.com/apache/pulsar/pull/13286">#13286</a></li>
+<li>[C++] Оптимизирайте MessageBuilder и SharedBuffer, за да избегнете ненужно копиране на паметта <a href="https://github.com/apache/pulsar/pull/13293">#13293</a></li>
+<li>[C++] Коригиране в Apple Silicon macOS, че clang-format не може да намери <a href="https://github.com/apache/pulsar/pull/13333">#13333</a></li>
+<li>[C++] Добавяне на проверка на clang-format за дисектор Pulsar Wireshark <a href="https://github.com/apache/pulsar/pull/13349">#13349</a></li>
+<li>[C++] Коригиране на имената за търсене във формат clang <a href="https://github.com/apache/pulsar/pull/13369">#13369</a></li>
+<li>[C++] Коригиране на поведението на метаданните за декодиране на изпращане на команда за дисектор на Wireshark [#13471] (https://github.com/apache/pulsar/pull/13471)</li>
+<li>[C++] PIP 37: Поддържа голям размер на съобщението <a href="https://github.com/apache/pulsar/pull/13627">#13627</a></li>
+<li>[C++] Коригиране на несъответствието в конфигурацията на потребителя с Java client <a href="https://github.com/apache/pulsar/pull/14070">#14070</a></li>
+<li>[Python] Предоставяне на оператор <strong>str</strong> за BytesSchema <a href="https://github.com/apache/pulsar/pull/12593">#12593</a></li>
+<li>[Python] Поддръжката е свързана в Python Client <a href="https://github.com/apache/pulsar/pull/13662">#13662</a></li>
+<li>[C] Добавете липсващи включвания в reader_configuration.h <a href="https://github.com/apache/pulsar/pull/12966">#12966</a></li>
+<li>[C] Добавете pulsar_client_subscribe_multi_topics и pulsar_client_subscribe_pattern <a href="https://github.com/apache/pulsar/pull/12965">#12965</a></li>
+</ul>
+<h3>Pulsar IO и функции на Pulsar</h3>
+<ul>
+<li>[Функции] Предотвратяване на NPE при спиране на нестартирал Pulsar LogAppender <a href="https://github.com/apache/pulsar/pull/12643">#12643</a></li>
+<li>[Функции] Позволява конфигуриране на различни реализации за хранилище на състоянието на функциите на Pulsar [#12646] (https://github.com/apache/pulsar/pull/12646)</li>
+<li>[Функции] Чиста операционна система дори когато statusFuture завърши изключително <a href="https://github.com/apache/pulsar/pull/12767">#12767</a></li>
+<li>[Функции] Замяна на inactive_topic_policies в създаването на пространство от имена на Pulsar Functions <a href="https://github.com/apache/pulsar/pull/13048">#13048</a></li>
+<li>[Функции] Добавяне на възможност за предаване на допълнителни JVM аргументи към функцията JVM (additionalJavaRuntimeArguments) <a href="https://github.com/apache/pulsar/pull/13282">#13282</a></li>
+<li>[Функции] Поправка <code>getTlsTrustChainBytes</code> не работи, когато работните функции не се изпълняват с брокер <a href="https://github.com/apache/pulsar/pull/13875">#13875</a></li>
+<li>[Функции] Коригиране на неправилно инициализирани метаданни на разпределени регистрационни файлове <a href="https://github.com/apache/pulsar/pull/13891">#13891</a></li>
+<li>[Функции] Премахване на поверителна информация от дневник <a href="https://github.com/apache/pulsar/pull/14159">#14159</a></li>
+<li>[IO конектор] Преминете client builder, ако не е предоставен URL адрес на услугата към конектора debezium <a href="https://github.com/apache/pulsar/pull/12145">#12145</a></li>
+<li>[IO Connector] Поправка: &quot;Sqlcmd: Грешка: Microsoft ODBC драйвер 17 за SQL Server: Входът е неуспешен за потребител 'sa'..&quot; в MS SQL интеграционен тест <a href="https://github.com/apache/pulsar/pull/12374">12374</a></li>
+<li>[IO конектор] Коригиране на маршала и демаршала на конфигурацията на мивката <a href="https://github.com/apache/pulsar/pull/12625">#12625</a></li>
+<li>[IO Connector] Поддържа преименуване на файла, който е обработен <a href="https://github.com/apache/pulsar/pull/13373">#13373</a></li>
+<li>[IO Connector] Поддръжка на фиксирани и ENUM типове данни за ElasticSearch Sink <a href="https://github.com/apache/pulsar/pull/13800">#13800</a></li>
+<li>[IO конектор] Внедрете --retain-key-ordering (KEY_SHARED абонамент) за мивки <a href="https://github.com/apache/pulsar/pull/14083">#14083</a></li>
+</ul>
+<h3>Наблюдаемост</h3>
+<ul>
+<li>[Брокер] Разкриване на пакети от показатели на брокера към prometheus <a href="https://github.com/apache/pulsar/pull/12366">#12366</a></li>
+<li>[Брокер] Добавяне на publishRateLimitedTimes към показателите на темата <a href="https://github.com/apache/pulsar/pull/13538">#13538</a></li>
+<li>[Брокер] Метриките на корекцията на пакета биха заменили показателите за балансиране на натоварването <a href="https://github.com/apache/pulsar/pull/13641">#13641</a></li>
+<li>[Брокер] Коригиране на имената на показателите за състояние на потвърждение на управлявания курсор <a href="https://github.com/apache/pulsar/pull/13844">#13844</a></li>
+<li>[Java Client] Добавяне на показатели за размера на чакащата опашка към статистиката на производителя <a href="https://github.com/apache/pulsar/pull/12674">#12674</a></li>
+</ul>
+<h3>CLI</h3>
+<ul>
+<li>[Pulsar Admin] Поддържа съпоставяне от брокери към разделени теми, които всеки брокер обслужва <a href="https://github.com/apache/pulsar/pull/11763">#11763</a></li>
+<li>[Pulsar Admin] Поддържа прекратяването на разделена тема <a href="https://github.com/apache/pulsar/pull/11893">#11893</a></li>
+<li>[Pulsar Admin] Актуализиране на описанията на командите от стар формат „свойство/клъстер/пространство от имена“ към текущия формат „наемател/пространство от имена“ <a href="https://github.com/apache/pulsar/pull/10485">#10485</a></li>
+<li>[Pulsar Admin] Добавяне на команда за премахване на типове абонаменти за пространство от имена <a href="https://github.com/apache/pulsar/pull/12392">#12392</a></li>
+<li>[Pulsar Admin] Коригиране на изходен формат на низ чрез команда pulsar-admin <a href="https://github.com/apache/pulsar/pull/11878">#11878</a></li>
+<li>[Pulsar Admin] Добавяне на показател, за да получите най-ранното време в изоставането <a href="https://github.com/apache/pulsar/pull/12523">#12523</a></li>
+<li>[Pulsar Admin] Намаляване на тежестта на журнала &quot;опресняващ мениджър на ключове&quot; в KeyManagerProxy <a href="https://github.com/apache/pulsar/pull/12594">#12594</a></li>
+<li>[Pulsar Admin] Подкрепа за получаване на списък с теми под пакет от пространство на имена <a href="https://github.com/apache/pulsar/pull/12632">#12632</a></li>
+<li>[Pulsar Admin] Добавяне на команда get-replicated-subscription-status за тема <a href="https://github.com/apache/pulsar/pull/12891">#12891</a></li>
+<li>[Pulsar Admin] Добавете команда за премахване на активирани типове абонаменти за тема <a href="https://github.com/apache/pulsar/pull/12983">#12983</a></li>
+<li>[Pulsar Admin] Валидирайте опциите за размер в cmd за тема и пространство от имена <a href="https://github.com/apache/pulsar/pull/13002">#13002</a></li>
+<li>[Pulsar Admin] Абонамент за поддръжка в множество клъстери <a href="https://github.com/apache/pulsar/pull/13482">#13482</a></li>
+<li>[Pulsar Admin] Поддържа дедупликация в множество клъстери <a href="https://github.com/apache/pulsar/pull/13487">#13487</a></li>
+<li>[Pulsar Admin] Съобщение за поддръжка TTL в множество клъстери <a href="https://github.com/apache/pulsar/pull/13484">#13484</a></li>
+<li>[Pulsar Admin] Поддръжка на политики за устойчивост в множество клъстери <a href="https://github.com/apache/pulsar/pull/13483">#13483</a></li>
+<li>[Pulsar Admin] Поддържа процент на публикуване в множество клъстери <a href="https://github.com/apache/pulsar/pull/13496">#13496</a></li>
+<li>[Pulsar Admin] Поддържа максимални потребители в множество клъстери <a href="https://github.com/apache/pulsar/pull/13521">#13521</a></li>
+<li>[Pulsar Admin] Поддържа максимален производител в множество клъстери <a href="https://github.com/apache/pulsar/pull/13519">#13519</a></li>
+<li>[Pulsar Admin] Поддържан праг на уплътняване в множество клъстери <a href="https://github.com/apache/pulsar/pull/13513">#13513</a></li>
+<li>[Pulsar Admin] Поддържа политики за разтоварване в множество клъстери <a href="https://github.com/apache/pulsar/pull/13534">#13534</a></li>
+<li>[Pulsar Admin] Поддържа максимален брой непотвърдени съобщения на потребител в множество клъстери <a href="https://github.com/apache/pulsar/pull/13547">#13547</a></li>
+<li>[Pulsar Admin] Поддържа поддръжка за максимален размер на съобщението в множество клъстери <a href="https://github.com/apache/pulsar/pull/13579">#13579</a></li>
+<li>[Pulsar Admin] Поддържа интервал на моментна снимка на дедупликация в множество клъстери <a href="https://github.com/apache/pulsar/pull/13578">#13578</a></li>
+<li>[Pulsar Admin] Поддържа политика за забавена доставка в множество клъстери <a href="https://github.com/apache/pulsar/pull/13550">#13550</a></li>
+<li>[Pulsar Admin] Поддържа максимален брой непотвърдени съобщения при абонамент в множество клъстери <a href="https://github.com/apache/pulsar/pull/13549">#13549</a></li>
+<li>[Pulsar Admin] Поддържа скорост на изпращане на репликатор в множество клъстери <a href="https://github.com/apache/pulsar/pull/13624">#13624</a></li>
+<li>[Pulsar Admin] Поддържа максимални абонаменти на тема в множество клъстери <a href="https://github.com/apache/pulsar/pull/13623">#13623</a></li>
+<li>[Pulsar Admin] Преместване на cmd стратегия за съвместимост на схемата от теми в topicPolicies <a href="https://github.com/apache/pulsar/pull/14225">#14225</a></li>
+<li>[Pulsar CLI] Добавяне на команда за рестартиране към pulsar-daemon <a href="https://github.com/apache/pulsar/pull/12279">#12279</a></li>
+<li>[Pulsar CLI] Печат на журнал за самостоятелна работа, когато конфигурацията не се зареди <a href="https://github.com/apache/pulsar/pull/12280">#12280</a></li>
+<li>[Client Tool] Подкрепа за деактивиране на репликация <a href="https://github.com/apache/pulsar/pull/13659">#13659</a></li>
+<li>[Инструмент за Perf] Добавяне на удостоверяване за perf на транзакция <a href="https://github.com/apache/pulsar/pull/14271">#14271</a></li>
+</ul>
+<h3>Други</h3>
+<ul>
+<li>[Прокси] Коригирайте Pulsar Proxy за повторно използване на екземпляр за удостоверяване <a href="https://github.com/apache/pulsar/pull/12245">#12245</a></li>
+<li>[Прокси] Коригиране на автоматично опресняване на сертификата, когато прокси се свързва с брокер [#14130] (https://github.com/apache/pulsar/pull/14130)</li>
+<li>[WebSocket] Коригирайте потвърждението на груповото съобщение <a href="https://github.com/apache/pulsar/pull/12530">#12530</a></li>
+<li>[Управление на пакети] проверка на състоянието на услугата преди изпълнение на команди <a href="https://github.com/apache/pulsar/pull/12847">#12847</a></li>
+<li>[Управление на пакети] Добавете хранилище на файловата система за управление на пакети в библиотеката за разпространение <a href="https://github.com/apache/pulsar/pull/13202">#13202</a></li>
+<li>[Управление на пакети] Коригиране на грешката при съхранение на файловата система <a href="https://github.com/apache/pulsar/pull/13218">#13218</a></li>
+<li>[Схема] Коригиране на използването на пулсар json или примитивна схема на avro <a href="https://github.com/apache/pulsar/pull/12886">#12886</a></li>
+<li>[Съхранение на нива] Коригиране на FileSystemManagedLedgerOffloader не може да изчисти остаряла книга <a href="https://github.com/apache/pulsar/pull/12309">#12309</a></li>
+<li>[Съхранение на нива] Коригиране на NoClassDefFoundError: com/google/inject/AbstractModule в pulsar-io/batch-data-generator и Jcloud разтоварващо устройство <a href="https://github.com/apache/pulsar/pull/14150">#14150</a></li>
+<li>Добавяне на lua wireshark за пулсар <a href="https://github.com/apache/pulsar/pull/13564">#13564</a></li>
+<li>Коригиране на липсващ нов ред в края на proxy.conf <a href="https://github.com/apache/pulsar/pull/14359">#14359</a></li>
+</ul>
+<h3>Актуализации на библиотеката</h3>
+<ul>
+<li>Надстройте Go client версията на функцията до v0.7.0 <a href="https://github.com/apache/pulsar/pull/12839">#12839</a></li>
+<li>Надстройте зависимости (гуава и това, което донесе по-стара гуава), за да се отървете от свързаните с гуава CVE-2018-10237 и CVE-2020-8908 <a href="https://github.com/apache/pulsar/pull/13716">#13716</a></li>
+<li>Използвайте dependencyManagement за налагане на snakeyaml версия на 1.30 <a href="https://github.com/apache/pulsar/pull/13722">#13722</a></li>
+<li>Надстройте зависимости, за да се отървете от свързания с pulsar-io/jdbc CVE-2020-13692 <a href="https://github.com/apache/pulsar/pull/13753">#13753</a>
+– Премахване на грешки при незаконен достъп, произтичащи от Google Guice (надграждане до 5.0.1 и JClouds до 2.4.0) <a href="https://github.com/apache/pulsar/pull/13810">#13810</a></li>
+<li>Надстройте jakarta.el до 3.0.4, за да се отървете от CVE-2021-28170 <a href="https://github.com/apache/pulsar/pull/13943">#13943</a></li>
+<li>Надграждане на Netty до 4.1.73.Final <a href="https://github.com/apache/pulsar/pull/13981">#13981</a></li>
+<li>Премахване на зависимостта net.jodah.failsafe (коригиране на компилация JDK17) <a href="https://github.com/apache/pulsar/pull/14124">#14124</a></li>
+<li>Надстройте версията netty до 4.1.74.Final <a href="https://github.com/apache/pulsar/pull/14257">#14257</a></li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>Източник</strong> <a href="https://github.com/apache/pulsar">apache/pulsar</a> · <code>v2.10.0</code> · 2022-04-18 · <a href="https://github.com/apache/pulsar/releases/tag/v2.10.0">издаване нагоре</a>
+<em>Огледално дословно за индексиране. Всички права принадлежат на проекта нагоре по веригата.</em></p>
+</blockquote></section>  <p class="upstream-link"> <a href="https://github.com/apache/pulsar/releases/tag/v2.10.0" target="_blank" rel="noopener"> Промяна на списъка · Оригинал на GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/pulsar/2.10.1"> <span class="k">← Следваща</span> <span class="t">v2.10.1</span> </a> <a href="/releases/pulsar/2.9.2"> <span class="k">Предишен →</span> <span class="t">v2.9.2</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Източник</div> <ul class="rail-list"> <li> <a href="https://github.com/apache/pulsar/releases/tag/v2.10.0" target="_blank" rel="noopener"> <span>Оригинал на GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/apache/pulsar" target="_blank" rel="noopener"> <span>apache/pulsar</span> <span class="d">↗</span> </a> </li> </ul> </div> <div class="rail-card"> <div class="rail-title">Project deep dive</div> <ul class="rail-list"> <li> <a href="/zh/analysis/pulsar/"> <span>Project deep dive →（中文）</span> <span class="d">↗</span> </a> </li> </ul> </div> <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">На тази страница</summary> <nav> <a href="#" class="lv3">Важно забележка</a><a href="#" class="lv3">КВК</a><a href="#" class="lv3">Брокер</a><a href="#" class="lv3">Clients</a><a href="#" class="lv3">Pulsar IO и функции на Pulsar</a><a href="#" class="lv3">Наблюдаемост</a><a href="#" class="lv3">CLI</a><a href="#" class="lv3">Други</a><a href="#" class="lv3">Актуализации на библиотеката</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">История на версиите</summary> <ul class="rail-list"> <li> <a href="/releases/pulsar/5.0.1"> <span class="v">v5.0.1</span> <span class="d">26-10-26</span> </a> </li><li> <a href="/releases/pulsar/5.0.0"> <span class="v">v5.0.0</span> <span class="d">26-10-05</span> </a> </li><li> <a href="/releases/pulsar/4.2.5"> <span class="v">v4.2.5</span> <span class="d">26-10-05</span> </a> </li><li> <a href="/releases/pulsar/4.0.14"> <span class="v">v4.0.14</span> <span class="d">26-10-05</span> </a> </li><li> <a href="/releases/pulsar/5.0.0-m2"> <span class="v">v5.0.0-M2</span> <span class="d">26-09-16</span> </a> </li><li> <a href="/releases/pulsar/4.2.4"> <span class="v">v4.2.4</span> <span class="d">26-08-03</span> </a> </li><li> <a href="/releases/pulsar/4.0.13"> <span class="v">v4.0.13</span> <span class="d">26-08-03</span> </a> </li><li> <a href="/releases/pulsar/4.2.3"> <span class="v">v4.2.3</span> <span class="d">26-07-06</span> </a> </li> </ul> <a href="/bg/releases/pulsar" class="mono rail-all"> Вижте всички 100 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/bg/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Интелигентни данни за издаване с отворен код, публикувани ежедневно.</p> </div> <div class="footer-col"> <h3>Писта</h3> <ul> <li><a href="/bg/releases">Издания</a></li> <li><a href="/bg/projects">проекти</a></li> <li><a href="/bg/releases.xml">RSS канал</a></li> </ul> </div> <div class="footer-col"> <h3>Архив</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">китайски архив</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Технически бележки</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Мета</h3> <ul> <li><a href="/privacy">Политика за поверителност</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note принадлежат към техните проекти нагоре по веригата.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Търсене на издания"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Търсете издания, проекти, версии..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

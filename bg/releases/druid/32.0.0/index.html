@@ -1,0 +1,346 @@
+<!DOCTYPE html><html lang="bg" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>druid 32.0.0 Performance — STAGS NextStack</title><meta name="description" content="Apache Druid 32.0.0 contains over 220 new features, bug fixes, performance enhancements, documentation improvements, and additional test coverage from 52 c"><meta name="keywords" content="release notes с отворен код, инструмент за проследяване на версиите, агрегатор changelog, прекъсващи промени, тракер за оттегляне, версии на Kafka, версии на Spring Boot, версии на Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/bg/releases/druid/32.0.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/bg/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="druid 32.0.0 Performance — STAGS NextStack"><meta property="og:description" content="Apache Druid 32.0.0 contains over 220 new features, bug fixes, performance enhancements, documentation improvements, and additional test coverage from 52 c"><meta property="og:url" content="https://www.stags.cn/bg/releases/druid/32.0.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="bg"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"bg","description":"STAGS индексира release notes от инфраструктурни и AI проекти — прекъсващи промени, отхвърляне и миграции — в една емисия на английски език.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/bg/releases/druid/32.0.0/#article","headline":"druid 32.0.0 Performance","datePublished":"2025-02-13","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/druid"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Преминете към съдържанието</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/bg/" class="brand" aria-label="STAGS NextStack — Разузнаване за освобождаване с отворен код"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/bg/releases">Издания</a><a href="/bg/projects">проекти</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/bg/releases" class="navmenu-item">Издания</a><a href="/bg/projects" class="navmenu-item">проекти</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Търсене на издания"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Търсене</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="език"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">BG</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="език"> <p class="langmenu-head">език</p> <a class="langmenu-item" href="/releases/druid/32.0.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/druid/druid_32.0.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/druid/32.0.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/druid/32.0.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/druid/32.0.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/druid/32.0.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/druid/32.0.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/druid/32.0.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/druid/32.0.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/druid/32.0.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/druid/32.0.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/druid/32.0.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/druid/32.0.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/druid/32.0.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/druid/32.0.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/druid/32.0.0/" hreflang="bg" lang="bg" aria-current="true" data-on="true"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/druid/32.0.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/druid/32.0.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/druid/32.0.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/druid/32.0.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/druid/32.0.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/druid/32.0.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/druid/32.0.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/druid/32.0.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/druid/32.0.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/druid/32.0.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/druid/32.0.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/druid/32.0.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/druid/32.0.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/druid/32.0.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/druid/32.0.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/druid/32.0.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/druid/32.0.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/druid/32.0.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/druid/32.0.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/bg/">Начало</a> <span class="sep">/</span> <a href="/bg/releases">Издания</a> <span class="sep">/</span> <a href="/bg/releases/druid">druid</a> </nav> <h1 class="detail-title"> <span class="p">druid</span> 32.0.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> Съдържанието идва от оригиналните release notes, без промени. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Оригинален източник</span> <a href="https://github.com/apache/druid" target="_blank" rel="noopener">apache/druid ↗</a>  <span class="sep" aria-hidden="true"></span> <span>2428 думи · 12 мин. прочетено</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--major">майор</span> <span><span class="k">Публикувано</span>Feb 13, 2025</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/bg/releases/druid/32.0.0/">Копиране на връзката</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Тази страница е преведена автоматично. Оригиналният английски текст е авторитетният източник.</p>      <section data-strength="weak" class="prose analysis-body"><h1>друид друид-32.0.0</h1>
+<h2>Акценти</h2>
+<ul>
+<li><strong>Взлом: премахнато е наследеното поведение на SQL</strong> — <code>druid.generic.useDefaultValueForNull=true</code>, <code>druid.expressions.useStrictBooleans=false</code> и <code>druid.generic.useThreeValueLogicForNativeFilters=false</code> вече не влияят на резултатите. Конфигурации, използващи наследени стойности, вече предотвратяват стартирането на услугите. <strong>Изисква се миграция:</strong> актуализирайте заявките съгласно <a href="https://druid.apache.org/docs/latest/release-info/migr-ansi-sql-null">ANSI-SQL ръководство за нулева миграция</a> преди надграждане.</li>
+<li><strong>Изисквания за време на изпълнение и посока на приемане</strong> — Java 8 е премахната, Java 11 е отхвърлена и Java 17 е препоръчителна; Базираното на Hadoop приемане също е отхвърлено в полза на базираното на SQL приемане. Потребителите на Java 8 трябва да мигрират, за да продължат да работят с тази версия, докато потребителите на Java 11 и Hadoop трябва да започнат да планират своите преходи.</li>
+<li><strong>Разрушаване: жизненият цикъл на сегмента APIs е преместен</strong> — Маркирането на използвани или неизползвани сегменти сега принадлежи на крайни точки на Overlord като <code>POST /druid/indexer/v1/datasources/{dataSourceName}/markUsed</code>. Съответните <code>/druid/coordinator/v1/...</code> API са отхвърлени, но все още са налични временно; актуализирайте clients и инструментите до Overlord преди бъдещото им премахване. Всички <code>topN</code> заявки в реално време, разчитащи на липсващи JSON свойства, които се третират като <code>[]</code>, вече могат да върнат различни, но по-последователни резултати.</li>
+<li><strong>Стойност на надграждане</strong> — MSQ task-engine SQL обединява получава подсказки за присъединяване, като <code>sort_merge</code> и <code>broadcast</code>, и обработката на низови изрази в реално време е коригирана и може да работи по-добре. Поглъщането на CSV/TSV печели цифрово анализиране с включване чрез <code>tryParseNumbers</code> (по подразбиране <code>false</code>), а надзорните органи за поточно предаване получават <code>maxColumnsToMerge</code> за обвързан обхват на сливане във фаза на публикуване. Екипите, използващи тези пътища, трябва да обмислят надграждане; други могат да пропуснат, освен ако не се нуждаят от по-широките корекции или подобрения на конзолата, след завършване на необходимата работа по съвместимостта на Java и SQL.</li>
+</ul>
+<!--
+  ~ Лиценз на Apache Software Foundation (ASF) под едно
+  ~ или повече лицензионни споразумения за сътрудници.  Вижте файла NOTICE
+  ~ разпространява се с тази работа за допълнителна информация
+  ~ относно собствеността върху авторските права.  ASF лицензира този файл
+  ~ за вас под лиценза на Apache, версия 2.0 (the
+  ~ "Лиценз"); не можете да използвате този файл, освен в съответствие
+  ~ с Лиценза.  Можете да получите копие от Лиценза на
+  ~
+  ~ http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Освен ако не се изисква от приложимото законодателство или е уговорено писмено,
+  ~ софтуерът, разпространяван съгласно Лиценза, се разпространява на
+  ~ БАЗА „КАКТО Е“, БЕЗ ГАРАНЦИИ ИЛИ УСЛОВИЯ
+  ~ KIND, изрично или подразбиращо се.  Вижте лиценза за
+  ~ специфични езикови разрешения и ограничения
+  ~ под лиценза.
+  -->
+<!--Заменете {{DRUIDVERSION}} с правилната версия на Druid.-->
+<p>Apache Druid 32.0.0 съдържа над 220 нови функции, корекции на грешки, подобрения на производителността, подобрения на документацията и допълнително покритие на тестове от 52 участници.</p>
+<!--
+Заменете {{MILESTONE}} с правилния номер на етапа. Например: https://github.com/apache/druid/issues?q=is%3Aclosed+milestone%3A28.0+sort%3Aupdated-desc+
+-->
+<p>Вижте <a href="https://github.com/apache/druid/issues?q=is%3Aclosed+milestone%3A32.0.0+sort%3Aupdated-desc+">пълния набор от промени</a> за допълнителни подробности, включително корекции на грешки.
+Прегледайте <a href="#incompatible-changes">несъвместимите промени</a>, преди да надстроите до Druid 32.
+Ако надграждате няколко версии, вижте страницата <a href="upgrade-notes.md">Бележки за надстройка</a>, която изброява бележки за надстройка за най-новите версии на Druid.</p>
+<!-- 
+Този файл е в процес на съвместна работа. Добавянето на release note към този файл не гарантира присъствието му в следващото издание, докато клонът на изданието не бъде изрязан и release notes не бъдат финализирани.
+Този файл съдържа следните раздели:
+- Важни характеристики, промени и отписвания
+- Функционална област и свързаните с нея промени
+- Бележки за надграждане и несъвместими промени
+Моля, добавете вашия release note към съответния раздел и включете следното:
+- Подробно заглавие
+- Обобщение на промените (няколко изречения), насочени към потребителите на Druid
+- Връзка към свързания PR
+Ако вашият release note съдържа изображения, поставете изображенията в папката release-info/assets.
+За съвети как да напишете добър release note вижте [Release notes](https://github.com/apache/druid/blob/master/CONTRIBUTING.md#release-notes).
+-->
+<h2><a name="32.0.0-important-features" href="#32.0.0-important-features">#</a> Важни функции</h2>
+<p>Този раздел съдържа важна информация за нови и съществуващи функции.</p>
+<h3><a name="32.0.0-important-features-new-overlord-apis" href="#32.0.0-important-features-new-overlord-apis">#</a> Нов властелин APIs</h3>
+<p>API за маркиране на сегменти като използвани или неизползвани са преместени от Coordinator към услугата Overlord:</p>
+<ul>
+<li>Маркирайте всички сегменти на източник на данни като неизползвани:
+<code>POST /druid/indexer/v1/datasources/{dataSourceName}</code></li>
+<li>Маркирайте всички (незасенчени) сегменти от източник на данни като използвани:
+<code>DELETE /druid/indexer/v1/datasources/{dataSourceName}</code></li>
+<li>Маркирайте множество сегменти като използвани
+<code>POST /druid/indexer/v1/datasources/{dataSourceName}/markUsed</code></li>
+<li>Маркирайте множество (незасенчени) сегменти като неизползвани
+<code>POST /druid/indexer/v1/datasources/{dataSourceName}/markUnused</code></li>
+<li>Маркирайте един сегмент като използван:
+<code>POST /druid/indexer/v1/datasources/{dataSourceName}/segments/{segmentId}</code></li>
+<li>Маркирайте един сегмент като неизползван:
+<code>DELETE /druid/indexer/v1/datasources/{dataSourceName}/segments/{segmentId}</code>
+Като част от тази промяна, съответните координатори API са отхвърлени и ще бъдат премахнати в бъдеща версия:</li>
+<li><code>POST /druid/coordinator/v1/datasources/{dataSourceName}</code></li>
+<li><code>POST /druid/coordinator/v1/datasources/{dataSourceName}/markUsed</code></li>
+<li><code>POST /druid/coordinator/v1/datasources/{dataSourceName}/markUnused</code></li>
+<li><code>POST /druid/coordinator/v1/datasources/{dataSourceName}/segments/{segmentId}</code></li>
+<li><code>DELETE /druid/coordinator/v1/datasources/{dataSourceName}/segments/{segmentId}</code></li>
+<li><code>DELETE /druid/coordinator/v1/datasources/{dataSourceName}</code>
+Координаторът сега призовава Overlord да обслужва тези искания.
+<a href="https://github.com/apache/druid/pull/17545">#17545</a></li>
+</ul>
+<h3><a name="32.0.0-important-features-realtime-query-processing-for-multi-value-strings-" href="#32.0.0-important-features-realtime-query-processing-for-multi-value-strings-">#</a> Обработка на заявка в реално време за низове с много стойности</h3>
+<p>Обработката на заявки в реално време вече не разглежда всички низове като низове с много стойности по време на обработка на изрази, коригирайки редица грешки и неочаквани повреди. Това също трябва да подобри производителността на заявки в реално време на изрази в колони с низове.
+Тази промяна засяга topN заявките за сегменти в реално време, където редовете от данни са имплицитно нулеви, като например от свойство, липсващо в JSON обект.
+Преди тази промяна те се обработваха като [] вместо null, което води до несъответствие между обработката на сегменти в реално време и публикуваните сегменти. При обработката на сегменти стойността се третира като [], което topN игнорира. След публикуването стойността стана нула, което topN не игнорира. Една и съща заявка може да има различни резултати преди и след запазване
+След тази промяна машината topN вече третира [] като нула при обработка на сегменти в реално време, което е в съответствие с публикуваните сегменти.
+Тази промяна не засяга действителните колони с низове с много стойности, независимо дали са в реално време.
+<a href="https://github.com/apache/druid/pull/17386">#17386</a></p>
+<h3><a name="32.0.0-important-features-join-hints-in-msq-task-engine-queries" href="#32.0.0-important-features-join-hints-in-msq-task-engine-queries">#</a> Подсказки за присъединяване в заявки на MSQ машина за задачи</h3>
+<p>Druid вече поддържа подсказки за SQL JOIN заявки, които използват MSQ машината за задачи. Това позволява на заявките да предоставят подсказки за типа JOIN, който трябва да се използва на ниво за присъединяване. Подсказките за присъединяване рекурсивно засягат подзаявките.
+<a href="https://github.com/apache/druid/pull/17541">#17541</a></p>
+<h2><a name="32.0.0-changes-and-deprecations" href="#32.0.0-changes-and-deprecations">#</a> Промени и отхвърляне</h2>
+<h3><a name="32.0.0-changes-and-deprecations-ansi-sql-compatibility-and-query-results" href="#32.0.0-changes-and-deprecations-ansi-sql-compatibility-and-query-results">#</a> ANSI-SQL съвместимост и резултати от заявката</h3>
+<p>Поддръжката за конфигурациите, които ви позволяват да поддържате по-старо поведение, което не е съвместимо с ANSI-SQL, е премахната:</p>
+<ul>
+<li><code>druid.generic.useDefaultValueForNull=true</code></li>
+<li><code>druid.expressions.useStrictBooleans=false</code></li>
+<li><code>druid.generic.useThreeValueLogicForNativeFilters=false</code>
+Те вече не влияят на резултатите от вашата заявка. Сега се поддържа само SQL-съвместимо ненаследено поведение.
+Ако конфигурациите са настроени на наследено поведение, услугите на Druid няма да могат да се стартират.
+Ако искате да продължите да получавате същите резултати без тези настройки, трябва да актуализирате заявките си или резултатите ви ще бъдат неправилни, след като надстроите.
+За повече информация как да актуализирате вашите заявки, вижте <a href="https://druid.apache.org/docs/latest/release-info/migr-ansi-sql-null">ръководството за миграция</a>.
+<a href="https://github.com/apache/druid/pull/17568">#17568</a> <a href="https://github.com/apache/druid/pull/17609">#17609</a></li>
+</ul>
+<h3><a name="32.0.0-changes-and-deprecations-java-support" href="#32.0.0-changes-and-deprecations-java-support">#</a> Поддръжка на Java</h3>
+<p>Поддръжката на Java в Druid е актуализирана:</p>
+<ul>
+<li>Поддръжката на Java 8 е премахната</li>
+<li>Поддръжката на Java 11 е отхвърлена
+Препоръчваме ви да надстроите до Java 17.
+<a href="https://github.com/apache/druid/pull/17466">#17466</a></li>
+</ul>
+<h3><a name="32.0.0-changes-and-deprecations-hadoop-based-ingestion" href="#32.0.0-changes-and-deprecations-hadoop-based-ingestion">#</a> Поглъщане, базирано на Hadoop</h3>
+<p>Базираното на Hadoop приемане вече е отхвърлено. Препоръчваме ви да мигрирате към базирано на SQL приемане.</p>
+<h3><a name="32.0.0-changes-and-deprecations-join-hints-in-msq-task-engine-queries" href="#32.0.0-changes-and-deprecations-join-hints-in-msq-task-engine-queries">#</a> Подсказки за присъединяване в заявки на MSQ машина за задачи</h3>
+<p>Druid вече поддържа подсказки за SQL JOIN заявки, които използват MSQ машината за задачи. Това позволява на заявките да предоставят подсказки за типа JOIN, който трябва да се използва на ниво за присъединяване. Подсказките за присъединяване рекурсивно засягат подзаявките.</p>
+<pre><code class="language-sql">select /*+ sort_merge */ w1.cityName, w2.countryName
+from
+(
+  select /*+ broadcast */ w3.cityName AS cityName, w4.countryName AS countryName from wikipedia w3 LEFT JOIN wikipedia-set2 w4 ON w3.regionName = w4.regionName
+) w1
+JOIN wikipedia-set1 w2 ON w1.cityName = w2.cityName
+where w1.cityName='New York';
+</code></pre>
+<p>(#17406)</p>
+<h2><a name="32.0.0-functional-area-and-related-changes" href="#32.0.0-functional-area-and-related-changes">#</a> Функционална област и свързани промени</h2>
+<p>Този раздел съдържа подробни release note, разделени по области.</p>
+<h3><a name="32.0.0-functional-area-and-related-changes-web-console" href="#32.0.0-functional-area-and-related-changes-web-console">#</a> Уеб конзола</h3>
+<h4><a name="32.0.0-functional-area-and-related-changes-web-console-explore-view-%28experimental%29" href="#32.0.0-functional-area-and-related-changes-web-console-explore-view-%28experimental%29">#</a> Изглед за изследване (експериментален)</h4>
+<p>Направени са няколко подобрения в изгледа Изследване в уеб конзолата.
+<a href="https://github.com/apache/druid/pull/17627">#17627</a></p>
+<h4><a name="32.0.0-functional-area-and-related-changes-web-console-segment-timeline-view" href="#32.0.0-functional-area-and-related-changes-web-console-segment-timeline-view">#</a> Изглед на хронологията на сегмента</h4>
+<p>Времевата линия на сегмента вече е по-интерактивна и вече не налага дневна детайлност.
+<a href="https://github.com/apache/druid/pull/17521">#17521</a></p>
+<h4><a name="32.0.0-functional-area-and-related-changes-web-console-other-web-console-improvements" href="#32.0.0-functional-area-and-related-changes-web-console-other-web-console-improvements">#</a> Други подобрения на уеб конзолата</h4>
+<ul>
+<li>Инструментът за избор на часова зона вече винаги показва вашата часова зона <a href="https://github.com/apache/druid/pull/17521">#17521</a></li>
+<li>UNNEST вече се поддържа за предложения за автоматично довършване <a href="https://github.com/apache/druid/pull/17521">#17521</a></li>
+<li>Таблиците вече поддържат филтри по-малко от и по-голямо от <a href="https://github.com/apache/druid/pull/17521">#17521</a></li>
+<li>Вече можете да преоразмерите страничните панели в изгледа на заявката <a href="https://github.com/apache/druid/pull/17387">#17387</a></li>
+<li>Добавен показател за зареждане на сегмент <code>expectedLoadTimeMillis</code> към уеб конзолата <a href="https://github.com/apache/druid/pull/17359">#17359</a></li>
+</ul>
+<h3><a name="32.0.0-functional-area-and-related-changes-ingestion" href="#32.0.0-functional-area-and-related-changes-ingestion">#</a> Поглъщане</h3>
+<h4><a name="32.0.0-functional-area-and-related-changes-ingestion-numbers-for-csv-and-tsv-input-formats" href="#32.0.0-functional-area-and-related-changes-ingestion-numbers-for-csv-and-tsv-input-formats">#</a> Числа за CSV и TSV входни формати</h4>
+<p>Използвайте новата опционална конфигурация <code>tryParseNumbers</code> за входни формати CSV и TSV, за да контролирате как се третират числата. Ако е разрешено, всички числа, присъстващи във входа, ще бъдат анализирани по следния начин:</p>
+<ul>
+<li>дълъг тип данни за цели числа и</li>
+<li>двойно за числа с плаваща запетая
+По подразбиране тази конфигурация е зададена на false, така че числовите низове ще се третират като низове.
+<a href="https://github.com/apache/druid/pull/17082">#17082</a></li>
+</ul>
+<h4><a name="32.0.0-functional-area-and-related-changes-ingestion-other-ingestion-improvements" href="#32.0.0-functional-area-and-related-changes-ingestion-other-ingestion-improvements">#</a> Други подобрения на приемането</h4>
+<ul>
+<li>Намалете изискването за директна памет за задачи, които не са обработка на заявки, като не резервирате буфери за заявки за тях <a href="https://github.com/apache/druid/pull/16887">#16887</a></li>
+<li>Базираното на JSON и базираното на SQL поглъщане вече поддържа заглавки на заявки, когато се използва HTTP входен източник <a href="https://github.com/apache/druid/pull/16974">#16974</a></li>
+</ul>
+<h4><a name="32.0.0-functional-area-and-related-changes-ingestion-sql-based-ingestion" href="#32.0.0-functional-area-and-related-changes-ingestion-sql-based-ingestion">#</a> SQL базирано приемане</h4>
+<ul>
+<li>Базираното на SQL приемане вече поддържа динамични параметри за заявки освен SELECT заявки, като REPLACE <a href="https://github.com/apache/druid/pull/17126">#17126</a></li>
+<li>Подобрени имена на нишки, за да включват идентификатора на етапа и работния номер за помощ при отстраняване на неизправности <a href="https://github.com/apache/druid/pull/17324">#17324</a></li>
+</ul>
+<h4><a name="32.0.0-functional-area-and-related-changes-ingestion-streaming-ingestion" href="#32.0.0-functional-area-and-related-changes-ingestion-streaming-ingestion">#</a> Поглъщане на поточно предаване</h4>
+<h5><a name="32.0.0-functional-area-and-related-changes-ingestion-streaming-ingestion-control-how-many-segments-get-merged-for-publishing" href="#32.0.0-functional-area-and-related-changes-ingestion-streaming-ingestion-control-how-many-segments-get-merged-for-publishing">#</a> Контролирайте колко сегмента се обединяват за публикуване</h5>
+<p>Вече можете да използвате свойството <code>maxColumnsToMerge</code> в спецификацията на вашия надзорен орган, за да укажете броя на сегментите за сливане в една фаза при сливане на сегменти за публикуване. Това ограничение засяга общия брой колони, налични в набор от сегменти за обединяване. Ако ограничението е надвишено, сливането на сегменти се извършва на няколко фази. Druid слива най-малко 2 сегмента във всяка фаза, независимо от тази настройка.
+<a href="https://github.com/apache/druid/pull/17030">#17030</a></p>
+<h5><a name="32.0.0-functional-area-and-related-changes-ingestion-streaming-ingestion-other-streaming-ingestion-improvements" href="#32.0.0-functional-area-and-related-changes-ingestion-streaming-ingestion-other-streaming-ingestion-improvements">#</a> Други подобрения при приемане на поточно предаване</h5>
+<ul>
+<li>Druid вече напълно поддържа периоди на ранно/късно отхвърляне, когато <code>stopTasksCount</code> е конфигуриран и задачите за стрийминг се изпълняват по-дълго от конфигурираната продължителност на задачата <a href="https://github.com/apache/druid/pull/17442">#17442</a></li>
+<li>Подобрено публикуване на сегменти при повторно изпращане на супервайзори или когато публикуването на задачи отнема много време <a href="https://github.com/apache/druid/pull/17509">#17509</a></li>
+</ul>
+<h3><a name="32.0.0-functional-area-and-related-changes-querying" href="#32.0.0-functional-area-and-related-changes-querying">#</a> Запитване</h3>
+<h4><a name="32.0.0-functional-area-and-related-changes-querying-window-queries" href="#32.0.0-functional-area-and-related-changes-querying-window-queries">#</a> Заявки за прозорци</h4>
+<p>Следните полета са отхвърлени за заявки за прозорци, които използват MSQ машината за задачи: <code>maxRowsMaterializedInWindow</code> и <code>partitionColumnNames</code>. Те ще бъдат премахнати в следващо издание.
+<a href="https://github.com/apache/druid/pull/17433">#17433</a></p>
+<h4><a name="32.0.0-functional-area-and-related-changes-querying-other-querying-improvements" href="#32.0.0-functional-area-and-related-changes-querying-other-querying-improvements">#</a> Други подобрения в заявките</h4>
+<ul>
+<li>Добавено автоматично приоритизиране на заявката въз основа на периода на сегментите, сканирани в заявка. Можете да зададете прага на продължителността в ISO формат, като използвате <code>druid.query.scheduler.prioritization.segmentRangeThreshold</code> <a href="https://github.com/apache/druid/pull/17009">#17009</a></li>
+<li>Подобрена обработка на грешки за непълни заявки. Сега се връща заглавка на трейлър, която показва грешка <a href="https://github.com/apache/druid/pull/16672">#16672</a></li>
+<li>Подобрени заявки за сканиране за отчитане на типове колони в повече ситуации <a href="https://github.com/apache/druid/pull/17463">#17463</a></li>
+<li>Подобрени търсения, така че те вече могат да итерират върху извлечените данни [#17212] (https://github.com/apache/druid/pull/17212)</li>
+<li>Подобрени прогнози, така че да могат да съдържат само агрегатори и без колони за групиране <a href="https://github.com/apache/druid/pull/17484">#17484</a></li>
+<li>Премахнати микросекунди като поддържана единица за EXTRACT <a href="https://github.com/apache/druid/pull/17247">#17247</a></li>
+</ul>
+<h3><a name="32.0.0-functional-area-and-related-changes-cluster-management" href="#32.0.0-functional-area-and-related-changes-cluster-management">#</a> Управление на клъстер</h3>
+<h4><a name="32.0.0-functional-area-and-related-changes-cluster-management-reduce-metadata-io" href="#32.0.0-functional-area-and-related-changes-cluster-management-reduce-metadata-io">#</a> Намаляване на метаданните IO</h4>
+<p>Свойството по време на изпълнение на Overlord <code>druid.indexer.tasklock.batchAllocationReduceMetadataIO</code> може да помогне за намаляване на IO по време на пакетно разпределение на сегменти. Задаването на този флаг на true (стойност по подразбиране) позволява на Overlord да извлича само необходимите полезни натоварвания на сегменти по време на разпределението на сегменти.
+<a href="https://github.com/apache/druid/pull/17496">#17496</a></p>
+<h4><a name="32.0.0-functional-area-and-related-changes-cluster-management-other-cluster-management-improvements" href="#32.0.0-functional-area-and-related-changes-cluster-management-other-cluster-management-improvements">#</a> Други подобрения в управлението на клъстера</h4>
+<ul>
+<li>Druid вече може да стартира не-G1 събирачи на боклук с <code>JAVA_OPTS</code> <a href="https://github.com/apache/druid/pull/17078">#17078</a></li>
+<li>Вече не е необходимо да конфигурирате временна директория за съхранение на Middle Manager за трайно съхранение или експортиране. Ако не е конфигуриран, Druid използва директорията на задачите <a href="https://github.com/apache/druid/pull/17015">#17015</a> <a href="https://github.com/apache/druid/pull/17335">#17335</a></li>
+<li>Подобрено автоматично мащабиране на супервайзорите, така че задачите да не се публикуват ненужно <a href="https://github.com/apache/druid/pull/17335">#17335</a></li>
+<li>Подобрено време за възстановяване на лидерството на Overlord след отхвърляне на ZooKeeper <a href="https://github.com/apache/druid/pull/17535">#17535</a></li>
+<li>Подобрен Druid, за да бъде по-устойчив на промени в ръководството на услугата Druid поради прекъсвания на ZooKeeper [#17546] (https://github.com/apache/druid/pull/17546)</li>
+<li>Премахнати са следните неизползвани динамични конфигурации на координатора: <code>mergeBytesLimit</code> и <code>mergeSegmentsLimit</code> <a href="https://github.com/apache/druid/pull/17384">#17384</a></li>
+</ul>
+<h3><a name="32.0.0-functional-area-and-related-changes-data-management" href="#32.0.0-functional-area-and-related-changes-data-management">#</a> Управление на данни</h3>
+<h4><a name="32.0.0-functional-area-and-related-changes-data-management-sorting-columns-for-compaction-with-the-msq-task-engine-%28experimental%29" href="#32.0.0-functional-area-and-related-changes-data-management-sorting-columns-for-compaction-with-the-msq-task-engine-%28experimental%29">#</a> Сортиране на колони за уплътняване с машината за задачи MSQ (експериментално)</h4>
+<p>Уплътняването, което използва механизма за задачи MSQ, вече поддържа сортиране на сегменти с колони, които не са за време.  Ако <code>forceSegmentSortByTime</code> е зададено в конфигурацията за уплътняване или изведената схема, се случва следното:</p>
+<ul>
+<li>Пропуснете добавянето на <code>__time</code> изрично като първа колона към схемата на размерите, тъй като вече идва като част от схемата</li>
+<li>Уверете се, че съпоставянията на колони разпространяват <code>__time</code> в реда, определен от схемата</li>
+<li>Задайте <code>forceSegmentSortByTime</code> в контекста на MSQ заявка.</li>
+</ul>
+<h4><a name="32.0.0-functional-area-and-related-changes-data-management-other-data-management-improvements" href="#32.0.0-functional-area-and-related-changes-data-management-other-data-management-improvements">#</a> Други подобрения в управлението на данни</h4>
+<ul>
+<li>Подобрени схеми на централизирани източници на данни, така че различните пермутации на един и същ ред на колони да не водят до отделни схеми <a href="https://github.com/apache/druid/pull/17044">#17044</a></li>
+<li>Променени задачи за уплътняване, така че винаги да обработват измерения с много стойности като масиви, ако схемата на колоната не е изрично посочена <a href="https://github.com/apache/druid/pull/17110">#17110</a></li>
+</ul>
+<h3><a name="32.0.0-functional-area-and-related-changes-metrics-and-monitoring" href="#32.0.0-functional-area-and-related-changes-metrics-and-monitoring">#</a> Показатели и наблюдение</h3>
+<h4><a name="32.0.0-functional-area-and-related-changes-metrics-and-monitoring-new-metrics-for-%60groupbystatsmonitor%60%3A" href="#32.0.0-functional-area-and-related-changes-metrics-and-monitoring-new-metrics-for-%60groupbystatsmonitor%60%3A">#</a> Нови показатели за <code>GroupByStatsMonitor</code>:</h4>
+<p>Druid вече излъчва следните показатели за GroupBy заявки:
+<code>mergeBuffer/used</code>: Брой използвани буфери за сливане
+<code>mergeBuffer/acquisitionTimeNs</code>: Общо време, необходимо за получаване на буфер за сливане
+<code>mergeBuffer/acquisition</code>: Брой заявки, които са получили пакет от буфери за сливане
+<code>groupBy/spilledQueries</code>: Брой заявки, разпръснати върху диска
+<code>groupBy/spilledBytes</code>-&gt; Разсипани байтове на диска
+<code>groupBy/mergeDictionarySize</code>: Размер на речника за сливане
+<a href="https://github.com/apache/druid/pull/17360">#17360</a></p>
+<h4><a name="32.0.0-functional-area-and-related-changes-metrics-and-monitoring-cgroupv2-monitors-%28experimental%29" href="#32.0.0-functional-area-and-related-changes-metrics-and-monitoring-cgroupv2-monitors-%28experimental%29">#</a> CgroupV2 монитори (експериментални)</h4>
+<p>Следните монитори за <code>cgroupv2</code> вече са налични:</p>
+<ul>
+<li>Процесор: <code>org.apache.druid.java.util.metrics.CgroupV2CpuMonitor</code></li>
+<li>използване на диска <code>org.apache.druid.java.util.metrics.CgroupV2DiskMonitor</code></li>
+<li>памет <code>org.apache.druid.java.util.metrics.CgroupV2MemoryMonitor</code>
+<a href="https://github.com/apache/druid/pull/16905">#16905</a></li>
+</ul>
+<h4><a name="32.0.0-functional-area-and-related-changes-metrics-and-monitoring-other-metrics-and-monitoring-improvements" href="#32.0.0-functional-area-and-related-changes-metrics-and-monitoring-other-metrics-and-monitoring-improvements">#</a> Други показатели и подобрения в мониторинга</h4>
+<ul>
+<li>Добавени са показатели <code>ingest/notices/queueSize</code>, <code>ingest/notices/time</code> и <code>ingest/pause/time</code> към излъчвателя на statsd <a href="https://github.com/apache/druid/pull/17487">#17487</a> <a href="https://github.com/apache/druid/pull/17468">#17468</a></li>
+<li>Добавена група задължения като измерение за показателя <code>coordinator.global.time</code> за statsd-emitter <a href="https://github.com/apache/druid/pull/17320">#17320</a>
+-Метриката <code>service/heartbeat</code> вече отчита състоянието на Peon <a href="https://github.com/apache/druid/pull/17488">#17488</a></li>
+<li>Променени показатели за сегменти в реално време, така че да са за всяка мивка вместо за всеки пожарен хидрант. Това е връщане към поведението на излъчване преди подобренията в производителността на заявките в реално време, направени в <a href="https://github.com/apache/druid/pull/15757">30.0.0</a> <a href="https://github.com/apache/druid/pull/17170">#17170</a></li>
+<li>Променени са статистиките на заявката, за да бъдат първи преди интервали в регистрирането на <code>getNativeQueryLine</code>, така че статистиката да се запази, ако обектът на заявката бъде съкратен <a href="https://github.com/apache/druid/pull/17326">#17326</a></li>
+</ul>
+<h3><a name="32.0.0-functional-area-and-related-changes-extensions" href="#32.0.0-functional-area-and-related-changes-extensions">#</a> Разширения</h3>
+<h4><a name="32.0.0-functional-area-and-related-changes-extensions-delta-lake" href="#32.0.0-functional-area-and-related-changes-extensions-delta-lake">#</a> Delta Lake</h4>
+<ul>
+<li>Входящият източник Delta Lake вече поддържа десетични типове данни и се обработва като двойно.  Ако стойността не може да се побере в рамките на двойно, погълнете я като низ <a href="https://github.com/apache/druid/pull/17376">#17376</a></li>
+<li>Вече можете да филтрирате по версия на моментна снимка, дори ако версията е 0 <a href="https://github.com/apache/druid/pull/17367">#17367</a></li>
+</ul>
+<h4><a name="32.0.0-functional-area-and-related-changes-extensions-grpc-queries" href="#32.0.0-functional-area-and-related-changes-extensions-grpc-queries">#</a> gRPC заявки</h4>
+<p>Ново разширение за сътрудник активира gRPC API за SQL и собствени заявки, което означава, че базираните на gRPC clients могат да използват разширението за издаване на SQL заявки. Използвайте това разширение за прости заявки.
+За повече информация вижте <a href="https://github.com/apache/druid/tree/master/extensions-contrib/grpc-query">gRPC разширение на заявка за Druid</a>.
+<a href="https://github.com/apache/druid/pull/15982">#15982</a></p>
+<h4><a name="32.0.0-functional-area-and-related-changes-extensions-kubernetes" href="#32.0.0-functional-area-and-related-changes-extensions-kubernetes">#</a> Kubernetes</h4>
+<ul>
+<li>Поглъщането без Middle Manger с помощта на Kubernetes вече е по-устойчиво на рестартирания на Overlord <a href="https://github.com/apache/druid/pull/17446">#17446</a></li>
+<li>Вече можете да предавате празни масиви към тип и ключове за източник на данни в базирана на селектор стратегия за избор на шаблон на под <a href="https://github.com/apache/druid/pull/17400">#17400</a></li>
+<li>Подобрен е TaskRunner, за да изложи полето <code>getMaximumCapacity</code> <a href="https://github.com/apache/druid/pull/17107">#17107</a></li>
+</ul>
+<h4><a name="32.0.0-functional-area-and-related-changes-extensions-iceberg" href="#32.0.0-functional-area-and-related-changes-extensions-iceberg">#</a> Айсберг</h4>
+<p>Разширението Iceberg вече поддържа каталога на AWS Glue Iceberg.
+<a href="https://github.com/apache/druid/pull/17392">#17392</a></p>
+<h3><a name="32.0.0-functional-area-and-related-changes-documentation-improvements" href="#32.0.0-functional-area-and-related-changes-documentation-improvements">#</a> Подобрения в документацията</h3>
+<p>Документите вече включват примери за всички поддържани SQL функции на Apache Druid. Можете лесно да научите как да използвате всяка функция, като следвате заедно с примерите. Тези примери използват набори от данни, включени в Druid, което улеснява бързото започване.
+Вижте примерите в <a href="../querying/sql-functions.md">Всички SQL функции на Druid</a>.</p>
+<h2><a name="32.0.0-upgrade-notes-and-incompatible-changes" href="#32.0.0-upgrade-notes-and-incompatible-changes">#</a> Бележки за надстройка и несъвместими промени</h2>
+<h3><a name="32.0.0-upgrade-notes-and-incompatible-changes-incompatible-changes" href="#32.0.0-upgrade-notes-and-incompatible-changes-incompatible-changes">#</a> Несъвместими промени</h3>
+<h3><a name="32.0.0-upgrade-notes-and-incompatible-changes-developer-notes" href="#32.0.0-upgrade-notes-and-incompatible-changes-developer-notes">#</a> Бележки на програмиста</h3>
+<ul>
+<li>Подобрена поддръжка на зависимости между разширенията. Когато едно разширение има зависимост от друго разширение, то сега се опитва да използва инструмента за зареждане на класове на зависимостта, за да намери необходимите класове <a href="https://github.com/apache/druid/pull/16973">#16973</a></li>
+<li>Координатор API за маркиране на сегменти като използвани или неизползвани вече са отхвърлени и ще бъдат премахнати в бъдеща версия. Вместо това използвайте съответните Overlord API. За пълен списък вижте <a href="#new-overlord-apis">New Overlord APIs</a> или <a href="https://github.com/apache/druid/pull/17545">#17545</a></li>
+</ul>
+<h4><a name="32.0.0-upgrade-notes-and-incompatible-changes-developer-notes-dependency-updates" href="#32.0.0-upgrade-notes-and-incompatible-changes-developer-notes-dependency-updates">#</a> Актуализации на зависимости</h4>
+<p>Версиите на следните зависимости са претърпели промени:</p>
+<ul>
+<li><code>javax.xml.bind</code> вече не се използва. Druid вече използва <code>jakarta.xml.bind</code> <a href="https://github.com/apache/druid/pull/17370">#17370</a></li>
+<li>Няколко зависимости за уеб конзолата са актуализирани. За пълен списък вижте <a href="https://github.com/apache/druid/pull/17381">#17381</a>, <a href="https://github.com/apache/druid/pull/17365">#17365</a>, <a href="https://github.com/apache/druid/pull/17363">#17363</a></li>
+<li>Премахната зависимост <code>file-loader</code> за уеб конзолата <a href="https://github.com/apache/druid/pull/17346">#17346</a></li>
+<li>Guice от 4.2.2 до 5.1.0</li>
+<li><code>git-commit-id-maven-plugin</code> от 4.9.10 до 9.0.1 <a href="https://github.com/apache/druid/pull/17571">#17571</a></li>
+<li>Netty от версия <code>4.1.108.Final</code> до <code>4.1.116.Final</code></li>
+</ul>
+<h1><a name="32.0.0-credits" href="#32.0.0-credits">#</a> кредита</h1>
+<h2>@317брайън
+@a2l007
+@abhishekagarwal87
+@abhishekrb19
+@adarshsanjeev
+@adithyachakilam
+@aho135
+@Акшат-Джейн
+@anny-импли
+@ashibhardwaj
+@ashwintumma23
+@benhopp
+@bsmithgall
+@cecemei
+@clintropolis
+@cryptoe
+@edgar2020
+@ektravel
+@findingrish
+@gargvishesh
+@georgew5656
+@gianm
+@GWphua
+@hardikbajaj
+@jgoz
+@jtuglu-netflix
+@kfaraz
+@kgyrtkirk
+@kirangadhave-импли
+@LakshSingla
+@lkm
+@naanagon
+@nozjkoitop
+@Pankaj260100
+@petermarshallio
+@pranavbhole
+@rohangarg
+@Shekharrajak
+@shigarg1
+@sreemanamala
+@suneet-s
+@suraj-goel
+@techdocsmith
+@TessaIO
+@TSFenwick
+@vivek807
+@vogievetsky
+@vtlim
+@weishiuntsai
+@писател-джил
+@zachjsh
+@Zeyu-Chen-SFDC</h2>
+<blockquote>
+<p><strong>Източник</strong> <a href="https://github.com/apache/druid">apache/druid</a> · <code>druid-32.0.0</code> · 2025-02-13 · <a href="https://github.com/apache/druid/releases/tag/druid-32.0.0">версия нагоре</a>
+<em>Огледално дословно за индексиране. Всички права принадлежат на проекта нагоре по веригата.</em></p>
+</blockquote></section>  <p class="upstream-link"> <a href="https://github.com/apache/druid/releases/tag/32.0.0" target="_blank" rel="noopener"> Промяна на списъка · Оригинал на GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/druid/31.0.2"> <span class="k">← Следваща</span> <span class="t">31.0.2</span> </a> <a href="/releases/druid/31.0.1"> <span class="k">Предишен →</span> <span class="t">31.0.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Източник</div> <ul class="rail-list"> <li> <a href="https://github.com/apache/druid/releases/tag/32.0.0" target="_blank" rel="noopener"> <span>Оригинал на GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/apache/druid" target="_blank" rel="noopener"> <span>apache/druid</span> <span class="d">↗</span> </a> </li> </ul> </div> <div class="rail-card"> <div class="rail-title">Project deep dive</div> <ul class="rail-list"> <li> <a href="/zh/analysis/druid/"> <span>Project deep dive →（中文）</span> <span class="d">↗</span> </a> </li> </ul> </div> <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">На тази страница</summary> <nav> <a href="#" class>Акценти</a><a href="#" class>&lt;a name=&quot;32.0.0-important-features&quot; href=&quot;#32.0.0-important-features&quot;&gt;#&lt;/a&gt; Важни функции</a><a href="#" class="lv3">&lt;a name=&quot;32.0.0-important-features-new-overlord-apis&quot; href=&quot;#32.0.0-important-features-new-overlord-apis&quot;&gt;#&lt;/a&gt; Нов властелин APIs</a><a href="#" class="lv3">&lt;a name=&quot;32.0.0-important-features-realtime-query-processing-for-multi-value-strings-&quot; href=&quot;#32.0.0-important-features-realtime-query-processing-for-multi-value-strings-&quot;&gt;#&lt;/a&gt; Обработка на заявка в реално време за низове с много стойности</a><a href="#" class="lv3">&lt;a name=&quot;32.0.0-important-features-join-hints-in-msq-task-engine-queries&quot; href=&quot;#32.0.0-important-features-join-hints-in-msq-task-engine-queries&quot;&gt;#&lt;/a&gt; Подсказки за присъединяване в заявки на MSQ машина за задачи</a><a href="#" class>&lt;a name=&quot;32.0.0-changes-and-deprecations&quot; href=&quot;#32.0.0-changes-and-deprecations&quot;&gt;#&lt;/a&gt; Промени и отхвърляне</a><a href="#" class="lv3">&lt;a name=&quot;32.0.0-changes-and-deprecations-ansi-sql-compatibility-and-query-results&quot; href=&quot;#32.0.0-changes-and-deprecations-ansi-sql-compatibility-and-query-results&quot;&gt;#&lt;/a&gt; ANSI-SQL съвместимост и резултати от заявката</a><a href="#" class="lv3">&lt;a name=&quot;32.0.0-changes-and-deprecations-java-support&quot; href=&quot;#32.0.0-changes-and-deprecations-java-support&quot;&gt;#&lt;/a&gt; Поддръжка на Java</a><a href="#" class="lv3">&lt;a name=&quot;32.0.0-changes-and-deprecations-hadoop-based-ingestion&quot; href=&quot;#32.0.0-changes-and-deprecations-hadoop-based-ingestion&quot;&gt;#&lt;/a&gt; Поглъщане, базирано на Hadoop</a><a href="#" class="lv3">&lt;a name=&quot;32.0.0-changes-and-deprecations-join-hints-in-msq-task-engine-queries&quot; href=&quot;#32.0.0-changes-and-deprecations-join-hints-in-msq-task-engine-queries&quot;&gt;#&lt;/a&gt; Подсказки за присъединяване в заявки на MSQ машина за задачи</a><a href="#" class>&lt;a name=&quot;32.0.0-functional-area-and-related-changes&quot; href=&quot;#32.0.0-functional-area-and-related-changes&quot;&gt;#&lt;/a&gt; Функционална област и свързани промени</a><a href="#" class="lv3">&lt;a name=&quot;32.0.0-functional-area-and-related-changes-web-console&quot; href=&quot;#32.0.0-functional-area-and-related-changes-web-console&quot;&gt;#&lt;/a&gt; Уеб конзола</a><a href="#" class="lv3">&lt;a name=&quot;32.0.0-functional-area-and-related-changes-ingestion&quot; href=&quot;#32.0.0-functional-area-and-related-changes-ingestion&quot;&gt;#&lt;/a&gt; Поглъщане</a><a href="#" class="lv3">&lt;a name=&quot;32.0.0-functional-area-and-related-changes-querying&quot; href=&quot;#32.0.0-functional-area-and-related-changes-querying&quot;&gt;#&lt;/a&gt; Запитване</a><a href="#" class="lv3">&lt;a name=&quot;32.0.0-functional-area-and-related-changes-cluster-management&quot; href=&quot;#32.0.0-functional-area-and-related-changes-cluster-management&quot;&gt;#&lt;/a&gt; Управление на клъстер</a><a href="#" class="lv3">&lt;a name=&quot;32.0.0-functional-area-and-related-changes-data-management&quot; href=&quot;#32.0.0-functional-area-and-related-changes-data-management&quot;&gt;#&lt;/a&gt; Управление на данни</a><a href="#" class="lv3">&lt;a name=&quot;32.0.0-functional-area-and-related-changes-metrics-and-monitoring&quot; href=&quot;#32.0.0-functional-area-and-related-changes-metrics-and-monitoring&quot;&gt;#&lt;/a&gt; Показатели и наблюдение</a><a href="#" class="lv3">&lt;a name=&quot;32.0.0-functional-area-and-related-changes-extensions&quot; href=&quot;#32.0.0-functional-area-and-related-changes-extensions&quot;&gt;#&lt;/a&gt; Разширения</a><a href="#" class="lv3">&lt;a name=&quot;32.0.0-functional-area-and-related-changes-documentation-improvements&quot; href=&quot;#32.0.0-functional-area-and-related-changes-documentation-improvements&quot;&gt;#&lt;/a&gt; Подобрения в документацията</a><a href="#" class>&lt;a name=&quot;32.0.0-upgrade-notes-and-incompatible-changes&quot; href=&quot;#32.0.0-upgrade-notes-and-incompatible-changes&quot;&gt;#&lt;/a&gt; Бележки за надстройка и несъвместими промени</a><a href="#" class="lv3">&lt;a name=&quot;32.0.0-upgrade-notes-and-incompatible-changes-incompatible-changes&quot; href=&quot;#32.0.0-upgrade-notes-and-incompatible-changes-incompatible-changes&quot;&gt;#&lt;/a&gt; Несъвместими промени</a><a href="#" class="lv3">&lt;a name=&quot;32.0.0-upgrade-notes-and-incompatible-changes-developer-notes&quot; href=&quot;#32.0.0-upgrade-notes-and-incompatible-changes-developer-notes&quot;&gt;#&lt;/a&gt; Бележки на програмиста</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">История на версиите</summary> <ul class="rail-list"> <li> <a href="/releases/druid/39.0.0"> <span class="v">39.0.0</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/druid/38.0.0"> <span class="v">38.0.0</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/druid/37.0.0"> <span class="v">37.0.0</span> <span class="d">26-05-08</span> </a> </li><li> <a href="/releases/druid/36.0.0"> <span class="v">36.0.0</span> <span class="d">26-02-09</span> </a> </li><li> <a href="/releases/druid/35.0.1"> <span class="v">35.0.1</span> <span class="d">25-12-15</span> </a> </li><li> <a href="/releases/druid/35.0.0"> <span class="v">35.0.0</span> <span class="d">25-11-18</span> </a> </li><li> <a href="/releases/druid/34.0.0"> <span class="v">34.0.0</span> <span class="d">25-08-11</span> </a> </li><li> <a href="/releases/druid/33.0.0"> <span class="v">33.0.0</span> <span class="d">25-04-29</span> </a> </li> </ul> <a href="/bg/releases/druid" class="mono rail-all"> Вижте всички 71 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/bg/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Интелигентни данни за издаване с отворен код, публикувани ежедневно.</p> </div> <div class="footer-col"> <h3>Писта</h3> <ul> <li><a href="/bg/releases">Издания</a></li> <li><a href="/bg/projects">проекти</a></li> <li><a href="/bg/releases.xml">RSS канал</a></li> </ul> </div> <div class="footer-col"> <h3>Архив</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">китайски архив</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Технически бележки</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Мета</h3> <ul> <li><a href="/privacy">Политика за поверителност</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note принадлежат към техните проекти нагоре по веригата.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Търсене на издания"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Търсете издания, проекти, версии..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

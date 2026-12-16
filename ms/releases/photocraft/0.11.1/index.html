@@ -1,0 +1,721 @@
+<!DOCTYPE html><html lang="ms" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>photocraft v0.11.1 Performance — STAGS NextStack</title><meta name="description" content="photocraft v0.11.1 Performance: a Properties-panel adjustment drag refreshes only the view, 4.2× faster (#6839) · Linux: Reveal never hands xdg-open a file"><meta name="keywords" content="release note sumber terbuka, penjejak keluaran, pengagregat changelog, perubahan pecah, penjejak penamatan, keluaran Kafka, keluaran Spring Boot, keluaran Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ms/releases/photocraft/0.11.1/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ms/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="photocraft v0.11.1 Performance — STAGS NextStack"><meta property="og:description" content="photocraft v0.11.1 Performance: a Properties-panel adjustment drag refreshes only the view, 4.2× faster (#6839) · Linux: Reveal never hands xdg-open a file"><meta property="og:url" content="https://www.stags.cn/ms/releases/photocraft/0.11.1/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ms"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ms","description":"STAGS mengindeks release note daripada projek infrastruktur dan AI — memecahkan perubahan, penamatan dan migrasi — dalam satu suapan yang mengutamakan bahasa Inggeris.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ms/releases/photocraft/0.11.1/#article","headline":"photocraft v0.11.1 Performance","datePublished":"2026-10-20","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/storytold/photocraft"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Langkau ke kandungan</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ms/" class="brand" aria-label="STAGS NextStack — Perisikan keluaran sumber terbuka"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ms/releases">Keluaran</a><a href="/ms/projects">Projek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ms/releases" class="navmenu-item">Keluaran</a><a href="/ms/projects" class="navmenu-item">Projek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Keluaran carian"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Cari</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Bahasa"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">MS</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Bahasa"> <p class="langmenu-head">Bahasa</p> <a class="langmenu-item" href="/releases/photocraft/0.11.1/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/photocraft/photocraft_v0.11.1" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/photocraft/0.11.1/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/photocraft/0.11.1/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/photocraft/0.11.1/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/photocraft/0.11.1/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/photocraft/0.11.1/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/photocraft/0.11.1/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/photocraft/0.11.1/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/photocraft/0.11.1/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/photocraft/0.11.1/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/photocraft/0.11.1/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/photocraft/0.11.1/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/photocraft/0.11.1/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/photocraft/0.11.1/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/photocraft/0.11.1/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/photocraft/0.11.1/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/photocraft/0.11.1/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/photocraft/0.11.1/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/photocraft/0.11.1/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/photocraft/0.11.1/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/photocraft/0.11.1/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/photocraft/0.11.1/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/photocraft/0.11.1/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/photocraft/0.11.1/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/photocraft/0.11.1/" hreflang="ms" lang="ms" aria-current="true" data-on="true"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/photocraft/0.11.1/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/photocraft/0.11.1/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/photocraft/0.11.1/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/photocraft/0.11.1/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/photocraft/0.11.1/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/photocraft/0.11.1/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/photocraft/0.11.1/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/photocraft/0.11.1/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/photocraft/0.11.1/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ms/">Re</a> <span class="sep">/</span> <a href="/ms/releases">Keluaran</a> <span class="sep">/</span> <a href="/ms/releases/photocraft">photocraft</a> </nav> <h1 class="detail-title"> <span class="p">photocraft</span> v0.11.1 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> Kandungan daripada nota keluaran hulu, tanpa diubah. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Hulu</span> <a href="https://github.com/storytold/photocraft" target="_blank" rel="noopener">storytold/photocraft ↗</a>  <span class="sep" aria-hidden="true"></span> <span>3083 perkataan · 15 min baca</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--patch">te</span> <span><span class="k">Diterbitkan</span>Oct 20, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ms/releases/photocraft/0.11.1/">Salin pautan</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Halaman ini diterjemahkan secara automatik. Teks asal bahasa Inggeris ialah rujukan.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Tukar seni bina</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：photocraft v0.11.1" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">photocraft v0.11.1 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Visible tool</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="177.2" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Canvas Pr</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Full refresh o</text>
+<text x="179.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">View-only refr</text>
+<text x="179.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7155</text>
+<rect x="207.2" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="202.5" cy="70" r="5" fill="var(--live)"/>
+<text x="221.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Content-A</text>
+<text x="221.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Absent</text>
+<text x="204.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="221.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Photoshop-styl</text>
+<text x="204.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2376</text>
+<rect x="232.5" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="227.7" cy="70" r="5" fill="var(--live)"/>
+<text x="246.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Linux Rev</text>
+<text x="246.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">xdg-open hande</text>
+<text x="229.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="246.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Never hands xd</text>
+<text x="229.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7168</text>
+<rect x="257.7" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="253.0" cy="70" r="5" fill="var(--live)"/>
+<text x="271.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Document </text>
+<text x="271.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Generic tab ti</text>
+<text x="255.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="271.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Shows 'Quick M</text>
+<text x="255.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6660</text>
+<rect x="283.0" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="278.2" cy="70" r="5" fill="var(--live)"/>
+<text x="297.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Preset Ma</text>
+<text x="297.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Current preset</text>
+<text x="280.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="297.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Keeps current </text>
+<text x="280.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5682</text>
+<rect x="308.2" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="303.5" cy="70" r="5" fill="var(--live)"/>
+<text x="322.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Menus scr</text>
+<text x="322.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Rows scrolled </text>
+<text x="305.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="322.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">No longer open</text>
+<text x="305.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6356</text>
+<rect x="333.5" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="328.7" cy="70" r="5" fill="var(--live)"/>
+<text x="347.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Paste Ctr</text>
+<text x="347.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Depended on ke</text>
+<text x="330.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="347.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Pastes whichev</text>
+<text x="330.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6360</text>
+<rect x="358.7" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="353.9" cy="70" r="5" fill="var(--live)"/>
+<text x="372.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Measureme</text>
+<text x="372.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Wrong printed </text>
+<text x="355.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="372.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Prints real va</text>
+<text x="355.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7017</text>
+<rect x="383.9" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="379.2" cy="70" r="5" fill="var(--live)"/>
+<text x="397.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Place Sca</text>
+<text x="397.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Laid out in pi</text>
+<text x="381.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="397.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Laid out in po</text>
+<text x="381.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5755</text>
+<rect x="409.2" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="404.4" cy="70" r="5" fill="var(--live)"/>
+<text x="423.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">File dial</text>
+<text x="423.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Failed with po</text>
+<text x="406.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="423.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Sees such port</text>
+<text x="406.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6422</text>
+<rect x="434.4" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="429.7" cy="70" r="5" fill="var(--live)"/>
+<text x="448.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Generator</text>
+<text x="448.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Spaced size br</text>
+<text x="431.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="448.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Keeps size tex</text>
+<text x="431.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6628</text>
+<rect x="459.7" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="454.9" cy="70" r="5" fill="var(--live)"/>
+<text x="473.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Notes pop</text>
+<text x="473.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Could make pop</text>
+<text x="456.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="473.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Rejects non-fi</text>
+<text x="456.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6174</text>
+<rect x="484.9" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="480.2" cy="70" r="5" fill="var(--live)"/>
+<text x="498.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Swatches </text>
+<text x="498.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Accepted any g</text>
+<text x="482.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="498.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Refuses files </text>
+<text x="482.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5811</text>
+<rect x="510.2" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="505.4" cy="70" r="5" fill="var(--live)"/>
+<text x="524.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Trap lock</text>
+<text x="524.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Allowed on loc</text>
+<text x="507.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="524.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Refuses locked</text>
+<text x="507.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5624</text>
+<rect x="535.4" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="530.6" cy="70" r="5" fill="var(--live)"/>
+<text x="549.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Snapping </text>
+<text x="549.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Targets includ</text>
+<text x="532.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="549.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Ignore selecti</text>
+<text x="532.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6355</text>
+<rect x="560.6" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="555.9" cy="70" r="5" fill="var(--live)"/>
+<text x="574.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Color Sam</text>
+<text x="574.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Drifted after </text>
+<text x="557.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="574.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Stay on their </text>
+<text x="557.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6720</text>
+<rect x="585.9" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="581.1" cy="70" r="5" fill="var(--live)"/>
+<text x="599.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Transform</text>
+<text x="599.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unclamped dime</text>
+<text x="583.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="599.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Checked agains</text>
+<text x="583.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6493</text>
+<rect x="611.1" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="606.4" cy="70" r="5" fill="var(--live)"/>
+<text x="625.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Remove to</text>
+<text x="625.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Queued strokes</text>
+<text x="608.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="625.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Every queued s</text>
+<text x="608.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6642</text>
+<rect x="636.4" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="631.6" cy="70" r="5" fill="var(--live)"/>
+<text x="650.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Pencil 1 </text>
+<text x="650.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Pixels differe</text>
+<text x="633.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="650.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Same pixels ei</text>
+<text x="633.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6341</text>
+<rect x="661.6" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="656.9" cy="70" r="5" fill="var(--live)"/>
+<text x="675.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Twirl, Pi</text>
+<text x="675.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Did not fill i</text>
+<text x="658.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="675.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fill the inscr</text>
+<text x="658.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5871</text>
+<rect x="686.9" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="682.1" cy="70" r="5" fill="var(--live)"/>
+<text x="700.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Stamp Vis</text>
+<text x="700.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Added another </text>
+<text x="684.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="700.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fills the empt</text>
+<text x="684.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6828</text>
+<rect x="712.1" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="707.4" cy="70" r="5" fill="var(--live)"/>
+<text x="726.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Type Past</text>
+<text x="726.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Wrong layer ta</text>
+<text x="709.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="726.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Inserts into t</text>
+<text x="709.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5660</text>
+<rect x="737.4" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="732.6" cy="70" r="5" fill="var(--live)"/>
+<text x="751.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Type styl</text>
+<text x="751.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Out-of-range l</text>
+<text x="734.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="751.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Rejected</text>
+<text x="734.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6196</text>
+<rect x="762.6" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="757.8" cy="70" r="5" fill="var(--live)"/>
+<text x="776.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">cameraRaw</text>
+<text x="776.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unclamped</text>
+<text x="759.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="776.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Clamped to doc</text>
+<text x="759.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6876</text>
+<rect x="787.8" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="783.1" cy="70" r="5" fill="var(--live)"/>
+<text x="801.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Stack Mod</text>
+<text x="801.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Platform-depen</text>
+<text x="785.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="801.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Same bits on W</text>
+<text x="785.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7126</text>
+<rect x="813.1" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="808.3" cy="70" r="5" fill="var(--live)"/>
+<text x="827.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Custom fi</text>
+<text x="827.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Positive offse</text>
+<text x="810.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="827.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Positive offse</text>
+<text x="810.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7077</text>
+<rect x="838.3" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="833.6" cy="70" r="5" fill="var(--live)"/>
+<text x="852.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Lens Flar</text>
+<text x="852.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Darkened pixel</text>
+<text x="835.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="852.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Does not darke</text>
+<text x="835.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5786</text>
+<rect x="863.6" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="858.8" cy="70" r="5" fill="var(--live)"/>
+<text x="877.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Duotone i</text>
+<text x="877.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">View and flat </text>
+<text x="860.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="877.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Clamp like Mul</text>
+<text x="860.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6855</text>
+<rect x="888.8" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="884.1" cy="70" r="5" fill="var(--live)"/>
+<text x="902.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Flip/rota</text>
+<text x="902.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Wrong pivot</text>
+<text x="886.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="902.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Turn about sel</text>
+<text x="886.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6967</text>
+<rect x="914.1" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="909.3" cy="70" r="5" fill="var(--live)"/>
+<text x="928.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Actions P</text>
+<text x="928.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Explicit colou</text>
+<text x="911.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="928.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Kept through .</text>
+<text x="911.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7208</text>
+<rect x="939.3" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="934.5" cy="70" r="5" fill="var(--live)"/>
+<text x="953.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">EXR ACESc</text>
+<text x="953.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Applied to som</text>
+<text x="936.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="953.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Applies to eve</text>
+<text x="936.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6783</text>
+<rect x="964.5" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="959.8" cy="70" r="5" fill="var(--live)"/>
+<text x="978.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Variable </text>
+<text x="978.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Leading UTF-8 </text>
+<text x="961.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="978.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">BOM ignored</text>
+<text x="961.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6485</text>
+<rect x="989.8" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="985.0" cy="70" r="5" fill="var(--live)"/>
+<text x="1003.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GPU start</text>
+<text x="1003.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Exceeded adapt</text>
+<text x="987.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1003.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Within adapter</text>
+<text x="987.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6050</text>
+<rect x="1015.0" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1010.3" cy="70" r="5" fill="var(--live)"/>
+<text x="1029.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GPU group</text>
+<text x="1029.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Did not follow</text>
+<text x="1012.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1029.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Follows vector</text>
+<text x="1012.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5707</text>
+<rect x="1040.3" y="54" width="13.2" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1035.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="1054.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">16-bit la</text>
+<text x="1054.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">R32Float</text>
+<text x="1037.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="1054.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">R16Float</text>
+<text x="1037.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#684</text>
+<rect x="1065.5" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1060.8" cy="70" r="5" fill="var(--live)"/>
+<text x="1079.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Brush tip</text>
+<text x="1079.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Multiply unche</text>
+<text x="1062.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1079.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Checked before</text>
+<text x="1062.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6902</text>
+<rect x="1090.8" y="54" width="13.2" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--live)"/>
+<text x="1104.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">PostScrip</text>
+<text x="1104.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Guessed names </text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1104.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Resolve exactl</text>
+<text x="1088.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5471</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Document/ses</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="285.4" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Layer tre</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Layers under u</text>
+<text x="287.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">layer_tree_max</text>
+<text x="287.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5759</text>
+<rect x="315.4" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="418.9" cy="202" r="5" fill="var(--live)"/>
+<text x="329.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Selection</text>
+<text x="329.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Dimensions unc</text>
+<text x="420.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="329.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Checked agains</text>
+<text x="420.9" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6493</text>
+<rect x="448.9" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="202" r="5" fill="var(--live)"/>
+<text x="462.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Content-A</text>
+<text x="462.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Absent</text>
+<text x="554.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="462.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New workspace </text>
+<text x="554.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2376</text>
+<rect x="582.3" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="202" r="5" fill="var(--live)"/>
+<text x="596.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Stack Mod</text>
+<text x="596.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Loop per pixel</text>
+<text x="687.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">One loop per s</text>
+<text x="687.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7118</text>
+<rect x="715.7" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="819.1" cy="202" r="5" fill="var(--live)"/>
+<text x="729.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Canvas ad</text>
+<text x="729.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Full refresh</text>
+<text x="821.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="729.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">View-only refr</text>
+<text x="821.1" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7155</text>
+<rect x="849.1" y="186" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="863.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Document/</text>
+<text x="863.1" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="982.6" y="186" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Action (.</text>
+<text x="996.6" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="218.7" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GPU rende</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Startup reques</text>
+<text x="220.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Requests withi</text>
+<text x="220.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6050</text>
+<rect x="248.7" y="318" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="285.4" cy="334" r="5" fill="var(--live)"/>
+<text x="262.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">PSD compo</text>
+<text x="262.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">8-bit merged c</text>
+<text x="287.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="262.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Unmattes throu</text>
+<text x="287.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6029</text>
+<rect x="315.4" y="318" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="352.1" cy="334" r="5" fill="var(--live)"/>
+<text x="329.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Filter en</text>
+<text x="329.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Incorrect clam</text>
+<text x="354.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="329.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Correct clampi</text>
+<text x="354.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5786</text>
+<rect x="382.1" y="318" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="418.9" cy="334" r="5" fill="var(--live)"/>
+<text x="396.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Brush eng</text>
+<text x="396.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Tip size multi</text>
+<text x="420.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="396.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Checked before</text>
+<text x="420.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6902</text>
+<rect x="448.9" y="318" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="485.6" cy="334" r="5" fill="var(--live)"/>
+<text x="462.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Type engi</text>
+<text x="462.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Out-of-range s</text>
+<text x="487.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="462.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Values rejecte</text>
+<text x="487.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6196</text>
+<rect x="515.6" y="318" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="334" r="5" fill="var(--live)"/>
+<text x="529.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">PNG codec</text>
+<text x="529.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Transparent pa</text>
+<text x="554.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="529.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Transparent en</text>
+<text x="554.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5869</text>
+<rect x="582.3" y="318" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="596.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Krita til</text>
+<text x="596.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Uncompressed t</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Read as interl</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7083</text>
+<rect x="649.0" y="318" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">EXR reade</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">ACEScg prefere</text>
+<text x="687.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Applied on eve</text>
+<text x="687.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6783</text>
+<rect x="715.7" y="318" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="752.4" cy="334" r="5" fill="var(--live)"/>
+<text x="729.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Swatches </text>
+<text x="729.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No group limit</text>
+<text x="754.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="729.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Refuses &gt;10</text>
+<text x="754.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5811</text>
+<rect x="782.4" y="318" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="819.1" cy="334" r="5" fill="var(--live)"/>
+<text x="796.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Transform</text>
+<text x="796.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Flip/rotate pi</text>
+<text x="821.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="796.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Selection-boun</text>
+<text x="821.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6967</text>
+<rect x="849.1" y="318" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="885.9" cy="334" r="5" fill="var(--live)"/>
+<text x="863.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Paint eng</text>
+<text x="863.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Inconsistent p</text>
+<text x="887.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="863.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Deterministic </text>
+<text x="887.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6341</text>
+<rect x="915.9" y="318" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="952.6" cy="334" r="5" fill="var(--accent)"/>
+<text x="929.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GPU textu</text>
+<text x="929.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">16-bit masks a</text>
+<text x="954.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="929.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">R16Float</text>
+<text x="954.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#684</text>
+<rect x="982.6" y="318" width="54.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">File form</text>
+<text x="996.6" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1049.3" y="318" width="54.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1063.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Plugin/to</text>
+<text x="1063.3" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">File formats</text>
+<rect x="182.0" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Variable </text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Leading UTF-8 </text>
+<text x="257.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">BOM ignored on</text>
+<text x="257.8" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6485</text>
+<rect x="285.8" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="359.6" cy="466" r="5" fill="var(--live)"/>
+<text x="299.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">PSD layer</text>
+<text x="299.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Layers under u</text>
+<text x="361.6" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="299.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Hoisted past t</text>
+<text x="361.6" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5759</text>
+<rect x="389.6" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--live)"/>
+<text x="403.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">.atn acti</text>
+<text x="403.6" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Paint Bucket e</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Colour preserv</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7208</text>
+<rect x="493.3" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="567.1" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">.ase swat</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unbounded grou</text>
+<text x="569.1" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">&gt;10,000 gro</text>
+<text x="569.1" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5811</text>
+<rect x="597.1" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="466" r="5" fill="var(--live)"/>
+<text x="611.1" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">PNG palet</text>
+<text x="611.1" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Transparent en</text>
+<text x="672.9" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Excluded</text>
+<text x="672.9" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5869</text>
+<rect x="700.9" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--live)"/>
+<text x="714.9" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Krita til</text>
+<text x="714.9" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Uncompressed t</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Interleaved pi</text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7083</text>
+<rect x="804.7" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="466" r="5" fill="var(--live)"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">EXR color</text>
+<text x="818.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">ACEScg applied</text>
+<text x="880.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Applied to all</text>
+<text x="880.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6783</text>
+<rect x="908.4" y="450" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="922.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Preferenc</text>
+<text x="922.4" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1012.2" y="450" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1026.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Document </text>
+<text x="1026.2" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A broad stability and fidelity release: dozens of correctness fixes across filters, formats, GPU, and UI, plus notable performance wins (canvas drag 4.2x, stack statistics 2.2x) and one new Content-Aware Fill workspace; no breaking changes.</text>
+</svg></div> <figcaption>Dilukis oleh Penyelidikan STAGS</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>kraf foto v0.11.1</h1>
+<h2>Apa yang Berubah</h2>
+<ul>
+<li>perf(kanvas): seretan pelarasan panel Properties hanya menyegarkan paparan, 4.2× lebih pantas (#6839) oleh @skylartaylor dalam https://github.com/storytold/photocraft/pull/7155</li>
+<li>Linux: Dedahkan tidak pernah menyerahkan xdg-buka fail (#7166) oleh @Higgs32584 dalam https://github.com/storytold/photocraft/pull/7168</li>
+<li>Mod Tindanan: Kurtosis dan Skewness memberikan bit yang sama pada Windows dan Linux oleh @dotCooCoo dalam https://github.com/storytold/photocraft/pull/7126</li>
+<li>Ruang kerja Isi Sedar Kandungan, seperti Photoshop oleh @Unemars dalam https://github.com/storytold/photocraft/pull/2376</li>
+<li>perf(tindanan): satu gelung setiap statistik, sehingga 2.2× lebih pantas, bit untuk bit sama oleh @nicolasfalesy dalam https://github.com/storytold/photocraft/pull/7118</li>
+<li>Perangkap: menolak lapisan terkunci (#5623) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/5624</li>
+<li>Lens Flare: jangan gelapkan piksel 32-bit di atas 1.0 (#5785) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/5786</li>
+<li>Duotone: lihat dan ketumpatan dakwat pengapit eksport rata seperti penukaran Berbilang saluran (#6854) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/6855</li>
+<li>Penapis tersuai: dalam CMYK offset positif menjadi cerah (#7076) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7077</li>
+<li>Skala Pengukuran: panjang piksel besar mencetak nilai sebenar (#7016) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7017</li>
+<li>Penapis pengapit.kamera Pendedahan mentah kepada julat -5..5 yang didokumenkan oleh @Silvertree2010 dalam https://github.com/storytold/photocraft/pull/6876</li>
+<li>betulkan(enjin): semak saiz hujung berus tentukan darab sebelum menempah (wasm32) oleh @wwewtech dalam https://github.com/storytold/photocraft/pull/6902</li>
+<li>Abaikan BOM UTF-8 terkemuka dalam set data berubah CSV import oleh @Silvertree2010 dalam https://github.com/storytold/photocraft/pull/6485</li>
+<li>betulkan(enjin): flip dan putar pratetap memusingkan sempadan pilihan, seperti yang dilakukan Transformasi Percuma (#6928) oleh @Korg1ch dalam https://github.com/storytold/photocraft/pull/6967</li>
+<li>Tindakan: langkah Paint Bucket mengekalkan warna eksplisitnya melalui .atn (#7199) oleh @Korg1ch dalam https://github.com/storytold/photocraft/pull/7208</li>
+<li>EXR: keutamaan ACEScg digunakan untuk setiap cara membuka fail (#6782) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/6783</li>
+<li>Jenis: Tampal sisipan Lorem Ipsum ke dalam lapisan jenis yang dinamakan oleh &quot;lapisan&quot; (#5659) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/5660</li>
+<li>Penanda Skala Tempat: letakkan label dalam titik, bukan piksel (#5754) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/5755</li>
+<li>Betulkan penjana jarak saiz menyimpan teks saiz dalam nama fail aset oleh @Silvertree2010 dalam https://github.com/storytold/photocraft/pull/6628</li>
+<li>Stamp Visible mengisi lapisan piksel aktif kosong dan bukannya menambah satu lagi (#6785) oleh @MarekSpodBiedry dalam https://github.com/storytold/photocraft/pull/6828</li>
+<li>ujian(jenis): Nama PostScript diteka selain daripada penyelesaian keluarga yang dipasang dengan tepat oleh @FinnNk dalam https://github.com/storytold/photocraft/pull/5471</li>
+<li>GPU: cache kesan kumpulan mengikuti topeng vektornya dan Blend If kanak-kanak (#5706) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/5707</li>
+<li>Pensel: garisan 1 px melukis piksel yang sama di hujung mana pun ia bermula, pada mana-mana Smoothing (#6336) oleh @Higgs32584 dalam https://github.com/storytold/photocraft/pull/6341</li>
+<li>Putar, Pinch dan Spherize mengisi elips tertulis (#5643) oleh @Higgs32584 dalam https://github.com/storytold/photocraft/pull/5871</li>
+<li>Tolak peneraju di luar julat, anjakan garis dasar dan skala dalam gaya jenis oleh @Silvertree2010 dalam https://github.com/storytold/photocraft/pull/6196</li>
+<li>Snap: sasaran lapisan mengabaikan pemilihan, jadi pilihan yang dialihkan terkunci pada panduan dan dokumen (#6290) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/6355</li>
+<li>Krita: jubin tidak dimampat dibaca sebagai piksel berjalin (#7082) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7083</li>
+<li>Betulkan permintaan permulaan GPU yang melebihi had penyesuai oleh @Bortlesboat dalam https://github.com/storytold/photocraft/pull/6050</li>
+<li>Tampal: imej menampal dengan Ctrl+V mana-mana kekunci yang dilepaskan dahulu (#6329) oleh @Higgs32584 dalam https://github.com/storytold/photocraft/pull/6360</li>
+<li>fix(linux): siasatan dialog fail melihat portal tanpa bahagian belakang FileChooser (#5739) oleh @nicolasfalesy dalam https://github.com/storytold/photocraft/pull/6422</li>
+<li>Tolak nota. tetapkan pergerakan yang menjadikan pop timbul tidak terhingga oleh @Silvertree2010 dalam https://github.com/storytold/photocraft/pull/6174</li>
+<li>Tab dokumen menyatakan &quot;Topeng Pantas&quot; dalam mod Topeng Pantas, seperti dalam Photoshop oleh @arnav-hiwarkar dalam https://github.com/storytold/photocraft/pull/6660</li>
+<li>Pengurus Pratetap: menamakan semula atau memadam berus memastikan pratetap dan nama semasa tetap konsisten (#5681) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/5682</li>
+<li>JPA: layer_tree_max_depth mengangkat lapisan di bawah pembahagi tidak tertutup melepasi penutup (#5758) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/5759</li>
+<li>Swatch: pembaca .ase menolak fail dengan lebih daripada 10,000 kumpulan oleh @dotCooCoo dalam https://github.com/storytold/photocraft/pull/5811</li>
+<li>fix(io): kecualikan entri palet lutsinar untuk piksel PNG legap oleh @0x6Ason dalam https://github.com/storytold/photocraft/pull/5869</li>
+<li>perf(psd): 8-bit gabungan unmattes komposit melalui jadual, bukan pembahagian setiap sampel (#5694) oleh @xsvm dalam https://github.com/storytold/photocraft/pull/6029</li>
+<li>Menu: baris yang ditatal keluar dari paparan tidak lagi membuka submenunya (#5896, #6225) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/6356</li>
+<li>Semak dimensi transformasi yang tidak diapit berbanding belanjawan piksel oleh @denstu473 dalam https://github.com/storytold/photocraft/pull/6493</li>
+<li>Alih keluar alat: setiap lejang beratur diwarnakan sepenuhnya (#6555) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/6642</li>
+<li>Simpan titik Color Sampler pada pikselnya selepas terbalik dan berpusing oleh @Silvertree2010 dalam https://github.com/storytold/photocraft/pull/6720</li>
+<li>Muat naik topeng lapisan 16-bit sebagai R16Float dan bukannya R32Float oleh @Silvertree2010 dalam https://github.com/storytold/photocraft/pull/6845</li>
+<li>fix(ui): ikon Elliptical Marquee dan Quick Selection (#6875) oleh @Higgs32584 dalam https://github.com/storytold/photocraft/pull/6917</li>
+<li>OpenRaster: kunci lapisan tidak lagi berubah secara senyap semasa simpan (#7018) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7019</li>
+<li>fix(ui): Ctrl/Cmd-drag dalam Navigator zum ke segi empat tepat yang dilukis, seperti dalam Photoshop (#6872) oleh @Korg1ch dalam https://github.com/storytold/photocraft/pull/7140</li>
+<li>Menu: satu lajur tanda semak memastikan setiap label diselaraskan (#5705) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/5809</li>
+<li>betulkan(codec): simpan saluran warna EXR dalam satu lapisan oleh @0x6Ason dalam https://github.com/storytold/photocraft/pull/5866</li>
+<li>Fokuskan carian fon apabila membuka pemilih oleh @carterwsmith dalam https://github.com/storytold/photocraft/pull/7222</li>
+<li>Berikan Profil dan Tukar kepada Profil: Pratonton, seperti dalam Photoshop; &quot;Pampasan Titik Hitam&quot; dinyatakan oleh @ingling dalam https://github.com/storytold/photocraft/pull/6825</li>
+<li>Bahasa Korea: istilah yang konsisten dalam Editor Gradien, mesej Pemilihan Objek dan petunjuk pintasan oleh @junhyun-dev dalam https://github.com/storytold/photocraft/pull/6882</li>
+<li>dokumen: tulis nama produk sebagai PhotoCraft dalam dokumen enjin, pengepala eksport LUT dan sumber imej oleh @wwewtech dalam https://github.com/storytold/photocraft/pull/5454</li>
+<li>Menyimpan pada pautan sym berjuntai menulis melalui sasarannya (#6605) oleh @mroxso dalam https://github.com/storytold/photocraft/pull/6649</li>
+<li>Tab dokumen: simpan nama penuh, sembunyikan perkara yang tidak sesuai, senaraikan setiap dokumen dalam menu » oleh @marcoarnulfo dalam https://github.com/storytold/photocraft/pull/4525</li>
+<li>Terjemah baris pintasan saiz berus dan kekerasan dalam setiap bahasa (#6742) oleh @MarekSpodBiedry dalam https://github.com/storytold/photocraft/pull/6831</li>
+<li>i18n(uk): terjemah tajuk pemilih warna dan amaran rasterisasi oleh @PerchAnton dalam https://github.com/storytold/photocraft/pull/6153</li>
+<li>Ujian: betulkan ujian kunci fail yang tidak betul dan portal_save sekali-sekala digantung oleh @echelon dalam https://github.com/storytold/photocraft/pull/7418</li>
+<li>Betulkan pengasingan pratonton Transformasi Percuma bersarang oleh @driftee dalam https://github.com/storytold/photocraft/pull/7280</li>
+<li>Buka panduan Photoshop yang disimpan dalam sumber APP13 JPEG (#7300) oleh @MarekSpodBiedry dalam https://github.com/storytold/photocraft/pull/7348</li>
+<li>Digit pembaris bertindan tengah dan label Properties W/H/X/Y (#7314) oleh @MarekSpodBiedry dalam https://github.com/storytold/photocraft/pull/7349</li>
+<li>Esc meninggalkan skrin penuh dengan alat Pangkas menunjukkan bingkai lalainya (#7315) oleh @MarekSpodBiedry dalam https://github.com/storytold/photocraft/pull/7350</li>
+<li>Pangkas dan Luruskan Foto menyimpan dakwat Duotone dan dilumpuhkan untuk Warna Berindeks (#7354) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7355</li>
+<li>Pratetap Alat: + hanya menyimpan pilihan alat semasa (#7356) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7357</li>
+<li>Saiz Kanvas: mengembangkan kanvas menghasilkan semula lapisan isian JPA (#7362) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7363</li>
+<li>Putar Kanvas Sewenang-wenangnya: pastikan sudut pada ketepatan penuh, jadi tanaman yang diputar mendarat pada piksel (#7369) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7370</li>
+<li>Putaran Imej: Sewenang-wenangnya mengekalkan titik Color Sampler pada pikselnya (#7372) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7373</li>
+<li>Jejak Spot Healing Brush ialah warna gelap separuh legap Photoshop (#7342) oleh @wanikhawar dalam https://github.com/storytold/photocraft/pull/7374</li>
+<li>Pangkas: Esc dan Enter pergi ke pop timbul bar pilihan terbuka dahulu (#7386) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7388</li>
+<li>Tolak eksport ketat ATN bagi Tutup dengan sasaran dokumen yang jelas oleh @Silvertree2010 dalam https://github.com/storytold/photocraft/pull/7393</li>
+<li>Simpan fail ATN Tindakan secara atom supaya penulisan yang gagal menyimpan fail lama oleh @Silvertree2010 dalam https://github.com/storytold/photocraft/pull/7403</li>
+<li>Lengkung nada mentah: tiada NaN antara simpulan pada hitam dan seterusnya oleh @Unemars dalam https://github.com/storytold/photocraft/pull/7416</li>
+<li>Histogram Mentah Kamera: pancang mengalir dari atas, seperti dalam Camera Raw Photoshop oleh @Unemars dalam https://github.com/storytold/photocraft/pull/7419</li>
+<li>Simpan Transformasi Percuma terjemahan pecahan sahaja pada import .atn oleh @Silvertree2010 dalam https://github.com/storytold/photocraft/pull/7401</li>
+<li>Kumpulan integrasi: 19 PR pada utama oleh @aiongg dalam https://github.com/storytold/photocraft/pull/7405</li>
+<li>fix(svg): lapisan sandaran rasterised belanjawan merentas import oleh @Ni-zav dalam https://github.com/storytold/photocraft/pull/5671</li>
+<li>Retouch: mengikat setiap arahan strok sebelum penimbal padatnya (#4961, #6110) oleh @saad-mughal435 dalam https://github.com/storytold/photocraft/pull/5992</li>
+<li>Bantuan › Cari: huruf yang ditaip pergi ke medan, bukan ke menu mnemonik (pembetulan #5996) oleh @itsF4LCON dalam https://github.com/storytold/photocraft/pull/6030</li>
+<li>Saiz Imej: Sampel semula Warna Terindeks dengan Jiran Terdekat sahaja (pembetulan #6019) oleh @itsF4LCON dalam https://github.com/storytold/photocraft/pull/6035</li>
+<li>Jenis: Teks perenggan Korea membalut antara perkataan, bukan suku kata (pembetulan #5959) oleh @itsF4LCON dalam https://github.com/storytold/photocraft/pull/6038</li>
+<li>Tetingkap › Susun: jubin menyimpan dokumennya dan setiap jubin mempunyai pembaris (pembetulan #6017) oleh @itsF4LCON dalam https://github.com/storytold/photocraft/pull/6039</li>
+<li>Gantikan Warna: penitis mata sampel dipersenjatai apabila dialog dibuka (membetulkan #6279) oleh @itsF4LCON dalam https://github.com/storytold/photocraft/pull/6335</li>
+<li>Penapis pintar: pratonton dialog penapis yang diedit semula (pembetulan #6324) oleh @itsF4LCON dalam https://github.com/storytold/photocraft/pull/6338</li>
+<li>Gantikan Warna: swatch Hasil yang Pemilih Warnanya menetapkan peluncur (membetulkan #6278) oleh @itsF4LCON dalam https://github.com/storytold/photocraft/pull/6344</li>
+<li>Fail › Buka: penapis jenis fail setiap format (pembetulan #6337) oleh @itsF4LCON dalam https://github.com/storytold/photocraft/pull/6346</li>
+<li>Taip: karet teks ditunjukkan pada latar belakang putih (sebahagian daripada #6085) oleh @itsF4LCON dalam https://github.com/storytold/photocraft/pull/6366</li>
+<li>Berus: hujung Dual Brush mengekalkan perkadarannya pada saiz utama yang kecil (#4809) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/6399</li>
+<li>Automasi: token kawalan mengesahkan dalam mana-mana huruf besar (#6425) oleh @switch87 dalam https://github.com/storytold/photocraft/pull/6476</li>
+<li>Desktop: bendera kawalan/automasi tanpa nilainya ialah ralat penggunaan (#6429) oleh @mroxso dalam https://github.com/storytold/photocraft/pull/6499</li>
+<li>Enjin: tolak limpahan berangka sebelum suntingan dokumen oleh @PerchAnton dalam https://github.com/storytold/photocraft/pull/6502</li>
+<li>Panel aksara dan Perenggan: saiz, peneraju, anjakan garis dasar dan inden mengikut keutamaan unit Jenis oleh @marcoarnulfo dalam https://github.com/storytold/photocraft/pull/6505</li>
+<li>Warna tompok Perkaitan Tolak bersarang lebih daripada 4 tahap dalam oleh @jonathanwxh-cell dalam https://github.com/storytold/photocraft/pull/6506</li>
+<li>Kumpulan integrasi: 11 PR pada utama oleh @aiongg dalam https://github.com/storytold/photocraft/pull/7432</li>
+<li>Format asli: menolak .pcraft dengan nombor di luar julat apabila ia dibuka (#6862) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/6863</li>
+<li>Video Render: kelewatan bingkai GIF mengikut garis masa di bawah 1 fps (#7045) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7046</li>
+<li>Pangkas Perspektif dan Putar Arbitrari mengekalkan Latar Belakang legap (#7138) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7139</li>
+<li>perf(camera-raw): Bayang/Sorotan 1.5× lebih pantas, sedikit demi sedikit sama oleh @nicolasfalesy dalam https://github.com/storytold/photocraft/pull/7141</li>
+<li>Alat kira: memadam kumpulan kiraan awal mengekalkan kumpulan aktif (#5653) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/5654</li>
+<li>Kiraan: tolak kumpulan yang tidak diketahui dan bukannya menambah penanda pada kumpulan yang salah oleh @chrisgleissner dalam https://github.com/storytold/photocraft/pull/6003</li>
+<li>fix(path): sahkan pilihan Buat Pilihan dan jaga keadaan pemilihan oleh @Ni-zav dalam https://github.com/storytold/photocraft/pull/6046</li>
+<li>Pemalam: menjalankan pemalam penapis menghormati kunci lapisan (#6770) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/6771</li>
+<li>Pemilihan Objek: jurang latar belakang tertutup kekal tidak dipilih, hanya lubang seperti objek mengisi (#6556) oleh @MarekSpodBiedry dalam https://github.com/storytold/photocraft/pull/6834</li>
+<li>perf(kanvas): laporkan berapa lama GPU dibelanjakan pada komposit oleh @skylartaylor dalam https://github.com/storytold/photocraft/pull/7275</li>
+<li>Medan panel warna mengisi kumpulannya dalam ruang kerja tersuai juga oleh @aiongg dalam https://github.com/storytold/photocraft/pull/7477</li>
+<li>ci: konfigurasikan Dependabot untuk Tindakan Kargo dan GitHub oleh @dylanmtaylor dalam https://github.com/storytold/photocraft/pull/7475</li>
+<li>Keutamaan: tetapan mengisi dialog saiz semula, butang di bahagian bawah (#7420) oleh @skylartaylor dalam https://github.com/storytold/photocraft/pull/7462</li>
+<li>Ujian: ujian gelung bingkai kerja perlahan menunggu mesej kemajuan pekerja oleh @dotCooCoo dalam https://github.com/storytold/photocraft/pull/7424</li>
+<li>Ujian: ujian tarikh akhir pengesahan menulis baris pertamanya sebelum tarikh akhir dimulakan oleh @dotCooCoo dalam https://github.com/storytold/photocraft/pull/7428</li>
+<li>Menu fon: menuding fon tidak lagi mengembangkan barisnya dan membuat senarai melonjak (#7406) oleh @Korg1ch dalam https://github.com/storytold/photocraft/pull/7425</li>
+<li>Medan fon: ↑/↓ langkah melalui fon selepas pilihan, seperti dalam Photoshop (#7407) oleh @Korg1ch dalam https://github.com/storytold/photocraft/pull/7426</li>
+<li>Betulkan clip nenek moyang dalam pratonton transformasi bersarang oleh @driftee dalam https://github.com/storytold/photocraft/pull/7438</li>
+<li>file.saveACopy menolak fail dokumen sendiri tanpa &quot;tulis ganti&quot; (#7437) oleh @wanikhawar dalam https://github.com/storytold/photocraft/pull/7456</li>
+<li>Menggantikan jenis yang dipilih mengekalkan saiznya sebanyak @hodd1444 dalam https://github.com/storytold/photocraft/pull/7457</li>
+<li>Pudar: pulihkan topeng lapisan terbalik seragam (#7383) oleh @Ni-zav dalam https://github.com/storytold/photocraft/pull/7463</li>
+<li>Alih keluar: batalkan sapuan beratur apabila sasaran cat berubah (#7380) oleh @Ni-zav dalam https://github.com/storytold/photocraft/pull/7464</li>
+<li>Betulkan/7381 kegagalan pekerja tindakan 20261018t2254jkt oleh @Ni-zav dalam https://github.com/storytold/photocraft/pull/7465</li>
+<li>Jadikan .pcraft muat semula koordinat f64 bit-tepat oleh @Silvertree2010 dalam https://github.com/storytold/photocraft/pull/7498</li>
+<li>perf(kanvas): gubah dan muat naik pratonton penapis sebaris sekali (#7490) oleh @wanikhawar dalam https://github.com/storytold/photocraft/pull/7501</li>
+<li>fix(pintasan): plain , and ; pengikatan mengikut aksara yang ditaip pada AZERTY oleh @Byxis dalam https://github.com/storytold/photocraft/pull/7521</li>
+<li>image.crop: terima apungan nombor bulat targetWidth/targetHeight (#7551) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7552</li>
+<li>Penapis: normalkan saiz jubin eksplisit tidak positif (#7493) oleh @bommerts dalam https://github.com/storytold/photocraft/pull/7554</li>
+<li>Pangkas Perspektif: lukis sisi kuad pangkas pada ufuk (#7557) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7558</li>
+<li>Tolak eksport .atn ketat acara biasa yang sasarannya bukan piksel lapisan oleh @Silvertree2010 dalam https://github.com/storytold/photocraft/pull/7564</li>
+<li>Cetakan: tetapan cetakan terakhir bertahan daripada pelancaran semula, seperti dalam Photoshop (#7410) oleh @Korg1ch dalam https://github.com/storytold/photocraft/pull/7526</li>
+<li>Jenis: kanan-click pada teks komited membuka menu lapisan jenis (#7324) oleh @jlange91 dalam https://github.com/storytold/photocraft/pull/7430</li>
+<li>Simpan untuk Web dan Eksport Pantas: &quot;Semua&quot; menyimpan EXIF foto oleh @marcoarnulfo dalam https://github.com/storytold/photocraft/pull/7471</li>
+<li>Lengkung: Cmd/Ctrl-click pada imej menambah satu titik pada nada piksel oleh @marcoarnulfo dalam https://github.com/storytold/photocraft/pull/7473</li>
+<li>Keutamaan: Dayakan Gerak isyarat dimatikan mengabaikan cubitan dan putar skrin sentuh (#204) oleh @KLBMinhLong dalam https://github.com/storytold/photocraft/pull/7478</li>
+<li>Edit: Salin tanpa pilihan mengekalkan lapisan pengisian dan pelarasan (#2344) oleh @odgrim dalam https://github.com/storytold/photocraft/pull/7497</li>
+<li>Lens Blur: saluran alfa sebagai sumber peta kedalaman, seperti dalam Photoshop (#7400) oleh @Korg1ch dalam https://github.com/storytold/photocraft/pull/7508</li>
+<li>dokumen: tambahkan dokumen pengguna dalam dokumen/pengguna oleh @itrycodinganditsbad dalam https://github.com/storytold/photocraft/pull/3951</li>
+<li>Simpan: simpan metadata fail yang diganti oleh @skylartaylor dalam https://github.com/storytold/photocraft/pull/7206</li>
+<li>Kumpulan integrasi: 12 PR pada utama oleh @aiongg dalam https://github.com/storytold/photocraft/pull/7569</li>
+<li>Penapis Pintar: memadam penapis terakhir mengeluarkan topeng penapisnya (#5619) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/5620</li>
+<li>Imej &gt; Pelarasan: objek pintar berkunci menolak penapis pintar baharu (#5655) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/5656</li>
+<li>Melicin berus: berus ketinggalan mengekalkan tekanan di tempatnya (#5713) oleh @Higgs32584 dalam https://github.com/storytold/photocraft/pull/5726</li>
+<li>Bar menu: mengezum dengan Alt+scroll, kemudian menahan Ruang untuk menyorot, tidak lagi membuka Dokumen Baharu oleh @artman67 dalam https://github.com/storytold/photocraft/pull/6256</li>
+<li>fix(enjin): menolak Isian Sedar Kandungan tanpa apa-apa untuk dijadikan sampel dan bukannya mengisi hitam (#6532) oleh @Korg1ch dalam https://github.com/storytold/photocraft/pull/6670</li>
+<li>Pratetap: enggan menamakan semula kumpulan kepada nama yang dimiliki kumpulan lain (#6768) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/6769</li>
+<li>Saiz Imej: offset tengah isi kecerunan kekal sebahagian kecil daripada bingkai (#6778) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/6779</li>
+<li>Mesh warp: kira-kira dua kali lebih pantas, piksel yang sama (jubin dikodkan secara selari, bacaan dalam sempadan terus) (#1015) oleh @ianswope dalam https://github.com/storytold/photocraft/pull/6800</li>
+<li>Transform: lepaskan pemaparan cache lapisan isian apabila bingkainya berubah (#6808) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/6809</li>
+<li>Artboards to Files: laluan, nota, kepingan dan tanda bergerak dengan papan (#7010) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7011</li>
+<li>Video: Tafsir Footage dan Lapisan Video Baharu daripada Fail menolak kadar bingkai yang tidak sah (#5657) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/5658</li>
+<li>PNG: kekalkan gandingan ster fail stereo pada simpan (#6063) oleh @mroxso dalam https://github.com/storytold/photocraft/pull/6285</li>
+<li>betulkan(tindakan): siram menunggu langkah yang direkodkan pada simpan (#7193) oleh @seotarek dalam https://github.com/storytold/photocraft/pull/7244</li>
+<li>Tunjukkan Nama Fail Dalam Tajuk: sembunyikan nama fail daripada bar tajuk (#5037) oleh @mroxso dalam https://github.com/storytold/photocraft/pull/5129</li>
+<li>Tindakan: Photoshop Shadows/Sorotan langkah bermain (#5830) oleh @Higgs32584 dalam https://github.com/storytold/photocraft/pull/5854</li>
+<li>Transformasi Percuma: tunjukkan flip sebagai -100 % pada paksi terbalik (#7749) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7750</li>
+<li>Jenis: perintah pemformatan menghormati Kunci Semua (#7718) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7720</li>
+<li>Dokumen: pasang CLI dan daftarkannya dengan MCP clients oleh @KnottyDyes dalam https://github.com/storytold/photocraft/pull/7663</li>
+<li>refactor: gunakan fungsi pemindahan srgb photocraft-color dalam algo dan simulasi bukti oleh @osaidahmed dalam https://github.com/storytold/photocraft/pull/7604</li>
+<li>Lapisan: ⌘-click pada lakaran kenit Latar Belakang ialah click biasa, seperti dalam Photoshop oleh @Unemars dalam https://github.com/storytold/photocraft/pull/7165</li>
+<li>Minimum / Maksimum: CMYK menyebarkan kertas putih dengan Maksimum, dakwat dengan Minimum (#7074) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7075</li>
+<li>Eksport dan import pratetap alat yang disimpan (#6560) oleh @vbasky dalam https://github.com/storytold/photocraft/pull/6889</li>
+<li>Betulkan had skala isian kecerunan langsung untuk memadankan program OG oleh @nanopink dalam https://github.com/storytold/photocraft/pull/6797</li>
+<li>Histogram: kira piksel dokumen, bukan lakaran kecil kabur (#6538) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/6724</li>
+<li>Perkaitan: pengembangan geometri kompaun terikat dan kitaran penolakan oleh @PerchAnton dalam https://github.com/storytold/photocraft/pull/6486</li>
+<li>Tetapan Warna: menu ruang kerja menyenaraikan profil yang dipasang pada ruangnya (#6323) oleh @Higgs32584 dalam https://github.com/storytold/photocraft/pull/6359</li>
+<li>Skrip: Ratakan Semua Kesan Lapisan dibakar dengan Cahaya Global dan corak dokumen (#5719) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/5720</li>
+<li>Tindanan Kecerunan: cat semula seluruh lapisan apabila strok menggerakkan bingkainya (#4053) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/5340</li>
+<li>Tambah Penggunaan Tirai Latar Paparan Liquify dan Mod (#7609) oleh @hectorviov dalam https://github.com/storytold/photocraft/pull/7644</li>
+<li>Tindakan: Kualiti Smart Blur menggunakan kod SBQL/SBQM/SBQH Photoshop (#6312) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/6313</li>
+<li>Carian Warna: memberi amaran apabila ia dibuka tanpa jadual yang boleh digunakan (sebahagian daripada #1763) oleh @ahmedhosnypro dalam https://github.com/storytold/photocraft/pull/6322</li>
+<li>Pangkas: pratetap yang dipilih dalam Pratetap Alat sesuai dengan bingkai kepada nisbahnya (#7143) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7144</li>
+<li>Tindakan: kunci fungsi boleh mengambil Shift dan Command (#7646) oleh @hectorviov dalam https://github.com/storytold/photocraft/pull/7674</li>
+<li>perf(photomerge): bina jalur berbilang jalur dalam kelompok terikat (#7758) oleh @wanikhawar dalam https://github.com/storytold/photocraft/pull/7763</li>
+<li>Panduan: warna mengikut Potong, Saiz Kanvas dan putaran (#7724) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7725</li>
+<li>Simpan interpolasi putaran kanvas sewenang-wenangnya dalam eksport ATN oleh @Silvertree2010 dalam https://github.com/storytold/photocraft/pull/7630</li>
+<li>Taip: click di dalam kotak perenggan dari glyph menggerakkan karet dengan @zrsix1 dalam https://github.com/storytold/photocraft/pull/7606</li>
+<li>Pratetap: Migrasi Pratetap membaca pratetap alat seperti pemuat pelancaran (#7375) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7376</li>
+<li>fix(linux): simpan autosimpan pemulihan ranap dalam $XDG_STATE_HOME, daripada folder konfigurasi (#6612) oleh @Korg1ch dalam https://github.com/storytold/photocraft/pull/6941</li>
+<li>Sembunyikan kotak semak Sempang sehingga susun atur sempang (#6710) oleh @vbasky dalam https://github.com/storytold/photocraft/pull/6869</li>
+<li>Lumpuhkan Simpan untuk Web sementara Transformasi Percuma belum selesai (#6737) oleh @MarekSpodBiedry dalam https://github.com/storytold/photocraft/pull/6832</li>
+<li>Sifat Lapisan Topeng: peluncur Feather mempunyai langkah halus berhampiran 0 px, seperti dalam Photoshop (#6545) oleh @marcoarnulfo dalam https://github.com/storytold/photocraft/pull/6727</li>
+<li>Kanvas GPU: lukis semula tahap mip 128 px atau kurang keseluruhan; membetulkan rasuah AMD Vulkan selepas kemas kini separa (#6418) oleh @00xJS dalam https://github.com/storytold/photocraft/pull/6438</li>
+<li>Transformasi Percuma: W dan H mengambil panjang ditaip dalam paparan peratus (#6284) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/6293</li>
+<li>betulkan(enjin): simpan kepingan berasaskan lapisan apabila menduplikasi dokumen oleh @osaidahmed dalam https://github.com/storytold/photocraft/pull/6133</li>
+<li>refactor(enjin): lepaskan pas kerosakan kedua selepas pendua suntingan dan tampalan oleh @FinnNk dalam https://github.com/storytold/photocraft/pull/5880</li>
+<li>Alat: Sampel Semua Lapisan adalah kepunyaan setiap alat, seperti dalam Photoshop (#5524) oleh @wanikhawar dalam https://github.com/storytold/photocraft/pull/5570</li>
+<li>Tindakan: Apply Layer Comp direkodkan oleh nama comp, jadi ia dimainkan dalam mana-mana dokumen (#7181) oleh @Korg1ch dalam https://github.com/storytold/photocraft/pull/7790</li>
+<li>Tolak mengeksport panggilan Play Action separa ke .atn oleh @Silvertree2010 dalam https://github.com/storytold/photocraft/pull/7602</li>
+<li>refactor(algo): halakan salinan splitmix64 melalui satu fungsi oleh @osaidahmed dalam https://github.com/storytold/photocraft/pull/7603</li>
+<li>Terangkan belanjawan Penggunaan Memori dan had GPU (#6546) oleh @vbasky dalam https://github.com/storytold/photocraft/pull/6892</li>
+<li>Tindakan: eksport Box Blur, Surface Blur, Ratakan Imej dan Hitam &amp; Putih di bawah id Photoshop dijalankan (#6330) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/6331</li>
+<li>Skrin utama: muatkan kad dan susun butang dalam tetingkap sempit oleh @TaylorBurke dalam https://github.com/storytold/photocraft/pull/5774</li>
+<li>perf(codecs): Elakkan penapis PNG berlebihan melalui @reneleonhardt dalam https://github.com/storytold/photocraft/pull/7690</li>
+<li>Pangkas: ui.pointer click pada bingkai meninggalkannya begitu sahaja (#7740) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7741</li>
+<li>Gunakan kerja latar belakang pada lapisan yang dimulakan oleh @Silvertree2010 dalam https://github.com/storytold/photocraft/pull/7620</li>
+<li>Cetak: Simpan sebagai PDF mendapat butang Semak imbas… (#5328) oleh @Higgs32584 dalam https://github.com/storytold/photocraft/pull/7586</li>
+<li>Dedahkan Semua: satu langkah Sejarah bernama &quot;Dedahkan Semua&quot; (#7145) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7147</li>
+<li>Pangkas: Masukkan semasa seretan menamatkan seretan (#7055) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/7056</li>
+<li>fix(psd): buat packbits::decode_ke dalam peti-peribadi dan limpahan-selamat oleh @FinnNk dalam https://github.com/storytold/photocraft/pull/6950</li>
+<li>Isian Sedar Kandungan: pratonton pada resolusi penuh supaya ia sepadan dengan hasil (#6530) oleh @MarekSpodBiedry dalam https://github.com/storytold/photocraft/pull/6838</li>
+<li>Tindakan: memuatkan set menamakan semula setiap sasaran Play sekali (#6806) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/6807</li>
+<li>Keutamaan: nilai yang salah taip menetapkan semula medan itu sahaja (#6611) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/6641</li>
+<li>Panduan: Ctrl/Cmd menyeret panduan dengan setiap alat yang menggerakkan panduan, dan kursor menunjukkannya (#6288) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/6294</li>
+<li>Simpan JPA: semak kelegapan Latar Belakang tanpa menyalin kanvas oleh @persi-man dalam https://github.com/storytold/photocraft/pull/5998</li>
+<li>Flatpak di Wayland: katakan mengapa tampal tidak menemui apa-apa, dan cara menampal pula (#5031) oleh @nicolasfalesy dalam https://github.com/storytold/photocraft/pull/5279</li>
+<li>betulkan(enjin): gunakan imej seluruh dokumen dan penukaran warna pada bingkai video yang disimpan (#4956) oleh @MarekSpodBiedry dalam https://github.com/storytold/photocraft/pull/5078</li>
+<li>Pangkas: pemangkasan yang dipusingkan hanya memutarkan apa yang disimpan oleh bingkai (#5006) oleh @davidmann4 dalam https://github.com/storytold/photocraft/pull/5007</li>
+<li>Bar Alat: Edit Bar Alat, Topeng Pantas dan Mod Skrin dalam setiap tema oleh @marcoarnulfo dalam https://github.com/storytold/photocraft/pull/4680</li>
+<li>TIFF Berlapis: Photoshop hanya membuka komposit fail banyak lapisan (data lapisan gaya PSB) oleh @llduyll10 dalam https://github.com/storytold/photocraft/pull/5514</li>
+<li>dokumen: jana semula kad skor selepas pendaratan hari ini oleh @echelon dalam https://github.com/storytold/photocraft/pull/7829</li>
+<li>Kumpulan integrasi: 8 PR pada utama oleh @aiongg dalam https://github.com/storytold/photocraft/pull/7823</li>
+<li>Hadkan tuding mod campuran menyegarkan ke rantau kanvas yang boleh dilihat oleh @jonathanwxh-cell dalam https://github.com/storytold/photocraft/pull/5413</li>
+<li>perf: perubahan saiz serong pahat, pas CPU pada benang dan medan GPU berkongsi tepi tajamnya (hasil tidak berubah) oleh @xsvm dalam https://github.com/storytold/photocraft/pull/5477</li>
+<li>JPA: simpan sumber panduan 1092/1097 sahaja semasa ia sepadan dengan panduan (#5966) oleh @bramheerink dalam https://github.com/storytold/photocraft/pull/5976</li>
+<li>Berus: mengimport nombor fail .abr mengulangi nama berus dalam masa linear oleh @dotCooCoo dalam https://github.com/storytold/photocraft/pull/5984</li>
+<li>fix(perf): mengesahkan ambang minimum regresi oleh @ersoynarin-code dalam https://github.com/storytold/photocraft/pull/6193</li>
+<li>perf(io): Interleave PSD pixels in the final buffer by @reneleonhardt in https://github.com/storytold/photocraft/pull/7691</li>
+<li>perf(raster): Elakkan kerja piksel lalai yang berlebihan oleh @reneleonhardt dalam https://github.com/storytold/photocraft/pull/7692</li>
+<li>perf(teks): rasterkan piksel lapisan jenis pada semua teras, sedikit demi sedikit sama oleh @ebosido444-ai dalam https://github.com/storytold/photocraft/pull/7022</li>
+</ul>
+<h2>Penyumbang Baharu</h2></section>  <p class="upstream-link"> <a href="https://github.com/storytold/photocraft/releases/tag/v0.11.1" target="_blank" rel="noopener"> Tukar senarai · Asal pada GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/photocraft/0.12.0"> <span class="k">← Se</span> <span class="t">v0.12.0</span> </a> <a href="/releases/photocraft/0.10.0"> <span class="k">Sebelumnya →</span> <span class="t">v0.10.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sumber</div> <ul class="rail-list"> <li> <a href="https://github.com/storytold/photocraft/releases/tag/v0.11.1" target="_blank" rel="noopener"> <span>Asal pada GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/storytold/photocraft" target="_blank" rel="noopener"> <span>storytold/photocraft</span> <span class="d">↗</span> </a> </li> </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Sejarah versi</summary> <ul class="rail-list"> <li> <a href="/releases/photocraft/0.23.1"> <span class="v">v0.23.1</span> <span class="d">26-11-12</span> </a> </li><li> <a href="/releases/photocraft/0.23.0"> <span class="v">v0.23.0</span> <span class="d">26-11-11</span> </a> </li><li> <a href="/releases/photocraft/0.22.0"> <span class="v">v0.22.0</span> <span class="d">26-11-09</span> </a> </li><li> <a href="/releases/photocraft/0.21.0"> <span class="v">v0.21.0</span> <span class="d">26-11-06</span> </a> </li><li> <a href="/releases/photocraft/0.20.2"> <span class="v">v0.20.2</span> <span class="d">26-11-05</span> </a> </li><li> <a href="/releases/photocraft/0.20.1"> <span class="v">v0.20.1</span> <span class="d">26-11-03</span> </a> </li><li> <a href="/releases/photocraft/0.19.0"> <span class="v">v0.19.0</span> <span class="d">26-11-01</span> </a> </li><li> <a href="/releases/photocraft/0.18.0"> <span class="v">v0.18.0</span> <span class="d">26-10-31</span> </a> </li> </ul> <a href="/ms/releases/photocraft" class="mono rail-all"> Lihat semua 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ms/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Perisikan keluaran sumber terbuka, diterbitkan setiap hari.</p> </div> <div class="footer-col"> <h3>Jejak</h3> <ul> <li><a href="/ms/releases">Keluaran</a></li> <li><a href="/ms/projects">Projek</a></li> <li><a href="/ms/releases.xml">suapan RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arkib</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arkib Cina</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Nota teknikal</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Dasar privasi</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note tergolong dalam projek huluan mereka.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Keluaran carian"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Keluaran carian, projek, versi…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

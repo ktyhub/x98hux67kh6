@@ -1,0 +1,802 @@
+<!DOCTYPE html><html lang="ms" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>netdata v2.12.0 Release review — STAGS NextStack</title><meta name="description" content="The v2.12.0 build of the Netdata Agent for Windows has been discovered to have serious stability issues that cause it to crash randomly on startup due to a"><meta name="keywords" content="release note sumber terbuka, penjejak keluaran, pengagregat changelog, perubahan pecah, penjejak penamatan, keluaran Kafka, keluaran Spring Boot, keluaran Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ms/releases/netdata/2.12.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ms/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="netdata v2.12.0 Release review — STAGS NextStack"><meta property="og:description" content="The v2.12.0 build of the Netdata Agent for Windows has been discovered to have serious stability issues that cause it to crash randomly on startup due to a"><meta property="og:url" content="https://www.stags.cn/ms/releases/netdata/2.12.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ms"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ms","description":"STAGS mengindeks release note daripada projek infrastruktur dan AI — memecahkan perubahan, penamatan dan migrasi — dalam satu suapan yang mengutamakan bahasa Inggeris.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ms/releases/netdata/2.12.0/#article","headline":"netdata v2.12.0 Release review","datePublished":"2026-09-30","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/netdata/netdata"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Langkau ke kandungan</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ms/" class="brand" aria-label="STAGS NextStack — Perisikan keluaran sumber terbuka"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ms/releases">Keluaran</a><a href="/ms/projects">Projek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ms/releases" class="navmenu-item">Keluaran</a><a href="/ms/projects" class="navmenu-item">Projek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Keluaran carian"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Cari</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Bahasa"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">MS</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Bahasa"> <p class="langmenu-head">Bahasa</p> <a class="langmenu-item" href="/releases/netdata/2.12.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/netdata/netdata_2.12.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/netdata/2.12.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/netdata/2.12.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/netdata/2.12.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/netdata/2.12.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/netdata/2.12.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/netdata/2.12.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/netdata/2.12.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/netdata/2.12.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/netdata/2.12.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/netdata/2.12.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/netdata/2.12.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/netdata/2.12.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/netdata/2.12.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/netdata/2.12.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/netdata/2.12.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/netdata/2.12.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/netdata/2.12.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/netdata/2.12.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/netdata/2.12.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/netdata/2.12.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/netdata/2.12.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/netdata/2.12.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/netdata/2.12.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/netdata/2.12.0/" hreflang="ms" lang="ms" aria-current="true" data-on="true"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/netdata/2.12.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/netdata/2.12.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/netdata/2.12.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/netdata/2.12.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/netdata/2.12.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/netdata/2.12.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/netdata/2.12.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/netdata/2.12.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/netdata/2.12.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ms/">Re</a> <span class="sep">/</span> <a href="/ms/releases">Keluaran</a> <span class="sep">/</span> <a href="/ms/releases/netdata">netdata</a> </nav> <h1 class="detail-title"> <span class="p">netdata</span> v2.12.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> Kandungan daripada nota keluaran hulu, tanpa diubah. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Hulu</span> <a href="https://github.com/netdata/netdata" target="_blank" rel="noopener">netdata/netdata ↗</a>  <span class="sep" aria-hidden="true"></span> <span>9686 perkataan · 45 min baca</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--minor">bawah umur</span> <span><span class="k">Diterbitkan</span>Sep 30, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ms/releases/netdata/2.12.0/">Salin pautan</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Halaman ini diterjemahkan secara automatik. Teks asal bahasa Inggeris ialah rujukan.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Tukar seni bina</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：netdata v2.12.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">netdata v2.12.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Dashboard ta</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Windows i</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">v2.12.0 instal</text>
+<text x="309.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">pulled from re</text>
+<rect x="337.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="351.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Traces ta</text>
+<text x="351.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Early Access t</text>
+<rect x="493.3" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">otel-trac</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">query Function</text>
+<rect x="649.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">otel.yaml</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no trace reten</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">retention conf</text>
+<rect x="804.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">BMC log v</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="932.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">on-demand BMC </text>
+<rect x="960.3" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="974.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Dynamic C</text>
+<text x="974.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">reported accep</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="974.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">reports accept</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Deployment, </text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">go.d auto</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">secret referen</text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">secret referen</text>
+<rect x="415.5" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--accent)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SNMP topo</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">technical-prev</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">per-walk diagn</text>
+<rect x="649.0" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Windows a</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">v2.12.0 build </text>
+<text x="854.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fix deferred t</text>
+<rect x="882.5" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--live)"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Node deco</text>
+<text x="896.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="896.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">node decommiss</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Collectors, </text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">go.d/redf</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="257.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">out-of-band BM</text>
+<rect x="285.8" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="359.6" cy="334" r="5" fill="var(--accent)"/>
+<text x="299.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Ceph coll</text>
+<text x="299.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">previous imple</text>
+<text x="361.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="299.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">rebuilt as Pro</text>
+<rect x="389.6" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--live)"/>
+<text x="403.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">S3 Object</text>
+<text x="403.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">added</text>
+<rect x="493.3" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="567.1" cy="334" r="5" fill="var(--accent)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SMBIOS Me</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no DIMM baseli</text>
+<text x="569.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">flags missing </text>
+<rect x="597.1" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="670.9" cy="334" r="5" fill="var(--accent)"/>
+<text x="611.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OTLP/gRPC</text>
+<text x="611.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">ingested metri</text>
+<text x="672.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="611.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">also ingests t</text>
+<rect x="700.9" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="714.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Query eng</text>
+<text x="714.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">six correctnes</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">six query-engi</text>
+<rect x="804.7" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="334" r="5" fill="var(--live)"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">dbengine/</text>
+<text x="818.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">various crashe</text>
+<text x="880.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">long run of cr</text>
+<rect x="908.4" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="982.2" cy="334" r="5" fill="var(--accent)"/>
+<text x="922.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SNMP prof</text>
+<text x="922.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">272 profiles</text>
+<text x="984.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="922.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">286 profiles; </text>
+<rect x="1012.2" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="1026.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">go.d secr</text>
+<text x="1026.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">file and comma</text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="1026.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">run unprivileg</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage engi</text>
+<rect x="182.0" y="450" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Trace column</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">purpose-built </text>
+<rect x="493.3" y="450" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">remote_stora</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">existing setti</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">documented cav</text>
+<rect x="804.7" y="450" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SNMP topolog</text>
+<text x="818.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unbounded/unpo</text>
+<text x="1088.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="818.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">bounded retain</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A feature-rich but mixed release: strong additions (OTel traces EA, Redfish OOB monitoring, SNMP topology operability) and broad stability fixes, marred by a broken Windows build (skip to v2.11.1) and a breaking go.d secret/discovery-trust migration.</text>
+</svg></div> <figcaption>Dilukis oleh Penyelidikan STAGS</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body"><h1>netdata v2.12.0</h1>
+<h2>Sorotan</h2>
+<ul>
+<li><strong>Windows v2.12.0 rosak — langkau</strong> — Ejen Windows mengalami ranap permulaan rawak yang serius daripada pepijat perkakas huluan, jadi pemasangnya telah ditarik dari halaman keluaran dan tiada pembaikan tiba sehingga v2.12.1. Sehingga itu pengguna Windows harus kekal menggunakan v2.11.1; bagi mereka keluaran ini secara berkesan adalah no-op.</li>
+<li><strong>Jejak OpenTelemetry tiba (Akses Awal)</strong> — Penerima OTLP/gRPC kini menelan jejak, disimpan dalam stor kolumnar sedar rentang dan boleh ditanya melalui Fungsi <code>otel-traces</code> baharu, dengan tab Jejak yang menawarkan peta haba tempoh, air terjun rentang dan penapis perkhidmatan/tempoh. Ia adalah ikut serta — balikkan togol Jejak di bawah Akses Awal, dan anda mesti log masuk ke Netdata Cloud dengan akses Ruang. Pengekalan tinggal di bahagian <code>traces</code> <code>otel.yaml</code>; ambil perhatian kaveat storan jauh (<code>remote_storage.read_cache_max_size</code>, pertanyaan lambat atau gagal mengenai sejarah yang dimuatkan). Berbaloi untuk dinaik taraf jika kesan adalah isyarat anda yang hilang; sebaliknya tiada segera.</li>
+<li><strong>Pemantauan perkakasan luar jalur</strong> — Pengumpul <code>go.d/redfish</code> baharu bercakap dengan BMC (iDRAC, iLO, mana-mana pelaksanaan DMTF Redfish), jadi perkakasan kekal kelihatan semasa hos tidak bertindak balas, but semula atau dimatikan; ia menambahkan Fungsi penderia/inventori, ambang BMC per-sensor dan pemapar log BMC atas permintaan. Memori SMBIOS menandakan DIMM yang hilang atau mengecut pada garis dasar, S3 Object Storage ditambah dan Ceph telah dibina semula sebagai pelengkap Prometheus pada rangka kerja pengumpul v2 dengan makluman dan sokongan Tentacle. Alasan kukuh untuk meningkatkan keterlihatan pusat data/perkakasan.</li>
+<li><strong>Pemecahan: pengerasan rahsia go.d dan status Konfigurasi Dinamik</strong> — Pembekal rahsia fail dan perintah kini dijalankan tanpa hak melalui <code>nd-run</code>, dan — perangkap penghijrahan — rujukan rahsia dalam pekerjaan yang ditemui secara automatik tidak lagi diselesaikan melainkan talian paip penemuan secara eksplisit trusted, jadi kerja tZ yang terjejas boleh terputus Konfigurasi Dinamik kini melaporkan perubahan go.d yang diterima secara berasingan daripada sama ada kerja, saluran paip penemuan atau kedai rahsia benar-benar bermula; clients mesti menyemak status konfigurasi untuk hasil sebenar, bukan hanya penerimaan.</li>
+<li><strong>Topologi SNMP boleh dikendalikan; kerja kestabilan luas</strong> — Enjin topologi pratonton teknikal v2.11.0 memperoleh diagnostik per-jalan yang diterbitkan walaupun apabila pengumpulan gagal, bukti tersimpan terhad, arkib mudah alih, penyepaduan berkas sokongan dan main semula graf luar talian hermetik, serta liputan yang lebih luas (profil SNMP 272 → 286, LLDPOS-V2 untuk PANZ-, ZZPH6Z). Di atas terdapat enam pembetulan ketepatan enjin pertanyaan dan jangka panjang pembetulan ranap dan kebocoran dbengine/SQLite/kamus/ACLK/ML, banyak yang telah dihantar dalam 2.11.1. Berbaloi untuk dinaik taraf jika anda menjalankan topologi SNMP atau mahukan kestabilan yang disatukan; sebaliknya kebanyakan keluaran adalah penyatuan.</li>
+</ul>
+<h2>NOTIS</h2>
+<p>Binaan v2.12.0 bagi Ejen Netdata untuk Windows telah didapati mempunyai masalah kestabilan yang serius yang menyebabkannya ranap secara rawak semasa permulaan disebabkan oleh pepijat huluan dalam beberapa alatan yang kami perlukan. Oleh itu, kami telah mengalih keluar pemasang untuknya daripada halaman keluaran. Pembaikan dijangka dalam v2.12.1, tetapi sehingga keluaran itu, pengguna digalakkan untuk menggunakan versi terkini yang diketahui berfungsi (v2.11.1), yang boleh dimuat turun <a href="https://github.com/netdata/netdata/releases/download/v2.11.1/netdata-x64.msi">di sini</a>.</p>
+<h2>Jadual Kandungan</h2>
+<ul>
+<li><a href="#v2120-ringkasan-keluaran">Ringkasan</a></li>
+<li><a href="#v2120-keluaran-sorotan">Sorotan</a>
+<ul>
+<li><a href="#v2120-serlah-otel-jejak">OpenTelemetry Jejak, dalam Akses Awal</a></li>
+</ul>
+</li>
+<li><a href="#v2120-highlight-redfish">Redfish: Pemantauan Perkakasan Pelayan Luar Band</a>
+<ul>
+<li><a href="#v2120-highlight-snmp-diagnostics">Topologi SNMP: Diagnostik, Triage Luar Talian dan Main Semula</a></li>
+<li><a href="#v2120-highlight-new-collectors">Pengumpul Baharu: Penyimpanan Objek S3 dan Memori SMBIOS</a></li>
+<li><a href="#v2120-highlight-ceph">Ceph, Diolah semula sebagai Pelengkap Prometheus</a></li>
+<li><a href="#v2120-highlight-windows">Windows: Hyper-V, RDP dan Liputan Lebih Luas</a></li>
+<li><a href="#v2120-highlight-rahsia">Rahsia dan Pengerasan Keistimewaan dalam go.d</a></li>
+<li><a href="#v2120-highlight-queries">Enjin Pertanyaan: Ketepatan dan Berat Lebih Pantas</a></li>
+<li><a href="#v2120-highlight-stability">Kestabilan Agen: dbengine, SQLite, ACLK dan ML</a></li>
+<li><a href="#v2120-highlight-cloud">Awan Netdata: Pengetahuan Infrastruktur, Penyahtauliahan Nod dan Perbualan AI</a></li>
+<li><a href="#v2120-highlight-platform">Perubahan Sokongan Platform</a></li>
+</ul>
+</li>
+<li><a href="#v2120-penghargaan">Penghargaan</a></li>
+<li><a href="#v2120-sumbangan">Sumbangan</a>
+<ul>
+<li><a href="#v2120-pengumpul-sumbangan">Pengumpul</a></li>
+<li><a href="#v2120-pembungkusan-sumbangan">Pembungkusan/Pemasangan</a></li>
+<li><a href="#v2120-contributions-documentation">Dokumentasi</a></li>
+<li><a href="#v2120-sumbangan-lain">Perubahan Ketara Lain</a></li>
+</ul>
+</li>
+<li><a href="#v2120-notis-penamatan">Notis penamatan</a></li>
+<li><a href="#v2120-pilihan-sokongan">Pilihan sokongan</a></li>
+</ul>
+<h2>Ringkasan Keluaran <a id="v2120-release-summary"></a></h2>
+<p>v2.11.0 membawa topologi rangkaian dan menjadikan log sebagai isyarat kelas pertama di sebelah metrik. v2.12.0 menambah OpenTelemetry
+jejak, pemantauan perkakasan luar jalur melalui Redfish, dan lapisan diagnostik yang menjadikan topologi SNMP boleh nyahpepijat,
+bersama-sama pusingan besar pengumpul, pertanyaan dan pembetulan kestabilan.
+<strong>Isyarat pemerhatian ketiga tiba.</strong> Netdata sudah menelan metrik dan log OpenTelemetry. Keluaran ini menambah
+<strong>jejak</strong>: Rekod jejak OTLP diterima, dinormalkan dan disimpan oleh ejen di bawah dasar pengekalan mereka sendiri, dengan
+stor kolumnar yang dibina khas — indeks sedar jejak, penapis mekar dan rollup — dan pertanyaan <code>otel-traces</code> Fungsi yang
+mencari kesan, mengagregatkannya pada tetingkap dan memacu peta haba gambaran keseluruhan. Anda menerokanya dalam tab <strong>Jejak</strong> baharu
+daripada papan pemuka, tersedia hari ini sebagai ciri <strong>Akses Awal</strong>.
+<strong>Pemantauan perkakasan hilang jalur.</strong> Pengumpul <strong>Redfish</strong> baharu bercakap dengan BMC — iDRAC, iLO dan mana-mana
+Pelaksanaan DMTF Redfish — bukannya kepada sistem pengendalian, jadi selagi BMC kekal berkuasa dan boleh dicapai
+terus melaporkan kipas, suhu, bekalan kuasa, pemacu dan pengawal apabila hos itu sendiri tidak sihat, but semula atau
+dimatikan. Ia dihantar dengan sensor dan perkakasan
+Fungsi inventori, kesihatan ambang per-sensor bebas dan pemapar log BMC atas permintaan. Di samping itu,
+<strong>Memori SMBIOS</strong> membandingkan inventori memori per-slot perisian tegar dengan garis dasar yang diterima dan menimbulkan amaran apabila
+DIMM yang direkodkan hilang atau kembali lebih kecil — kehilangan ingatan yang angka jumlah RAM sahaja tidak disematkan pada slot.
+<strong>Kerja rangkaian daripada v2.11.0 menjadi boleh dikendalikan.</strong> Enjin topologi SNMP memperoleh keseluruhan lapisan diagnostik: setiap
+berjalan merekodkan masanya, keputusan profilnya dan kegagalannya; bukti disimpan dalam bentuk terhad, diterbitkan
+bebas daripada sama ada koleksi topologi berjaya, dibungkus ke dalam arkib mudah alih, dan dilipat ke dalam ejen
+berkas sokongan. Graf topologi kemudiannya boleh dimainkan semula secara hermetik daripada arkib itu dan diperiksa di luar talian, yang bertukar
+&quot;Topologi SNMP tidak melihat suis ini&quot; daripada lawatan tapak ke fail yang boleh anda hantar kepada kami. LLDP-V2 untuk PAN-OS, Meraki L2,
+Sokongan IpAddressTable dan satu set profil peranan topologi boleh guna semula meluaskan perkara yang boleh dilihat oleh enjin pada mulanya.
+<strong>Dalam Netdata Cloud, Netdata AI mempelajari infrastruktur anda.</strong> Dengan <strong>Infrastructure Knowledge</strong>, pasukan anda menulis
+apa sahaja yang diketahui — perkhidmatan mana yang penting, apa yang diharapkan, rupa biasa — dan Netdata AI mengingati fakta
+anda memberitahunya dalam perbualan, kemudian membaca kedua-duanya sebelum setiap perbualan, penyiasatan dan laporan. Perbualan AI sekarang
+bertahan dalam tab tertutup dan tidak lagi gagal apabila ia tumbuh panjang, dan nod yang telah diberhentikan boleh <strong>dilumpuhkan</strong> supaya ia
+berhenti menghantar pemberitahuan.
+<strong>Dan kebanyakan keluaran adalah penyatuan.</strong> Pengumpul Ceph telah dibina semula sebagai pelengkap kepada Prometheus
+pengumpul dan berhijrah ke rangka kerja pengumpul v2, dengan liputan amaran dan sokongan Tentacle. pengendalian rahsia go.d
+telah dilucutkan keistimewaan secara sistematik: pembekal rahsia fail dan perintah kini dijalankan tanpa keistimewaan yang tinggi dan melalui
+<code>nd-run</code>, dan rujukan rahsia dalam pekerjaan yang ditemui secara automatik tidak lagi diselesaikan melainkan saluran penemuan itu
+secara eksplisit trusted. Konfigurasi Dinamik kini melaporkan perubahan go.d yang diterima secara berasingan daripada sama ada kerja,
+saluran paip penemuan atau kedai rahsia telah bermula, jadi clients harus menyemak status konfigurasi untuk hasilnya. Enam pembetulan ketepatan bebas mendarat dalam enjin pertanyaan, dan jangka panjang dbengine, SQLite,
+kamus, ACLK dan pembetulan ML menutup ranap dan kebocoran — kebanyakannya telah dihantar kepada pengguna dalam tampung 2.11.1
+lepaskan dan disatukan di sini.</p>
+<h2>Sorotan Keluaran <a id="v2120-release-highlights"></a></h2>
+<h3>Jejak OpenTelemetry, dalam Akses Awal <a id="v2120-highlight-otel-traces"></a></h3>
+<p>Penerima OTLP ejen kini menerima <strong>jejak</strong> sebagai tambahan kepada metrik dan log, dan tab <strong>Jejak</strong> baharu dalam
+papan pemuka membolehkan anda menerokanya.
+Rekod jejak yang tiba pada titik akhir OTLP/gRPC dinormalisasi, ditulis pada log tulis ke hadapan dan dimeterai
+ke dalam stor kolumnar yang sama yang menyediakan log, dilanjutkan untuk rentang: lajur span-extras, indeks baris sedar jejak, surih
+penapis mekar, gabungan rentang dan gulingan surih. Pertanyaan dilayan oleh <strong>Fungsi <code>otel-traces</code></strong> baharu, yang mendedahkan
+penemuan keupayaan serta carian jejak yang menapis pada medan rentang dan memecahkan rentang setiap jejak mengikut perkhidmatan,
+agregat tetingkap yang dibenamkan dalam respons carian dan peta haba gambaran keseluruhan yang mengikuti pilihan semasa halaman.
+<strong>Melihat jejak anda.</strong> Pilih tetingkap masa dan tab Jejak menunjukkan kepada anda di mana masa berlalu: peta haba jejak
+tempoh, jejak diri mereka dengan perkhidmatan yang disentuh setiap satu dan sebarang ralat di sepanjang jalan, dan menapis untuk menyempitkan
+perkara turun mengikut perkhidmatan, nama span atau tempoh minimum. Click jejak untuk melihat bentangannya dibentangkan sebagai air terjun, kemudian
+click rentang untuk atribut, sumber, skop, peristiwa dan pautannya. Anda akan menemui Jejak di bawah <strong>Teroka</strong> dalam bilik, dan
+betul-betul di sebelah Log pada halaman nod.</p>
+<blockquote>
+<p>[!CATATAN]
+Jejak masih dalam <strong>Akses Awal</strong>, jadi ia kekal tersembunyi sehingga anda menghidupkannya: click <strong>Akses Awal</strong> dalam bar sisi
+dan selak togol <strong>Jejak</strong> (penyemak imbas anda mengingati pilihan itu). Sama seperti log, anda perlu log masuk ke
+Awan Netdata, dengan akses kepada Ruang nod, untuk melihatnya.
+Jejak disimpan di bawah tetapan pengekalannya sendiri — bahagian <code>traces</code> <code>otel.yaml</code> mengambil putaran yang sama dan
+pilihan pengekalan sebagai <code>logs</code>. Dengan storan jauh didayakan, fail surih yang pengekalan setempat telah dialih keluar dibaca
+kembali dari storan objek untuk pertanyaan, seperti fail log, melalui cache muat turun yang kini dikongsi kedua-dua isyarat
+<code>{base_dir}/remote-read</code>. Fail jauh yang tidak boleh dimuat turun menandakan jawapan sebagai sebahagian (<code>remote_unavailable</code>),
+manakala pertanyaan yang memerlukan lebih banyak data jauh daripada yang boleh disimpan oleh cache gagal dengan permintaan untuk mengecilkan julat atau meningkatkan
+<code>remote_storage.read_cache_max_size</code>. Fail yang dimuat turun dimuat turun secara keseluruhan dan satu demi satu, jadi pertanyaan pertama selesai
+sejarah pemunggahan boleh menjadi perlahan dan carian satu jejak mengikut ID tanpa julat masa mencari semua yang disimpan, setempat dan
+dilepaskan, jadi ia gagal apabila sejarah yang diturun lebih besar daripada cache.
+Kerja berkaitan mengeraskan pemalam di sekelilingnya: <code>otel-plugin</code> kini mengikat titik akhir gRPC <em>sebelum</em> mengisytiharkannya
+Fungsi. Pada konflik pelabuhan ia keluar sekali tanpa mengiklankan penerima yang tidak boleh didengari, dan ejen itu melumpuhkan
+sehingga ejen seterusnya dimulakan semula dan bukannya dimulakan semula dalam gelung. Dokumentasi OpenTelemetry memperoleh a
+bahagian ralat diketahui yang merangkumi kes itu.
+(<a href="https://github.com/netdata/netdata/pull/23479">#23479</a>, <a href="https://github.com/netdata/netdata/pull/23738">#23738</a>,
+<a href="https://github.com/netdata/netdata/pull/23739">#23739</a>, <a href="https://github.com/netdata/netdata/pull/23826">#23826</a>,
+<a href="https://github.com/netdata/netdata/pull/23905">#23905</a>, <a href="https://github.com/netdata/netdata/pull/24088">#24088</a>)</p>
+</blockquote>
+<h3>Redfish: Pemantauan Perkakasan Pelayan Luar Band <a id="v2120-highlight-redfish"></a></h3>
+<p>Pengumpul <strong><code>go.d/redfish</code></strong> baharu memantau perkakasan pelayan melalui DMTF Redfish API bagi pengurusan papan alas
+pengawal. Kerana ia menanyakan BMC dan bukannya sistem pengendalian, ia terus melaporkan semasa hos
+tidak responsif, pertengahan but semula atau dimatikan, selagi BMC itu sendiri kekal berkuasa dan boleh dicapai — iaitu tepat apabila
+soalan perkakasan ditanya.
+Satu kerja bagi setiap BMC meliputi casis dan inventori sistem: penderia haba dan kipas, bekalan kuasa dan penggunaan,
+pemproses dan ingatan, pengawal dan pemacu storan, dan keseluruhan roll-up kesihatan.
+Di luar carta, ia menghantar alat pengendali:</p>
+<ul>
+<li><strong>Fungsi Sensor dan perkakasan</strong> — jadual atas permintaan set sensor penuh dan inventori perkakasan, dengan diperkaya
+butiran (model, bahagian dan nombor siri, semakan perisian tegar).</li>
+<li><strong>Kesihatan ambang sensor bebas</strong> — setiap ambang atas dan bawah penderia sendiri, seperti yang dilaporkan oleh BMC, pemacu
+keadaan kesihatannya, bukannya satu peraturan seluruh pengumpul.</li>
+<li><strong>Pelihat log BMC atas permintaan</strong> — log peristiwa pengawal sendiri, dibaca melalui mekanisme Fungsi yang sama, tanpa
+log masuk ke antara muka web BMC.
+(<a href="https://github.com/netdata/netdata/pull/23343">#23343</a>, <a href="https://github.com/netdata/netdata/pull/23909">#23909</a>,
+<a href="https://github.com/netdata/netdata/pull/23912">#23912</a>, <a href="https://github.com/netdata/netdata/pull/23915">#23915</a>,
+<a href="https://github.com/netdata/netdata/pull/23922">#23922</a>, <a href="https://github.com/netdata/netdata/pull/23926">#23926</a>,
+<a href="https://github.com/netdata/netdata/pull/23929">#23929</a>, <a href="https://github.com/netdata/netdata/pull/23933">#23933</a>,
+<a href="https://github.com/netdata/netdata/pull/23938">#23938</a>, <a href="https://github.com/netdata/netdata/pull/23943">#23943</a>,
+<a href="https://github.com/netdata/netdata/pull/23949">#23949</a>, <a href="https://github.com/netdata/netdata/pull/23950">#23950</a>,
+<a href="https://github.com/netdata/netdata/pull/23957">#23957</a>, <a href="https://github.com/netdata/netdata/pull/23962">#23962</a>)</li>
+</ul>
+<h3>Topologi SNMP: Diagnostik, Triage Luar Talian dan Main Semula <a id="v2120-highlight-snmp-diagnostics"></a></h3>
+<p>Enjin topologi SNMP dihantar dalam v2.11.0 sebagai pratonton teknikal. Keluaran ini memberikannya penemuan rangkaian
+enjin paling memerlukan: akaun tentang apa yang dilakukannya dan mengapa.
+<strong>Setiap pemerolehan kini dijelaskan.</strong> Masa per-jalan dan diagnostik penyediaan, konteks profil yang
+dipilih dan butiran kegagalan di sebalik setiap kehilangan, ditambah dengan sumber topologi dan keputusan pemprosesan, semuanya direkodkan.
+Yang penting, diagnostik <strong>diterbitkan secara bebas daripada koleksi topologi</strong> — apabila berjalan gagal secara langsung,
+diagnostik masih tiba, yang merupakan kes yang sebelum ini menghasilkan senyap.
+<strong>Bukti dihadkan dan disimpan.</strong> Bukti diagnostik disimpan dalam belanjawan tetap, sejarah topologi adalah
+dikekalkan bersamanya, dan diagnostik setiap peranti berulang mengikut jadual dan bukannya hanya pada kegagalan pertama.
+<strong>Ia bergerak.</strong> Diagnostik dibungkus ke dalam arkib mudah alih, disepadukan ke dalam kumpulan sokongan ejen dan boleh
+diperiksa terus daripada berkas sokongan. Alat diagnostik arkib khusus dan mod pemeriksaan luar talian membaca arkib
+tanpa menyentuh rangkaian, dan <strong>main semula graf topologi hermetik</strong> membina semula graf daripada input yang direkodkan dengan cara yang sama
+input sentiasa menghasilkan graf yang sama — yang menjadikan pepijat topologi boleh dihasilkan semula di luar tapak.
+Liputan juga meningkat: Topologi LLDP-V2 untuk PAN-OS, profil L2 produk Meraki, sokongan <code>IpAddressTable</code>, UniFi
+profil topologi, dan satu set profil peranan topologi boleh guna semula (jambatan klasik, qbridge, STP, jiran L3) yang dibina pada
+blok bangunan standard-MIB. Profil SNMP beralih daripada <strong>272 kepada 286</strong>. Serangkaian pembetulan ketepatan menjadikan FDB-inferred
+topologi boleh dipercayai secara lalai, alamat pengurusan LLDP yang disahkan dan dinyahkod dengan betul, IP pengurusan boleh guna terpilih,
+menolak pemilik alias FDB yang samar-samar, dan membetulkan metadata peranti dan kiraan penemuan.
+(<a href="https://github.com/netdata/netdata/pull/23665">#23665</a>, <a href="https://github.com/netdata/netdata/pull/23667">#23667</a>,
+<a href="https://github.com/netdata/netdata/pull/23670">#23670</a>, <a href="https://github.com/netdata/netdata/pull/23675">#23675</a>,
+<a href="https://github.com/netdata/netdata/pull/23680">#23680</a>, <a href="https://github.com/netdata/netdata/pull/23682">#23682</a>,
+<a href="https://github.com/netdata/netdata/pull/23709">#23709</a>, <a href="https://github.com/netdata/netdata/pull/23717">#23717</a>,
+<a href="https://github.com/netdata/netdata/pull/23723">#23723</a>, <a href="https://github.com/netdata/netdata/pull/23753">#23753</a>,
+<a href="https://github.com/netdata/netdata/pull/23791">#23791</a>, <a href="https://github.com/netdata/netdata/pull/23794">#23794</a>,
+<a href="https://github.com/netdata/netdata/pull/23797">#23797</a>, <a href="https://github.com/netdata/netdata/pull/23798">#23798</a>,
+<a href="https://github.com/netdata/netdata/pull/23800">#23800</a>, <a href="https://github.com/netdata/netdata/pull/23806">#23806</a>,
+<a href="https://github.com/netdata/netdata/pull/23808">#23808</a>, <a href="https://github.com/netdata/netdata/pull/23821">#23821</a>,
+<a href="https://github.com/netdata/netdata/pull/23827">#23827</a>)</p>
+<h3>Pengumpul Baharu: Penyimpanan Objek S3 dan Memori SMBIOS <a id="v2120-highlight-new-collectors"></a></h3>
+<p><strong>Storan Objek Serasi S3 (<code>go.d/s3check</code>)</strong> memantau storan objek seperti cara pengguna mengalaminya, dengan aktif
+semak dan bukannya statistik sebelah pelayan. Setiap kerja menjalankan satu daripada tiga mod. Dalam mod <code>lifecycle</code> ia menulis probe kecil
+objek, membacanya kembali dan mengesahkan kandungannya, mengesahkan ia disenaraikan, memadamkannya dan mengesahkan ia hilang, menetapkan masa setiap
+langkah — jadi ketersediaan dan kependaman diukur dari hujung ke hujung terhadap AWS S3, Ceph RGW atau mana-mana titik akhir yang serasi dengan S3. Kedua-duanya
+mod replikasi menulis pada sumber dan semak penyebaran di destinasi merentasi kitaran pengumpulan:
+<code>ceph_multisite</code> mengukur apabila objek muncul di sana dan kemudiannya berhenti dilayan, dan <code>aws_replication</code> mengukur
+penyebaran versi objek baharu dan kemudian penanda padamnya dalam baldi versi — mengubah ketinggalan replikasi menjadi
+nombor yang diukur bukannya andaian.
+<strong>Memori SMBIOS (<code>go.d/smbios_memory</code>)</strong> membaca inventori memori fizikal yang diterbitkan oleh perisian tegar melalui SMBIOS
+— setiap peranti memori, saiz, jenis, kelajuan, pengilang dan pencari — dan membandingkannya dengan garis dasar yang diterima. A
+slot dikenal pasti oleh bank dan pengesan perantinya bersama-sama, jadi papan yang menggunakan semula nama seperti &quot;DIMM 0&quot; dalam setiap bank adalah
+dibandingkan dengan betul. Apabila DIMM berhenti dilaporkan, atau muncul semula lebih kecil daripada sebelumnya, pengumpul akan menaikkan a
+amaran kehilangan ingatan, dan Fungsi Inventori Memorinya mengenal pasti slot yang terjejas — perubahan yang sebaliknya cenderung pergi
+tanpa disedari sehingga perancangan kapasiti berlaku. Oleh kerana SMBIOS ialah data perisian tegar masa but, ini melaporkan perubahan inventori
+bukannya kesalahan DIMM langsung atau ukuran RAM yang boleh digunakan.
+(<a href="https://github.com/netdata/netdata/pull/23669">#23669</a>, <a href="https://github.com/netdata/netdata/pull/23731">#23731</a>,
+<a href="https://github.com/netdata/netdata/pull/23965">#23965</a>, <a href="https://github.com/netdata/netdata/pull/24043">#24043</a>)</p>
+<h3>Ceph, Diolah semula sebagai Pelengkap Prometheus <a id="v2120-highlight-ceph"></a></h3>
+<p>Pemantauan Ceph telah diolah semula daripada pengumpul kendiri menjadi <strong>pelengkap kepada pengumpul Prometheus</strong>. Ceph sudah
+mendedahkan titik akhir Prometheus yang komprehensif melalui modul pengurusnya; daripada melaksanakan semula permukaan itu, saham
+Profil Prometheus kini meliputinya, manakala <code>go.d/ceph</code> terus bertanya pada Papan Pemuka Ceph API tentang perkara yang dilakukan oleh titik akhir
+tidak menyediakan, termasuk Fungsi atas permintaan untuk pemeriksaan kesihatan, OSD dan inventori daemon, dan dasar kumpulan.
+Di samping kerja semula, pengumpul telah dipindahkan ke go.d <strong>rangka kerja v2</strong>, memperoleh pemantauan dan stok fasa pertama
+liputan makluman, carta profilnya dipesan mengikut keutamaan pengendali, dan mendapat sokongan untuk <strong>Ceph Tentacle</strong>
+perkakasan dan metrik bina semula PG. Contoh dokumentasi dan panduan tamat tempoh Prometheus telah diperbetulkan untuk dipadankan.
+Secara lebih luas, liputan profil saham pengumpul Prometheus kini diterbitkan sebagai dokumentasi yang dijana, dengan
+metrik profil yang dipaparkan sebagai jadual terkumpul dan keluarga profil aplikasi diratakan.
+(<a href="https://github.com/netdata/netdata/pull/23357">#23357</a>, <a href="https://github.com/netdata/netdata/pull/23462">#23462</a>,
+<a href="https://github.com/netdata/netdata/pull/23524">#23524</a>, <a href="https://github.com/netdata/netdata/pull/23551">#23551</a>,
+<a href="https://github.com/netdata/netdata/pull/23599">#23599</a>, <a href="https://github.com/netdata/netdata/pull/23601">#23601</a>,
+<a href="https://github.com/netdata/netdata/pull/23606">#23606</a>, <a href="https://github.com/netdata/netdata/pull/23607">#23607</a>,
+<a href="https://github.com/netdata/netdata/pull/23616">#23616</a>)</p>
+<h3>Windows: Hyper-V, RDP dan Liputan Lebih Luas <a id="v2120-highlight-windows"></a></h3>
+<p>Pemantauan Windows terus berkembang:</p>
+<ul>
+<li>Pemantauan <strong>Hyper-V</strong> dalam <code>windows.plugin</code>: agregat kiraan kesihatan VM, memori dan prestasi per-VM, dan
+metrik virtualisasi partisi akar.</li>
+<li><strong>Sesi Perkhidmatan Desktop Jauh</strong>: agregat sesi aktif dan tidak aktif, untuk laluan akses jauh yang Windows
+armada sebenarnya berjalan.</li>
+<li><strong>Carta CPU</strong> ditambahkan pada pemalam Windows, serta tetapan <code>exclude space metrics on paths</code> yang terus dipilih
+volum keluar daripada carta ruang cakera.</li>
+<li><strong>Jumlah Dikongsi Kluster dan jilid yang dipasang pada folder</strong> kini mendapat carta ruang cakera pada laluan pelekapnya, dengan
+sistem fail, nombor siri, baca sahaja, jenis pemacu dan label laluan pelekap; beberapa jilid ini tiada daripada
+keputusan kaunter prestasi. Penemuan titik-lekap dan pertanyaan ruang dijalankan pada rangkaian pekerja dengan tamat masa, mengekalkan a
+pertanyaan volum disekat dari laluan koleksi utama.</li>
+<li><strong>Topologi sambungan rangkaian</strong> (<code>topology:network-connections</code>) kini berfungsi pada Windows, membawa pemapar rangkaian ke
+hos Windows.</li>
+<li><strong>Label OS yang lebih jelas pada Windows</strong>: nama OS kini dilaporkan sebagai &quot;Microsoft Windows&quot;, dan label hos baharu
+(<code>_os_marketing_version</code>, <code>_os_release</code>, <code>_os_edition</code>, <code>_os_build</code>) biarkan nod Windows ditapis mengikut versi, lepaskan
+atau edisi. <code>_os_version</code> mengekalkan nilai paparan sedia ada untuk keserasian.</li>
+<li>Pembetulan pada makluman Windows, tuntutan pada platform Microsoft dan log bertele-tele pemasang MSI, yang tidak lagi
+mengandungi token tuntutan.
+(<a href="https://github.com/netdata/netdata/pull/22119">#22119</a>, <a href="https://github.com/netdata/netdata/pull/23453">#23453</a>,
+<a href="https://github.com/netdata/netdata/pull/23547">#23547</a>, <a href="https://github.com/netdata/netdata/pull/23549">#23549</a>,
+<a href="https://github.com/netdata/netdata/pull/23559">#23559</a>, <a href="https://github.com/netdata/netdata/pull/23562">#23562</a>,
+<a href="https://github.com/netdata/netdata/pull/23660">#23660</a>, <a href="https://github.com/netdata/netdata/pull/23719">#23719</a>,
+<a href="https://github.com/netdata/netdata/pull/23720">#23720</a>, <a href="https://github.com/netdata/netdata/pull/23735">#23735</a>)</li>
+</ul>
+<h3>Rahsia dan Pengerasan Keistimewaan dalam go.d <a id="v2120-highlight-secrets"></a></h3>
+<p>pengumpul go.d boleh menyelesaikan bukti kelayakan daripada fail dan daripada arahan luaran. Keluaran ini secara sistematik mengalih keluar
+keistimewaan yang tinggi daripada laluan tersebut:</p>
+<ul>
+<li><strong>Rahsia fail dibaca tanpa keistimewaan yang tinggi</strong>, dan fail kelayakan yang dikonfigurasikan membaca keistimewaan gugur sebelum
+menyentuh fail.</li>
+<li><strong>Penyedia rahsia arahan dijalankan melalui <code>nd-run</code></strong>, pembantu pelaksanaan pengantaraan ejen, yang mendapat satu pukulan
+operasi fail tanpa hak dan pemeliharaan persekitaran ikut serta untuk menyokong perkara ini.</li>
+<li><strong>Rujukan rahsia dalam pekerjaan yang ditemui kekal literal secara lalai</strong>, walaupun rujukan itu datang daripada a
+peraturan penemuan yang dikarang oleh pengendali, jadi sasaran yang ditemui tidak boleh menjadikan ejen penyahrujukan sebagai rahsia bagi pihaknya.
+Saluran paip penemuan perkhidmatan yang anda trust boleh ikut serta semula dengan <code>trust_discovered_targets: yes</code>.
+Keistimewaan pelaksanaan resolusi rahsia, dan permukaan pendedahan pengimbasan SNMP, kini didokumenkan dan bukannya
+tersirat.
+(<a href="https://github.com/netdata/netdata/pull/23865">#23865</a>, <a href="https://github.com/netdata/netdata/pull/23868">#23868</a>,
+<a href="https://github.com/netdata/netdata/pull/23879">#23879</a>, <a href="https://github.com/netdata/netdata/pull/23884">#23884</a>,
+<a href="https://github.com/netdata/netdata/pull/23887">#23887</a>, <a href="https://github.com/netdata/netdata/pull/23916">#23916</a>,
+<a href="https://github.com/netdata/netdata/pull/23918">#23918</a>, <a href="https://github.com/netdata/netdata/pull/23923">#23923</a>)</li>
+</ul>
+<h3>Enjin Pertanyaan: Ketepatan dan Pemberatan Lebih Pantas <a id="v2120-highlight-queries"></a></h3>
+<p>Pas ketepatan khusus pada enjin pertanyaan menghasilkan enam pembetulan bebas untuk nilai pertanyaan, bendera dan cap masa —
+kes di mana pertanyaan mengembalikan jawapan yang kelihatan munasabah tetapi salah:</p>
+<ul>
+<li>Keputusan <code>sum</code> kekal tepat apabila titik disimpan menjangkau dua baris hasil atau sempadan peringkat storan;</li>
+<li>pertanyaan incremental-sum mengekalkan garis dasar apabila baldi hasil hanya memegang sampel pembukaannya;</li>
+<li>kiraan penyumbang kadar anomali kekal betul apabila pertanyaan mengumpulkan data dalam dua laluan;</li>
+<li>pilihan <code>absolute</code> digunakan pada suis peringkat storan, jadi nilai negatif tidak boleh tergelincir lagi;</li>
+<li>penetapan semula balas dan bendera anomali dikaitkan dengan baris hasil yang memegang sampel yang disimpan, bukan kepada jiran
+baris yang menggunakan semula atau menginterpolasi nilainya;</li>
+<li>tetingkap <code>latest</code> titik tunggal yang eksplisit dan relatif memperoleh cap masa hasil daripada tetingkap yang diminta sebaliknya
+daripada dari tepi pengekalan; <code>before=0</code> masih meminta penamat pangkalan data.
+Ini ditemui dan disematkan oleh <strong>korpus kontrak pertanyaan kotak hitam berlapis</strong> baharu — ujian yang menyatakan pertanyaan itu
+mesti kembali, tanpa mengira cara enjin mengiranya.
+Pertanyaan pemberat (korelasi metrik) juga menerima dua pembetulan ketepatan. Pemberat v1 atau permintaan <code>metric_correlations</code> untuk
+hos tertentu kini menjaringkan metrik hos itu. Keadaan terbalik yang digunakan untuk menggugurkan hos yang dipilih dalam URL.
+Purata pemarkahan kadar anomali kini mengira sampel yang hilang sebagai sifar dan bukannya meninggalkannya, jadi satu metrik dengan satu
+sampel anomali dalam tetingkap yang kebanyakannya kosong tidak lagi mendapat markah 100% bersebelahan dengan metrik yang anomali sepanjang keseluruhannya.
+Dari segi prestasi, titik akhir pemberat menggunakan semula arena pertanyaannya dan overhed perbandingan KS2
+telah dikurangkan dengan kursor monotonik. Respons pemberat berperingkat kini menyokong had merentas semua format API dan API
+menerima permintaan HTTP sehingga 1 MiB.
+(<a href="https://github.com/netdata/netdata/pull/23130">#23130</a>, <a href="https://github.com/netdata/netdata/pull/23503">#23503</a>,
+<a href="https://github.com/netdata/netdata/pull/23504">#23504</a>, <a href="https://github.com/netdata/netdata/pull/23505">#23505</a>,
+<a href="https://github.com/netdata/netdata/pull/23507">#23507</a>, <a href="https://github.com/netdata/netdata/pull/23508">#23508</a>,
+<a href="https://github.com/netdata/netdata/pull/23512">#23512</a>, <a href="https://github.com/netdata/netdata/pull/23744">#23744</a>,
+<a href="https://github.com/netdata/netdata/pull/23759">#23759</a>, <a href="https://github.com/netdata/netdata/pull/23777">#23777</a>,
+<a href="https://github.com/netdata/netdata/pull/23779">#23779</a>, <a href="https://github.com/netdata/netdata/pull/24080">#24080</a>,
+<a href="https://github.com/netdata/netdata/pull/24081">#24081</a>)</li>
+</ul>
+<h3>Kestabilan Ejen: dbengine, SQLite, ACLK dan ML <a id="v2120-highlight-stability"></a></h3>
+<p>Kerja-kerja kestabilan jangka panjang menutup ranap, hang, kebocoran dan perlumbaan penutupan. Kebanyakannya mencapai pengguna pertama dalam
+<strong>2.11.1</strong> keluaran tampalan dan disatukan di sini.
+<strong>dbengine</strong> — pekerja flush dan shutdown yang menunggu tahap penulisan kini terhad, jadi mereka tidak boleh lagi
+mereka sendiri menghabiskan kumpulan pekerja libuv dan menggantung ejen, paling ketara semasa penutupan. Penurunan pertanyaan tahap gabungan ialah
+rujukan halaman yang disegerakkan dan digabungkan diperoleh sebelum diterbitkan (kedua-duanya adalah tetingkap bebas guna), tetingkap kosong
+kebocoran kaunter kelompok siram telah diperbaiki, pelaporan pengekalan peringkat negatif telah diperbetulkan, irama halaman panjang yang sah adalah
+diterima, metrik MRG basi dua kali ganda percuma dalam fail jurnal telah ditetapkan, dan mesej maut cache PGC kini termasuk mesej penuh
+identiti halaman.
+<strong>SQLite dan kesihatan</strong> — Perlumbaan seumur hidup SQLite semasa penutupan ejen telah ditetapkan, bersama-sama dengan ralat penyediaan pernyataan
+daftar masuk <code>sqlite_health</code>, indeks <code>health_log_detail</code> yang tidak digunakan telah dialih keluar, makluman tidak lagi dimulakan semula untuk
+carta tidak berubah, ringkasan amaran dibangkitkan diisi dengan malas untuk pemberitahuan, dan makluman diindeks mengikut nama untuk
+carian pembolehubah yang lebih pantas.
+<strong>ACLK</strong> — Nama hos TLS dan pengesahan IP telah ditambahkan untuk permintaan HTTPS, penghapusan hos selamat terhadap perintah beratur,
+penutupan tidak lagi menunggu tanpa had semasa persediaan sambungan, tamat masa MQTT PUBACK dilaporkan secara berasingan dan dikekalkan
+semasa di luar talian, sijil yang ditandatangani sendiri yang diketepikan tidak lagi dilaporkan sebagai kegagalan pengesahan dan peralihan amaran
+beratur semasa yang lebih awal dalam penerbangan tidak lagi digugurkan daripada baris gilir amaran Awan.
+<strong>Penstriman</strong> — ibu bapa kini menolak model ML yang distrim oleh kanak-kanak untuk mana-mana hos selain daripada anak itu
+disahkan sebagai, dan mengesahkan GUID mesin lengkap kanak-kanak sebelum menyimpannya, menghalang penampan satu bait dilampaui
+dan penolakan pendua yang salah semasa menyambung semula. Perubahan label hos pada kanak-kanak kini disebarkan melalui setiap ibu bapa tanpa
+sambung semula (<a href="https://github.com/netdata/netdata/pull/23988">#23988</a>,
+<a href="https://github.com/netdata/netdata/pull/23991">#23991</a>, <a href="https://github.com/netdata/netdata/pull/24015">#24015</a>).
+<strong>Pemalam</strong> — <code>apps.plugin</code> dan <code>freeipmi.plugin</code> kini menyimpan respons Fungsi berasingan daripada kemas kini carta, jadi
+pertindihan tidak lagi boleh salah menetapkan metrik atau melumpuhkan pemalam (<a href="https://github.com/netdata/netdata/pull/24050">#24050</a>,
+<a href="https://github.com/netdata/netdata/pull/24052">#24052</a>). Penggunaan selepas bebas dalam gelung acara Fungsi yang dikongsi oleh
+beberapa pemalam C boleh ranap pemalam di bawah panggilan Fungsi rapid; benang beratur kini memegang rujukan kepada setiap satu
+kerja selama ia menggunakannya (<a href="https://github.com/netdata/netdata/pull/24071">#24071</a>).
+<strong>Memori dan kitaran hayat</strong> — Pembongkaran baris gilir pekerja ML ditangguhkan sehingga pengumpul berhenti, penggunaan memori ML dikurangkan melalui
+peruntukan model malas, overhed nadi glibc <code>mallinfo2</code> dikurangkan, sokongan KSM disiasat sebelum penyahduplikasian
+didayakan, ciptaan peta UUID/churn percuma telah dialih keluar daripada carian metrik, penuai carta usang tidak lagi membebaskan
+carta yang dirujuk dan kamus GC tanpa penggunaan selepas pemadaman semula telah ditetapkan. Dalam binaan lalai (tanpa
+mimalloc), barisan memori ML kini menjejaki semua peruntukan C++, yang dikuasai oleh ML, melalui <code>new</code> global ejen dan
+Pengendali <code>delete</code>, termasuk peruntukan sejajar dan bebas benang silang, pada saiz blok pengalokasi di mana platform
+melaporkan mereka; percuma yang akan mengambil jumlah di bawah sifar dikira sebagai <code>unmatched_free</code> pada <code>netdata.ml_memory_ops</code>
+(<a href="https://github.com/netdata/netdata/pull/22477">#22477</a>).</p>
+<h3>Awan Netdata: Pengetahuan Infrastruktur, Penyahtauliahan Nod dan Perbualan AI <a id="v2120-highlight-cloud"></a></h3>
+<blockquote>
+<p>[!CATATAN]
+Netdata Cloud dihantar secara berterusan dan bukannya pada irama keluaran Ejen. Bahagian ini merangkumi perubahan Cloud itu
+dihantar sejak v2.11.0. Jika anda menggunakan Netdata Cloud, anda sudah memilikinya — tiada apa-apa di sini memerlukan peningkatan Agen.
+<strong>Pengetahuan Infrastruktur.</strong> Netdata AI melihat perkara yang <em>dilakukan</em> oleh infrastruktur anda — setiap metrik, anomali dan makluman. Ia
+tidak dapat melihat apa infrastruktur anda <em>adalah</em>: perkhidmatan mana yang penting, hos mana yang sepatutnya berjalan panas, apakah pasukan anda
+menganggap biasa. <a href="https://learn.netdata.cloud/docs/netdata-ai/infrastructure-knowledge">Pengetahuan Infrastruktur</a>
+ialah tempat konteks itu berada, di bawah <strong>Urus Ruang → Pengetahuan Infrastruktur</strong>, dalam dua tab:</p>
+</blockquote>
+<ul>
+<li><strong>Konteks Anda</strong> — satu dokumen Markdown dikongsi setiap Ruang, dengan templat bahagian untuk gambaran keseluruhan infrastruktur,
+peringkat perkhidmatan, tingkah laku yang diketahui, SLO dan konteks perniagaan, pilihan pasukan, acara akan datang dan nota seni bina.
+Setiap simpan menyimpan versi yang anda boleh bandingkan dan pulihkan, dan Netdata AI boleh mengemas kini dokumen apabila anda memintanya dalam
+perbualan.</li>
+<li><strong>Memori AI</strong> — fakta tunggal Netdata AI belajar semasa anda bekerja dengannya, seperti <em>&quot;ingat bahawa cakera 02:00 melonjak pada
+backup-01 dijangka&quot;</em>. Ia memberitahu anda apabila ia merekodkan satu, dan tab membolehkan anda membaca, memadam atau mengosongkannya.
+Kedua-duanya dibaca sebelum setiap perbualan, siasatan dan laporan. Netdata AI menggunakannya untuk mentafsir telemetri, jangan sekali-kali
+mengatasinya: apabila konteks anda mengubah kesimpulan ia menyatakan demikian, dan apabila konteks dan data anda tidak bersetuju ia memberitahu anda
+daripada memilih pihak. Lihat <a href="https://www.netdata.cloud/blog/infrastructure-knowledge/">siaran blog Pengetahuan Infrastruktur</a>
+untuk panduan.</li>
+</ul>
+<blockquote>
+<p>[!PENTING]
+Pengetahuan Infrastruktur tersedia pada pelan Netdata Cloud berbayar. Pentadbir ruang, pengurus dan penyelesai masalah boleh
+mengeditnya; pemerhati boleh melihatnya.
+<strong>Penyahtauliahan nod.</strong> Nod yang sedang ditamatkan kini boleh ditandakan sebagai dinyahaktifkan, jadi ia berhenti menjana
+pemberitahuan semasa ia berhenti — tanpa memadamkannya dan tanpa menyentuh sambungan Ejennya. Dalam <strong>Tetapan Angkasa
+→ Nod</strong>, togol satu nod atau pilihan secara pukal; perubahan boleh dibuat asal pada bila-bila masa. Nod dinyahaktifkan adalah
+dibenderakan pada halaman Nod dan pada halaman nod tunggal, di mana ia juga boleh ditukar dan halaman Nod boleh dikumpulkan mengikut
+negeri suruhanjaya. Penyahtauliahan memerlukan kebenaran yang sama seperti mengalih keluar nod. Lihat
+<a href="https://learn.netdata.cloud/docs/netdata-cloud/remove-agent#node-decommissioning">Penyahtauliahan Nod</a>.
+<strong>Peningkatan perbualan AI.</strong> Perbualan AI Netdata menjadi lebih tahan lama dan lebih telus:</p>
+</blockquote>
+<ul>
+<li><strong>Perbualan bertahan dalam tab tertutup.</strong> Setiap giliran disimpan dan diproses pada pelayan, secara bebas daripada penyemak imbas
+sambungan, jadi menutup tab atau kehilangan sambungan tidak lagi kehilangan jawapan. <strong>Berhenti</strong> sekarang membatalkan penjanaan dihidupkan
+pelayan, dan hanya jawapan yang berjaya dibilkan.</li>
+<li><strong>Perbualan panjang diteruskan.</strong> Apabila perbualan menghampiri had konteks model, giliran tertua ialah
+diringkaskan dan yang terbaharu disimpan kata kerja, bukannya setiap pusingan selanjutnya gagal.</li>
+<li><strong>Taakulan yang boleh dilihat.</strong> Pemikiran model mengalir ke dalam perbualan semasa ia berfungsi, runtuh secara lalai dan
+dilabelkan dengan tempoh masa yang diambil.</li>
+<li><strong>Konteks yang lebih jelas.</strong> Setiap mesej menunjukkan konteks yang dihantar bersamanya, perbualan bermula daripada carta
+sorotan mengekalkan julat masa itu, mesej anda sendiri dipaparkan sebagai Markdown dan jangka masa panjang panggilan alat runtuh di belakang
+kawalan &quot;N lagi alatan&quot; yang boleh dikembangkan.
+<strong>Jejak, dalam Akses Awal.</strong> Terdapat tab <strong>Jejak</strong> baharu untuk meneroka jejak OpenTelemetry ejen v2.12.0 anda
+mengumpul. Hidupkannya daripada <strong>Akses Awal</strong> di bar sisi dan bawa ia untuk berputar — lebih lanjut
+<a href="#v2120-sorotan-otel-jejak">Jejak OpenTelemetry, dalam Akses Awal</a>.</li>
+</ul>
+<h3>Perubahan Sokongan Platform <a id="v2120-highlight-platforms"></a></h3>
+<p>Seperti yang diumumkan dalam v2.11.0 release notes, <strong>v2.12.0 tidak lagi menghantar pakej asli untuk RHEL 7.x, CentOS 7.x, Amazon
+Linux 2 dan platform yang serasi.</strong> RHEL 7.x mencapai penghujung penyelenggaraan standard pada 2024-06-30 dan penghujung kami
+sokongan sengaja ditangguhkan untuk pelanggan yang masih menggunakannya; Amazon Linux 2 mencapai penghujung hayat pada 2026-06-30. Statik
+binaan ialah penggantian yang disyorkan dan pemasangan baharu bertukar kepadanya secara automatik.
+Dua lagi platform telah ditamatkan pada prinsip yang sama: <strong>Debian 11</strong>, yang LTS huluannya berakhir pada 2026-08-31, dan
+<strong>Ubuntu 25.10</strong>, yang berakhir pada 2026-07-09.
+Pada bahagian binaan, pemasangan dan kemas kini berasaskan sumber kini mendapatkan arkib sumber termampat zstd apabila <code>zstd</code>
+tersedia — kira-kira 30% lebih kecil daripada gzip — dan <code>kickstart.sh</code> tidak lagi melangkau pengesahan arkib sumber apabila
+meminta versi tertentu. Artifak keluaran setiap malam dan stabil kini turut diterbitkan ke baldi Cloudflare R2,
+sistem binaan mengendalikan versi calon keluaran dan cuba mengemas kini pemasangan yang tidak disokong kini membawa maut
+<code>kickstart.sh</code> daripada diam tidak melakukan apa-apa.
+(<a href="https://github.com/netdata/netdata/pull/22440">#22440</a>, <a href="https://github.com/netdata/netdata/pull/22930">#22930</a>, <a href="https://github.com/netdata/netdata/pull/22931">#22931</a>,
+<a href="https://github.com/netdata/netdata/pull/23211">#23211</a>, <a href="https://github.com/netdata/netdata/pull/23253">#23253</a>,
+<a href="https://github.com/netdata/netdata/pull/23712">#23712</a>, <a href="https://github.com/netdata/netdata/pull/23813">#23813</a>,
+<a href="https://github.com/netdata/netdata/pull/24013">#24013</a>)</p>
+<h2>Penghargaan <a id="v2120-acknowledgments"></a></h2>
+<p>Kami ingin mengucapkan terima kasih kepada penyumbang kami yang berdedikasi dan berbakat yang membentuk komuniti yang hebat ini. Masa dan kepakaran
+bahawa anda secara sukarela adalah penting untuk kejayaan kami.</p>
+<ul>
+<li><a href="https://github.com/macmandr197">@macmandr197</a> kerana membuat pengumpul PAN-OS mengumpul rakan BGP pada Advanced
+Enjin Penghalaan.</li>
+<li><a href="https://github.com/esafak">@esafak</a> untuk membetulkan kesilapan menaip dalam amaran <code>clickhouse.replicas_max_absolute_delay</code>.</li>
+<li><a href="https://github.com/methanoya">@methanoya</a> untuk mencari dan membetulkan penggunaan selepas bebas dalam gelung acara Fungsi yang dikongsi oleh
+pemalam luaran.</li>
+</ul>
+<!-- Penyumbang komuniti ditentukan dengan cara yang sama seperti dalam v2.10.0 dan v2.11.0: setiap pengarang komit bukan bot dalam
+     julat telah diselesaikan kepada log masuk GitHub melalui PRnya, dan setiap log masuk diuji terhadap `orgs/netdata/members/<login>`.
+     Oleh itu, ahli org Netdata dikecualikan (ilyam8, ktsaou, stelfrag, thiagoftsm, vkalintiris, Ferroin,
+     shyamvalsan, juacker, papazach, novykh, witalisoft, kostasapostolopoulos, netdatabot). @Copilot mengarang 3 PR tetapi
+     ialah ejen pengekodan AI, jadi ia dikreditkan sebaris dalam Sumbangan sahaja, sepadan dengan cara v2.10.0 dan v2.11.0 dikendalikan
+     ia. -->
+<h2>Sumbangan <a id="v2120-contributions"></a></h2>
+<h3>Pengumpul <a id="v2120-contributions-collectors"></a></h3>
+<butiran terbuka>
+<summary><b>Pengumpul dan Pemalam Baharu</b></summary>
+- Menambah pemantauan Redfish terhadap perkakasan pelayan melalui DMTF Redfish API pengawal pengurusan papan alas, dengan Fungsi inventori penderia dan perkakasan, kesihatan ambang per-sensor bebas, pemapar log BMC atas permintaan, butiran perkakasan yang diperkaya dan halaman penyepaduan yang dihadapi oleh operator; pengumpul kemudiannya dipermudahkan ke pustaka `gofish` dengan pemerolehan titik akhir, penukaran ukuran dan templat carta diasingkan (go.d/redfish). ([#23343](https://github.com/netdata/netdata/pull/23343), [#23909](https://github.com/netdata/netdata/pull/23909), [#23912](https://github.com/netdata/netdata/pull/23912), [#23915](https://github.com/netdata/netdata/pull/23915), [#23922](https://github.com/netdata/netdata/pull/23922), [#2392] [#23929](https://github.com/netdata/netdata/pull/23929), [#23933](https://github.com/netdata/netdata/pull/23933), [#23938](https://github.com/netdata/netdata/pull/23938), [#23943](https://github.com/netdata/netdata/pull/23943), [#23949](https://github.com/netdata/netdata/pull/23949), [#23950] [#23957](https://github.com/netdata/netdata/pull/23957), [#23962](https://github.com/netdata/netdata/pull/23962), [@ktsaou](https://github.com/ktsaou), [@ilyam8](https://github.com/ilyam8))
+- Menambah pemantauan storan objek serasi S3 dengan semakan siasatan aktif tulis/baca/senarai/padam dan pemasaan replikasi merentas tapak, kemudian direka bentuk semula untuk operasi yang lebih selamat dan jelas (go.d/s3check). ([#23669](https://github.com/netdata/netdata/pull/23669), [#23731](https://github.com/netdata/netdata/pull/23731), [@ktsaou](https://github.com/ktsaou), [@ilyam8](https://github.com/ilyam8))
+- Pemantauan inventori memori SMBIOS ditambah dengan pengesanan kehilangan ingatan berterusan terhadap garis dasar yang diterima, mengenal pasti setiap slot oleh bank dan pengesan perantinya (go.d/smbios_memory). ([#23965](https://github.com/netdata/netdata/pull/23965), [#24043](https://github.com/netdata/netdata/pull/24043), [@ilyam8](https://github.com/ilyam8))
+- Menambah pengingesan surih OpenTelemetry, storan kolumnar sedar jejak (tambahan rentang, indeks baris surih, penapis mekar, kombinasi rentang dan gulungan) dan Fungsi pertanyaan `otel-traces`, dengan paparan carian Functions yang memecahkan rentang setiap surih mengikut perkhidmatan, agregat gambaran keseluruhan tetingkap tertanam mengikut peta haba pilihan dan penapisan tetingkap tertanam. Dengan storan jauh didayakan, pertanyaan surih membaca fail yang diusir secara setempat kembali melalui cache yang dikongsi dengan log dan menjangkau tanpa jenis atau stor status yang jelas, OpenTelemetry lalai `UNSPECIFIED` dan `UNSET`, jadi penapis seperti `status != ERROR` mencapai mereka (pemalam otel, lejar otel, sfst). ([#23479](https://github.com/netdata/netdata/pull/23479), [#23738](https://github.com/netdata/netdata/pull/23738), [#23739](https://github.com/netdata/netdata/pull/23739), [#23905](https://github.com/netdata/netdata/pull/23905), [#24088](https://github.com/netdata/netdata/pull/24088), [@ZPH3ris3] [@novykh](https://github.com/novykh))
+- Menambah pemantauan Hyper-V (kesihatan VM agregat, memori dan prestasi per-VM, metrik virtualisasi partisi akar) dan pemantauan sesi Perkhidmatan Desktop Jauh ke pemalam Windows (windows.plugin). ([#22119](https://github.com/netdata/netdata/pull/22119), [#23719](https://github.com/netdata/netdata/pull/23719), [@thiagoftsm](https://github.com/thiagoftsm))
+</detail>
+<butiran terbuka>
+<summary><b>SNMP and Network Topology</b></summary>
+- Menambahkan lapisan diagnostik topologi SNMP penuh: diagnostik masa dan penyediaan setiap jalan, konteks profil dan butiran kegagalan, sumber topologi dan diagnostik pemprosesan, diagnostik berulang bagi setiap peranti, bukti terkumpul yang terhad, sejarah pemerolehan topologi yang dikekalkan dan penerbitan tanpa mengira sama ada pengumpulan topologi berjaya (go.d/snmp, go.d/snmp_topology). ([#23665](https://github.com/netdata/netdata/pull/23665), [#23667](https://github.com/netdata/netdata/pull/23667), [#23753](https://github.com/netdata/netdata/pull/23753), [#23791](https://github.com/netdata/netdata/pull/23791), [#23794](https://github.com/netdata/netdata/pull/23794), [#23797] [#23798](https://github.com/netdata/netdata/pull/23798), [#23800](https://github.com/netdata/netdata/pull/23800), [#23806](https://github.com/netdata/netdata/pull/23806), [@ilyam8](https://github.com/ilyam8))
+- Menambahkan arkib diagnostik topologi mudah alih, alat diagnostik arkib, pemeriksaan diagnostik luar talian, main semula graf topologi hermetik, pemeriksaan pautan mengikut indeks main semula, penyepaduan himpunan sokongan dan pemeriksaan diagnostik terus daripada berkas sokongan (go.d/snmp, go.d/snmp_topology). ([#23670](https://github.com/netdata/netdata/pull/23670), [#23675](https://github.com/netdata/netdata/pull/23675), [#23680](https://github.com/netdata/netdata/pull/23680), [#23682](https://github.com/netdata/netdata/pull/23682), [#23709](https://github.com/netdata/netdata/pull/23709), [#23716] [#23808](https://github.com/netdata/netdata/pull/23808), [#23827](https://github.com/netdata/netdata/pull/23827), [@ilyam8](https://github.com/ilyam8))
+- Liputan SNMP yang diperluaskan daripada 272 kepada 286 profil: Topologi LLDP-V2 untuk PAN-OS, profil topologi L2 produk Meraki, sokongan `IpAddressTable`, profil MikroTik SwOS dan perkakasan, profil net-snmp Ubiquiti dan profil peranan topologi boleh guna semula (jambatan klasik, jambatan q3, jiran bangunan STP); skalar sistem kini disoal dengan permintaan GET dan definisi profil telah dibersihkan (go.d/snmp, go.d/snmp_topology). ([#23717](https://github.com/netdata/netdata/pull/23717), [#23723](https://github.com/netdata/netdata/pull/23723), [#23724](https://github.com/netdata/netdata/pull/23724), [#23807](https://github.com/netdata/netdata/pull/23807), [#23821](https://github.com/netdata/netdata/pull/23821), [@ZILyam8]6(https://github.com/netdata/netdata/pull/23821)
+- Menjadikan topologi yang disimpulkan FDB boleh dipercayai secara lalai, menerbitkan generasi topologi tidak berubah, menolak pemilik alias FDB yang samar-samar, alamat pengurusan LLDP yang dinyahkod dan disahkan, IP pengurusan boleh guna terpilih, profil topologi UniFi yang didayakan, metadata peranti yang diperbetulkan dan mengira semua peranti topologi terurus seperti ditemui (go.d/snmp,_toplology/go.d2). ([#23536](https://github.com/netdata/netdata/pull/23536), [#23546](https://github.com/netdata/netdata/pull/23546), [#23557](https://github.com/netdata/netdata/pull/23557), [#23561](https://github.com/netdata/netdata/pull/23561), [#23587](https://github.com/netdata/netdata/pull/23587), [#2358] [#23659](https://github.com/netdata/netdata/pull/23659), [#23678](https://github.com/netdata/netdata/pull/23678), [#23713](https://github.com/netdata/netdata/pull/23713), [#23715](https://github.com/netdata/netdata/pull/23715), [@ilyam8](https://github.com/ilyam8))
+- Pengecaman dan metrik peranti SNMP tetap: Peranti UniFi diselesaikan daripada `sysDescr` dan dikenal pasti sebagai Ubiquiti, pengesanan dan metrik profil Synology, transformasi tolok MikroTik, OID status peminat Aruba, susunan sandaran skalar dan diagnosis identiti profil yang hilang; pemerolehan identiti peranti telah diekstrak ke dalam komponen boleh guna semula, yang menerima `sysObjectID` angka yang sah yang dibekalkan sebagai `OctetString` (seperti yang dilakukan oleh sesetengah pencetak) dan menganggap nilai yang tidak boleh digunakan sebagai tiada supaya profil manual digunakan (go.d/snmp). ([#23478](https://github.com/netdata/netdata/pull/23478), [#23525](https://github.com/netdata/netdata/pull/23525), [#23565](https://github.com/netdata/netdata/pull/23565), [#23577](https://github.com/netdata/netdata/pull/23577), [#23594](https://github.com/netdata/netdata/pull/23594), [#2363] [#23718](https://github.com/netdata/netdata/pull/23718), [#23817](https://github.com/netdata/netdata/pull/23817), [#24031](https://github.com/netdata/netdata/pull/24031), [@ilyam8](https://github.com/ilyam8))
+- Menambah aliran kerja data penyelesaian masalah SNMP kekal, pemberitahuan tindak balas topologi generik dan pengesahan label carian topologi, keahlian pengagregatan dan sel set yang ditaip dalam lajur skalar (snmp, topologi). ([#23681](https://github.com/netdata/netdata/pull/23681), [#23776](https://github.com/netdata/netdata/pull/23776), [#23788](https://github.com/netdata/netdata/pull/23788), [#23803](https://github.com/netdata/netdata/pull/23803), [@ktsaou](https://github.com/ktsaou))
+- Menambahkan sokongan topologi sambungan rangkaian pada Windows (network-viewer). ([#23562](https://github.com/netdata/netdata/pull/23562), [@ktsaou](https://github.com/ktsaou))
+- Rakan BGP yang dikumpul pada Enjin Penghalaan Lanjutan PAN-OS (go.d/panos). ([#23636](https://github.com/netdata/netdata/pull/23636), [@macmandr197](https://github.com/macmandr197))
+</detail>
+<butiran terbuka>
+<summary><b>Peningkatan</b></summary>
+- Menambahkan nod maya statik dan disokong SNMP yang dikonfigurasikan secara bebas, dengan metadata vnod yang dikonfigurasikan berwibawa untuk pekerjaan yang merujuknya; kerja didayakan yang dikonfigurasikan atau ditemui pada mulanya yang merujuk kepada vnod yang belum ditakrifkan, atau vnod SNMP yang masih memperoleh identitinya, menunggu dan bermula apabila ia tersedia, walaupun dengan `autodetection_retry: 0`, manakala kemas kini interaktif kepada kerja yang sedang dijalankan ditolak sehingga vnod sedia (go.d). ([#23820](https://github.com/netdata/netdata/pull/23820), [#23823](https://github.com/netdata/netdata/pull/23823), [#24011](https://github.com/netdata/netdata/pull/24011), [#24024](https://github.com/netdata/netdata/pull/24024), [@ilyam8](https://github.com/ilyam8))
+- Mengolah semula pengumpul Ceph sebagai pelengkap kepada pengumpul Prometheus, memindahkannya ke rangka kerja pengumpul v2, menambah pemantauan fasa pertama dan liputan makluman saham, menyusun carta profil mengikut keutamaan pengendali dan menambah sokongan untuk perkakasan Ceph Tentacle dan metrik bina semula PG (go.d/ceph, go.d/prometheus). ([#23357](https://github.com/netdata/netdata/pull/23357), [#23462](https://github.com/netdata/netdata/pull/23462), [#23524](https://github.com/netdata/netdata/pull/23524), [#23551](https://github.com/netdata/netdata/pull/23551), [#23599](https://github.com/netdata/netdata/pull/23599), [@Z406ZZ] [@ilyam8](https://github.com/ilyam8))
+- Liputan profil Prometheus stok diterbitkan sebagai dokumentasi yang dijana, metrik profil dipaparkan sebagai jadual terkumpul dan keluarga profil aplikasi yang diratakan (go.d/prometheus). ([#23606](https://github.com/netdata/netdata/pull/23606), [#23607](https://github.com/netdata/netdata/pull/23607), [#23616](https://github.com/netdata/netdata/pull/23616), [@ktsaou](https://github.com/ktsaou), [@ilyam8](https://github.com/ilyam8))
+- Penyelesaian rahsia go.d yang dikeraskan: rahsia fail dibaca tanpa keistimewaan yang tinggi, keistimewaan penurunan dibaca fail kelayakan yang dikonfigurasi, pembekal arahan dijalankan melalui `nd-run`, rujukan rahsia dalam pekerjaan yang ditemui dibiarkan tidak dapat diselesaikan melainkan saluran paip menetapkan `trust_discovered_targets` dan hasil pengaktifan telah disatukan dengan rahsia semula./go. ([#23847](https://github.com/netdata/netdata/pull/23847), [#23865](https://github.com/netdata/netdata/pull/23865), [#23879](https://github.com/netdata/netdata/pull/23879), [#23884](https://github.com/netdata/netdata/pull/23884), [#23916](https://github.com/netdata/netdata/pull/23916), [#23918] [@ilyam8](https://github.com/ilyam8))
+- Menambahkan kitaran hayat pengumpul yang sedar kesediaan, `store_first` seluruh pengumpul untuk carta V2, set templat carta aktif yang dinamakan, metadata terurus untuk fungsi sedar muatan dan sokongan untuk medan MeasureSet syot kilat yang tidak tersedia; laluan autogen templat carta dicache dan dioptimumkan tamat tempoh, laluan penerbitan V2 memperuntukkan jauh lebih sedikit bagi setiap kitaran, perlanggaran ID carta set templat diselesaikan dalam tertib penyusunan dan dilog bukannya senyap, dan pengumpul boleh mengklasifikasikan kegagalan `Init`/`Check` sebagai kekal (tidak pernah dicuba semula) atau sementara (go.d/go.d.chartengmetrix, go.d/chartengmetrix). go.d/collectorapi). ([#23814](https://github.com/netdata/netdata/pull/23814), [#23940](https://github.com/netdata/netdata/pull/23940), [#23971](https://github.com/netdata/netdata/pull/23971), [#23975](https://github.com/netdata/netdata/pull/23975), [#23980](https://github.com/netdata/netdata/pull/23980), [#2398] [#23996](https://github.com/netdata/netdata/pull/23996), [#24002](https://github.com/netdata/netdata/pull/24002), [#24004](https://github.com/netdata/netdata/pull/24004), [@ilyam8](https://github.com/ilyam8))
+- Membina pengumpul Go StatsD percubaan — teras pengukuran, masa jalan penerima dan profil, dengan penyerapan bebas peruntukan untuk siri sedia ada — dan mengalihkannya ke `statsd.plugin` sendiri, dengan modul `listen` yang mempunyai borang Konfigurasi Dinamik dan stok `statsd/listen.conf` yang tidak membenarkan pendengar. Pendengar boleh menggunakan UDP, TCP atau kedua-duanya; meninggalkan `protocol` memilih kedua-duanya (statsd.plugin). ([#23987](https://github.com/netdata/netdata/pull/23987), [#23992](https://github.com/netdata/netdata/pull/23992), [#23995](https://github.com/netdata/netdata/pull/23995), [#24016](https://github.com/netdata/netdata/pull/24016), [#24028](https://github.com/netdata/netdata/pull/24028), [@ZILyam8](https://github.com/netdata/netdata/pull/23995), [@ZILyam8]
+- **Pemalam Go StatsD tidak dihantar dalam pakej v2.12.0**: binaan sumber menyertakannya hanya dengan pilihan `ENABLE_PLUGIN_STATSD` CMake atau `netdata-installer.sh --enable-plugin-statsd`, kedua-duanya dimatikan secara lalai dan pelayan C StatsD terbina dalam kekal sebagai laluan StatsD. Dalam pemalam, `metric_idle_timeout` menerima tempoh dan lalai kepada 30 minit, dan rujukan rahsia tidak diselesaikan: `${...}` dalam konfigurasinya kekal literal (statsd.plugin). ([#24016](https://github.com/netdata/netdata/pull/24016), [#24028](https://github.com/netdata/netdata/pull/24028), [#24030](https://github.com/netdata/netdata/pull/24030), [@ilyam8](https://github.com/ilyam8))
+- Kumpulan akar templat carta yang dibenarkan tanpa keluarga dan menjadikan lalai keutamaan carta boleh diwarisi (go/charttpl). ([#23600](https://github.com/netdata/netdata/pull/23600), [#23602](https://github.com/netdata/netdata/pull/23602), [@ilyam8](https://github.com/ilyam8))
+- Menukar algoritma Cache Direktori eBPF dan monitor Deskriptor Fail kepada Go (ebpf.plugin). ([#23451](https://github.com/netdata/netdata/pull/23451), [#23642](https://github.com/netdata/netdata/pull/23642), [@thiagoftsm](https://github.com/thiagoftsm))
+- Menambahkan carta CPU dan penapisan cakera pada pemalam Windows, menormalkan label hos OS Windows (nama, versi, keluaran, edisi, binaan) dan menambahkan carta `system.processes_state` pada macOS dan FreeBSD (windows.plugin, apps.plugin, daemon). ([#23453](https://github.com/netdata/netdata/pull/23453), [#23534](https://github.com/netdata/netdata/pull/23534), [#23549](https://github.com/netdata/netdata/pull/23549), [#23660](https://github.com/netdata/netdata/pull/23660), [@thiagoftsm](https://github.com/thiagoftsm), [@ZPH)45]
+- Menambahkan pemantauan ruang cakera bagi Jilid Dikongsi Kluster dan volum yang dipasang pada folder di laluan pelekapnya, dengan label volum, rediscovery setiap 60 saat, tempoh tangguh sebelum volum yang tidak tersedia secara sementara kehilangan cartanya dan pertanyaan ruang pada urutan pekerja yang boleh dibatalkan (windows.plugin). ([#23720](https://github.com/netdata/netdata/pull/23720), [@thiagoftsm](https://github.com/thiagoftsm))
+- Membangunkan pengumpul skrip asli untuk `scripts.d`, menyokong skrip satu pukulan dan berterusan dalam mana-mana bahasa, metrik berlabel, semakan kesihatan, borang dan Fungsi Konfigurasi Dinamik khusus pakej, pada `ndexec` API baharu yang menamatkan skrip bersama-sama dengan keturunan dalam kumpulan skripnya dimatikan (a) apabila Job dihentikan dalam kumpulan prosesnya (a) **Pengumpul tidak dihantar dalam v2.12.0**: ia mendaftar hanya dengan teg binaan `scripts_native_dev` Go dan kontraknya masih dalam pembangunan (scripts.d, ndexec). ([#24075](https://github.com/netdata/netdata/pull/24075), [#24076](https://github.com/netdata/netdata/pull/24076), [#24077](https://github.com/netdata/netdata/pull/24077), [#24078](https://github.com/netdata/netdata/pull/24078), [#24079](https://github.com/netdata/netdata/pull/24079), [#2408] [#24086](https://github.com/netdata/netdata/pull/24086), [@ilyam8](https://github.com/ilyam8))
+- Pemantauan MSSQL yang dipertingkatkan: sandaran Fungsi, pertanyaan Fungsi yang mengeras merentas SQL Server dan Azure, tamat masa Fungsi yang berasingan dengan sasaran kebuntuan diselesaikan, kerja Agen SQL yang dilumpuhkan dikecualikan secara lalai, isu MSSQL 2014 ditangani dan Fungsi diasingkan di sebalik antara muka kebergantungan (go.d/mssql). ([#23460](https://github.com/netdata/netdata/pull/23460), [#23564](https://github.com/netdata/netdata/pull/23564), [#23645](https://github.com/netdata/netdata/pull/23645), [#23748](https://github.com/netdata/netdata/pull/23748), [#23976](https://github.com/netdata/netdata/pull/23976), [#2397] [@thiagoftsm](https://github.com/thiagoftsm), [@ilyam8](https://github.com/ilyam8))
+- Jabat tangan tugas satu pukulan terpusat dan pemprosesan label semula dikongsi yang diekstrak (go.d). ([#23859](https://github.com/netdata/netdata/pull/23859), [#23985](https://github.com/netdata/netdata/pull/23985), [@ilyam8](https://github.com/ilyam8))
+- Himpunan sokongan yang dipertingkatkan: penstriman pengendalian kunci API, kesetiaan pengekodan, log dan kebenaran Windows ETW; menghentikannya mengumpul fail keadaan go.d yang dialih keluar; menangkap apa yang sebenarnya memberikan akses jurnal dan menambahkan nyahpepijat pemalam ikut serta; kebolehselenggaraan dan kebolehpercayaan skrip Unix yang lebih baik; dan mengemas kini skrip bundle (support-bundle). ([#23452](https://github.com/netdata/netdata/pull/23452), [#23818](https://github.com/netdata/netdata/pull/23818), [#23825](https://github.com/netdata/netdata/pull/23825), [#23894](https://github.com/netdata/netdata/pull/23894), [#23947](https://github.com/netdata/netdata/pull/23947), [@Zyam),valsan] [@ilyam8](https://github.com/ilyam8), [@thiagoftsm](https://github.com/thiagoftsm))
+</detail>
+<butiran terbuka>
+<summary><b>Pembetulan Pepijat</b></summary>
+- Pelaporan status koleksi go.d tetap: Status koleksi V2 dan carta tempoh telah dipulihkan, Kegagalan fungsi dilaporkan dan konteks pemuktamad dihormati, metadata Fungsi skop kerja dikembalikan, pengaktifan kerja yang diterima bertumpu secara tidak segerak, ralat penutupan dikekalkan melalui redaksi, atom enjin carta tidak sejajar telah dialih keluar dan ditukarkan selepas definisi carta dibuat semula. go.d/chartengine, go.d/jobmgr). ([#23540](https://github.com/netdata/netdata/pull/23540), [#23653](https://github.com/netdata/netdata/pull/23653), [#23708](https://github.com/netdata/netdata/pull/23708), [#23858](https://github.com/netdata/netdata/pull/23858), [#23944](https://github.com/netdata/netdata/pull/23944), [#2394] [#23984](https://github.com/netdata/netdata/pull/23984), [@ilyam8](https://github.com/ilyam8))
+- Penggunaan konfigurasi yang diasingkan daripada pengaktifan masa jalan dalam Konfigurasi Dinamik untuk kerja go.d, saluran paip penemuan perkhidmatan dan stor rahsia, jadi balasan menyatakan perkara yang diterima pakai dan bukannya sama ada ia sudah berjalan: perubahan yang memerlukan pengaktifan biasanya menjawab `202` dan melaporkan kejayaan atau kegagalan permulaan melalui status konfigurasi, kemas kini yang ditolak meninggalkan kerja yang sedang berjalan dan konfigurasi perubahan sebelum ini tidak lagi digunakan atau tarikh akhir temuan telah dibatalkan, dan tarikh akhir yang diterima telah dibatalkan. terus merosot apabila proses kerja dihentikan (go.d, go.d/jobmgr, go.d/secrets). ([#24010](https://github.com/netdata/netdata/pull/24010), [#24011](https://github.com/netdata/netdata/pull/24011), [#24014](https://github.com/netdata/netdata/pull/24014), [#24020](https://github.com/netdata/netdata/pull/24020), [#24023](https://github.com/netdata/netdata/pull/24023), [@ZILyam8]9(https://github.com/netdata/netdata/pull/24023), [@ZILyam8]
+- Mengekalkan nama vnod tepat seperti yang dimasukkan dan mengesahkannya dan bukannya menulis semula secara senyap, menghantar argumen perintah Fungsi kepada pengesahan nama konfigurasi dengan garis miring ke belakang dan ruang putih Unicode utuh dan berhenti menerbitkan semula keadaan kitaran hayat SNMP yang tidak berubah (go.d, go.d/snmp). ([#24019](https://github.com/netdata/netdata/pull/24019), [#24024](https://github.com/netdata/netdata/pull/24024), [#24026](https://github.com/netdata/netdata/pull/24026), [@ilyam8](https://github.com/ilyam8))
+- Membetulkan pemalam NetFlow restart-gelung selama-lamanya apabila port dengar UDP sudah diambil. Ia kini menunggu permulaan membina semula data aliran daripada aliran mentah yang disimpan dan untuk setiap pendengar UDP mengikat sebelum menerbitkan `flows:netflow` atau sebarang carta; kegagalan ikatan, atau imbasan bina semula yang mencapai 30 saat, keluar tanpa penerbitan. Pada permulaan pertamanya sejak Netdata bermula, ejen kemudian melumpuhkan pemalam sehingga Netdata dimulakan semula; jika ia berjaya dijalankan lebih awal, ejen mencuba semula dan melumpuhkannya selepas berulang kali gagal bermula (netflow-plugin). ([#24029](https://github.com/netdata/netdata/pull/24029), [@vkalintiris](https://github.com/vkalintiris))
+- Memperbaiki rasuah output `apps.plugin` dan `freeipmi.plugin` apabila respons Fungsi bertindih kemas kini carta: pertindihan boleh meletakkan metrik pada carta yang salah dan melumpuhkan pemalam sehingga dimulakan semula, yang berlaku dengan mudah pada Windows apabila panggilan maklumat `processes` dan `processes` bertindih. Respons kini menggunakan kunci output yang sama seperti carta (apps.plugin, freeipmi.plugin). ([#24050](https://github.com/netdata/netdata/pull/24050), [#24052](https://github.com/netdata/netdata/pull/24052), [@ilyam8](https://github.com/ilyam8))
+- Membetulkan penggunaan CPU melahu tinggi dalam pelayan carian memori kongsi NetIPC, termasuk yang ada dalam `apps.plugin` dan `cgroups.plugin`, pada binaan Linux 32-bit dengan libc time64: menunggu 100 ms mereka kini tamat tempoh seperti yang dimaksudkan dan bukannya serta-merta (netipc). ([#24049](https://github.com/netdata/netdata/pull/24049), [@ktsaou](https://github.com/ktsaou))
+- Membetulkan kebocoran kelayakan dalam ralat arahan `go.d/upsd`. ([#23782](https://github.com/netdata/netdata/pull/23782), [@stelfrag](https://github.com/stelfrag))
+- Identiti carta peranti `smartctl` yang dinormalkan (go.d/smartctl). ([#23529](https://github.com/netdata/netdata/pull/23529), [@ilyam8](https://github.com/ilyam8))
+- Pembetulan kumpulan carta GPU DCGM, unit dan pemilihan sumber (dcgm). ([#23785](https://github.com/netdata/netdata/pull/23785), [@ktsaou](https://github.com/ktsaou))
+- Kiraan baris yang diapit sebelum menukar int64 kepada int dalam pengumpul AS/400 (ibm.d/as400). ([#23783](https://github.com/netdata/netdata/pull/23783), [@stelfrag](https://github.com/stelfrag))
+- Percubaan pengumpulan soket berulang dalam ruang nama rangkaian dan dihuraikan pembilang `/proc/interrupts` bersebelahan dengan label (proc). ([#23651](https://github.com/netdata/netdata/pull/23651), [#23778](https://github.com/netdata/netdata/pull/23778), [@stelfrag](https://github.com/stelfrag), [@ktsaou](https://github.com/ktsaou))
+- Nama fail konfigurasi disable-message `charts.d` telah diperbaiki. ([#23662](https://github.com/netdata/netdata/pull/23662), [@Copilot](https://github.com/Copilot))
+- Memperbaiki amaran dan isu tuntutan pada Windows, dan menyimpan token tuntutan daripada log MSI (tetingkap). ([#23547](https://github.com/netdata/netdata/pull/23547), [#23559](https://github.com/netdata/netdata/pull/23559), [#23735](https://github.com/netdata/netdata/pull/23735), [@thiagoftsm](https://github.com/thiagoftsm), [@stelfrag](https://github.com/stelfrag))
+- Memperbaiki kesilapan menaip dalam amaran `clickhouse.replicas_max_absolute_delay`. ([#23548](https://github.com/netdata/netdata/pull/23548), [@esafak](https://github.com/esafak))
+</detail>
+### Pembungkusan/Pemasangan <a id="v2120-contributions-packaging"></a>
+<butiran terbuka>
+<summary><b>Semua perubahan</b></summary>
+- Mengalih keluar RHEL 7.x, CentOS 7.x dan Amazon Linux 2 daripada CI dan binaan pakej, seperti yang diumumkan dalam v2.11.0 release notes, dan menjadikan penjanaan matriks binaan lebih teguh (pembungkusan, CI). ([#22930](https://github.com/netdata/netdata/pull/22930), [@Ferroin](https://github.com/Ferroin))
+- Mengalih keluar Ubuntu 25.10 dan Debian 11 daripada CI dan binaan pakej, berikutan penghujung hayat huluan dan penghujung LTS (pembungkusan, CI). ([#22931](https://github.com/netdata/netdata/pull/22931), [#23813](https://github.com/netdata/netdata/pull/23813), [@Ferroin](https://github.com/Ferroin))
+- Menambahkan sasaran penggunaan AlmaLinux pada katalog integrasi (integrasi). ([#23725](https://github.com/netdata/netdata/pull/23725), [@kostasapostolopoulos](https://github.com/kostasapostolopoulos))
+- Diterbitkan artifak keluaran setiap malam dan stabil ke baldi Cloudflare R2, menukar awalan artifak R2 setiap malam daripada `nightlies/` kepada `nightly/`, pengelogan tetap dan pengendalian ralat untuk muat naik artifak setiap malam, menghentikan percubaan semula pada muat turun artifak dan mengalih keluar pilihan muat naik R2 tidak menyokong (CI). ([#23649](https://github.com/netdata/netdata/pull/23649), [#23712](https://github.com/netdata/netdata/pull/23712), [#23990](https://github.com/netdata/netdata/pull/23990), [#24000](https://github.com/netdata/netdata/pull/24000), [#24013](https://github.com/netdata/netdata/pull/24013), [@ZPH5]4](@ZPH5)
+- Menambah pengendalian asas untuk versi calon keluaran dalam sistem binaan dan penghuraian versi dikemas kini dalam skrip pengemas kini (binaan, pembungkusan). ([#23211](https://github.com/netdata/netdata/pull/23211), [#23586](https://github.com/netdata/netdata/pull/23586), [@Ferroin](https://github.com/Ferroin))
+- Arkib sumber termampat zstd yang diterbitkan, kira-kira 30% lebih kecil daripada yang gzip dan lebih pantas untuk dibongkar, yang kini lebih disukai oleh `kickstart.sh` dan pengemas kini untuk pemasangan berasaskan sumber apabila `zstd` tersedia (kembali ke gzip); ini juga membetulkan `kickstart.sh` melangkau pengesahan arkib sumber apabila memasang versi yang ditentukan pengguna (pembungkusan). ([#22440](https://github.com/netdata/netdata/pull/22440), [@Ferroin](https://github.com/Ferroin))
+- Percubaan untuk mengemas kini pemasangan yang tidak disokong membawa maut dalam `kickstart.sh`, sanitasi awalan pemasangan tetap untuk laluan selamat dan pengendalian tetap pengesanan penerbitan pakej dalam skrip pengemas kini (pembungkusan). ([#22027](https://github.com/netdata/netdata/pull/22027), [#23253](https://github.com/netdata/netdata/pull/23253), [#23830](https://github.com/netdata/netdata/pull/23830), [@Ferroin](https://github.com/Ferroin), [@Copilot](https://github.com/Copilot))
+- Membetulkan pengesanan `install-required-packages.sh` dan ketepatan pengesahan pokok (pemasang). ([#23408](https://github.com/netdata/netdata/pull/23408), [@stelfrag](https://github.com/stelfrag))
+- Menaikkan garis dasar rantai alat Go kepada 1.27, menaik pustaka Kubernetes client kepada 0.37.0 dan mengemas kini SQLite kepada 3.53.4 (bina). ([#23511](https://github.com/netdata/netdata/pull/23511), [#23679](https://github.com/netdata/netdata/pull/23679), [#23696](https://github.com/netdata/netdata/pull/23696), [@ilyam8](https://github.com/ilyam8), [@stelfrag](https://github.com/stelfrag))
+- Mengehadkan pemalam eBPF kepada kawasan pengguna 64-bit, menghadkan penemuan pergantungan eBPF Go dan menjadikan AddressSanitizer mengesan pengagih terkumpul tanpa penggunaan selepas (bina). ([#23446](https://github.com/netdata/netdata/pull/23446), [#23566](https://github.com/netdata/netdata/pull/23566), [#23608](https://github.com/netdata/netdata/pull/23608), [@stelfrag](https://github.com/stelfrag), [@ktsaou](https://github.com/ktsaou))
+- Keserasian macOS yang lebih baik dengan SDK (macos) yang lebih lama. ([#23421](https://github.com/netdata/netdata/pull/23421), [@stelfrag](https://github.com/stelfrag))
+- Binaan pakej yang dielakkan untuk perubahan Go-only, pengesanan perubahan CI yang mengeras untuk permintaan tarikan yang besar, peningkatan had serentak kerja untuk aliran kerja GHA dan termasuk komit asas SHA dalam keluaran PR JSON (CI). ([#23477](https://github.com/netdata/netdata/pull/23477), [#23530](https://github.com/netdata/netdata/pull/23530), [#23637](https://github.com/netdata/netdata/pull/23637), [#23741](https://github.com/netdata/netdata/pull/23741), [@ktsaou](https://github.com/ktsaou), [@ZPH57](https://github.com/netdata/netdata/pull/23637), [#23741](https://github.com/netdata/netdata/pull/23741), [@ktsaou](https://github.com/ktsaou), [@ilyam8](ZZPH57) [@stelfrag](https://github.com/stelfrag), [@Ferroin](https://github.com/Ferroin))
+- 78 kemas kini Dependabot, terutamanya modul Go termasuk gRPC, pakej AWS SDK dan perpustakaan Kubernetes client, ditambah dengan kebergantungan Python alat automasi MCP dan kebergantungan GitHub Actions ([ZPH920ZZ) Actions (3@ZPH57)(3@ZPH5.
+</detail>
+### Dokumentasi <a id="v2120-contributions-documentation"></a>
+<butiran terbuka>
+<summary><b>Semua perubahan</b></summary>
+- Tulis semula bahagian Log sebagai manual pengendali Pengurusan Log, dan berikan halaman pendaratan OpenTelemetry tajuk yang berbeza (dokumen/log, dokumen/opentelemetry). ([#23687](https://github.com/netdata/netdata/pull/23687), [#23755](https://github.com/netdata/netdata/pull/23755), [@ktsaou](https://github.com/ktsaou))
+- Menambahkan halaman storan dan pengekalan jejak pada dokumentasi OpenTelemetry, menerangkan cache baca jauh yang dikongsi oleh log dan jejak, dan mengalih keluar panduan pemilihan penyewa, kerana pertanyaan papan pemuka hanya menggunakan penyewa lalai (docs/opentelemetry). ([#24088](https://github.com/netdata/netdata/pull/24088), [@vkalintiris](https://github.com/vkalintiris))
+- Menulis halaman penyepaduan Redfish untuk pengendali, dan menambahkan peraturan kandungan metadata pengumpul serta bahagian penyelesaian masalah ralat yang diketahui pada saluran paip penyepaduan (dokumen, penyepaduan). ([#23763](https://github.com/netdata/netdata/pull/23763), [#23962](https://github.com/netdata/netdata/pull/23962), [@ilyam8](https://github.com/ilyam8))
+- Keistimewaan pelaksanaan resolusi rahsia yang didokumenkan dan pendedahan imbasan SNMP (dokumen/rahsia). ([#23923](https://github.com/netdata/netdata/pull/23923), [@ilyam8](https://github.com/ilyam8))
+- Liputan profil Prometheus stok yang diterbitkan, butiran profil selamat MDX yang dikeluarkan, katalog profil terjana yang dijelaskan dan soalan pengedaran vLLM, dan menyimpan soalan profil dalaman secara dalaman (dokumen/prometheus). ([#23607](https://github.com/netdata/netdata/pull/23607), [#23610](https://github.com/netdata/netdata/pull/23610), [#23611](https://github.com/netdata/netdata/pull/23611), [#23613](https://github.com/netdata/netdata/pull/23613), [#23614](https://github.com/netdata/netdata/pull/23614), [@ZPH586ZZ]
+- Anotasi carta yang didokumenkan, keperluan dan Soalan Lazim Pelayan MCP Tersuai MCP, panduan Sambungan MCP PagerDuty, halaman Pengetahuan Infrastruktur AI Netdata, arahan penyahtauliahan nod dan titik akhir alamat IP keluar Netdata Cloud; tetapkan persediaan `netdata-build-mcp` basi dan dokumen pengesahan. ([#23537](https://github.com/netdata/netdata/pull/23537), [#23633](https://github.com/netdata/netdata/pull/23633), [#23656](https://github.com/netdata/netdata/pull/23656), [#23752](https://github.com/netdata/netdata/pull/23752), [#23786](https://github.com/netdata/netdata/pull/23786), [#2381] [#23812](https://github.com/netdata/netdata/pull/23812), [@shyamvalsan](https://github.com/shyamvalsan), [@juacker](https://github.com/juacker), [@vkalintiris](https://github.com/vkalintiris), [@witalisoft](https://github.com/witalisoft), [@papazach](ZZPH)601
+- Penerangan dokumentasi pengumpul yang lengkap, perihalan zRAM dan eBPF VFS yang diperbetulkan, contoh penyepaduan Ceph yang diperbetulkan dan panduan tamat tempoh Prometheus, menunjukkan README pemberitahuan pada halaman penyelesaian masalah AI Netdata semasa dan membetulkan pautan dokumentasi pemberitahuan Kavenegar. ([#23476](https://github.com/netdata/netdata/pull/23476), [#23487](https://github.com/netdata/netdata/pull/23487), [#23582](https://github.com/netdata/netdata/pull/23582), [#23601](https://github.com/netdata/netdata/pull/23601), [#23644](https://github.com/netdata/netdata/pull/23644), [@ZPH600]
+- Semakan dokumentasi yang diselaraskan dengan masa jalan Learn, sumber pautan Learn yang dijana dibaik pulih, pautan lapuk tetap dalam sumber dokumentasi Ejen dan didokumenkan Ketahui pemilikan cek dan pengesahan pemulihan (dokumen). ([#23591](https://github.com/netdata/netdata/pull/23591), [#23593](https://github.com/netdata/netdata/pull/23593), [#23595](https://github.com/netdata/netdata/pull/23595), [#23652](https://github.com/netdata/netdata/pull/23652), [@ktsaou](https://github.com/ktsaou))
+- Mengolah semula kemahiran pembantu AI repositori: nama awalan kawasan, panduan mengarang kemahiran repo, kemahiran reka bentuk pengumpul Go, kemahiran triase diagnostik luar talian, kemahiran triase himpunan sokongan, pemilikan pengarangan templat carta dalam kemahiran pengumpul V2, keperluan bukti untuk menambahkan kerumitan reka bentuk, semakan berkadar risiko dan panduan skrip pembetulan yang tidak selamat, dan panduan pembetulan skrip yang tidak selamat. ([#23742](https://github.com/netdata/netdata/pull/23742), [#23743](https://github.com/netdata/netdata/pull/23743), [#23745](https://github.com/netdata/netdata/pull/23745), [#23754](https://github.com/netdata/netdata/pull/23754), [#23769](https://github.com/netdata/netdata/pull/23769), [#23777] [#23784](https://github.com/netdata/netdata/pull/23784), [#23790](https://github.com/netdata/netdata/pull/23790), [#23792](https://github.com/netdata/netdata/pull/23792), [#23793](https://github.com/netdata/netdata/pull/23793), [#23799](https://github.com/netdata/netdata/pull/23799), [#23805] [#23828](https://github.com/netdata/netdata/pull/23828), [#23831](https://github.com/netdata/netdata/pull/23831), [#23845](https://github.com/netdata/netdata/pull/23845), [#23860](https://github.com/netdata/netdata/pull/23860), [#23866](https://github.com/netdata/netdata/pull/23866), [#ZPH63] [#23910](https://github.com/netdata/netdata/pull/23910), [#23917](https://github.com/netdata/netdata/pull/23917), [#23959](https://github.com/netdata/netdata/pull/23959), [#23967](https://github.com/netdata/netdata/pull/23967), [@ilyam8](https://github.com/ilyam8), [@shyamvalsan](https://github.com/netdata/netdata/pull/23959)
+- 34 penjanaan semula dokumentasi penyepaduan memastikan katalog mengikut langkah dengan metadata pengumpul ([@netdatabot](https://github.com/netdatabot)).
+</detail>
+### Perubahan Ketara Lain <a id="v2120-contributions-other"></a>
+<butiran terbuka>
+<summary><b>Peningkatan</b></summary>
+- Menambahkan korpus kontrak pertanyaan kotak hitam berlapis yang menyatakan perkara yang mesti dikembalikan oleh enjin pertanyaan secara bebas daripada cara ia mengiranya (pertanyaan). ([#23130](https://github.com/netdata/netdata/pull/23130), [@ktsaou](https://github.com/ktsaou))
+- Had tindak balas pemberat kedudukan yang disokong merentas semua format API dan permintaan HTTP yang diterima sehingga 1 MiB (api). ([#23744](https://github.com/netdata/netdata/pull/23744), [#23777](https://github.com/netdata/netdata/pull/23777), [@ktsaou](https://github.com/ktsaou))
+- Penggunaan semula arena pertanyaan pemberat yang dioptimumkan dan overhed perbandingan KS2 dikurangkan dengan kursor monotonik (pertanyaan). ([#23759](https://github.com/netdata/netdata/pull/23759), [#23779](https://github.com/netdata/netdata/pull/23779), [@ktsaou](https://github.com/ktsaou))
+- Memfaktorkan semula mekanisme panggilan fungsi menjadi komponen kelas pertama (daemon). ([#23532](https://github.com/netdata/netdata/pull/23532), [@vkalintiris](https://github.com/vkalintiris))
+- Menambahkan nama hos TLS dan pengesahan IP untuk permintaan HTTPS ACLK, dan pengendalian tamat masa yang lebih baik untuk HTTPS dan MQTT clients (aclk). ([#23105](https://github.com/netdata/netdata/pull/23105), [#23463](https://github.com/netdata/netdata/pull/23463), [@stelfrag](https://github.com/stelfrag))
+- Penggunaan memori ML yang dikurangkan dengan peruntukan model yang malas, rujukan carta penstriman setiap kanak-kanak dicache, pengelakan pengekalan semula metadata carta berlebihan, makluman diindeks mengikut nama untuk carian pembolehubah yang lebih pantas dan mengalih keluar indeks `health_log_detail` yang tidak digunakan (ml, nadi, rrd, kesihatan). ([#23554](https://github.com/netdata/netdata/pull/23554), [#23603](https://github.com/netdata/netdata/pull/23603), [#23710](https://github.com/netdata/netdata/pull/23710), [#23722](https://github.com/netdata/netdata/pull/23722), [#23760](https://github.com/netdata/netdata/pull/23760), [@ZPH655ZZ], [@ZPH655ZZ]
+- Penyahmampatan takat dbengine tercatat, dan biarkan selang `mallinfo` mengasingkan ukuran lengkap (nadi). ([#23671](https://github.com/netdata/netdata/pull/23671), [#23736](https://github.com/netdata/netdata/pull/23736), [@stelfrag](https://github.com/stelfrag))
+- Menambahkan operasi fail unprivileged one-shot dan pemeliharaan persekitaran ikut serta kepada `nd-run` (nd-run). ([#23868](https://github.com/netdata/netdata/pull/23868), [#23887](https://github.com/netdata/netdata/pull/23887), [@ilyam8](https://github.com/ilyam8))
+- Mengiklankan `minItems` pada parameter tatasusunan yang diperlukan, menjatuhkan semakan NULL yang mati dalam `mcp_function_get_info` dan menambah liputan CI yang membuktikan bahawa kekunci MCP API melindungi titik akhir MCP HTTP, SSE dan WebSocket tanpa membuka kunci REST API (MCP) ejen. ([#23655](https://github.com/netdata/netdata/pull/23655), [#23809](https://github.com/netdata/netdata/pull/23809), [#24001](https://github.com/netdata/netdata/pull/24001), [@stelfrag](https://github.com/stelfrag))
+- Membetulkan MCP `query_metrics` yang mengembalikan hasil kosong apabila dimensi tersembunyi seperti `system.cpu:idle` diminta secara eksplisit (MCP). ([#24018](https://github.com/netdata/netdata/pull/24018), [@Copilot](https://github.com/Copilot))
+- Pembangunan berterusan ejen pemberitahuan Go asli (36 permintaan tarik: penghalaan, pembaca untuk `health_alarm_notify.conf` sedia ada dan pembekal ditaip untuk kaedah pemberitahuan yang disokong `alarm-notify.sh` hari ini). **Ia tidak dihantar dalam v2.12.0**: ia dibina hanya di belakang pilihan `ENABLE_ALARM_NOTIFY_GO` CMake, yang dimatikan untuk setiap artifak keluaran dan `alarm-notify.sh` kekal sebagai laluan pemberitahuan (kesihatan/pemberitahuan penggera). ([#23870](https://github.com/netdata/netdata/pull/23870), [#23871](https://github.com/netdata/netdata/pull/23871), [#23872](https://github.com/netdata/netdata/pull/23872), [#23874](https://github.com/netdata/netdata/pull/23874), [#23875](https://github.com/netdata/netdata/pull/23875), [#2387] [#23877](https://github.com/netdata/netdata/pull/23877), [#23878](https://github.com/netdata/netdata/pull/23878), [#23880](https://github.com/netdata/netdata/pull/23880), [#23881](https://github.com/netdata/netdata/pull/23881), [#23882](https://github.com/netdata/netdata/pull/23882), [#ZPH68] [#23886](https://github.com/netdata/netdata/pull/23886), [#23888](https://github.com/netdata/netdata/pull/23888), [#23893](https://github.com/netdata/netdata/pull/23893), [#23897](https://github.com/netdata/netdata/pull/23897), [#23898](https://github.com/netdata/netdata/pull/23898), [#23900] [#23901](https://github.com/netdata/netdata/pull/23901), [#23902](https://github.com/netdata/netdata/pull/23902), [#23906](https://github.com/netdata/netdata/pull/23906), [#23907](https://github.com/netdata/netdata/pull/23907), [#23908](https://github.com/netdata/netdata/pull/23908), [#239111] [#23913](https://github.com/netdata/netdata/pull/23913), [#23914](https://github.com/netdata/netdata/pull/23914), [#23919](https://github.com/netdata/netdata/pull/23919), [#23921](https://github.com/netdata/netdata/pull/23921), [#23925](https://github.com/netdata/netdata/pull/23925), [#23928](ZPH69) [#23930](https://github.com/netdata/netdata/pull/23930), [#23931](https://github.com/netdata/netdata/pull/23931), [#23934](https://github.com/netdata/netdata/pull/23934), [#23937](https://github.com/netdata/netdata/pull/23937), [#23939](https://github.com/netdata/netdata/pull/23939), [#4ZPH703ZZ), [#ZPH701] [@ilyam8](https://github.com/ilyam8))
+</detail>
+<butiran terbuka>
+<summary><b>Pembetulan Pepijat</b></summary>
+- Memperbaiki enam kecacatan ketepatan enjin pertanyaan: hasil `sum` tepat merentas baris hasil dan sempadan peringkat storan, garis dasar jumlah tambahan yang dikekalkan, kiraan penyumbang kadar anomali yang betul dalam pengelompokan dua laluan, `absolute` digunakan pada suis peringkat storan, tetapan semula kaunter dan pada penahanan titik tunggal dan tanda anomali Cap masa `latest` diperoleh daripada tetingkap yang jelas atau relatif yang diminta dan bukannya daripada pengekalan (pertanyaan). ([#23503](https://github.com/netdata/netdata/pull/23503), [#23504](https://github.com/netdata/netdata/pull/23504), [#23505](https://github.com/netdata/netdata/pull/23505), [#23507](https://github.com/netdata/netdata/pull/23507), [#23508](https://github.com/netdata/netdata/pull/23508), [#2351] [@ktsaou](https://github.com/ktsaou))
+- Kecacatan dbengine yang diperbetulkan: pekerja flush dan shutdown yang menunggu penulisan takat dibataskan, dan benang pool tidak lagi flush sebaris, jadi mereka tidak boleh lagi dengan sendirinya mengosongkan kolam libuv dan menggantung ejen (contohnya semasa penutupan, pada "tunggu pengumpul dbengine selesai"); penyingkiran pertanyaan tahap gabungan disegerakkan, rujukan halaman yang digabungkan diperoleh sebelum diterbitkan, kebocoran kaunter kumpulan siram kosong telah ditutup, pelaporan pengekalan peringkat negatif telah diperbetulkan, kadens halaman panjang yang sah diterima, bebas metrik MRG basi jurnal telah dibetulkan, `-W createdataset` telah dibaiki, dan PGC membawa mesej kematian penuh cache (pGC bengine membawa mesej maut). ([#23475](https://github.com/netdata/netdata/pull/23475), [#23514](https://github.com/netdata/netdata/pull/23514), [#23521](https://github.com/netdata/netdata/pull/23521), [#23522](https://github.com/netdata/netdata/pull/23522), [#23560](https://github.com/netdata/netdata/pull/23560), [#23648](ZZPH), [#23648] [#23699](https://github.com/netdata/netdata/pull/23699), [#23758](https://github.com/netdata/netdata/pull/23758), [#24027](https://github.com/netdata/netdata/pull/24027), [@stelfrag](https://github.com/stelfrag), [@ktsaou](https://github.com/ktsaou))
+- Memperbaiki perlumbaan seumur hidup SQLite semasa penutupan ejen dan semakan ralat penyediaan penyata dalam `sqlite_health`, dan status cache SQLite terkawal dibaca apabila pangkalan data tidak tersedia, menghalang ranap `PULSE-SQLITE3` apabila pangkalan data metadata gagal dibuka dan melangkau sampel cache tidak sah dan bukannya mencatatnya sebagai tetapan semula balas (sqlite). ([#23545](https://github.com/netdata/netdata/pull/23545), [#23844](https://github.com/netdata/netdata/pull/23844), [#24012](https://github.com/netdata/netdata/pull/24012), [@stelfrag](https://github.com/stelfrag))
+- Tingkah laku kesihatan tetap: makluman tidak lagi dimulakan semula untuk carta yang tidak berubah, ringkasan amaran yang dibangkitkan diisi dengan malas untuk pemberitahuan dan tingkah laku bendera permulaan kesihatan pada putus sambungan kanak-kanak telah dijelaskan (kesihatan, rrdcalc). ([#23515](https://github.com/netdata/netdata/pull/23515), [#23541](https://github.com/netdata/netdata/pull/23541), [#23544](https://github.com/netdata/netdata/pull/23544), [@stelfrag](https://github.com/stelfrag))
+- Tingkah laku ACLK tetap: teardown hos selamat terhadap perintah beratur, penutupan dihadkan semasa persediaan sambungan, tamat masa MQTT PUBACK dilaporkan secara berasingan dan dipelihara semasa di luar talian, sijil yang ditandatangani sendiri yang diketepikan tidak lagi dilaporkan sebagai kegagalan pengesahan, peralihan amaran dibaris gilir semasa penghantaran dalam penerbangan tidak lagi hilang, mesej yang protobuf tidak boleh dihantar sebagai muatan bersiri dan sebaliknya. rekod penerbitan telah dibersihkan (aclk). ([#23486](https://github.com/netdata/netdata/pull/23486), [#23580](https://github.com/netdata/netdata/pull/23580), [#23732](https://github.com/netdata/netdata/pull/23732), [#23733](https://github.com/netdata/netdata/pull/23733), [#23734](https://github.com/netdata/netdata/pull/23734), [#2386] [#23983](https://github.com/netdata/netdata/pull/23983), [#24012](https://github.com/netdata/netdata/pull/24012), [@stelfrag](https://github.com/stelfrag))
+- Kecacatan keselamatan ingatan dan kitaran hayat tetap: kamus GC tanpa penggunaan selepas pemadaman balik yang masuk semula, pemusnahan kamus ditangguhkan semasa kamus APIs aktif, penuai carta usang membebaskan carta rujukan, penimbal tindak balas terkumpul dan penyekat muatan WebSocket terpecah dan penyamaran pokok penampan teks dan penyaringan ML yang mati. salinan item baris gilir, pembongkaran baris gilir pekerja ML ditangguhkan sehingga pengumpul berhenti dan peta UUID membuat/percuma churn dialih keluar daripada carian metrik (libnetdata, ml, mrg, rrd). ([#23485](https://github.com/netdata/netdata/pull/23485), [#23538](https://github.com/netdata/netdata/pull/23538), [#23634](https://github.com/netdata/netdata/pull/23634), [#23657](https://github.com/netdata/netdata/pull/23657), [#23666](https://github.com/netdata/netdata/pull/23666), [#2375] [#23761](https://github.com/netdata/netdata/pull/23761), [#23819](https://github.com/netdata/netdata/pull/23819), [@stelfrag](https://github.com/stelfrag))
+- Membetulkan penggunaan selepas bebas dalam gelung acara Fungsi yang digunakan oleh `apps.plugin`, `freeipmi.plugin`, `systemd-journal.plugin`, `network-viewer.plugin` dan pemalam C yang lain: urutan pekerja boleh menjawab dan membebaskan tugas Fungsi yang beratur semasa urutan baris gilir masih membaca dan menulisnya, yang di bawah rZZPHGH934ZIGGIGAS pemalam rosak dalam `malloc()`. Benang baris gilir kini memegang rujukan kepada kerja selagi ia menggunakannya, dan baris gilir yang ditolak menyisipkan jawapan dengan ralat dan bukannya membatalkan rujukan NULL (libnetdata, functions_evloop). ([#24071](https://github.com/netdata/netdata/pull/24071), [@methanoya](https://github.com/methanoya))
+- Memperbaiki kanak-kanak yang dapat menstrim model ML untuk hos selain daripada yang disahkan sebagai, menyekat salinan GUID mesin pada input pendek dan menolak GUID mesin yang distrim yang bukan keseluruhan UUID, menutup kelebihan satu bait penimbal GUID hos (ml, penstriman, pangkalan data). ([#23988](https://github.com/netdata/netdata/pull/23988), [#23991](https://github.com/netdata/netdata/pull/23991), [@stelfrag](https://github.com/stelfrag))
+- Keutamaan mampatan penstriman tetap dan keaktifan penerima sedar irama, menambah versi label hanya pada mutasi label sebenar dan memajukan perubahan label hos kanak-kanak melalui setiap ibu bapa tanpa penyambungan semula, mengekalkan maklumat nod Awan dan amaran padanan semasa; kanak-kanak yang disampaikan tidak lagi mewarisi label `_net_default_iface` ibu bapa (penstriman, rrd). ([#23513](https://github.com/netdata/netdata/pull/23513), [#23615](https://github.com/netdata/netdata/pull/23615), [#24015](https://github.com/netdata/netdata/pull/24015), [@ktsaou](https://github.com/ktsaou), [@stelfrag](https://github.com/stelfrag))
+- Isu keselamatan dan ketepatan tetap yang ditemui oleh analisis statik: `sprintf` digantikan dengan `snprintfz` dalam `inicfg`, rentetan format netdev `proc` dinamik diganti, operator logik diperbetulkan dalam keadaan `jsonwrap`, sokongan KSM disiasat sebelum mendayakan penduaan semula kanak-kanak dengan penyahduaan semula, penyahduaan semula SIGPIwn. Hos telnet OpenTSDB dan aksara awalan dipelihara dalam mengeksport, overhed nadi glibc `mallinfo2` dikurangkan, bonggol versi metadata carta nadi berlebihan dihalang dan pelbagai penemuan Coverity (libnetdata, pengeksportan, nadi, bertelur). ([#23450](https://github.com/netdata/netdata/pull/23450), [#23553](https://github.com/netdata/netdata/pull/23553), [#23579](https://github.com/netdata/netdata/pull/23579), [#23638](https://github.com/netdata/netdata/pull/23638), [#23639](https://github.com/netdata/netdata/pull/23639), [#2365] [#23749](https://github.com/netdata/netdata/pull/23749), [#23751](https://github.com/netdata/netdata/pull/23751), [#23815](https://github.com/netdata/netdata/pull/23815), [#23822](https://github.com/netdata/netdata/pull/23822), [@stelfrag](https://github.com/stelfrag))
+- Membetulkan kecacatan dua pemberat (korelasi metrik): pemberat v1 dan permintaan `metric_correlations` kini menjaringkan hos yang dipilih dalam URL dan bukannya menggugurkannya, dan purata skor kadar anomali mengira sampel yang hilang sebagai sifar, jadi metrik jarang dengan satu sampel anomali tidak lagi mendapat markah 100% (pertanyaan api). ([#24080](https://github.com/netdata/netdata/pull/24080), [#24081](https://github.com/netdata/netdata/pull/24081), [@ktsaou](https://github.com/ktsaou))
+- Perakaunan memori ML tetap dalam binaan tanpa mimalloc (lalai): pengendali C++ `new` dan `delete` global kini mengakaun setiap laluan peruntukan, termasuk sejajar, `nothrow` dan bebas benang silang, pada saiz blok pengalokasi di mana platform melaporkannya (termasuk masa larian Windows MSYS2 yang terkurang), termasuk masa larian Windows MSYS2 yang terkurang), Dimensi `unmatched_free` pada `netdata.ml_memory_ops` (ml, nadi). ([#22477](https://github.com/netdata/netdata/pull/22477), [@stelfrag](https://github.com/stelfrag))
+- Membetulkan pemformatan cap masa 64-bit pada sasaran 32-bit merentas log, pertanyaan, replikasi dan output API, dan mengosongkan amaran pengkompil merentas kod C; pemberat multinod JSON kini melaporkan konteks tidak dipilih dan indeks contoh sebagai `-1` dan bukannya `4294967295` (libnetdata, daemon, api). ([#23997](https://github.com/netdata/netdata/pull/23997), [#23998](https://github.com/netdata/netdata/pull/23998), [@stelfrag](https://github.com/stelfrag))
+- Mengalih keluar fungsi `registry_generate_curl_urls` yang tidak digunakan, dan membetulkan komen lapuk dan diagnostik ujian (daemon). ([#23464](https://github.com/netdata/netdata/pull/23464), [#23737](https://github.com/netdata/netdata/pull/23737), [@stelfrag](https://github.com/stelfrag))
+</detail>
+<!-- Setiap permintaan tarik yang didokumenkan dalam v2.11.1 release note termasuk dalam julat komit v2.11.0..v2.12.0, kerana
+     v2.11.1 telah dipotong sebagai cawangan petik ceri dari tag v2.11.0. 67 permintaan tarik itu dilipat ke dalam bahagian
+     di atas mengikut subjek dan bukannya diumumkan semula sebagai baharu; sorotan kestabilan berkata begitu jelas. -->
+## Notis penamatan <a id="v2120-deprecation-notice"></a>
+### Diubah dalam keluaran ini
+- **Konfigurasi OpenTelemetry, jika anda menaik taraf daripada v2.10.x atau lebih awal: semak `otel.yaml` tersuai
+  pertama.** Pemalam OpenTelemetry telah ditulis semula dalam v2.11.0, dan konfigurasinya adalah ketat: kunci tidak diketahui, tidak diketahui
+  Pembolehubah dan kunci `NETDATA_OTEL_CFG_*` daripada skema eksperimen dahulu (`size_of_journal_file`,
+`number_of_journal_files` dan pilihan fail jurnal yang lain) menghentikan `otel-plugin` daripada bermula. Bekas simpanan log
+  nilai tidak dipindahkan, kerana enjin storan dan lalainya berubah. Apabila pemalam mengenali bekas
+  skema, ralat permulaannya menyenaraikan kunci lama dengan penggantiannya (contohnya, `size_of_journal_file` menjadi
+  `logs.rotation.default.max_file_size`; `store_otlp_json` tidak mempunyai pengganti), jadi pilih nilai baharu daripada menyalin
+  yang lama. v2.12.0 menambah bahagian `traces` pilihan dengan pilihan putaran dan pengekalan yang sama seperti `logs`.
+  ([#22720](https://github.com/netdata/netdata/pull/22720), [#23479](https://github.com/netdata/netdata/pull/23479))
+- **Storan jauh OpenTelemetry: cache muat turun dialihkan.** Dengan `remote_storage.enabled`, log dan jejak kini dikongsi
+  satu cache muat turun di `{base_dir}/remote-read`, dan permulaan memindahkan `{base_dir}/logs/remote-read` sedia ada ke sana.
+  Jika laluan baharu sudah wujud atau langkah itu gagal — contohnya kerana direktori lama ialah pelekap yang berasingan — fail
+  fail cache lama akan dikosongkan, jadi arahkan mana-mana lekapan cache pada `{base_dir}/remote-read`.
+  ([#24088](https://github.com/netdata/netdata/pull/24088))
+- **Ceph: satu konteks carta telah diganti.** `ceph.cluster_objects_by_status_distribution` hilang; kesihatan objek sekarang
+  dilaporkan oleh kesihatan salinan objek yang berasingan dan carta objek tidak ditemui. Kemas kini papan pemuka tersuai, makluman atau pertanyaan API itu
+  merujuk konteks lama. ([#23357](https://github.com/netdata/netdata/pull/23357))
+- **Ceph: tetapan kerja yang lebih ketat dan ubah hala.** Kerja `go.d/ceph` yang menetapkan `method` atau `body`, atau tersuai
+  Pengepala `Authorization`, `Cookie` atau `Host`, gagal pengesahan. Alih keluarnya dan sahkan dengan `username` dan
+  `password` atau dengan `bearer_token_file`. Pengumpul juga tidak lagi mengikuti ubah hala ke asal yang berbeza, seperti
+  sebagai pengurus siap sedia yang menunjuk ke arah yang aktif, melainkan asal itu disenaraikan dalam `allowed_redirect_origins`; senarai
+  setiap asal Papan Pemuka pengurus di sana. ([#23357](https://github.com/netdata/netdata/pull/23357))
+- **Ceph: carta per-OSD dan setiap kumpulan dihadkan.** Pengumpul `go.d/ceph` yang berdedikasi kini membenarkan paling banyak 100 pilihan
+  OSD dan 100 kumpulan terpilih secara lalai. Melebihi mana-mana had akan menindas metrik per entiti kumpulan itu sahaja,
+  dan pengumpul log mengapa. Naikkan `max_osds` atau `max_pools`, atau sempitkan `osd_selector` atau `pool_selector`. ([#23357](https://github.com/netdata/netdata/pull/23357))
+- **Penemuan perkhidmatan: rujukan rahsia dalam pekerjaan yang ditemui tidak lagi diselesaikan secara lalai.** `${env:...}`,
+  `${file:...}`, `${cmd:...}` dan `${store:...}` dalam kerja yang dijana oleh penemuan perkhidmatan kini disimpan sebagai teks literal,
+  termasuk rujukan yang ditulis dalam peraturan penemuan anda sendiri. Jika saluran paip penemuan bergantung padanya, tetapkan
+  `trust_discovered_targets: yes` pada saluran paip itu, atau pakai kerja itu melalui Konfigurasi Dinamik.
+  ([#23916](https://github.com/netdata/netdata/pull/23916), [#23918](https://github.com/netdata/netdata/pull/23918))
+- **fail go.d dan rahsia perintah pada Unix dijalankan tanpa keistimewaan tinggi pemalam.** `${file:...}` dan `${cmd:...}`
+  rujukan kini diselesaikan melalui `nd-run` sebagai akaun tanpa hak (biasanya `netdata`), tanpa sandaran kepada
+  akses istimewa. Fail kelayakan yang boleh dibaca hanya kerana keistimewaan pemalam tidak lagi diselesaikan,
+  dan perintah kini mendapatkan `USER`, `LOGNAME` dan `HOME` akaun itu, dengan `SHELL=/bin/sh`. Pastikan akaun boleh
+  baca fail tersebut dan jalankan arahan tersebut dan hantar laluan konfigurasi eksplisit kepada alatan yang bergantung pada yang lama
+  persekitaran.
+  ([#23865](https://github.com/netdata/netdata/pull/23865), [#23879](https://github.com/netdata/netdata/pull/23879), [#23884](https://github.com/netdata/netdata/pull/23884))
+- **Balasan Konfigurasi Dinamik untuk go.d menerangkan penggunaan, bukan kesihatan masa jalan.** Pekerjaan yang diterima, penemuan
+  saluran paip atau perubahan stor rahsia yang masih perlu dimulakan boleh mengembalikan `202`; baca status konfigurasinya untuk
+hasil. Kemas kini yang ditolak mengekalkan konfigurasi sebelumnya dan kerja yang sedang berjalan. Clients yang merawat balasan `2xx`
+  sebagai "berjalan" harus menyemak status sebaliknya.
+  ([#24011](https://github.com/netdata/netdata/pull/24011), [#24014](https://github.com/netdata/netdata/pull/24014), [#24020](https://github.com/netdata/netdata/pull/24020))
+- **nama vnode go.d yang dibuat melalui Konfigurasi Dinamik tidak lagi ditulis semula.** Nama yang mengandungi ruang putih,
+  titik bertindih, `=`, petikan, garis miring ke belakang atau aksara kawalan kini ditolak dengan ralat; sebelumnya ruang dan titik bertindih
+  secara senyap digantikan dengan garis bawah. Pekerjaan mesti merujuk vnode dengan nama tepatnya. huruf ASCII, digit,
+  titik, garis bawah dan sempang sentiasa selamat. ([#24024](https://github.com/netdata/netdata/pull/24024))
+- **Kanak-kanak yang diturunkan tidak lagi mewarisi label `_net_default_iface` ibu bapa.** Sebelum ini, seorang anak menstrim melalui
+  ibu bapa boleh membawa antara muka pautan naik ibu bapa. Kanak-kanak yang membekalkan label mengekalkan nilainya sendiri; untuk maya
+  nod dan kanak-kanak yang lebih tua yang tidak, label kini tiada. Semak penapis label yang sepadan dengan ibu bapa
+  antara muka pada nod anak. Perubahan label hos kanak-kanak kini turut mencapai setiap ibu bapa huluan tanpa penyambungan semula.
+  ([#24015](https://github.com/netdata/netdata/pull/24015))
+- **Hasil timbangan (korelasi metrik) mungkin berubah.** `/api/v1/weights` dan `/api/v1/metric_correlations` sekarang
+  skor hos yang dipilih dalam URL. Purata berat kadar anomali, dalam setiap versi API, kira koleksi yang hilang
+  slot dalam tetingkap sebagai anomali sifar, yang menurunkan markah metrik yang jarang dan boleh mengubah kedudukannya. Semakan
+  automasi yang membandingkan markah atau kedudukan ini. ([#24080](https://github.com/netdata/netdata/pull/24080),
+  [#24081](https://github.com/netdata/netdata/pull/24081))
+- **NetFlow: konflik port pada permulaan kini melumpuhkan pemalam dan bukannya gelung mulakan semula.** Jika NetFlow UDP mendengar
+  port diambil pada kali pertama pemalam dimulakan, ejen menyahdayakannya sehingga Netdata dimulakan semula. Bebaskan pelabuhan atau tukar
+  pendengar, kemudian mulakan semula Netdata. Carta `flows:netflow` dan `netflow.*` kini muncul hanya selepas permulaan
+  selesai. ([#24029](https://github.com/netdata/netdata/pull/24029))
+- **SQL Server: kerja Agen SQL yang dilumpuhkan tidak lagi dikumpulkan secara lalai.** Tetapkan `collect_disabled_jobs: true` untuk mengekalkan
+  mengumpul mereka. Ini pertama kali dihantar dalam v2.11.1. ([#23645](https://github.com/netdata/netdata/pull/23645))
+- **Label hos OS Windows ditukar.** Nama OS kini ialah "Microsoft Windows", dan `_os_marketing_version`, `_os_release`,
+  `_os_edition` dan `_os_build` telah ditambah; `_os_version` mengekalkan nilai paparan warisannya. Semak penapis label itu
+  sepadan dengan rentetan Windows lama. ([#23453](https://github.com/netdata/netdata/pull/23453))
+- **Pengumpul HAProxy telah bersara**, dalam kedua-dua `go.d` dan `python.d`. HAProxy mendedahkan titik akhir Prometheus asli, dan
+  Netdata menghantar stok profil `haproxy` Prometheus, jadi pemantauan HAProxy kini berjalan melalui
+  [Pengumpul Prometheus](https://learn.netdata.cloud/docs/collecting-metrics/prometheus). Dayakan HAProxy Prometheus
+  titik akhir (soket `stats` dengan pengeksport Prometheus, atau `/metrics` terbina dalam HAProxy 2.0+) dan halakan Prometheus
+  pengumpul di situ. ([#23631](https://github.com/netdata/netdata/pull/23631),
+  [#23632](https://github.com/netdata/netdata/pull/23632))
+- **Pakej asli untuk RHEL 7.x, CentOS 7.x, Amazon Linux 2 dan platform yang serasi tidak lagi dibina.** Ini adalah
+  diumumkan dalam v2.11.0 release notes; siri 2.11.x adalah yang terakhir memberikannya. Binaan statik ialah
+  penggantian yang disyorkan, dan pemasangan baharu bertukar kepada mereka secara automatik.
+  ([#22930](https://github.com/netdata/netdata/pull/22930))
+- **Debian 11 dan Ubuntu 25.10 tidak lagi dibina atau diuji**, berikutan penghujung huluan LTS (2026-08-31) dan penghujung
+  kehidupan (2026-07-09) masing-masing. ([#22931](https://github.com/netdata/netdata/pull/22931),
+  [#23813](https://github.com/netdata/netdata/pull/23813))
+- Kod pembungkusan RPM lama (`netdata.spec.in`) kekal ada tetapi tidak digunakan dan tidak digunakan; pakej RPM rasmi ialah
+  dibina melalui CPack, seperti yang telah wujud sejak v2.11.0. Ia masih dijangka akan dialih keluar dalam keluaran akan datang.
+### Perubahan Penting dalam Keluaran Utama Seterusnya
+**Komponen Tidak Diguna pakai**
+| Jenis Komponen | Versi Ditamatkan |
+|----------------|---------------------------------------|
+| APIs | v1, v2 |
+**Maksudnya**
+Hanya v3 API dan v3 Dashboard akan disokong bermula dengan keluaran utama seterusnya. Versi yang lebih baharu ini menawarkan
+prestasi yang lebih baik, ciri yang dipertingkatkan dan keselamatan yang lebih baik.
+## Pilihan sokongan <a id="v2120-support-options"></a>
+Semasa kami berkembang, kami terus komited untuk menyediakan sokongan terbaik yang pernah dilihat daripada penyelesaian sumber terbuka. Sekiranya anda menghadapi masalah dengan mana-mana perubahan yang dibuat dalam keluaran ini atau mana-mana ciri dalam Ejen Netdata, sila hubungi kami melalui salah satu saluran berikut:
+- [Sokongan Premium](https://www.netdata.cloud/support/): Pelanggan yang ingin mempunyai saluran langsung dengan Netdata dan sokongan keutamaan dengan SLA yang ditentukan boleh menghubungi kami.
+- [Netdata Learn](https://learn.netdata.cloud): Cari dokumentasi, panduan dan bahan rujukan untuk memantau dan menyelesaikan masalah sistem anda dengan Netdata.
+- [Isu GitHub](https://github.com/netdata/netdata/issues): Gunakan repositori Netdata untuk melaporkan pepijat atau membuka permintaan ciri baharu.
+- [Perbincangan GitHub](https://github.com/netdata/netdata/discussions): Sertai perbualan sekitar proses pembangunan Netdata dan sertai sebahagian daripadanya.
+- [Forum Komuniti](https://community.netdata.cloud/): Lawati Forum Komuniti dan menyumbang kepada pangkalan pengetahuan kolaboratif.
+- [Discord Server](https://discord.gg/2eduZdSeC7): Lompat ke Netdata Discord dan bergaul dengan sysadmin, DevOps, SRE dan penyelesai masalah lain yang berfikiran sama. Lebih daripada 2000 jurutera sudah menggunakannya!
+---
+> **Sumber** [netdata/netdata](https://github.com/netdata/netdata) · `v2.12.0` · 2026-09-30 · [keluaran huluan](https://github.com/netdata/netdata/releases/tag/v2.12.0)
+* Verbatim bercermin untuk pengindeksan. Semua hak milik projek huluan.*</section>  <p class="upstream-link"> <a href="https://github.com/netdata/netdata/releases/tag/v2.12.0" target="_blank" rel="noopener"> Tukar senarai · Asal pada GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/netdata/2.12.1"> <span class="k">← Se</span> <span class="t">v2.12.1</span> </a> <a href="/releases/netdata/2.11.1"> <span class="k">Sebelumnya →</span> <span class="t">v2.11.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sumber</div> <ul class="rail-list"> <li> <a href="https://github.com/netdata/netdata/releases/tag/v2.12.0" target="_blank" rel="noopener"> <span>Asal pada GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/netdata/netdata" target="_blank" rel="noopener"> <span>netdata/netdata</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Pada halaman ini</summary> <nav> <a href="#" class>Sorotan</a><a href="#" class>NOTIS</a><a href="#" class>Jadual Kandungan</a><a href="#" class>Ringkasan Keluaran &lt;a id=&quot;v2120-release-summary&quot;&gt;&lt;/a&gt;</a><a href="#" class>Sorotan Keluaran &lt;a id=&quot;v2120-release-highlights&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Jejak OpenTelemetry, dalam Akses Awal &lt;a id=&quot;v2120-highlight-otel-traces&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Redfish: Pemantauan Perkakasan Pelayan Luar Band &lt;a id=&quot;v2120-highlight-redfish&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Topologi SNMP: Diagnostik, Triage Luar Talian dan Main Semula &lt;a id=&quot;v2120-highlight-snmp-diagnostics&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Pengumpul Baharu: Penyimpanan Objek S3 dan Memori SMBIOS &lt;a id=&quot;v2120-highlight-new-collectors&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Ceph, Diolah semula sebagai Pelengkap Prometheus &lt;a id=&quot;v2120-highlight-ceph&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Windows: Hyper-V, RDP dan Liputan Lebih Luas &lt;a id=&quot;v2120-highlight-windows&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Rahsia dan Pengerasan Keistimewaan dalam go.d &lt;a id=&quot;v2120-highlight-secrets&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Enjin Pertanyaan: Ketepatan dan Pemberatan Lebih Pantas &lt;a id=&quot;v2120-highlight-queries&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Kestabilan Ejen: dbengine, SQLite, ACLK dan ML &lt;a id=&quot;v2120-highlight-stability&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Awan Netdata: Pengetahuan Infrastruktur, Penyahtauliahan Nod dan Perbualan AI &lt;a id=&quot;v2120-highlight-cloud&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Perubahan Sokongan Platform &lt;a id=&quot;v2120-highlight-platforms&quot;&gt;&lt;/a&gt;</a><a href="#" class>Penghargaan &lt;a id=&quot;v2120-acknowledgments&quot;&gt;&lt;/a&gt;</a><a href="#" class>Sumbangan &lt;a id=&quot;v2120-contributions&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Pengumpul &lt;a id=&quot;v2120-contributions-collectors&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Pembungkusan/Pemasangan &lt;a id=&quot;v2120-contributions-packaging&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Dokumentasi &lt;a id=&quot;v2120-contributions-documentation&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Perubahan Ketara Lain &lt;a id=&quot;v2120-contributions-other&quot;&gt;&lt;/a&gt;</a><a href="#" class>Notis penamatan &lt;a id=&quot;v2120-deprecation-notice&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Diubah dalam keluaran ini</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Sejarah versi</summary> <ul class="rail-list"> <li> <a href="/releases/netdata/2.12.3"> <span class="v">v2.12.3</span> <span class="d">26-11-04</span> </a> </li><li> <a href="/releases/netdata/2.12.2"> <span class="v">v2.12.2</span> <span class="d">26-10-23</span> </a> </li><li> <a href="/releases/netdata/2.12.1"> <span class="v">v2.12.1</span> <span class="d">26-10-08</span> </a> </li><li> <a href="/releases/netdata/2.12.0" aria-current="true"> <span class="v">v2.12.0</span> <span class="d">26-09-30</span> </a> </li><li> <a href="/releases/netdata/2.11.1"> <span class="v">v2.11.1</span> <span class="d">26-09-16</span> </a> </li><li> <a href="/releases/netdata/2.11.0"> <span class="v">v2.11.0</span> <span class="d">26-08-12</span> </a> </li><li> <a href="/releases/netdata/2.10.4"> <span class="v">v2.10.4</span> <span class="d">26-07-15</span> </a> </li><li> <a href="/releases/netdata/2.10.3"> <span class="v">v2.10.3</span> <span class="d">26-04-27</span> </a> </li> </ul> <a href="/ms/releases/netdata" class="mono rail-all"> Lihat semua 21 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ms/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Perisikan keluaran sumber terbuka, diterbitkan setiap hari.</p> </div> <div class="footer-col"> <h3>Jejak</h3> <ul> <li><a href="/ms/releases">Keluaran</a></li> <li><a href="/ms/projects">Projek</a></li> <li><a href="/ms/releases.xml">suapan RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arkib</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arkib Cina</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Nota teknikal</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Dasar privasi</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note tergolong dalam projek huluan mereka.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Keluaran carian"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Keluaran carian, projek, versi…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

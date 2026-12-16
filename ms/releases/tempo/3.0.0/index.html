@@ -1,0 +1,389 @@
+<!DOCTYPE html><html lang="ms" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>tempo v3.0.0 Upgrade call — STAGS NextStack</title><meta name="description" content="Tempo 3.0 is a major release that completes the transition to the new ingest/write architecture, removes deprecated 2.x components, graduates TraceQL metri"><meta name="keywords" content="release note sumber terbuka, penjejak keluaran, pengagregat changelog, perubahan pecah, penjejak penamatan, keluaran Kafka, keluaran Spring Boot, keluaran Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ms/releases/tempo/3.0.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ms/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="tempo v3.0.0 Upgrade call — STAGS NextStack"><meta property="og:description" content="Tempo 3.0 is a major release that completes the transition to the new ingest/write architecture, removes deprecated 2.x components, graduates TraceQL metri"><meta property="og:url" content="https://www.stags.cn/ms/releases/tempo/3.0.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ms"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ms","description":"STAGS mengindeks release note daripada projek infrastruktur dan AI — memecahkan perubahan, penamatan dan migrasi — dalam satu suapan yang mengutamakan bahasa Inggeris.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ms/releases/tempo/3.0.0/#article","headline":"tempo v3.0.0 Upgrade call","datePublished":"2026-05-28","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/grafana/tempo"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Langkau ke kandungan</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ms/" class="brand" aria-label="STAGS NextStack — Perisikan keluaran sumber terbuka"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ms/releases">Keluaran</a><a href="/ms/projects">Projek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ms/releases" class="navmenu-item">Keluaran</a><a href="/ms/projects" class="navmenu-item">Projek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Keluaran carian"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Cari</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Bahasa"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">MS</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Bahasa"> <p class="langmenu-head">Bahasa</p> <a class="langmenu-item" href="/releases/tempo/3.0.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/tempo/tempo_v3.0.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/tempo/3.0.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/tempo/3.0.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/tempo/3.0.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/tempo/3.0.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/tempo/3.0.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/tempo/3.0.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/tempo/3.0.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/tempo/3.0.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/tempo/3.0.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/tempo/3.0.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/tempo/3.0.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/tempo/3.0.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/tempo/3.0.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/tempo/3.0.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/tempo/3.0.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/tempo/3.0.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/tempo/3.0.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/tempo/3.0.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/tempo/3.0.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/tempo/3.0.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/tempo/3.0.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/tempo/3.0.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/tempo/3.0.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/tempo/3.0.0/" hreflang="ms" lang="ms" aria-current="true" data-on="true"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/tempo/3.0.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/tempo/3.0.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/tempo/3.0.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/tempo/3.0.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/tempo/3.0.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/tempo/3.0.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/tempo/3.0.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/tempo/3.0.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/tempo/3.0.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ms/">Re</a> <span class="sep">/</span> <a href="/ms/releases">Keluaran</a> <span class="sep">/</span> <a href="/ms/releases/tempo">tempo</a> </nav> <h1 class="detail-title"> <span class="p">tempo</span> v3.0.0 </h1> <div class="byline" role="group" aria-label="文章信息">  <span class="by-author"> <span>STAGS 研究组</span> </span> <span class="by-role">Editorial</span>  <span class="sep" aria-hidden="true"></span> <span>2493 perkataan · 12 min baca</span>  <span class="by-mode mode-analysis">Analisis STAGS</span> </div> <div class="detail-meta"> <span class="chip chip--major">jurusan</span> <span><span class="k">Diterbitkan</span>May 28, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ms/releases/tempo/3.0.0/">Salin pautan</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Halaman ini diterjemahkan secara automatik. Teks asal bahasa Inggeris ialah rujukan.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">ANALISIS STAGS</p> <div class="verdict-hd"> <h2 id="verdict-h">Keputusan naik taraf</h2> <span class="verdict-level level-upgrade">Naik taraf yang disyorkan</span> </div>      </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Tukar seni bina</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：tempo v3.0.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">tempo v3.0.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI commands</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">tempo-cli</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No config migr</text>
+<text x="309.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">tempo-cli migr</text>
+<text x="309.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6982</text>
+<rect x="337.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="351.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">--header </text>
+<text x="351.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No --header fl</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">--header flag </text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6768</text>
+<rect x="493.3" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">redact co</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No trace redac</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">redact command</text>
+<text x="621.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6832</text>
+<rect x="649.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">automemli</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Manual GOMEMLI</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">automemlimit s</text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6313</text>
+<rect x="804.7" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">tempo-cli</text>
+<text x="818.7" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">trace red</text>
+<text x="974.3" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Deployment c</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">KEDA-base</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No KEDA-based </text>
+<text x="340.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">KEDA-based hor</text>
+<text x="340.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6970</text>
+<rect x="368.8" y="186" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="202" r="5" fill="var(--accent)"/>
+<text x="382.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Single-bi</text>
+<text x="382.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Distributor re</text>
+<text x="527.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Single-binary </text>
+<text x="527.6" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6729</text>
+<rect x="555.6" y="186" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="202" r="5" fill="var(--live)"/>
+<text x="569.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">New alert</text>
+<text x="569.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Fewer alerts a</text>
+<text x="714.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New alerts and</text>
+<text x="714.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6276</text>
+<rect x="742.4" y="186" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="756.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">service g</text>
+<text x="756.4" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="929.2" y="186" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">tracing d</text>
+<text x="943.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engine </text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AST trans</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">All AST transf</text>
+<text x="309.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Individual AST</text>
+<text x="309.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7012</text>
+<rect x="337.7" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--live)"/>
+<text x="351.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Span prof</text>
+<text x="351.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No span profil</text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Span profiling</text>
+<text x="465.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7063</text>
+<rect x="493.3" y="318" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TraceQL M</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">TraceQL Metric</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Support compar</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6474</text>
+<rect x="649.0" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Per-label</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No per-label c</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Per-label limi</text>
+<text x="776.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6414</text>
+<rect x="804.7" y="318" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">authentic</text>
+<text x="818.7" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="318" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">query pro</text>
+<text x="974.3" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage engi</text>
+<rect x="182.0" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">live-stor</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Block reads no</text>
+<text x="309.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Lock-free bloc</text>
+<text x="309.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7132</text>
+<rect x="337.7" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--accent)"/>
+<text x="351.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Reduced l</text>
+<text x="351.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">max_block_dura</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="351.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">max_block_dura</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6974</text>
+<rect x="493.3" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Block bui</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No span dedupl</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Deduplicate sp</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6539</text>
+<rect x="649.0" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vParquet5</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Limited number</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Double the max</text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6282</text>
+<rect x="804.7" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">object st</text>
+<text x="818.7" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">trace ind</text>
+<text x="974.3" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Tempo 3.0 completes the transition to new ingest/write architecture with breaking config changes, upgraded TraceQL metrics GA, span profiling, and migration tooling for 2.x users</text>
+</svg></div> <figcaption>Dilukis oleh Penyelidikan STAGS</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>tempo v3.0.0</h1>
+<p>Tempo 3.0 ialah keluaran utama yang melengkapkan peralihan kepada seni bina ingest/write baharu, mengalih keluar komponen 2.x yang tidak digunakan, menamatkan metrik TraceQL kepada ketersediaan umum dan menambah alatan migrasi untuk pengguna Tempo 2.x.
+Keluaran ini mengandungi perubahan konfigurasi dan penggunaan yang rosak. Semak panduan migrasi sebelum menaik taraf, terutamanya jika anda menggunakan penyedut lama, penggantian warisan, sekatan v2, OpenCensus, sekatan setempat atau tetapan kedai langsung/pertanyaan tersuai.</p>
+<h2>Sorotan</h2>
+<ul>
+<li>Seni bina penyedutan/tulis baharu menggantikan penyedut warisan.</li>
+<li>Metrik TraceQL tersedia secara amnya; memberi amaran tentang metrik TraceQL dan laluan bacaan yang lebih pantas kekal sebagai percubaan.</li>
+<li>Penambahbaikan vParquet5 dan laluan pertanyaan metrik yang lebih pantas.</li>
+<li>Kawalan penjana metrik yang diperluaskan untuk pengurusan kardinaliti.</li>
+<li>Surih sokongan redaksi.</li>
+<li>Span sokongan pemprofilan melalui otelpyroscope.</li>
+<li>Pembetulan kedai langsung dan pembina blok dan pembetulan kebolehmerhatian.
+Pautan berguna:</li>
+<li>Release notes: https://grafana.com/docs/tempo/latest/release-notes/v3-0/</li>
+<li>Panduan migrasi: https://grafana.com/docs/tempo/latest/set-up-for-tracing/setup-tempo/migrate-to-3/</li>
+<li>Panduan naik taraf: https://grafana.com/docs/tempo/latest/set-up-for-tracing/setup-tempo/upgrade/</li>
+<li>Changelog: https://github.com/grafana/tempo/blob/v3.0.0/CHANGELOG.md#v300</li>
+</ul>
+<h2>Ciri-ciri</h2>
+<ul>
+<li>Jadikan transformasi AST individu boleh langkau melalui konfigurasi dan petunjuk pertanyaan oleh @stoewer dalam #7012</li>
+<li>Tambah sokongan pemprofilan span melalui otelpyroscope. Dayakan dengan bendera <code>span_profiling: true</code> atau <code>-span-profiling</code> CLI untuk melampirkan label pprof pada rentang OTel oleh @simonswine dalam #7063</li>
+<li>Tambahkan arahan <code>tempo-cli migrate config</code> untuk memindahkan konfigurasi Tempo 2.x ke 3.0 oleh @mapno dalam #6982</li>
+<li>jsonnet: Tambahkan sokongan penskalaan auto pod mendatar berasaskan KEDA untuk penggunaan perkhidmatan mikro oleh @mapno di #6970</li>
+<li>Tambahkan sokongan automemlimit untuk konfigurasi GOMEMLIMIT automatik. Dayakan dengan <code>memory.automemlimit_enabled: true</code> oleh @oleg-kozlyuk-grafana dalam #6313</li>
+<li>Sokong operator perbandingan dalam pertanyaan TraceQL Metrics oleh @ruslan-mikhailov di #6474</li>
+<li>penjana metrik: Tambahkan penapisan rentang pada graf perkhidmatan melalui <code>filter_policies</code> oleh @javiermolinar di #6453</li>
+<li>Tambahkan dasar penapis <code>include_any</code> baharu untuk penapis spanmetrics oleh @javiermolinar di #6392</li>
+<li>Tambahkan <code>span_multiplier_key</code> untuk menggantikan. Ini membolehkan penyewa menentukan kunci atribut yang digunakan untuk nilai pengganda rentang untuk mengimbangi pensampelan berasaskan kepala oleh @carles-grafana dalam #6260</li>
+<li>penjana metrik: Tambahkan pengehad setiap label untuk mengawal kardinaliti oleh @electron0zero dalam #6414
+<ul>
+<li>Menambahkan <code>max_cardinality_per_label</code> bagi setiap penggantian penyewa dan metrik baharu untuk menganggarkan permintaan kardinaliti setiap label.</li>
+</ul>
+</li>
+<li>Tambahkan mekanisme lanjutan untuk penggantian setiap penyewa oleh @stoewer di #6758</li>
+<li>Panjangkan antara muka <code>TraceRedactor</code> untuk menyokong penyembunyian jejak lengkap melalui <code>ErrTraceHidden</code> oleh @stoewer di #6811</li>
+<li>Mod binari tunggal: tolak penyerapan tempatan pengedar terus ke kedai langsung dan penjana metrik tanpa Kafka oleh @javiermolinar di #6729</li>
+<li>Tambahkan penghad longkang percubaan / sanitasi nama span pada penjana metrik untuk mengurangkan kardinaliti metrik dengan mengelompokkan nama span yang serupa oleh @Logiraptor di #6098</li>
+</ul>
+<h2>Penambahbaikan</h2>
+<ul>
+<li>Bahagian hadapan pertanyaan: bahagikan carian terstrim dan respons metrik kepada paket gRPC yang lebih kecil untuk keserasian client lalai yang lebih baik dan betulkan kemas kini penstriman akhir selepas had siri metrik dicapai oleh @mdisibio dalam #6607 / #7239</li>
+<li>kedai langsung: blok tanpa kunci dibaca melalui <code>atomic.Pointer[blockSnapshot]</code>; pemadaman sekatan adalah dua fasa dan selamat ranap oleh @zhxiaogg di #7132</li>
+<li>Sokongan ATAU syarat untuk nama teg dan nilai teg autolengkap (teg carian v2) oleh @ie-pham dalam #6827</li>
+<li>Dedahkan tetapan cuba semula MiniIO melalui konfigurasi S3 oleh @rwhitty di #6561</li>
+<li>Kurangkan saiz WAL livestore lalai dan selaraskan lalai pertanyaan: <code>max_block_duration</code> 1m hingga 30s, <code>max_block_bytes</code> 100MiB kepada 50MiB, <code>complete_block_timeout</code> 1j hingga 20m, metrik <code>query_backend_after</code> 30m hingga 15m oleh @zhxiaogg dalam #69</li>
+<li>Dayakan pelepasan histogram asli untuk semua histogram berdaftar promauto, termasuk <code>tempo_request_duration_seconds</code>. Kedua-dua format klasik dan asli dikeluarkan secara serentak; pengikis sedia ada tidak terjejas oleh @zalegrala di #6910</li>
+<li>tempo-cli: Tambahkan bendera <code>--header</code> untuk menanyakan arahan api untuk pengepala tersuai oleh @Nouuu dalam #6768</li>
+<li>tempo-cli: tambah perintah <code>redact</code> untuk menyerahkan kerja penyusunan surih ke penjadual hujung belakang oleh @zalegrala di #6832</li>
+<li>Pembina blok: nyahduplikasi rentang dalam jejak semasa pembuatan blok dan jejak pendua yang dialih keluar melalui metrik <code>tempo_block_builder_spans_deduped_total</code> oleh @zhxiaogg di #6539</li>
+<li>penjana metrik: Sokongan pengganda rentang pengekstrakan daripada ambang pensampelan kebarangkalian OTel statestat W3C melalui pilihan konfigurasi <code>enable_tracestate_span_multiplier</code> oleh @csmarchbanks di #6684</li>
+<li>Tambah makluman baharu dan entri buku panduan oleh @javiermolinar di #6276</li>
+<li>Gandakan bilangan maksimum lajur rentetan khusus dalam vParquet5 dan kemas kini tempo-cli untuk menentukan nombor optimum untuk data oleh @mdisibio dalam #6282</li>
+<li>Metrik TraceQL: laluan bacaan lebih pantas percubaan untuk kebanyakan pertanyaan metrik, boleh diakses di sebalik pembayang pertanyaan <code>spanonly_fetch=true</code> apabila <code>unsafe_query_hints</code> didayakan oleh @mdisibio di #6359</li>
+<li>Metrik TraceQL: tambahkan penggantian setiap penyewa baharu untuk mengikut serta atau menarik diri daripada laluan bacaan pantas eksperimen baharu bagi kebanyakan pertanyaan metrik oleh @mdisibio di #6849</li>
+<li>Vulture: lanjutkan semakan ketekalan data untuk memasukkan lebih banyak rentetan, integer dan gumpalan, pada skop sumber/span/peristiwa dan melakukan semakan kandungan surih yang lebih mendalam oleh @mdisibio di #6731</li>
+<li>Tingkatkan kebolehcerapan pemangkasan atribut oleh @javiermolinar dalam #6400</li>
+<li>Log dipenggal atribut bersaiz besar oleh @carles-grafana dalam #6467</li>
+<li>livestore: jadikan baris log <code>trace_too_large</code> sebagai cerapan oleh @carles-grafana dalam #6371</li>
+<li>Alih keluar pemilik partition kedai langsung daripada deringan semasa ditutup untuk mengelakkan entri pemilik basi oleh @oleg-kozlyuk-grafana di #6409</li>
+<li>Semakan kesediaan kedai langsung yang dipertingkatkan dan menambahkan parameter konfigurasi <code>readiness_target_lag</code> dan <code>readiness_max_wait</code>. Kedai langsung sekarang, jika <code>readiness_target_lag</code> ditetapkan, tidak melaporkan <code>/ready</code> sehingga lag Kafka dibawa di bawah nilai yang ditentukan oleh @oleg-kozlyuk-grafana dan @ruslan-mikhailov di #6238 dan #6405</li>
+<li>Dedahkan metrik histogram baharu untuk menjejak kerja setiap pengedaran pertanyaan oleh @javiermolinar di #6343</li>
+<li>Lakukan pengesahan mendalam untuk dasar penapis dalam pengguna yang boleh dikonfigurasikan menggantikan API oleh @electron0zero dalam #6407</li>
+<li>Benarkan <code>span_name_sanitization</code> ditetapkan melalui penggantian boleh konfigurasi pengguna API oleh @Logiraptor di #6411</li>
+<li>Tambahkan parameter <code>fail_on_high_lag</code> untuk membenarkan kedai langsung gagal jika ia ketinggalan oleh @ruslan-mikhailov dan @carles-grafana dalam #6363, #6567 dan #7066</li>
+<li>Tambahkan sokongan untuk padding kiri setiap penyewa bagi ID surih oleh @mapno di #6489</li>
+<li>Tambahkan metrik baharu untuk saiz gelang penjana: <code>tempo_distributor_metrics_generator_tenant_ring_size</code> oleh @zalegrala di #5686</li>
+<li>Alih keluar panggilan <code>runtime.GC()</code> eksplisit dalam pembuatan vParquet5 compactor/blok dan CLI oleh @oleg-kozlyuk-grafana dalam #6603</li>
+<li>Kurangkan peruntukan dalam laluan pertumbuhan <code>extendReuseSlice</code> semasa WAL menulis dan menyekat penciptaan oleh @mapno di #6863</li>
+<li>Melaksanakan anti-afiniti untuk pod di zon stor ternakan yang sama oleh @zhxiaogg di #6757</li>
+<li>Livestore: melangkau operasi lengkap WAL semasa penutupan oleh @zhxiaogg di #6839</li>
+<li>Tambahkan metrik untuk menjejaki sebab pemotongan blok livestore oleh @zhxiaogg di #6922</li>
+<li>Dayakan mod baca parket async untuk laluan penyiapan WAL oleh @zhxiaogg di #6967</li>
+<li>metrics-generator: tambah <code>leave_consumer_group_on_shutdown</code> untuk menghantar LeaveGroup pada penutupan untuk penugasan semula partition serta-merta dan bukannya menunggu tamat masa sesi oleh @zalegrala di #6575</li>
+</ul>
+<h2>Perubahan Memecahkan</h2>
+<p>Tempo 3.0 termasuk beberapa pengalihan keluar yang memberi kesan kepada operator dan perubahan lalai. Semak panduan migrasi sebelum menaik taraf.</p>
+<ul>
+<li>Laluan tulis berasaskan penyedut warisan telah dialih keluar. Alokasi mesti berhijrah ke seni bina ingest/write 3.0.
+<ul>
+<li>Pengalih keluar penyedut dan modul penyedut oleh @javiermolinar dalam #6504 / #6959</li>
+<li>Mengalih keluar baki konfigurasi penyedut apl dan <code>ingest.enabled</code> oleh @javiermolinar dalam #6667 / #6873</li>
+<li>Konfigurasi livestore cincin partition dialih keluar oleh @javiermolinar di #6981</li>
+<li>Mengeluarkan makluman penyedut dan pemadat oleh @javiermolinar di #6369</li>
+</ul>
+</li>
+<li>Pengekodan blok v2 dialih keluar dan komponen pemadat v2 warisan oleh @joe-elliott di #6273
+<ul>
+<li>Mengalih keluar arahan CLI khusus v2: <code>list block</code>, <code>list index</code>, <code>view index</code>, <code>gen index</code> dan <code>gen bloom</code>.</li>
+</ul>
+</li>
+<li>Konfigurasi blok berpusat dan WAL: <code>block_builder</code> dan <code>live_store</code> kini sentiasa menggunakan tetapan <code>storage.trace.block</code>; medan konfigurasi blok setiap modul dialih keluar oleh @stoewer dalam #6647</li>
+<li>Pertanyaan data terkini kini menjamin hasil yang lengkap dengan gagal apabila contoh ketinggalan. Lalai <code>query_frontend.query_end_cutoff</code> kepada <code>30s</code> dan <code>live_store.fail_on_high_lag</code> kepada <code>true</code> oleh @mapno dalam #7210 / #7232</li>
+<li>Legasi yang dilumpuhkan (rata, tidak berskop) menimpa secara lalai. Tempo enggan bermula jika penggantian warisan dikesan. Tetapkan <code>enable_legacy_overrides: true</code> atau <code>-config.enable-legacy-overrides=true</code> untuk ikut serta semula buat sementara waktu. Penggantian warisan akan dialih keluar dalam keluaran akan datang oleh @electron0zero pada #6741</li>
+<li>Konfigurasi ganti boleh dikonfigurasikan pengguna <code>metrics_generator.processors</code> tidak lagi bergabung dengan penggantian masa jalan. <code>metrics_generator.processors</code> kini diutamakan berbanding penggantian masa jalan, memadankan setiap konfigurasi lain dalam penggantian boleh dikonfigurasikan pengguna. Menetapkan <code>processors: []</code> melumpuhkan semua pemproses untuk penyewa oleh @electron0zero dalam #7176 / #7185</li>
+<li>Didayakan RetryInfo secara lalai. <code>distributor.retry_after_on_resource_exhausted</code> kini lalai kepada <code>5s</code> (adalah <code>0</code>) jadi OTLP clients menerima pembayang cuba semula tentang ralat ResourceExhausted oleh @electron0zero dalam #7088
+<ul>
+<li>Tetapkan kepada <code>0</code> untuk melumpuhkan seluruh kluster, atau tetapkan penggantian setiap penyewa <code>ingestion.retry_info_enabled: false</code> untuk melumpuhkan untuk penyewa tunggal.</li>
+</ul>
+</li>
+<li>Mengalih keluar awalan <code>compaction</code> pendua daripada bendera CompactorConfig CLI oleh @electron0zero dalam #6909
+<ul>
+<li><code>compaction.compaction.block-retention</code> → <code>compaction.block-retention</code></li>
+<li><code>compaction.compaction.max-objects-per-block</code> → <code>compaction.max-objects-per-block</code></li>
+<li><code>compaction.compaction.max-block-bytes</code> → <code>compaction.max-block-bytes</code></li>
+<li><code>compaction.compaction.compaction-window</code> → <code>compaction.compaction-window</code></li>
+</ul>
+</li>
+<li>Mengalih keluar penerima OpenCensus oleh @javiermolinar di #6523</li>
+<li>Mengalih keluar bendera <code>mem-ballast-size-mbs</code> CLI warisan oleh @orkhan-huseyn di #6403</li>
+<li>tempo-cli: Sokong masa relatif (<code>now</code>, <code>now-1h</code>) untuk arg mula/akhir dan standardkan pada RFC3339 dalam semua arahan oleh @electron0zero dalam #6458
+<ul>
+<li>Perintah <code>query search</code> tidak lagi menerima cap masa tanpa zon waktu, contohnya <code>2024-01-01T00:00:00</code>; gunakan RFC3339, contohnya <code>2024-01-01T00:00:00Z</code>, atau masa relatif sebaliknya.</li>
+</ul>
+</li>
+<li>Konfigurasi bacaan disatukan untuk pemotongan data terkini. <code>query_frontend.search.query_ingesters_until</code> dialih keluar memihak kepada <code>query_frontend.search.query_backend_after</code> sahaja oleh @mapno di #6507</li>
+<li>Mengalih keluar konfigurasi <code>querier.query_live_store</code> yang telah ditamatkan. Medan ini mesti dialih keluar daripada konfigurasi semasa naik taraf oleh @javiermolinar dalam #7048</li>
+<li>TraceQL AST dioptimumkan dengan menulis semula syarat pada atribut yang sama kepada tatasusunan yang setara oleh @stoewer dalam #6353
+<ul>
+<li>Mengubah sedikit semantik padanan tatasusunan pengendali <code>!=</code> dan <code>!~</code> dan memperkenalkan peraturan yang lebih ketat untuk literal regex.</li>
+</ul>
+</li>
+<li>Mengalih keluar sisa span-metrik dan penjana lazy-init clients oleh @javiermolinar di #6618</li>
+<li>Perkhidmatan pertanyaan MetricsGenerator livestore yang ditamatkan oleh @javiermolinar di #6615</li>
+<li>Pemproses blok tempatan penjana metrik dialih keluar dan paip storan blok tempatan yang berkaitan oleh @javiermolinar di #6555</li>
+<li><code>SpanMetricsSummary</code> dialih keluar dan kod pertanyaan dipermudahkan oleh @javiermolinar dalam #6496 dan #6510</li>
+<li>Tetapkan sasaran <code>all</code> kepada 3.0-compatible dan alih keluar sasaran <code>scalable-single-binary</code> oleh @joe-elliott di #6283</li>
+<li>Membersihkan perusahaan jsonnet oleh @javiermolinar di #6505</li>
+</ul>
+<h2>Perubahan</h2>
+<ul>
+<li>Berhenti menerbitkan arkib binari ARM 32-bit. Artifak keluaran terus menyertakan binari amd64 dan arm64 oleh @javiermolinar dalam #7106</li>
+<li>Naik taraf Tempo ke 1.26.2 oleh @stoewer di #6443</li>
+<li>Benarkan dimensi pendua untuk metrik rentang dan graf perkhidmatan. Ini ialah kes penggunaan yang sah jika menggunakan pustaka instrumentasi yang berbeza, dengan rentang mempunyai <code>deployment.environment</code> dan <code>deployment_environment</code> yang lain, contohnya oleh @carles-grafana dalam #6288</li>
+<li>Kemas kini tempoh maks lalai untuk pertanyaan metrik TraceQL sehingga satu hari oleh @javiermolinar dalam #6285</li>
+<li>Tetapkan semakan metrik pertanyaan TraceQL secara lalai dalam Vulture oleh @javiermolinar dalam #6275</li>
+<li>Jadikan Tempo contoh binari tunggal menggunakan hujung belakang tempatan oleh @javiermolinar dalam #7033</li>
+<li>Hadkan pengambilan oleh @javiermolinar dalam #7034</li>
+<li>Contoh keluaran bumped dan konfigurasi operasi yang dijana kepada <code>grafana/tempo:3.0.0</code> oleh @javiermolinar di #7291</li>
+<li>Metrik TraceQL: tukar selang langkah lalai untuk diselaraskan dengan lajur cap waktu vParquet5 baharu oleh @mdisibio dalam #6413</li>
+<li>Keluarkan semua kesan penyedut dari papan pemuka oleh @javiermolinar di #6352</li>
+<li>jsonnet: Tambahkan volum data emptyDir pada pembina blok StatefulSet oleh @mapno dalam #6648</li>
+<li>Tambahkan semakan pantas pada buku panduan campuran tempo oleh @javiermolinar di #6696</li>
+<li>Hentikan penjana metrik no-local-blocks oleh @javiermolinar di #6707</li>
+<li>Pembantu blok tempatan dan cincin partition sendiri oleh @javiermolinar di #6808</li>
+<li>Jejaki jejak tidak sah dan buangan id span oleh @javiermolinar di #6799</li>
+<li>Hentikan <code>query_frontend.rf1_after</code> dan tanya semua blok tanpa mengira faktor replikasi untuk laluan bukan metrik. Memudahkan migrasi 2.x kepada 3.0 oleh @mapno dalam #6969</li>
+<li>Siram blok ke storan hujung belakang daripada stor Langsung dalam mod binari tunggal oleh @javiermolinar di #6941</li>
+<li>Alih keluar konfigurasi lapuk daripada contoh oleh @javiermolinar dalam #6980</li>
+<li>tempo-cli: Tulis semula <code>migrate overrides-config</code> dan tambah perintah <code>migrate overrides-per-tenant</code> untuk membantu memindahkan penggantian rata lama ke format berskop baharu oleh @electron0zero dalam #6793</li>
+<li>Decouple livestore daripada metrics-generator oleh @javiermolinar di #6506 dan #6535</li>
+<li>Dedahkan port HTTP OTLP dan gRPC untuk contoh Docker oleh @javiermolinar dalam #6296</li>
+</ul>
+<h2>Pembetulan keselamatan</h2>
+<ul>
+<li>Mengemas kini <code>golang.org/x/net</code> kepada v0.55.0 oleh @renovate-sh-app[bot] dalam #7267</li>
+<li><code>golang.org/x/crypto</code> dikemas kini kepada v0.52.0 oleh @renovate-sh-app[bot] dalam #7266</li>
+<li>Mengemas kini <code>github.com/apache/thrift</code> kepada v0.23.0 oleh @renovate-sh-app[bot] dalam #7265</li>
+<li>Membetulkan pembahagian dengan ralat sifar dalam ungkapan TraceQL oleh @Proximyst dalam #6580</li>
+<li><code>intPow</code> yang digantung untuk input tertentu oleh @Proximyst di #6581 telah diperbaiki</li>
+<li>Limpahan integer tetap dalam parameter pertanyaan dengan menggunakan <code>strconv.ParseUint</code> dan bukannya <code>strconv.Atoi</code>/<code>strconv.ParseInt</code> untuk medan integer yang tidak ditandatangani oleh @ricardbejarano dalam #6612</li>
+</ul>
+<h2>Pembetulan pepijat</h2>
+<ul>
+<li>Memperbaiki panik kedai langsung dalam carian berasaskan teg warisan terhadap blok vParquet5 apabila memadankan atribut yang disimpan dalam lajur khusus integer oleh @mdisibio di #7135</li>
+<li>Membetulkan pengendalian panik ternakan dalam laluan setiap blok <code>iterateBlocks</code>, jadi nilai parket yang cacat mengembalikan ralat dan bukannya merosakkan proses oleh @zhxiaogg di #7134</li>
+<li>Membetulkan tempo-vulture mengabaikan bendera <code>-tempo-push-tls</code> dalam mod pengendalian biasa oleh @zachfi dalam #6976</li>
+<li>livestore: semak kesediaan sebelum ketinggalan untuk pertanyaan SearchRecent dan QueryRange oleh @zhxiaogg dalam #6911</li>
+<li>Betulkan cache cakera SearchTagValuesV2 kedai langsung yang tidak pernah diisi pada blok lengkap oleh @mapno dalam #6858</li>
+<li>Betulkan sandaran lajur khusus dalam <code>block_builder</code> dan <code>live_store</code> untuk menggunakan <code>storage.trace.block.parquet_dedicated_columns</code> apabila tidak ditetapkan melalui penggantian oleh @stoewer di #6647</li>
+<li>Paksa kedai langsung untuk menghidrat semula daripada tempoh lihat balik Kafka apabila data setempat tiada, seperti padam PVC atau nod baharu, dan bukannya menyambung semula daripada kumpulan pengguna komited yang diimbangi oleh @oleg-kozlyuk-grafana di #6428</li>
+<li>Betulkan muat semula penggantian <code>span_name_sanitization</code> semasa masa jalan oleh @electron0zero dalam #6435</li>
+<li>kedai langsung menghormati pilihan konfigurasi untuk versi blok dan WAL oleh @mdisibio di #6509</li>
+<li>pembina blok menghormati konfigurasi blok storan global untuk versi blok dan WAL oleh @Harry-kp di #6532</li>
+<li>Normalkan pengepala senarai dibenarkan apabila membina peta senarai dibenarkan oleh @javiermolinar dalam #6481</li>
+<li>Betulkan pepijat yang berkaitan dengan penapisan lajur khusus oleh @stoewer di #6586</li>
+<li>Betulkan metrik rentang deduped pemadat menggunakan jenis yang salah, tolok dan bukannya pembilang, oleh @bejaratommy di #6576</li>
+<li>penjana metrik: Betulkan aliran bawah balas siri aktif dalam pengehad siri tempatan apabila siri limpahan dipadamkan oleh @carles-grafana dalam #6568</li>
+<li>Langkau pengehad dan sanitizer setiap label untuk metrik info_sasaran dan hos dalam penjana metrik oleh @electron0zero dalam #6660</li>
+<li>Betulkan hasil carian yang salah untuk beberapa pertanyaan pada lajur gumpalan baharu oleh @mdisibio dalam #6815</li>
+<li>Betulkan pepijat guna semula penimbal vParquet5 di mana atribut acara dalam lajur khusus boleh dikekalkan pada rentang dan acara tambahan oleh @mdisibio di #6914</li>
+<li>Betulkan keadaan perlumbaan di mana bendera <code>remove_owner_on_shutdown</code> ditetapkan terlalu lewat, menyebabkan pemilik partition kekal di gelanggang oleh @oleg-kozlyuk-grafana di #6693</li>
+<li>Kembalikan 400 dan bukannya 500 apabila query_range atau query_instant permintaan mempunyai parameter mula/tamat yang tidak boleh dihuraikan oleh @ruslan-mikhailov dalam #6694</li>
+<li>Metrik pengambilan pembina blok yang betul untuk menggunakan pembilang dan bukannya pengukur oleh @WinterCabbage di #6578</li>
+<li>Log penyewa pada ralat tolak penerima oleh @javiermolinar di #6780</li>
+<li>Betulkan keadaan perlumbaan di blok WAL oleh @ruslan-mikhailov di #6773</li>
+<li>metrics-generator: Betulkan target_info yang dilangkau apabila atribut sumber mempunyai nilai kosong oleh @carles-grafana dalam #6774</li>
+<li>penjana metrik: Toskan siri lama pada penggantian metrik untuk mengelakkan kebocoran pengehad dan limpahan kekal oleh @carles-grafana di #6653</li>
+<li>kedai langsung: tetapkan pembatalan pendaftaran yang tidak berjaya daripada cincin keahlian/pembahagian semasa penutupan oleh @zhxiaogg di #6848</li>
+<li>Hormati pembatalan konteks apabila membaca lelaran blok WAL oleh @zhxiaogg dalam #6928</li>
+<li>Selesaikan penutupan kitar hayat pada ralat oleh @javiermolinar di #6906</li>
+<li>livestore: betulkan penulisan WAL serentak daripada flushes berkala dan penutupan oleh @zhxiaogg di #6972</li>
+<li>kedai langsung: betulkan syarat perlumbaan untuk titik akhir nilai tag oleh @ruslan-mikhailov dalam #7000</li>
+<li>kedai langsung: pengiraan tempoh mundur yang betul oleh @ruslan-mikhailov di #6999</li>
+<li>burung hering: betulkan jejak terbaharu apabila <code>query_end_cutoff</code> didayakan oleh @ruslan-mikhailov pada #7018</li>
+<li>Betulkan kedai langsung yang menghasilkan blok WAL yang melebihi <code>max_block_bytes</code> apabila membuang kumpulan besar jejak terbiar oleh @ruslan-mikhailov di #6971</li>
+<li>kedai langsung: langkau ulang tayang lihat balik apabila partition tidak aktif semasa dikecilkan oleh @zhxiaogg dalam #7101</li>
+</ul>
+<h2>Penyumbang Baharu</h2>
+<p>Terima kasih kepada penyumbang kali pertama berikut:</p></section>  <p class="upstream-link"> <a href="https://github.com/grafana/tempo/releases/tag/v3.0.0" target="_blank" rel="noopener"> Tukar senarai · Asal pada GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/tempo/2.10.6"> <span class="k">← Se</span> <span class="t">v2.10.6</span> </a> <a href="/releases/tempo/2.9.2"> <span class="k">Sebelumnya →</span> <span class="t">v2.9.2</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sumber</div> <ul class="rail-list"> <li> <a href="https://github.com/grafana/tempo/releases/tag/v3.0.0" target="_blank" rel="noopener"> <span>Asal pada GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/grafana/tempo" target="_blank" rel="noopener"> <span>grafana/tempo</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Pada halaman ini</summary> <nav> <a href="#" class>Sorotan</a><a href="#" class>Ciri-ciri</a><a href="#" class>Penambahbaikan</a><a href="#" class>Perubahan Memecahkan</a><a href="#" class>Perubahan</a><a href="#" class>Pembetulan keselamatan</a><a href="#" class>Pembetulan pepijat</a><a href="#" class>Penyumbang Baharu</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Sejarah versi</summary> <ul class="rail-list"> <li> <a href="/releases/tempo/3.1.1"> <span class="v">v3.1.1</span> <span class="d">26-10-21</span> </a> </li><li> <a href="/releases/tempo/3.0.5"> <span class="v">v3.0.5</span> <span class="d">26-10-21</span> </a> </li><li> <a href="/releases/tempo/2.10.10"> <span class="v">v2.10.10</span> <span class="d">26-10-21</span> </a> </li><li> <a href="/releases/tempo/2.10.9"> <span class="v">v2.10.9</span> <span class="d">26-10-20</span> </a> </li><li> <a href="/releases/tempo/3.0.4"> <span class="v">v3.0.4</span> <span class="d">26-10-16</span> </a> </li><li> <a href="/releases/tempo/3.1.0"> <span class="v">v3.1.0</span> <span class="d">26-09-29</span> </a> </li><li> <a href="/releases/tempo/3.0.3"> <span class="v">v3.0.3</span> <span class="d">26-08-13</span> </a> </li><li> <a href="/releases/tempo/2.9.5"> <span class="v">v2.9.5</span> <span class="d">26-08-13</span> </a> </li> </ul> <a href="/ms/releases/tempo" class="mono rail-all"> Lihat semua 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ms/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Perisikan keluaran sumber terbuka, diterbitkan setiap hari.</p> </div> <div class="footer-col"> <h3>Jejak</h3> <ul> <li><a href="/ms/releases">Keluaran</a></li> <li><a href="/ms/projects">Projek</a></li> <li><a href="/ms/releases.xml">suapan RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arkib</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arkib Cina</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Nota teknikal</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Dasar privasi</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note tergolong dalam projek huluan mereka.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Keluaran carian"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Keluaran carian, projek, versi…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

@@ -1,0 +1,404 @@
+<!DOCTYPE html><html lang="ms" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>druid 0.23.0 Performance — STAGS NextStack</title><meta name="description" content="Apache Druid 0.23.0 contains over 450 new features, bug fixes, performance enhancements, documentation improvements, and additional test coverage from 81 c"><meta name="keywords" content="release note sumber terbuka, penjejak keluaran, pengagregat changelog, perubahan pecah, penjejak penamatan, keluaran Kafka, keluaran Spring Boot, keluaran Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ms/releases/druid/0.23.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ms/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="druid 0.23.0 Performance — STAGS NextStack"><meta property="og:description" content="Apache Druid 0.23.0 contains over 450 new features, bug fixes, performance enhancements, documentation improvements, and additional test coverage from 81 c"><meta property="og:url" content="https://www.stags.cn/ms/releases/druid/0.23.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ms"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ms","description":"STAGS mengindeks release note daripada projek infrastruktur dan AI — memecahkan perubahan, penamatan dan migrasi — dalam satu suapan yang mengutamakan bahasa Inggeris.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ms/releases/druid/0.23.0/#article","headline":"druid 0.23.0 Performance","datePublished":"2022-06-23","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/druid"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Langkau ke kandungan</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ms/" class="brand" aria-label="STAGS NextStack — Perisikan keluaran sumber terbuka"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ms/releases">Keluaran</a><a href="/ms/projects">Projek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ms/releases" class="navmenu-item">Keluaran</a><a href="/ms/projects" class="navmenu-item">Projek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Keluaran carian"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Cari</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Bahasa"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">MS</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Bahasa"> <p class="langmenu-head">Bahasa</p> <a class="langmenu-item" href="/releases/druid/0.23.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/druid/druid_druid-0.23.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/druid/0.23.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/druid/0.23.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/druid/0.23.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/druid/0.23.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/druid/0.23.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/druid/0.23.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/druid/0.23.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/druid/0.23.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/druid/0.23.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/druid/0.23.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/druid/0.23.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/druid/0.23.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/druid/0.23.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/druid/0.23.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/druid/0.23.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/druid/0.23.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/druid/0.23.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/druid/0.23.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/druid/0.23.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/druid/0.23.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/druid/0.23.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/druid/0.23.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/druid/0.23.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/druid/0.23.0/" hreflang="ms" lang="ms" aria-current="true" data-on="true"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/druid/0.23.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/druid/0.23.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/druid/0.23.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/druid/0.23.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/druid/0.23.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/druid/0.23.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/druid/0.23.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/druid/0.23.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/druid/0.23.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ms/">Re</a> <span class="sep">/</span> <a href="/ms/releases">Keluaran</a> <span class="sep">/</span> <a href="/ms/releases/druid">druid</a> </nav> <h1 class="detail-title"> <span class="p">druid</span> 0.23.0 </h1> <div class="byline" role="group" aria-label="文章信息">  <span class="by-author"> <span>STAGS 研究组</span> </span> <span class="by-role">Editorial</span>  <span class="sep" aria-hidden="true"></span> <span>3179 perkataan · 15 min baca</span>  <span class="by-mode mode-analysis">Analisis STAGS</span> </div> <div class="detail-meta"> <span class="chip chip--minor">bawah umur</span> <span><span class="k">Diterbitkan</span>Jun 23, 2022</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ms/releases/druid/0.23.0/">Salin pautan</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Halaman ini diterjemahkan secara automatik. Teks asal bahasa Inggeris ialah rujukan.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">ANALISIS STAGS</p> <div class="verdict-hd"> <h2 id="verdict-h">Keputusan naik taraf</h2> <span class="verdict-level level-upgrade">Naik taraf yang disyorkan</span> </div>    <div class="verdict-row verdict-evidence"> <span class="verdict-k">Bukti</span> <span class="verdict-links"> <a href="https://github.com/apache/druid/pull/12078" target="_blank" rel="noopener">Bukti 1 ↗</a><a href="https://github.com/apache/druid/pull/12253" target="_blank" rel="noopener">Bukti 2 ↗</a><a href="https://github.com/apache/druid/pull/11949" target="_blank" rel="noopener">Bukti 3 ↗</a> </span> </div> <p class="verdict-neutral">3 bukti</p> </section>    <section data-strength="strong" class="prose analysis-body"><h1>druid druid-0.23.0</h1>
+<h2>Sorotan</h2>
+<ul>
+<li><strong>Permukaan pertanyaan dan SQL</strong> — GroupBy kini boleh mengumpulkan dimensi berbilang nilai sebagai tatasusunan melalui <code>mv_to_array(...)</code> / <code>ARRAY&lt;STRING&gt;</code> dan bukannya meletupkannya (#12078, #12253); <code>MV_FILTER_ONLY</code>/<code>MV_FILTER_NONE</code> baharu, <code>ARRAY_CONCAT_AGG</code> dan fungsi pembahagian selamat menyertai <code>LATEST_BY</code>/<code>EARLIEST_BY</code>, yang membolehkan <code>*first</code>/<code>*last</code> membandingkan pada lajur selain <code>__time</code> (#11949, #12145). Kemenangan praktikal: ralat kini menunjukkan serpihan SQL yang tidak disokong (#11911), SQL sebenar membatalkan API menghentikan pertanyaan dan bukannya hanya menutup sambungan client (#11643, #11738, #11710), JDBC tidak lagi memerlukan <code>/</code>ent pengembalian (#ZPH13ZZ) pelan asli penuh (#11908). Perhatikan dua suis gelagat: <code>druid.expressions.useStrictBooleans</code> membuat ungkapan yang mematuhi SQL tetapi dimatikan secara lalai (#11184), manakala pemprosesan lajur maya tervektor kini dihidupkan secara lalai (#12520) — mengharapkan pertanyaan yang lebih pantas tetapi semak semula ungkapan huruf tepi.</li>
+<li><strong>Pengingesan dan pemadatan</strong> — Penstriman memperoleh format input Kafka yang menyedut kunci acara, pengepala, cap masa dan muatan Kafka (#11630); Kinesis boleh mengabaikan serpihan kosong perantaraan dengan <code>skipIgnorableShards</code> (#12235) dan menggantikan <code>DescribeStream</code> yang ditamatkan melalui <code>useListShards</code> (#12161), tetapi laluan itu memerlukan akses <code>listShards</code> API pada strim. Batch mendapat pembahagian julat berbilang dimensi (#11848, #11973) dan <code>includeAllDimensions</code> (#12276), dan <code>dropExisting: true</code> kini menulis batu nisan di atas ketulan masa kosong dan bukannya mengekalkan data lapuk (#12137) — perubahan sebenar untuk menggantikan semantik. Pemadatan automatik jauh lebih berkebolehan: dimensi kompleks (#11924), selang bertindih (#12062), dan menukar butiran pertanyaan, skema dimensi, penapis, metrik dan roll-up; lalai <code>inputSegmentSizeBytes</code> melonjak ke ~100 TB (#12534).</li>
+<li><strong>Perubahan pecah — penghijrahan diperlukan</strong> — Risiko tertinggi: pembunuhan automatik segmen yang tidak digunakan didayakan secara lalai (#12187), memadamkan segmen yang lebih lama daripada 90 hari serta-merta selepas ia ditandai sebagai tidak digunakan; nyahdayakannya secara eksplisit jika itu tidak boleh diterima dan maklum bahawa penyenggara membenderakannya kemungkinan akan dikembalikan atau ditukar dalam keluaran seterusnya (#12693). Pengarang sambungan mesti beralih daripada <code>io.airlift:airline</code> yang tidak diselenggara kepada Syarikat Penerbangan 2 (#12270) — tidak serasi ke belakang untuk pelaksanaan <code>CliCommandCreator</code> tersuai — dan kekunci <code>ResponseContext</code> bertukar daripada berasaskan enum kepada berasaskan objek (#11828). HTTP clients mesti menyesuaikan diri dengan 404 dan bukannya 400 untuk penyelia/tugas yang tidak diketahui (#11724) dan 400 dan bukannya 500 untuk SQL yang tidak boleh dirancang (#12033). Juga: <code>SingleServerInventoryView</code> dialih keluar (#11770), <code>LocalInputSource</code> tidak lagi mengambil fail yang sama dua kali (#11965), <code>PostAggregator.getType()</code> ditamatkan memihak kepada <code>getType(ColumnInspector)</code> (#11818), <code>percentOfSegmentsToConsiderPerMove</code> ditamatkan memihak kepada <code>useBatchedSegmentSampler</code> (#11965) dinaik taraf kepada 3.0.0 (#11735).</li>
+<li><strong>Keselamatan dan kebolehkendalian</strong> — Log4j2 dinaik taraf kepada 2.17.1 (#12106), dengan sendirinya menjadi alasan kukuh untuk mengutamakan keluaran ini. Parameter konteks pertanyaan boleh dihadkan bagi setiap peranan pengguna melalui <code>Druid.auth.authorizeQueryContextParams</code> (#12396) dan jadual sistem Druid boleh dibenarkan secara pilihan (#11720); kedua-duanya ikut serta, jadi peningkatan kekal lancar. Secara operasi, pemancar Prometheus dihantar secara lalai (#11812), metrik pertanyaan memperoleh dimensi <code>vectorized</code> (#12464), metrik tugas laporan pemadatan automatik dengan dimensi kumpulan tugas (#12352) dan <code>druid.global.http.eagerInitialization=false</code> mengurangkan beban sambungan Penyelaras dengan TLS.</li>
+<li><strong>Keputusan naik taraf</strong> — Ini ialah keluaran ciri substantif (450+ perubahan, 68+ pembetulan pepijat, 81 penyumbang), bukan teg semula atau tanpa operasi metadata sahaja. Naik taraf jika anda mahukan penambahbaikan SQL/array-query, pengingesan dan pemadatan yang lebih kaya, atau pembetulan Log4j2; masa belanjawan khusus untuk lalai bunuh automatik dan sambungan/API terputus. Anda boleh menangguhkan 0.22.x dengan munasabah jika anda stabil, tidak mempunyai pendedahan Log4j2, bergantung pada sambungan <code>CliCommandCreator</code>/<code>ResponseContext</code> tersuai yang anda tidak boleh susun semula atau jalankan Kinesis tanpa kebenaran <code>listShards</code> — kosongkan penyekat tersebut dahulu, kemudian tingkatkan.
+Apache Druid 0.23.0 mengandungi lebih 450 ciri baharu, pembetulan pepijat, peningkatan prestasi, penambahbaikan dokumentasi dan liputan ujian tambahan daripada 81 penyumbang. <a href="https://github.com/apache/druid/milestone/45?closed=1">Lihat set lengkap perubahan untuk butiran tambahan</a>.</li>
+</ul>
+<h1><a name="0.23.0-new-features" href="#0.23.0-new-features">#</a> Ciri Baharu</h1>
+<h2><a name="0.23.0-new-features-query-engine" href="#0.23.0-new-features-query-engine">#</a> Enjin pertanyaan</h2>
+<h3><a name="0.23.0-new-features-query-engine-grouping-on-arrays-without-exploding-the-arrays" href="#0.23.0-new-features-query-engine-grouping-on-arrays-without-exploding-the-arrays">#</a> Mengumpulkan pada tatasusunan tanpa meletupkan tatasusunan</h3>
+<p>Anda kini boleh mengumpulkan pada dimensi berbilang nilai sebagai tatasusunan. Untuk sumber data bernama &quot;test&quot;:</p>
+<pre><code>{&quot;timestamp&quot;: &quot;2011-01-12T00:00:00.000Z&quot;, &quot;tags&quot;: [&quot;t1&quot;,&quot;t2&quot;,&quot;t3&quot;]}  #row1
+{&quot;timestamp&quot;: &quot;2011-01-13T00:00:00.000Z&quot;, &quot;tags&quot;: [&quot;t3&quot;,&quot;t4&quot;,&quot;t5&quot;]}  #row2
+{&quot;timestamp&quot;: &quot;2011-01-14T00:00:00.000Z&quot;, &quot;tags&quot;: [&quot;t5&quot;,&quot;t6&quot;,&quot;t7&quot;]}  #row3
+{&quot;timestamp&quot;: &quot;2011-01-14T00:00:00.000Z&quot;, &quot;tags&quot;: []}                #row4
+</code></pre>
+<p>Pertanyaan berikut:</p>
+<pre><code class="language-json">{
+  &quot;queryType&quot;: &quot;groupBy&quot;,
+  &quot;dataSource&quot;: &quot;test&quot;,
+  &quot;intervals&quot;: [
+    &quot;1970-01-01T00:00:00.000Z/3000-01-01T00:00:00.000Z&quot;
+  ],
+  &quot;granularity&quot;: {
+    &quot;type&quot;: &quot;all&quot;
+  },
+  &quot;virtualColumns&quot; : [ {
+    &quot;type&quot; : &quot;expression&quot;,
+    &quot;name&quot; : &quot;v0&quot;,
+    &quot;expression&quot; : &quot;mv_to_array(\&quot;tags\&quot;)&quot;,
+    &quot;outputType&quot; : &quot;ARRAY&lt;STRING&gt;&quot;
+  } ],
+  &quot;dimensions&quot;: [
+    {
+      &quot;type&quot;: &quot;default&quot;,
+      &quot;dimension&quot;: &quot;v0&quot;,
+      &quot;outputName&quot;: &quot;tags&quot;
+      &quot;outputType&quot;:&quot;ARRAY&lt;STRING&gt;&quot;
+    }
+  ],
+  &quot;aggregations&quot;: [
+    {
+      &quot;type&quot;: &quot;count&quot;,
+      &quot;name&quot;: &quot;count&quot;
+    }
+  ]
+}
+</code></pre>
+<p>Mengembalikan yang berikut:</p>
+<pre><code>[
+ {
+    &quot;timestamp&quot;: &quot;1970-01-01T00:00:00.000Z&quot;,
+    &quot;event&quot;: {
+      &quot;count&quot;: 1,
+      &quot;tags&quot;: &quot;[]&quot;
+    }
+  },
+  {
+    &quot;timestamp&quot;: &quot;1970-01-01T00:00:00.000Z&quot;,
+    &quot;event&quot;: {
+      &quot;count&quot;: 1,
+      &quot;tags&quot;: &quot;[&quot;t1&quot;,&quot;t2&quot;,&quot;t3&quot;]&quot;
+    }
+  },
+  {
+    &quot;timestamp&quot;: &quot;1970-01-01T00:00:00.000Z&quot;,
+    &quot;event&quot;: {
+      &quot;count&quot;: 1,
+      &quot;tags&quot;: &quot;[t3&quot;,&quot;t4&quot;,&quot;t5&quot;]&quot;
+    }
+  },
+  {
+    &quot;timestamp&quot;: &quot;1970-01-01T00:00:00.000Z&quot;,
+    &quot;event&quot;: {
+      &quot;count&quot;: 2,
+      &quot;tags&quot;: &quot;[&quot;t5&quot;,&quot;t6&quot;,&quot;t7&quot;]&quot;
+    }
+  }
+]
+</code></pre>
+<p>(#12078)
+(#12253)</p>
+<h3><a name="0.23.0-new-features-query-engine-specify-a-column-other-than-__time-column-for-row-comparison-in-first%2Flast-aggregators" href="#0.23.0-new-features-query-engine-specify-a-column-other-than-__time-column-for-row-comparison-in-first%2Flast-aggregators">#</a> Tentukan satu perbandingan lajur/last arow pertama</h3>
+<p>Anda boleh menghantar lajur masa dalam pengagregat <code>*first</code>/<code>*last</code> dengan menggunakan fungsi SQL <code>LATEST_BY</code> / <code>EARLIEST_BY</code>. Ini memberikan sokongan untuk kes di mana masa disimpan sebagai sebahagian daripada lajur yang berbeza daripada &quot;__masa&quot;. Anda juga boleh menentukan satu lagi lajur masa logik.
+(#11949)
+(#12145)</p>
+<h3><a name="0.23.0-new-features-query-engine-improvements-to-querying-user-experience" href="#0.23.0-new-features-query-engine-improvements-to-querying-user-experience">#</a> Penambahbaikan untuk menanyakan pengalaman pengguna</h3>
+<p>Keluaran ini termasuk beberapa penambahbaikan untuk pertanyaan:</p>
+<ul>
+<li>Menambah ID pertanyaan SQL pada pengepala respons untuk pertanyaan SQL yang gagal untuk membantu mengesan mesej ralat (#11756)</li>
+<li>Pengesahan jenis input tambahan untuk DataSketches HLL (#12131)</li>
+<li>Pengelogan JDBC yang dipertingkatkan (#11676)</li>
+<li>Menambahkan fungsi SQL MV_FILTER_ONLY dan MV_FILTER_NONE untuk menapis baris dimensi rentetan berbilang nilai untuk memasukkan hanya senarai nilai yang dibekalkan atau tiada satu pun daripadanya (#11650)</li>
+<li>Menambahkan ARRAY_CONCAT_AGG untuk mengagregatkan input tatasusunan bersama-sama ke dalam tatasusunan tunggal (#12226)</li>
+<li>Menambah keupayaan untuk membenarkan penggunaan parameter konteks pertanyaan (#12396)</li>
+<li>ID pertanyaan dipertingkatkan untuk memudahkan untuk memautkan pertanyaan dan sub-pertanyaan untuk keterlihatan pertanyaan hujung ke hujung (#11809)</li>
+<li>Menambah fungsi bahagi selamat untuk melindungi daripada pembahagian sebanyak 0 (#11904)</li>
+<li>Anda kini boleh menambah konteks pertanyaan pada pertanyaan <code>SegmentMetadata</code> yang dijana secara dalaman (#11429)</li>
+<li>Menambah sokongan untuk jenis kompleks Druid pada sistem pemprosesan ungkapan asli untuk menjadikan semua data Druid boleh digunakan dalam ungkapan (#11853, #12016)</li>
+<li>Anda boleh mengawal saiz kamus peringkat segmen pada timbunan melalui <code>druid.query.groupBy.maxSelectorDictionarySize</code> apabila mengumpulkan pada rentetan atau ungkapan bernilai tatasusunan yang tidak mempunyai kamus sedia ada.</li>
+<li>Anda mempunyai perlindungan yang lebih baik terhadap letupan penapis semasa penukaran CNF (#12314) (#12324)</li>
+<li>Anda boleh mendapatkan pertanyaan asli yang lengkap untuk menerangkan pertanyaan SQL dengan menetapkan <code>useNativeQueryExplain</code> kepada benar dalam konteks pertanyaan (#11908)</li>
+<li>Anda boleh meminta broker mengabaikan nod masa nyata atau peringkat sejarah tertentu. (#11766) (#11732)</li>
+</ul>
+<h2><a name="0.23.0-new-features-streaming-ingestion" href="#0.23.0-new-features-streaming-ingestion">#</a> Pengingesan Penstriman</h2>
+<h3><a name="0.23.0-new-features-streaming-ingestion-kafka-input-format-for-parsing-headers-and-key" href="#0.23.0-new-features-streaming-ingestion-kafka-input-format-for-parsing-headers-and-key">#</a> Format input Kafka untuk menghuraikan pengepala dan kekunci</h3>
+<p>Kami telah memperkenalkan format input Kafka supaya anda boleh menelan data pengepala sebagai tambahan kepada kandungan mesej. Contohnya:</p>
+<ul>
+<li>medan kunci acara</li>
+<li>tajuk acara</li>
+<li>cap masa acara Kafka</li>
+<li>nilai peristiwa Kafka yang menyimpan muatan.
+(#11630)</li>
+</ul>
+<h3><a name="0.23.0-new-features-streaming-ingestion-kinesis-ingestion---improvements" href="#0.23.0-new-features-streaming-ingestion-kinesis-ingestion---improvements">#</a> Kinesis ingestion - Penambahbaikan</h3>
+<p>Kami telah membuat penambahbaikan berikutan dalam pengingesan kinesis</p>
+<ul>
+<li>Pemecahan semula boleh menjejaskan dan melambatkan pengingesan kerana banyak serpihan kosong perantaraan tercipta. Serpihan ini diberikan kepada tugas yang menyebabkan ketidakseimbangan dalam tugasan beban. Anda boleh menetapkan <code>skipIgnorableShards</code> kepada <code>true</code> dalam konfigurasi penalaan pengingesan kinesis untuk mengabaikan serpihan tersebut. (#12235)</li>
+<li>Pada masa ini, pengingesan kinesis menggunakan <code>DescribeStream</code> untuk mengambil senarai serpihan. Panggilan ini ditamatkan dan lebih perlahan. Dalam keluaran ini, anda boleh bertukar kepada API <code>listShards</code> yang lebih baharu dengan menetapkan <code>useListShards</code> kepada <code>true</code> dalam konfigurasi penalaan pengingesan kinesis. (#12161)</li>
+</ul>
+<h2><a name="0.23.0-new-features-native-batch-ingestion" href="#0.23.0-new-features-native-batch-ingestion">#</a> Pengingesan Kelompok Asli</h2>
+<h3><a name="0.23.0-new-features-native-batch-ingestion-multi-dimension-range-partitioning" href="#0.23.0-new-features-native-batch-ingestion-multi-dimension-range-partitioning">#</a> Pembahagian julat berbilang dimensi</h3>
+<p>Pembahagian julat berbilang dimensi membolehkan pengguna membahagikan data mereka pada julat sebarang bilangan dimensi. Ia mengembangkan lagi konsep di sebalik pembahagian &quot;malap tunggal&quot; dan kini boleh dikatakan pembahagian sekunder yang paling diutamakan, kedua-duanya untuk prestasi pertanyaan dan kecekapan storan.
+(#11848)
+(#11973)</p>
+<h3><a name="0.23.0-new-features-native-batch-ingestion-improved-replace-data-behavior" href="#0.23.0-new-features-native-batch-ingestion-improved-replace-data-behavior">#</a> Tingkah laku data ganti yang dipertingkatkan</h3>
+<p>Dalam versi Druid sebelum ini, jika data tertelan dengan bendera <code>dropExisting</code> untuk menggantikan data, Druid akan mengekalkan data sedia ada untuk sebahagian masa jika tiada data baharu untuk menggantikannya. Sekarang, jika anda menetapkan <code>dropExisting</code> kepada <code>true</code> dalam <code>ioSpec</code> anda dan menelan data untuk julat masa yang termasuk bongkah masa tanpa data, Druid menggunakan batu nisan untuk membayangi data sedia ada dalam bongkah masa kosong.
+(#12137)
+Keluaran ini termasuk beberapa penambahbaikan untuk pengingesan kelompok asli:</p>
+<ul>
+<li>Druid kini mengeluarkan metrik baharu apabila tugasan kelompok selesai menunggu ketersediaan segmen. (#11090)</li>
+<li>Menambahkan <code>segmentAvailabilityWaitTimeMs</code>, tempoh dalam milisaat tugas menunggu untuk segmennya diserahkan kepada nod Sejarah, kepada <code>IngestionStatsAndErrorsTaskReportData</code> (#11090)</li>
+<li>Menambahkan fungsi untuk mengekalkan metrik sedia ada semasa pengingesan (#12185)</li>
+<li>Tugas kelompok asli selari kini boleh menyediakan laporan tugasan untuk mod fasa berjujukan dan tunggal (cth., digunakan dengan pembahagian dinamik) serta subtugas mod fasa tunggal (#11688)</li>
+<li>Menambah sokongan untuk <code>RowStats</code> dalam <code>druid/indexer/v1/task/{task_id}/reports</code> API untuk tugas pengindeksan selari berbilang fasa (#12280)</li>
+<li>Memperbaiki kegagalan OOM dalam fasa pengedaran dimensi pengindeksan selari (#12331)</li>
+<li>Menambah sokongan untuk mengendalikan nilai dimensi nol semasa mencipta sempadan partition (#11973)</li>
+</ul>
+<h2><a name="0.23.0-new-features-improvements-to-ingestion-in-general" href="#0.23.0-new-features-improvements-to-ingestion-in-general">#</a> Penambahbaikan pada pengingesan secara umum</h2>
+<p>Keluaran ini termasuk beberapa penambahbaikan untuk pengingesan secara umum:</p>
+<ul>
+<li>Mengalih keluar pengubah suai templat daripada <code>IncrementalIndex&lt;AggregatorType&gt;</code> kerana ia tidak lagi diperlukan</li>
+<li>Anda kini boleh menggunakan fungsi <code>JsonPath</code> dalam ungkapan <code>JsonPath</code> semasa pengingesan (#11722)</li>
+<li>Druid tidak lagi mencipta senarai terwujud fail segmen dan mengehadkan gelung ke atas fail untuk mengurangkan isu OOM (#11903)</li>
+<li>Menambahkan <code>IndexSpec</code> perantaraan berterusan pada kaedah &quot;gabungan&quot; utama dalam <code>IndexMerger</code> (#11940)</li>
+<li><code>Granularity.granularitiesFinerThan</code> kini mengembalikan SEMUA jika anda lulus SEMUA (#12003)</li>
+<li>Menambahkan parameter konfigurasi untuk menambahkan tugasan untuk membolehkan mereka menggunakan kunci KONGSI (#12041)</li>
+<li><code>SchemaRegistryBasedAvroBytesDecoder</code> kini membuang <code>ParseException</code> dan bukannya RE apabila ia gagal mendapatkan semula skema (#12080)</li>
+<li>Menambahkan <code>includeAllDimensions</code> pada <code>dimensionsSpec</code> untuk meletakkan semua dimensi eksplisit terlebih dahulu dalam <code>InputRow</code> dan seterusnya sebarang dimensi lain yang terdapat dalam data input (#12276)</li>
+<li>Menambah keupayaan untuk menyimpan lajur nol dalam segmen (#12279)</li>
+</ul>
+<h2><a name="0.23.0-new-features-compaction" href="#0.23.0-new-features-compaction">#</a> Pemadatan</h2>
+<p>Keluaran ini termasuk beberapa penambahbaikan untuk pemadatan:</p>
+<ul>
+<li>Pemadatan automatik kini menyokong dimensi kompleks (#11924)</li>
+<li>Pemadatan automatik kini menyokong selang segmen bertindih (#12062)</li>
+<li>Anda kini boleh mengkonfigurasi pemadatan automatik untuk mengira nisbah slot yang tersedia untuk tugas pemadatan daripada slot maksimum, termasuk nod pekerja maksimum autoscaler (#12263)</li>
+<li>Anda kini boleh mengkonfigurasi tempoh tugas pemadatan automatik Penyelaras secara berasingan daripada tugas pengindeksan lain (#12263)</li>
+<li>Input lalaiSegmentSizeBytes kini ditukar kepada ~ 100 TB (#12534)</li>
+<li>Anda boleh menukar butiran pertanyaan, menukar skema dimensi, menapis data, menambah metrik melalui pemadatan automatik (#11856) (#11874) (#11922) (#12125)</li>
+<li>Anda boleh mengawal roll-up juga untuk pemadatan automatik dan manual (#11850)</li>
+</ul>
+<h2><a name="0.23.0-new-features-sql" href="#0.23.0-new-features-sql">#</a> SQL</h2>
+<h3><a name="0.23.0-new-features-sql-human-readable-and-actionable-sql-error-messages" href="#0.23.0-new-features-sql-human-readable-and-actionable-sql-error-messages">#</a> Mesej ralat SQL yang boleh dibaca manusia dan boleh diambil tindakan</h3>
+<p>Sehingga versi 0.22.1, jika anda mengeluarkan pertanyaan SQL yang tidak disokong, Druid akan menghantar mesej ralat yang sangat samar dan tidak membantu. Dengan perubahan ini, mesej ralat termasuk betul-betul bahagian pertanyaan SQL yang tidak disokong dalam Druid. Contohnya, jika anda menjalankan pertanyaan imbasan yang disusun pada dimensi selain daripada lajur masa.
+(#11911)</p>
+<h3><a name="0.23.0-new-features-sql-cancel-api-for-sql-queries" href="#0.23.0-new-features-sql-cancel-api-for-sql-queries">#</a> Batalkan API untuk pertanyaan SQL</h3>
+<p>Kami telah menambah API baharu untuk membatalkan pertanyaan SQL, jadi anda kini boleh membatalkan pertanyaan SQL sama seperti anda boleh membatalkan pertanyaan asli. Anda boleh menggunakan API daripada konsol web. Dalam versi sebelumnya, pembatalan daripada konsol hanya menutup sambungan client manakala pertanyaan SQL terus berjalan pada Druid.
+(#11643)
+(#11738)
+(#11710)</p>
+<h3><a name="0.23.0-new-features-sql-improved-sql-compatibility" href="#0.23.0-new-features-sql-improved-sql-compatibility">#</a> Keserasian SQL yang dipertingkatkan</h3>
+<p>Kami telah membuat perubahan pada ungkapan yang menjadikan penilaian ungkapan lebih mematuhi SQL. Tingkah laku baharu ini dilumpuhkan secara lalai. Ia boleh didayakan dengan menetapkan <code>druid.expressions.useStrictBooleans</code> kepada <code>true</code>. Kami mengesyorkan mendayakan gelagat ini kerana ia juga lebih berprestasi dalam beberapa kes.
+(#11184)</p>
+<h3><a name="0.23.0-new-features-sql-improvements-to-sql-user-experience" href="#0.23.0-new-features-sql-improvements-to-sql-user-experience">#</a> Penambahbaikan kepada pengalaman pengguna SQL</h3>
+<p>Keluaran ini termasuk beberapa penambahbaikan tambahan untuk SQL:</p>
+<ul>
+<li>Anda tidak perlu lagi memasukkan garis miring <code>/</code> untuk sambungan JDBC ke Druid (#11737)</li>
+<li>Anda kini boleh menggunakan imbasan sebagai pertanyaan luar (#11831)</li>
+<li>Menambah kelas untuk membersihkan pengecualian JDBC dan log mereka (#11843)</li>
+<li>Menambah pengepala jenis pada format respons untuk memudahkan clients mentafsir hasil pertanyaan SQL (#11914)</li>
+<li>Memperbaik cara <code>DruidRexExecutor</code> mengendalikan tatasusunan angka (#11968)</li>
+<li>Druid kini mengembalikan hasil kosong selepas mengoptimumkan pertanyaan GROUP BY kepada pertanyaan siri masa (#12065)</li>
+<li>Sebagai pentadbir, anda kini boleh mengkonfigurasi pelaksanaan untuk APPROX_COUNT_DISTINCT dan COUNT(DISTINCT expr) dalam mod anggaran (#11181)</li>
+</ul>
+<h2><a name="0.23.0-new-features-coordinator%2Foverlord" href="#0.23.0-new-features-coordinator%2Foverlord">#</a> Penyelaras/Overlord</h2>
+<ul>
+<li>Penyelaras boleh terharu dengan sambungan daripada perkhidmatan druid lain, terutamanya apabila TLS didayakan. Anda boleh mengurangkan ini dengan menetapkan <code>druid.global.http.eagerInitialization</code> kepada <code>false</code> dalam sifat masa jalan biasa.</li>
+</ul>
+<h2><a name="0.23.0-new-features-web-console" href="#0.23.0-new-features-web-console">#</a> Konsol web</h2>
+<ul>
+<li>Paparan pertanyaan kini boleh membatalkan semua pertanyaan yang dikeluarkan daripadanya (#11738)</li>
+<li>Fungsi muat semula automatik kini akan dijalankan di latar depan sahaja (#11750) ini menghalang tab konsol latar belakang yang terlupa daripada meletakkan sebarang beban pada gugusan.</li>
+<li>Tambahkan lajur <code>Segment size</code> (dalam bait) pada paparan Sumber Data (#11797)
+<img width="264" alt="image" src="https://user-images.githubusercontent.com/177816/167921423-b6ca2a24-4af7-4b48-bff7-3c16e3e9c398.png"></li>
+<li>Format nombor dengan koma dalam paparan pertanyaan (#12031)</li>
+<li>Tambahkan paparan JSON Diff untuk spesifikasi penyelia (#12085)
+<img src="https://user-images.githubusercontent.com/177816/167922122-32466a67-0364-4f7e-93d0-0675abc29158.png" alt="imej" /></li>
+<li>Tingkatkan pemformatan dan kandungan maklumat bagi dokumen cadangan auto kod (#12085)
+<img src="https://user-images.githubusercontent.com/177816/167922311-99c79f49-0aa1-4ae4-903d-097fae7ee3f4.png" alt="imej" /></li>
+<li>Tambahkan lajur butiran serpihan pada paparan segmen (#12212)
+<img src="https://user-images.githubusercontent.com/177816/167922493-8e621a41-631c-4eae-9005-359c5aab7473.png" alt="imej" /></li>
+<li>Elakkan menyegarkan jadual jika menu dibuka (#12435)</li>
+<li>Pelbagai pembetulan pepijat lain dan peningkatan kebolehgunaan</li>
+</ul>
+<h2><a name="0.23.0-new-features-metrics" href="#0.23.0-new-features-metrics">#</a> Metrik</h2>
+<h3><a name="0.23.0-new-features-metrics-query-metrics-now-also-set-the-%60vectorized%60-dimensi-by-default.-ini-boleh-membantu-dalam-memahami-prestasi-profil-pertanyaan." href="#0.23.0-new-features-metrics-query-metrics-now-also-set-the-%60vectorized%60-dimensi-by-default.-this-can-be-helpful-in-understanding-performance-profile-of-queries.">#</a> Metrik pertanyaan kini turut menetapkan dimensi <code>vectorized</code> secara lalai. Ini boleh membantu dalam memahami profil prestasi pertanyaan.</h3>
+<p><a href="https://github.com/apache/druid/pull/12464">12464</a></p>
+<h3><a name="0.23.0-new-features-metrics-auto-compaction-duty-also-report-duty-metrics-now.-a-dimensi-untuk-menunjukkan-kumpulan-tugas-juga-telah-ditambahkan." href="#0.23.0-new-features-metrics-auto-compaction-duty-also-report-duty-metrics-now.-a-dimensi-untuk-menunjukkan-kumpulan-tugas-juga-telah-ditambahkan.">#</a> Tugas pemadatan automatik turut melaporkan metrik tugas sekarang. Dimensi untuk menunjukkan kumpulan tugas juga telah ditambah.</h3>
+<p><a href="https://github.com/apache/druid/pull/12352">12352</a>
+Keluaran ini termasuk beberapa peningkatan tambahan untuk metrik:</p>
+<ul>
+<li>Druid termasuk pemancar Prometheus secara defult (#11812)</li>
+<li>Memperbaiki <code>conversionFactor</code> yang hilang dalam pemancar Prometheus (12338)</li>
+<li>Memperbaiki isu dengan metrik <code>ingest/events/messageGap</code> (#12337)</li>
+<li>Menambahkan metrik untuk Shenandoah GC (#12369)</li>
+<li>Menambahkan metrik seperti berikut: <code>Cpu</code> dan <code>CpuSet</code> ke <code>java.util.metrics.cgroups</code>, <code>ProcFsUtil</code> untuk maklumat <code>procfs</code> dan <code>CgroupCpuMonitor</code> dan <code>CgroupCpuSetMonitor</code> (#11763)</li>
+<li>Menambah sokongan untuk menghalakan data melalui proksi HTTP (#11891)</li>
+<li>Menambah lebih banyak metrik untuk penggunaan kumpulan benang pelayan Jeti (#11113)</li>
+<li>Menambahkan kategori pekerja sebagai metrik TaskSlot dimensi perkhidmatan pengindeksan (#11554)</li>
+<li>Menambahkan dimensi <code>partitioningType</code> pada metrik <code>segment/added/bytes</code> untuk menjejak penggunaan skema pembahagian yang berbeza (#11902)</li>
+<li>Menambahkan metrik lorong pertanyaan untuk menggambarkan penugasan lorong (#12111)</li>
+</ul>
+<h2><a name="0.23.0-new-features-cloud-integrations" href="#0.23.0-new-features-cloud-integrations">#</a> Penyepaduan awan</h2>
+<h3><a name="0.23.0-new-features-cloud-integrations-allow-authenticating-via-shared-access-resource-for-azure-storage" href="#0.23.0-new-features-cloud-integrations-allow-authenticating-via-shared-access-resource-for-azure-storage">#</a> Benarkan pengesahan melalui Sumber akses dikongsi untuk storan azure</h3>
+<p><a href="https://github.com/apache/druid/pull/12266">12266</a></p>
+<h2><a name="0.23.0-new-features-other-changes" href="#0.23.0-new-features-other-changes">#</a> Perubahan lain</h2>
+<ul>
+<li>Druid kini memproses kegagalan beban carian dengan lebih cepat (#12397)</li>
+<li><code>BalanceSegments#balanceServers</code> kini keluar awal apabila tiada kerja mengimbangi untuk dilakukan (#11768)</li>
+<li><code>DimensionHandler</code> kini membolehkan anda mentakrifkan <code>DimensionSpec</code> yang sesuai untuk jenis dimensi untuk dikendalikan (#11873)</li>
+<li>Menambah antara muka untuk pembekal skema luaran pada Druid SQL (#12043)</li>
+</ul>
+<h1><a name="0.23.0-security-fixes" href="#0.23.0-security-fixes">#</a> Pembetulan keselamatan</h1>
+<h2><a name="0.23.0-security-fixes-support-for-access-control-on-setting-query-contexts" href="#0.23.0-security-fixes-support-for-access-control-on-setting-query-contexts">#</a> Sokongan untuk kawalan akses pada menetapkan konteks pertanyaan</h2>
+<p>Hari ini, sebarang param konteks dibenarkan kepada pengguna. Ini boleh menyebabkan 1) UX buruk jika param konteks belum matang lagi atau 2) malah kegagalan pertanyaan atau kesalahan sistem dalam kes paling teruk jika param sensitif disalahgunakan, cth) maxSubqueryRows. Druid kini mempunyai keupayaan untuk mengehadkan param konteks bagi setiap peranan pengguna. Ini bermakna, pertanyaan akan gagal jika anda mempunyai param konteks yang ditetapkan dalam pertanyaan yang tidak dibenarkan kepada anda.
+Keizinan parameter konteks boleh didayakan menggunakan Druid.<code>auth.authorizeQueryContextParam</code>s. Ini dilumpuhkan secara lalai untuk membolehkan pengalaman naik taraf yang lebih lancar.
+(#12396)</p>
+<h2><a name="0.23.0-security-fixes-other-security-improvements" href="#0.23.0-security-fixes-other-security-improvements">#</a> Peningkatan keselamatan lain</h2>
+<p>Keluaran ini termasuk beberapa peningkatan tambahan untuk keselamatan:</p>
+<ul>
+<li>Anda kini boleh secara pilihan mendayakan kebenaran pada jadual sistem Druid (#11720)</li>
+<li>Log4j2 telah dinaik taraf kepada 2.17.1 (#12106)</li>
+</ul>
+<h1><a name="0.23.0-security-fixes-performance-improvements" href="#0.23.0-security-fixes-performance-improvements">#</a> Peningkatan prestasi</h1>
+<h3><a name="0.23.0-security-fixes-performance-improvements-ingestion" href="#0.23.0-security-fixes-performance-improvements-ingestion">#</a> Pengingesan</h3>
+<ul>
+<li>Anggaran memori yang lebih tepat semasa membina indeks tambahan pada timbunan. Daripada menggunakan saiz baris teragregat maksimum yang mungkin, Druid kini boleh menggunakan (berdasarkan bendera konteks tugas) anggaran yang lebih dekat bagi jejak timbunan sebenar baris terkumpul. Ini membolehkan pengindeks memuatkan lebih banyak baris dalam ingatan sebelum melakukan perantaraan berterusan. (#12073)</li>
+</ul>
+<h3><a name="0.23.0-security-fixes-performance-improvements-sql" href="#0.23.0-security-fixes-performance-improvements-sql">#</a> SQL</h3>
+<ul>
+<li>Pemprosesan lajur maya bervektor didayakan secara lalai. Ia akan meningkatkan prestasi untuk kebanyakan pertanyaan. (#12520)</li>
+<li>Prestasi dipertingkatkan untuk pertanyaan SQL dengan penapis IN yang besar. Anda boleh mencapai prestasi yang lebih baik dengan mengurangkan <code>inSubQueryThreshold</code> dalam konteks pertanyaan SQL. (#12357)</li>
+<li><code>time_shift</code> kini divektorkan (#12254)</li>
+</ul>
+<h1><a name="0.23.0-bug-fixes" href="#0.23.0-bug-fixes">#</a> Pembetulan pepijat</h1>
+<p>Druid 0.23.0 mengandungi lebih 68 pembetulan pepijat. Anda boleh mendapatkan senarai lengkap <a href="https://github.com/apache/druid/issues?q=milestone%3A0.23.0+label%3ABug">di sini</a></p>
+<h1><a name="0.23.0-upgrading-to-0.23.0" href="#0.23.0-upgrading-to-0.23.0">#</a> Menaik taraf kepada 0.23.0</h1>
+<p>Pertimbangkan perubahan dan kemas kini berikut apabila menaik taraf daripada Druid 0.22.x kepada 0.23.0. Jika anda mengemas kini daripada versi yang lebih awal daripada 0.22.1, lihat release notes bagi versi perantaraan yang berkaitan.</p>
+<h2><a name="0.23.0-upgrading-to-0.23.0-autokill" href="#0.23.0-upgrading-to-0.23.0-autokill">#</a> Pembunuhan automatik segmen</h2>
+<p>Dalam <code>0.23.0</code>, Pembunuhan automatik segmen kini didayakan secara lalai (#12187). Lalai baharu harus membunuh semua segmen yang tidak digunakan yang lebih lama daripada 90 hari. Jika pengguna tidak mahu gelagat ini ditingkatkan, mereka harus melumpuhkan gelagat tersebut secara eksplisit. Ini adalah perubahan yang berisiko kerana bergantung pada selang waktu, segmen akan dibunuh serta-merta selepas ditandakan sebagai tidak digunakan. tingkah laku ini akan dikembalikan atau diubah dalam keluaran druid seterusnya. Sila lihat (#12693) untuk butiran lanjut.</p>
+<h2><a name="0.23.0-upgrading-to-0.23.0-other-changes" href="#0.23.0-upgrading-to-0.23.0-other-changes">#</a> Perubahan lain</h2>
+<ul>
+<li>Pengingesan Kinesis memerlukan akses <code>listShards</code> API pada strim.</li>
+<li>Perpustakaan Kafka clients telah dinaik taraf kepada <code>3.0.0</code> (#11735)</li>
+<li>Konfigurasi penyelaras dinamik, percentOfSegmentsToConsiderPerMove telah ditamatkan dan akan dialih keluar dalam keluaran Druid yang akan datang. Ia sedang digantikan dengan strategi pemilihan segmen baharu yang diperkenalkan dalam (#11257). Strategi baharu ini pada masa ini dimatikan secara lalai, tetapi boleh dihidupkan jika anda menetapkan konfigurasi penyelaras dinamik useBatchedSegmentSampler kepada benar. Menetapkan ini sedemikian, akan melumpuhkan penggunaan percentOfSegmentsToConsiderPerMove yang telah ditamatkan. Dalam keluaran akan datang, useBatchedSegmentSampler akan menjadi benar secara kekal. (#11960)</li>
+</ul>
+<h1><a name="0.23.0-developer-notices" href="#0.23.0-developer-notices">#</a> Notis pembangun</h1>
+<h2><a name="0.23.0-developer-notices-updated-airline-dependency-to-2.x" href="#0.23.0-developer-notices-updated-airline-dependency-to-2.x">#</a> mengemas kini pergantungan syarikat penerbangan kepada 2.x</h2>
+<p>https://github.com/airlift/airline tidak lagi diselenggara dan oleh itu druid telah dinaik taraf kepada https://github.com/rvesse/airline (Syarikat Penerbangan 2) untuk menggunakan secara aktif
+versi dikekalkan, sambil meminimumkan perubahan pecah.
+Ini ialah perubahan yang tidak serasi ke belakang dan sambungan tersuai yang bergantung pada titik sambungan CliCommandCreator juga perlu dikemas kini.
+<a href="https://github.com/apache/druid/pull/12270">12270</a></p>
+<h2><a name="0.23.0-developer-notices-return-404-instead-of-400-for-unknown-supervisors-or-tasks" href="#0.23.0-developer-notices-return-404-instead-of-400-for-unknown-supervisors-or-tasks">#</a> Kembalikan 404 dan bukannya 400 untuk penyelia atau tugas yang tidak diketahui</h2>
+<p>Penyelia awal/titik akhir tugas mengembalikan 400 apabila penyelia atau tugas tidak ditemui. Kod status ini tidak mesra dan mengelirukan untuk sistem ke-3. Dan mengikut takrifan kod status HTTP, 404 adalah kod yang betul untuk kes sedemikian. Jadi kami telah menukar kod status daripada 400 kepada 404 untuk menghapuskan kekaburan. Mana-mana clients titik akhir ini harus menukar pengendalian kod tindak balas dengan sewajarnya.
+<a href="https://github.com/apache/druid/pull/11724">11724</a></p>
+<h2><a name="0.23.0-developer-notices-return-400-instead-of-500-when-sql-query-cannot-be-planned" href="#0.23.0-developer-notices-return-400-instead-of-500-when-sql-query-cannot-be-planned">#</a> Kembalikan 400 dan bukannya 500 apabila pertanyaan SQL tidak boleh dirancang</h2>
+<p>Sebarang pertanyaan SQL yang tidak boleh dirancang oleh Druid tidak dianggap sebagai permintaan yang buruk. Untuk pertanyaan sedemikian, kami kini mengembalikan 400. Pembangun yang menggunakan SQL API harus menukar pengendalian kod respons jika perlu.
+<a href="https://github.com/apache/druid/pull/12033">12033</a></p>
+<h2><a name="0.23.0-developer-notices-responsecontext-refactoring" href="#0.23.0-developer-notices-responsecontext-refactoring">#</a> Pemfaktoran semula ResponseContext</h2>
+<p><code>0.23.0</code> menukar <code>ResponseContext</code> dan ia adalah kunci dengan cara yang mudah. Versi sebelumnya bagi konteks respons mencadangkan bahawa kunci ditakrifkan dalam enum, kemudian didaftarkan. Versi ini mencadangkan bahawa kunci ditakrifkan sebagai objek, kemudian didaftarkan. Lihat kelas <code>ResponseContext</code> sendiri untuk butirannya.
+(#11828)</p>
+<h2><a name="0.23.0-developer-notices-other-changes" href="#0.23.0-developer-notices-other-changes">#</a> Perubahan lain</h2>
+<ul>
+<li><code>SingleServerInventoryView</code> telah dialih keluar. (#11770)</li>
+<li><code>LocalInputSource</code> tidak membenarkan menelan fail yang sama beberapa kali. (#11965)</li>
+<li><code>getType()</code> dalam <code>PostAggregator</code> ditamatkan dan memihak kepada <code>getType(ColumnInspector)</code> (#11818)</li>
+</ul>
+<h1><a name="0.23.0-known-issues" href="#0.23.0-known-issues">#</a> Isu yang diketahui</h1>
+<p>Untuk senarai penuh isu terbuka, sila lihat <a href="https://github.com/apache/druid/labels/Bug">Pepijat</a> .</p>
+<h1><a name="0.23.0-credits" href="#0.23.0-credits">#</a> Kredit</h1>
+<h2>Terima kasih kepada semua orang yang menyumbang kepada keluaran ini!
+@2berada
+@317brian
+@a2l007
+@abhishekagarwal87
+@adarshsanjeev
+@aggarwalakshay
+@AlexanderSaydakov
+@AmatyaAvadhanula
+@andreacyc
+@ApoorvGuptaAi
+@arunramani
+@asdf2014
+@AshishKapoor
+@benkrug
+@capistrant
+@Caroline1000
+@cheddar
+@chenhuiyeh
+@churromorales
+@clintropolis
+@cryptoe
+@davidferlay
+@dbardbar
+@dependabot[bot]
+@didip
+@dkoepke
+@dungdm93
+@ektravel
+@emirot
+@FrankChen021
+@gianm
+@hqx871
+@iMichka
+@imply-cheddar
+@isandeep41
+@IvanVan
+@jacobtolar
+@jasonk000
+@jgoz
+@jihoonson
+@jon-wei
+@josephglanville
+@joyking7
+@kfaraz
+@klarose
+@LakshSingla
+@liran-funaro
+@lokesh-lingarajan
+@loquisgon
+@mark-imply
+@maytasm
+@mchades
+@nikhil-ddu
+@paul-rogers
+@petermarshallio
+@pjain1
+@pjfanning
+@rohangarg
+@samarthjain
+@sergioferragut
+@shallada
+@somu-imply
+@sthetland
+@suneet-s
+@syacobovitz
+@Tassatux
+@techdocsmith
+@tejaswini-imply
+@themarcelor
+@TSFenwick
+@uschindler
+@v-vishwa
+@Vespira
+@vogievetsky
+@vtlim
+@wangxiaobaidu11
+@williamhyun
+@wjhypo
+@xvrl
+@yuanlihan
+@zachjsh</h2>
+<blockquote>
+<p><strong>Sumber</strong> <a href="https://github.com/apache/druid">apache/druid</a> · <code>druid-0.23.0</code> · 2022-06-23 · <a href="https://github.com/apache/druid/releases/tag/druid-0.23.0">keluaran huluan</a></p>
+</blockquote>
+<ul>
+<li>Verbatim bercermin untuk pengindeksan. Semua hak milik projek huluan.*</li>
+</ul></section>  <p class="upstream-link"> <a href="https://github.com/apache/druid/releases/tag/0.23.0" target="_blank" rel="noopener"> Tukar senarai · Asal pada GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/druid/24.0.0"> <span class="k">← Se</span> <span class="t">24.0.0</span> </a> <a href="/releases/druid/0.22.1"> <span class="k">Sebelumnya →</span> <span class="t">0.22.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sumber</div> <ul class="rail-list"> <li> <a href="https://github.com/apache/druid/releases/tag/0.23.0" target="_blank" rel="noopener"> <span>Asal pada GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/apache/druid" target="_blank" rel="noopener"> <span>apache/druid</span> <span class="d">↗</span> </a> </li> </ul> </div> <div class="rail-card"> <div class="rail-title">Project deep dive</div> <ul class="rail-list"> <li> <a href="/zh/analysis/druid/"> <span>Project deep dive →（中文）</span> <span class="d">↗</span> </a> </li> </ul> </div> <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Pada halaman ini</summary> <nav> <a href="#" class>Sorotan</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-query-engine&quot; href=&quot;#0.23.0-new-features-query-engine&quot;&gt;#&lt;/a&gt; Enjin pertanyaan</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-query-engine-grouping-on-arrays-without-exploding-the-arrays&quot; href=&quot;#0.23.0-new-features-query-engine-grouping-on-arrays-without-exploding-the-arrays&quot;&gt;#&lt;/a&gt; Mengumpulkan pada tatasusunan tanpa meletupkan tatasusunan</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-query-engine-specify-a-column-other-than-time-column-for-row-comparison-in-first%2Flast-aggregators&quot; href=&quot;#0.23.0-new-features-query-engine-specify-a-column-other-than-time-column-for-row-comparison-in-first%2Flast-aggregators&quot;&gt;#&lt;/a&gt; Tentukan satu perbandingan lajur/last arow pertama</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-query-engine-improvements-to-querying-user-experience&quot; href=&quot;#0.23.0-new-features-query-engine-improvements-to-querying-user-experience&quot;&gt;#&lt;/a&gt; Penambahbaikan untuk menanyakan pengalaman pengguna</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-streaming-ingestion&quot; href=&quot;#0.23.0-new-features-streaming-ingestion&quot;&gt;#&lt;/a&gt; Pengingesan Penstriman</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-streaming-ingestion-kafka-input-format-for-parsing-headers-and-key&quot; href=&quot;#0.23.0-new-features-streaming-ingestion-kafka-input-format-for-parsing-headers-and-key&quot;&gt;#&lt;/a&gt; Format input Kafka untuk menghuraikan pengepala dan kekunci</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-streaming-ingestion-kinesis-ingestion---improvements&quot; href=&quot;#0.23.0-new-features-streaming-ingestion-kinesis-ingestion---improvements&quot;&gt;#&lt;/a&gt; Kinesis ingestion - Penambahbaikan</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-native-batch-ingestion&quot; href=&quot;#0.23.0-new-features-native-batch-ingestion&quot;&gt;#&lt;/a&gt; Pengingesan Kelompok Asli</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-native-batch-ingestion-multi-dimension-range-partitioning&quot; href=&quot;#0.23.0-new-features-native-batch-ingestion-multi-dimension-range-partitioning&quot;&gt;#&lt;/a&gt; Pembahagian julat berbilang dimensi</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-native-batch-ingestion-improved-replace-data-behavior&quot; href=&quot;#0.23.0-new-features-native-batch-ingestion-improved-replace-data-behavior&quot;&gt;#&lt;/a&gt; Tingkah laku data ganti yang dipertingkatkan</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-improvements-to-ingestion-in-general&quot; href=&quot;#0.23.0-new-features-improvements-to-ingestion-in-general&quot;&gt;#&lt;/a&gt; Penambahbaikan pada pengingesan secara umum</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-compaction&quot; href=&quot;#0.23.0-new-features-compaction&quot;&gt;#&lt;/a&gt; Pemadatan</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-sql&quot; href=&quot;#0.23.0-new-features-sql&quot;&gt;#&lt;/a&gt; SQL</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-sql-human-readable-and-actionable-sql-error-messages&quot; href=&quot;#0.23.0-new-features-sql-human-readable-and-actionable-sql-error-messages&quot;&gt;#&lt;/a&gt; Mesej ralat SQL yang boleh dibaca manusia dan boleh diambil tindakan</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-sql-cancel-api-for-sql-queries&quot; href=&quot;#0.23.0-new-features-sql-cancel-api-for-sql-queries&quot;&gt;#&lt;/a&gt; Batalkan API untuk pertanyaan SQL</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-sql-improved-sql-compatibility&quot; href=&quot;#0.23.0-new-features-sql-improved-sql-compatibility&quot;&gt;#&lt;/a&gt; Keserasian SQL yang dipertingkatkan</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-sql-improvements-to-sql-user-experience&quot; href=&quot;#0.23.0-new-features-sql-improvements-to-sql-user-experience&quot;&gt;#&lt;/a&gt; Penambahbaikan kepada pengalaman pengguna SQL</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-coordinator%2Foverlord&quot; href=&quot;#0.23.0-new-features-coordinator%2Foverlord&quot;&gt;#&lt;/a&gt; Penyelaras/Overlord</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-web-console&quot; href=&quot;#0.23.0-new-features-web-console&quot;&gt;#&lt;/a&gt; Konsol web</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-metrics&quot; href=&quot;#0.23.0-new-features-metrics&quot;&gt;#&lt;/a&gt; Metrik</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-metrics-query-metrics-now-also-set-the-%60vectorized%60-dimensi-by-default.-ini-boleh-membantu-dalam-memahami-prestasi-profil-pertanyaan.&quot; href=&quot;#0.23.0-new-features-metrics-query-metrics-now-also-set-the-%60vectorized%60-dimensi-by-default.-this-can-be-helpful-in-understanding-performance-profile-of-queries.&quot;&gt;#&lt;/a&gt; Metrik pertanyaan kini turut menetapkan dimensi vectorized secara lalai. Ini boleh membantu dalam memahami profil prestasi pertanyaan.</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-metrics-auto-compaction-duty-also-report-duty-metrics-now.-a-dimensi-untuk-menunjukkan-kumpulan-tugas-juga-telah-ditambahkan.&quot; href=&quot;#0.23.0-new-features-metrics-auto-compaction-duty-also-report-duty-metrics-now.-a-dimensi-untuk-menunjukkan-kumpulan-tugas-juga-telah-ditambahkan.&quot;&gt;#&lt;/a&gt; Tugas pemadatan automatik turut melaporkan metrik tugas sekarang. Dimensi untuk menunjukkan kumpulan tugas juga telah ditambah.</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-cloud-integrations&quot; href=&quot;#0.23.0-new-features-cloud-integrations&quot;&gt;#&lt;/a&gt; Penyepaduan awan</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Sejarah versi</summary> <ul class="rail-list"> <li> <a href="/releases/druid/39.0.0"> <span class="v">39.0.0</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/druid/38.0.0"> <span class="v">38.0.0</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/druid/37.0.0"> <span class="v">37.0.0</span> <span class="d">26-05-08</span> </a> </li><li> <a href="/releases/druid/36.0.0"> <span class="v">36.0.0</span> <span class="d">26-02-09</span> </a> </li><li> <a href="/releases/druid/35.0.1"> <span class="v">35.0.1</span> <span class="d">25-12-15</span> </a> </li><li> <a href="/releases/druid/35.0.0"> <span class="v">35.0.0</span> <span class="d">25-11-18</span> </a> </li><li> <a href="/releases/druid/34.0.0"> <span class="v">34.0.0</span> <span class="d">25-08-11</span> </a> </li><li> <a href="/releases/druid/33.0.0"> <span class="v">33.0.0</span> <span class="d">25-04-29</span> </a> </li> </ul> <a href="/ms/releases/druid" class="mono rail-all"> Lihat semua 71 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ms/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Perisikan keluaran sumber terbuka, diterbitkan setiap hari.</p> </div> <div class="footer-col"> <h3>Jejak</h3> <ul> <li><a href="/ms/releases">Keluaran</a></li> <li><a href="/ms/projects">Projek</a></li> <li><a href="/ms/releases.xml">suapan RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arkib</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arkib Cina</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Nota teknikal</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Dasar privasi</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note tergolong dalam projek huluan mereka.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Keluaran carian"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Keluaran carian, projek, versi…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

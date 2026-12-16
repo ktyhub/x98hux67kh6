@@ -1,0 +1,955 @@
+<!DOCTYPE html><html lang="ms" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>vault v2.2.0 Release review — STAGS NextStack</title><meta name="description" content="containers: Remove cap_ipc_lock capability on vault at build time to allow running Vault in common container runtimes."><meta name="keywords" content="release note sumber terbuka, penjejak keluaran, pengagregat changelog, perubahan pecah, penjejak penamatan, keluaran Kafka, keluaran Spring Boot, keluaran Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ms/releases/vault/2.2.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ms/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="vault v2.2.0 Release review — STAGS NextStack"><meta property="og:description" content="containers: Remove cap_ipc_lock capability on vault at build time to allow running Vault in common container runtimes."><meta property="og:url" content="https://www.stags.cn/ms/releases/vault/2.2.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ms"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ms","description":"STAGS mengindeks release note daripada projek infrastruktur dan AI — memecahkan perubahan, penamatan dan migrasi — dalam satu suapan yang mengutamakan bahasa Inggeris.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ms/releases/vault/2.2.0/#article","headline":"vault v2.2.0 Release review","datePublished":"2026-10-15","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/hashicorp/vault"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Langkau ke kandungan</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ms/" class="brand" aria-label="STAGS NextStack — Perisikan keluaran sumber terbuka"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ms/releases">Keluaran</a><a href="/ms/projects">Projek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ms/releases" class="navmenu-item">Keluaran</a><a href="/ms/projects" class="navmenu-item">Projek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Keluaran carian"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Cari</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Bahasa"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">MS</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Bahasa"> <p class="langmenu-head">Bahasa</p> <a class="langmenu-item" href="/releases/vault/2.2.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/vault/vault_v2.2.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/vault/2.2.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/vault/2.2.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/vault/2.2.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/vault/2.2.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/vault/2.2.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/vault/2.2.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/vault/2.2.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/vault/2.2.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/vault/2.2.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/vault/2.2.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/vault/2.2.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/vault/2.2.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/vault/2.2.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/vault/2.2.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/vault/2.2.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/vault/2.2.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/vault/2.2.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/vault/2.2.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/vault/2.2.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/vault/2.2.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/vault/2.2.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/vault/2.2.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/vault/2.2.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/vault/2.2.0/" hreflang="ms" lang="ms" aria-current="true" data-on="true"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/vault/2.2.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/vault/2.2.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/vault/2.2.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/vault/2.2.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/vault/2.2.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/vault/2.2.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/vault/2.2.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/vault/2.2.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/vault/2.2.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ms/">Re</a> <span class="sep">/</span> <a href="/ms/releases">Keluaran</a> <span class="sep">/</span> <a href="/ms/releases/vault">vault</a> </nav> <h1 class="detail-title"> <span class="p">vault</span> v2.2.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> Kandungan daripada nota keluaran hulu, tanpa diubah. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Hulu</span> <a href="https://github.com/hashicorp/vault" target="_blank" rel="noopener">hashicorp/vault ↗</a>  <span class="sep" aria-hidden="true"></span> <span>13085 perkataan · 60 min baca</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--minor">bawah umur</span> <span><span class="k">Diterbitkan</span>Oct 15, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ms/releases/vault/2.2.0/">Salin pautan</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Halaman ini diterjemahkan secara automatik. Teks asal bahasa Inggeris ialah rujukan.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Tukar seni bina</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：vault v2.2.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">vault v2.2.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Operator-fac</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">container</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">cap_ipc_lock s</text>
+<text x="309.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">cap_ipc_lock r</text>
+<rect x="337.7" y="54" width="143.7" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--amber)"/>
+<text x="351.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">UBI conta</text>
+<text x="351.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">gnupg, openssl</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="351.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">gnupg, openssl</text>
+<rect x="493.3" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">pki ACME </text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">sign-verbatim </text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">rejects CSRs w</text>
+<rect x="649.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">auth/radi</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">case-sensitive</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">case_insensiti</text>
+<rect x="804.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">sys/audit</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">path/file_path</text>
+<text x="932.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">both path and </text>
+<rect x="960.3" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="974.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">container</text>
+<text x="974.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no IPC_LOCK re</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="974.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">cap_ipc_lock s</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Authenticati</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="245.4" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">acl polic</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">mixed-case pol</text>
+<text x="247.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">policies param</text>
+<rect x="275.4" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="202" r="5" fill="var(--live)"/>
+<text x="289.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core exac</text>
+<text x="289.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">case-variant r</text>
+<text x="340.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="289.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">case-variant n</text>
+<rect x="368.8" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="432.2" cy="202" r="5" fill="var(--live)"/>
+<text x="382.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core/acl </text>
+<text x="382.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">trailing-slash</text>
+<text x="434.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">trailing-slash</text>
+<rect x="462.2" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="202" r="5" fill="var(--live)"/>
+<text x="476.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">auth/aws </text>
+<text x="476.2" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">incorrect AWS </text>
+<text x="527.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="476.2" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">AWS client cac</text>
+<rect x="555.6" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="569.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">auth/cert</text>
+<text x="569.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">renewed cert n</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">renewed certif</text>
+<rect x="649.0" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core reco</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">non-constant-t</text>
+<text x="714.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">constant-time </text>
+<rect x="742.4" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="805.8" cy="202" r="5" fill="var(--live)"/>
+<text x="756.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core Auth</text>
+<text x="756.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Vault tokens c</text>
+<text x="807.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="756.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">header forward</text>
+<rect x="835.8" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="202" r="5" fill="var(--live)"/>
+<text x="849.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core/poli</text>
+<text x="849.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">malformed lega</text>
+<text x="901.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="849.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">traversal-styl</text>
+<rect x="929.2" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="992.6" cy="202" r="5" fill="var(--live)"/>
+<text x="943.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core/iden</text>
+<text x="943.2" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">wildcards acce</text>
+<text x="994.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="943.2" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">wildcards reje</text>
+<rect x="1022.6" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--live)"/>
+<text x="1036.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core (ent</text>
+<text x="1036.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">ACL parameter </text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1036.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">canonicalizati</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="210.4" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core/plug</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">catalog entrie</text>
+<text x="212.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">such entries c</text>
+<rect x="240.4" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="268.8" cy="334" r="5" fill="var(--live)"/>
+<text x="254.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">pki ACME </text>
+<text x="254.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">default sign-v</text>
+<text x="270.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="254.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">finalization r</text>
+<rect x="298.8" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="327.1" cy="334" r="5" fill="var(--live)"/>
+<text x="312.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">api/auth/</text>
+<text x="312.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">go.opentelemet</text>
+<text x="329.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="312.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">updated to fix</text>
+<rect x="357.1" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--live)"/>
+<text x="371.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">api/auth </text>
+<text x="371.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">github.com/go-</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="371.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">updated to fix</text>
+<rect x="415.5" y="318" width="46.4" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="443.9" cy="334" r="5" fill="var(--amber)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">sdk/helpe</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">github.com/doc</text>
+<text x="445.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">github.com/mob</text>
+<rect x="473.9" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="502.2" cy="334" r="5" fill="var(--accent)"/>
+<text x="487.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core gRPC</text>
+<text x="487.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">google.golang.</text>
+<text x="504.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="487.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">v1.83.2 (fixes</text>
+<rect x="532.2" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="560.6" cy="334" r="5" fill="var(--live)"/>
+<text x="546.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core go-g</text>
+<text x="546.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">github.com/has</text>
+<text x="562.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="546.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">updated to fix</text>
+<rect x="590.6" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="604.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core thri</text>
+<text x="604.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">github.com/apa</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="604.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">v0.24.0 (fixes</text>
+<rect x="649.0" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="677.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core circ</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">cloudflare/cir</text>
+<text x="679.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">v1.6.3 (fixes </text>
+<rect x="707.4" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="735.8" cy="334" r="5" fill="var(--accent)"/>
+<text x="721.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core edwa</text>
+<text x="721.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">filippo.io/edw</text>
+<text x="737.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="721.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">v1.1.1 (fixes </text>
+<rect x="765.8" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="794.1" cy="334" r="5" fill="var(--accent)"/>
+<text x="779.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core go-p</text>
+<text x="779.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">software.sslma</text>
+<text x="796.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="779.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">v0.7.2 (fixes </text>
+<rect x="824.1" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--live)"/>
+<text x="838.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core go-n</text>
+<text x="838.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">github.com/Azu</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="838.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">updated to fix</text>
+<rect x="882.5" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="910.9" cy="334" r="5" fill="var(--live)"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core aws-</text>
+<text x="896.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">vulnerable ver</text>
+<text x="912.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="896.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">updated to fix</text>
+<rect x="940.9" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="969.2" cy="334" r="5" fill="var(--accent)"/>
+<text x="954.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core x/cr</text>
+<text x="954.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">golang.org/x/c</text>
+<text x="971.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="954.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">v0.56.0 (fixes</text>
+<rect x="999.2" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1027.6" cy="334" r="5" fill="var(--live)"/>
+<text x="1013.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core x/ne</text>
+<text x="1013.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">golang.org/x/n</text>
+<text x="1029.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1013.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">updated to res</text>
+<rect x="1057.6" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="1071.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core etcd</text>
+<text x="1071.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">go.etcd.io/etc</text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="1071.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">v3.7.1 (fixes </text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage back</text>
+<rect x="182.0" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">physical/</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Managed Identi</text>
+<text x="309.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Azure Workload</text>
+<rect x="337.7" y="450" width="143.7" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--amber)"/>
+<text x="351.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">pgx depen</text>
+<text x="351.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">github.com/jac</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="351.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">pgx/v5 (resolv</text>
+<rect x="493.3" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">raft snap</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">restored entri</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">entries constr</text>
+<rect x="649.0" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">go-pgmult</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">pre-v1.1.0</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">v1.1.0</text>
+<rect x="804.7" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">physical/</text>
+<text x="818.7" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">raft inte</text>
+<text x="974.3" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Security-hardening release: major ACL case-normalization and plugin-catalog fixes, PostgreSQL auth migration to Workload Identity, and container capability changes make this a breaking but strongly recommended upgrade.</text>
+</svg></div> <figcaption>Dilukis oleh Penyelidikan STAGS</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body"><h1>peti besi v2.2.0</h1>
+<h3>15 Oktober 2026</h3>
+<p>PERUBAHAN PECAH:</p>
+<ul>
+<li>bekas: Alih keluar keupayaan <code>cap_ipc_lock</code> pada <code>vault</code> pada masa binaan untuk membenarkan menjalankan Vault dalam masa jalan kontena biasa. Bilik kebal dalam bekas tidak lagi dapat memanggil <code>mlock()</code> untuk mengunci memori. Operator harus menetapkan <code>disable_mlock = true</code> dalam konfigurasi Vault. Pengendali masa jalan dinasihatkan untuk melumpuhkan pertukaran untuk menjamin keselamatan data.</li>
+<li>bekas: Pakej berikut telah dialih keluar daripada imej bekas berasaskan UBI: gnupg, openssl, procps.</li>
+<li>bekas: tetapkan keupayaan cap_ipc_lock pada peti besi pada masa binaan. Masa jalan bekas perlu menambah keupayaan <code>IPC_LOCK</code> semasa menjalankan bekas peti besi.</li>
+<li>fizikal/postgresql: pecah perubahan - Pengesahan bahagian belakang storan PostgreSQL kini memilih Identiti Beban Kerja Azure berbanding Identiti Terurus. Kemas kini <code>go-pgmultiauth</code> kepada v1.1.0. Konfigurasi PostgreSQL berasaskan Identiti Terurus sedia ada mungkin berhenti berfungsi jika Identiti Beban Kerja dikonfigurasikan.  Pengguna yang terjejas mesti memindahkan pengesahan PostgreSQL ke Identiti Beban Kerja.</li>
+<li>pki: Pengakhiran ACME dengan dasar direktori <code>sign-verbatim</code> lalai kini menolak CSR yang mengandungi SAN URI, SAN e-mel atau SAN Lain. Cabaran ACME hanya mengesahkan nama DNS dan alamat IP; jenis SAN tersebut tidak pernah disahkan dan tidak boleh muncul dalam sijil yang dikeluarkan. Operator yang memerlukan tingkah laku sebelumnya boleh menetapkan <code>default_directory_policy = &quot;sign-verbatim-unsafe&quot;</code> dalam <code>config/acme</code>, menerima bahawa sijil yang dihasilkan mungkin mengandungi tuntutan identiti yang tidak disahkan.</li>
+<li>sdk/helpers/docker: Pindahkan pembantu docker daripada github.com/docker/docker ke github.com/moby/moby. Ini adalah perlu kerana github.com/docker/docker tidak lagi dikekalkan. Menyelesaikan GHSA-x744-4wpc-v9h2 dan GHSA-pxq6-2prw-chj9.
+KESELAMATAN:</li>
+<li>Tingkatkan <code>cloudflare/circl</code> kepada v1.6.3 untuk menyelesaikan CVE-2026-1229</li>
+<li>Tingkatkan <code>filippo.io/edwards25519</code> kepada v1.1.1 untuk menyelesaikan GO-2026-4503</li>
+<li>acl: Betulkan kerentanan peningkatan keistimewaan apabila kekangan <code>denied_parameters</code> pada medan permintaan <code>policies</code> boleh dipintas dengan menyerahkan nama dasar kes bercampur (mis. &quot;Pentadbir Super&quot; dan bukannya &quot;pentadbir super&quot;). Vault kini menormalkan parameter <code>policies</code> kepada huruf kecil sebelum menilai kekangan <code>allowed_parameters</code>/<code>denied_parameters</code>.</li>
+<li>api/auth/gcp: Kemas kini go.opentelemetry.io/otel/sdk untuk membetulkan CVE-2026-39883.</li>
+<li>api/auth: Kemas kini github.com/go-jose/go-jose untuk membetulkan kerentanan keselamatan CVE-2026-34986 dan GHSA-78h2-9frx-2jm8.</li>
+<li>api: Kemas kini golang.org/x/net untuk menyelesaikan GO-2026-4918</li>
+<li>auth/aws: Selesaikan isu di mana pengguna mungkin boleh memintas pengesahan ke Vault disebabkan caching AWS client yang salah</li>
+<li>pengesahan/sijil: Pastikan sijil yang diperbaharui sepadan dengan sijil yang dilampirkan pada sesi.</li>
+<li>auth/radius: Togol case_insensitive_names yang ditambahkan untuk mengelakkan perlanggaran nama pengguna dan mendayakan pengendalian pengguna yang tidak sensitif huruf.</li>
+<li>teras (perusahaan): Halang pintasan kanonik nama dasar dalam sekatan parameter ACL.</li>
+<li>teras/acl: Betulkan LIST ACL pintasan yang permintaan trailing-slash boleh melangkau peraturan penafian yang lebih khusus.</li>
+<li>teras/identiti: Tolak kad bebas dalam templat identiti yang diberikan.</li>
+<li>teras/plugin: Betulkan entri katalog pemalam yang dipulihkan daripada syot kilat rakit, ditulis melalui <code>sys/raw</code>, atau direplikasi untuk dapat menjalankan binari di luar <code>plugin_directory</code>.</li>
+<li>teras/dasar: Keraskan pembinaan ACL masa permintaan untuk mengabaikan rujukan dasar warisan yang tidak betul yang mengandungi segmen navigasi laluan (<code>.</code> atau <code>..</code>) supaya nama gaya traversal tidak pernah diselesaikan atau digunakan.</li>
+<li>teras: Alih keluar mana-mana token Bilik Kebal dengan betul daripada pengepala Kebenaran apabila pengepala ini dimajukan ke hujung belakang pemalam. Pengepala hanya akan dimajukan jika &quot;Kebenaran&quot; disertakan secara eksplisit dalam senarai pengepala permintaan laluan.</li>
+<li>teras: Memperbaiki pintasan dasar ACL penafian tepat di mana nama peranan AppRole, AWS, Azure, GCP, Kubernetes, SCEP atau TPM, pasukan GitHub atau kekunci pemetaan dasar pengguna, sijil atau CRL, ACL/RGP/EGP, ACL/RGP/EGP, nama dasar ACL/RGP/EGP yang sama, atau nama dasar yang dilindungi oleh ACL/RGP/EGP yang sama boleh diselesaikan oleh nama pengguna dan nama pengguna pass yang sama. sumber. Nama kumpulan Okta, nama LDAP dan RADIUS pada pelekap yang ditinggalkan dalam konfigurasi tidak sensitif huruf besar-besaran lalai dan nama Enterprise SCIM client (<code>identity/scim/client/&lt;name&gt;</code>, apabila penulisan varian huruf besar-besaran menimpa client sedia ada) tidak dilindungi oleh pembetulan ini dan kekal tertakluk pada pintasan yang sama; elakkan menggabungkan kad bebas membenarkan dengan penafian tepat pada pelekap dan laluan tersebut.</li>
+<li>teras: Selesaikan GHSA-j88v-2chj-qfwx dengan mengalih keluar pergantungan kami pada github.com/jackc/pgx/v3 dan github.com/jackc/pgx/v4</li>
+<li>teras: Selesaikan GO-2026-4518 dan GHSA-jqcq-xjh3-6g23 dengan menaik taraf kepada github.com/jackc/pgx/v5</li>
+<li>teras: Kemas kini github.com/Azure/go-ntlmssp untuk membetulkan kerentanan keselamatan v0.1.1.</li>
+<li>teras: Kemas kini github.com/apache/thrift untuk membetulkan kerentanan keselamatan GHSA-wf45-q9ch-q8gh</li>
+<li>teras: Kemas kini github.com/apache/thrift kepada v0.24.0 untuk membetulkan kerentanan keselamatan ghsa-8wv5-x4w7-5gww.</li>
+<li>teras: Kemas kini github.com/aws/aws-sdk-go-v2/ untuk membetulkan kerentanan keselamatan GHSA-xmrv-pmrh-hhx2.</li>
+<li>teras: Kemas kini github.com/go-jose/go-jose untuk membetulkan kerentanan keselamatan CVE-2026-34986 dan GHSA-78h2-9frx-2jm8.</li>
+<li>teras: Kemas kini github.com/hashicorp/go-getter untuk membetulkan kerentanan keselamatan GHSA-92mm-2pjq-r785.</li>
+<li>teras: Kemas kini github.com/jackc/pgx/v5 untuk membetulkan kerentanan keselamatan GHSA-j88v-2chj-qfwx.</li>
+<li>teras: Kemas kini go.etcd.io/etcd/client/pkg/v3 kepada v3.7.1 untuk membetulkan kerentanan keselamatan GO-2026-6107.</li>
+<li>teras: Kemas kini go.opentelemetry.io/otel/sdk untuk membetulkan CVE-2026-39883.</li>
+<li>teras: Kemas kini golang.org/x/crypto kepada v0.56.0 untuk membetulkan kelemahan keselamatan GO-2026-6354 dan GO-2026-6355.</li>
+<li>teras: Kemas kini golang.org/x/net untuk menyelesaikan GO-2026-4918&quot;</li>
+<li>teras: Kemas kini google.golang.org/grpc kepada v1.83.2 untuk membetulkan kerentanan keselamatan GHSA-2v4p-qf9q-27wj.</li>
+<li>teras: Kemas kini software.sslmate.com/src/go-pkcs12 kepada v0.7.2 untuk membetulkan kerentanan keselamatan GO-2026-5052.</li>
+<li>teras: Gunakan perbandingan token pemulihan masa tetap.</li>
+<li>teras: Sahkan kedua-dua <code>path</code> dan <code>file_path</code> tidak boleh kosong untuk permintaan ke <code>sys/audit/{path}</code></li>
+<li>teras: Tolak laluan berkod URL yang tidak menentukan laluan berkanun.</li>
+<li>http: Tambahkan pilihan pendengar <code>max_token_header_size</code> yang boleh dikonfigurasikan (lalai 8 KB) untuk mengikat saiz pengepala token pengesahan (<code>X-Vault-Token</code> dan <code>Authorization: Bearer</code>), menghalang kemungkinan serangan penafian perkhidmatan melalui kandungan pengepala bersaiz besar. Stopan belakang <code>MaxHeaderBytes</code> peringkat stdlib juga kini ditetapkan pada pelayan HTTP. Tetapkan <code>max_token_header_size = -1</code> untuk melumpuhkan had.</li>
+<li>identiti/scim (perusahaan): Titik akhir <code>identity/entity/merge</code> kini menolak permintaan yang melibatkan mana-mana entiti yang diuruskan SCIM, menghalang pengendali istimewa daripada memintas pagar penghadang pemilikan SCIM untuk memindahkan alias, keahlian kumpulan atau dasar merentasi sempadan SCIM.</li>
+<li>identiti: Halang titik tamat kumpulan-padam entiti (identiti/entiti/padam-batch) daripada memadamkan storan asas entiti yang dimiliki oleh ruang nama lain.</li>
+<li>identiti: Kemas kini nama entiti kini menolak id yang tidak sepadan atau pemilih external_id untuk mengelakkan kemas kini penyasaran semula kepada entiti yang berbeza.</li>
+<li>sdk: Selesaikan GHSA-j88v-2chj-qfwx dengan mengalih keluar pergantungan kami pada github.com/jackc/pgx/v3 dan github.com/jackc/pgx/v4</li>
+<li>sdk: Selesaikan GO-2026-4518 dan GHSA-jqcq-xjh3-6g23 dengan menaik taraf kepada github.com/jackc/pgx/v5</li>
+<li>sdk: Kemas kini github.com/Azure/go-ntlmssp untuk membetulkan kerentanan keselamatan v0.1.1.</li>
+<li>sdk: Kemas kini github.com/go-jose/go-jose untuk membetulkan kerentanan keselamatan CVE-2026-34986 dan GHSA-78h2-9frx-2jm8.</li>
+<li>sdk: Kemas kini github.com/jackc/pgx/v5 untuk membetulkan kerentanan keselamatan GHSA-j88v-2chj-qfwx.</li>
+<li>sdk: Kemas kini golang.org/x/net untuk menyelesaikan GO-2026-4918&quot;</li>
+<li>rahsia/spiffe (perusahaan): Pastikan nilai templat dilepaskan dengan betul.</li>
+<li>transform (perusahaan): Tambahkan petikan khusus db yang sesuai dan escaping.</li>
+<li>ui: Tingkatkan dompurify kepada 3.4.0</li>
+<li>ui: Lumpuhkan analitis selendang untuk binaan ui.</li>
+<li>peti besi/sdk: Tingkatkan <code>cloudflare/circl</code> kepada v1.6.3 untuk menyelesaikan CVE-2026-1229</li>
+<li>peti besi/sdk: Tingkatkan <code>go.opentelemetry.io/otel/sdk</code> kepada v1.40.0 untuk menyelesaikan GO-2026-4394
+PERUBAHAN:</li>
+<li>Lesen: Tambahkan syarat IAM Agentik pada model pelesenan client dan syarat kemas kini untuk model pelesenan Vault Platform.</li>
+<li>api: Mengalih keluar medan <code>hcp_link_status</code> dan <code>hcp_link_resource_ID</code> daripada respons <code>sys/seal-status</code>.</li>
+<li>audit: Kunci peringkat atasan baharu yang dipanggil <code>supplemental_audit_data</code> kini boleh muncul dalam entri audit jenis &quot;balas&quot; dalam struktur data permintaan dan respons. Medan baharu ini boleh mengandungi data yang menerangkan lebih lanjut data permintaan/tindak balas dan digunakan terutamanya untuk permintaan dan respons bukan berasaskan JSON untuk membantu pengauditan. <code>audit-non-hmac-request-keys</code> dan <code>audit-non-hmac-response-keys</code> digunakan pada kekunci dalam <code>supplemental_audit_data</code> untuk mengalih keluar HMAC nilai medan jika dikehendaki.</li>
+<li>auth/alicloud: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-auth-alicloud/releases/tag/v0.24.0">v0.24.0</a></li>
+<li>auth/azure: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-auth-azure/releases/tag/v0.25.1">v0.25.1</a></li>
+<li>auth/cf: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-auth-cf/releases/tag/v0.24.0">v0.24.0</a></li>
+<li>auth/gcp: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-auth-gcp/releases/tag/v0.24.1">v0.24.1</a></li>
+<li>auth/jwt: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-auth-jwt/releases/tag/v0.27.1">v0.27.1</a></li>
+<li>auth/kerberos: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-auth-kerberos/releases/tag/v0.18.0">v0.18.0</a></li>
+<li>auth/kubernetes: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-auth-kubernetes/releases/tag/v0.25.0">v0.25.0</a></li>
+<li>auth/oci: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-auth-oci/releases/tag/v0.22.0">v0.22.0</a></li>
+<li>auth/saml: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-auth-saml/releases/tag/v0.9.0">v0.9.0</a></li>
+<li>pengesahan/token: pembatalan JWT melalui <code>auth/token/revoke-self</code> dan <code>auth/token/revoke-accessor</code> tidak lagi disokong. <code>auth/token/revoke</code> dan <code>auth/token/revoke-orphan</code> kini memerlukan JWT penuh untuk membatalkan JWT OAuth dan menolak borang ID JWT yang disimpan dalaman. Tingkah laku token bukan JWT Vault tidak berubah.</li>
+<li>cli: <code>vault operator diagnose</code> tidak lagi menjalankan pemeriksaan sambungan HCP Link dan <code>vault status</code> tidak lagi menunjukkan status HCP Link.</li>
+<li>cli/status: <code>vault status</code> tidak lagi memaksa ruang nama akar apabila menanyakan status meterai. Ia kini menghormati set ruang nama melalui <code>VAULT_NAMESPACE</code> atau bendera <code>-namespace</code>, selaras dengan arahan CLI yang lain.</li>
+<li>teras/acl: LIST permintaan dengan garis miring mengekor kini betul-betul menghormati dasar penafian yang lebih khusus. Sebelum ini, penafian pada <code>path &quot;kv/*&quot; { deny }</code> boleh dipintas untuk <code>LIST kv/private/</code> jika membenarkan <code>path &quot;kv/*&quot;</code> yang lebih luas juga wujud. Dasar yang bergantung pada tingkah laku sebelumnya (salah) kini boleh dinafikan.</li>
+<li>teras/kunci-terurus (perusahaan): Respons kepada titik akhir API GET sys/managed-keys/:type/:name now
+mengembalikan tatasusunan nilai rentetan untuk kegunaan utama, bukannya tatasusunan nilai integer. Rentetan yang digunakan ialah 'encrypt' (1), 'decrypt' (2), 'sign' (3), 'verify' (4), 'wrap' (5), 'unwrap' (6), 'generate_random' (7), dan 'mac' (8).</li>
+<li>core/oauth-resource-server (perusahaan): Respons tulis untuk <code>sys/config/oauth-resource-server/:name</code> kini mengembalikan HTTP 200 dengan objek profil penuh dan bukannya HTTP 204 dengan badan kosong. Amaran pengesahan dikembalikan bersama data profil dan bukannya menggantikannya.</li>
+<li>teras/plugin: Entri katalog pemalam kini disemak terhadap <code>plugin_directory</code> apabila ia digunakan, bukan sahaja semasa pendaftaran. Entri yang perintahnya diselesaikan di luar direktori, termasuk melalui pautan sym, ditolak dengan <code>plugin command is outside of configured plugin directory</code> dan pelekap yang menggunakannya dilangkau semasa permulaan sambil menyimpan data mereka. Pemalam sedemikian mesti didaftarkan semula dengan perduaan di dalam <code>plugin_directory</code>.</li>
+<li>teras/dasar: Vault kini mengesahkan nama dasar dengan semakan sedar segmen. Nama dan nama kosong yang mengandungi segmen laluan <code>.</code> atau <code>..</code> ditolak untuk penulisan dan tugasan dasar baharu, manakala nama yang mengandungi <code>/</code> dan <code>\</code> kekal disokong. Semasa pembinaan ACL masa permintaan, rujukan dasar gaya traversal warisan tidak digunakan (dianggap sebagai tidak sah dan tidak diselesaikan), yang boleh mengurangkan kebenaran token yang berkesan. Pengendali harus mengaudit dan menamakan semula dasar yang terjejas sebelum menaik taraf.</li>
+<li>teras/rakit: Hadkan pekerja sertai semula serentak kepada 20. Sebarang percubaan cuba sertai semula selanjutnya semasa 20 sedang dijalankan akan mengakibatkan ralat (<code>too many concurrent raft retry joins in progress</code>).</li>
+<li>teras: Laluan peraturan ACL dan Sentinel EGP yang menyasarkan peranan AppRole, AWS, Azure, GCP, Kubernetes, SCEP atau TPM tertentu, pasukan GitHub atau kunci pemetaan dasar pengguna, sijil atau nama CRL, nama dasar ACL/RGP/EGP atau nama pengguna pas pengguna kini dipadankan dengan nama sumber belakang yang sensitif dengan huruf kecil ini. Peraturan yang ditulis dengan nama sumber huruf bercampur (contohnya <code>auth/approle/role/MyRole</code>) tidak lagi sepadan dengan permintaan untuk sumber tersebut dan mesti ditulis semula menggunakan nama huruf kecil (<code>auth/approle/role/myrole</code>). Borang berhuruf kecil juga merupakan perkara yang dipatuhi oleh dasar Sentinel RGP dan EGP sebagai <code>request.path</code>, jadi peraturan dasar yang membandingkan nilai itu dengan laluan huruf bercampur (contohnya <code>request.path is &quot;auth/approle/role/MyRole&quot;</code>) mesti dikemas kini juga. Pemalam pengesahan dan rahsia luaran tidak terjejas oleh penormalan ini dan terus menerima permintaan dengan sarung asalnya. Peraturan penafian sedia ada menggunakan nama sumber huruf bercampur akan gagal dibuka (menjadi benarkan semua) selepas naik taraf sehingga ditulis semula dengan nama huruf kecil.</li>
+<li>teras: Versi Bump Go kepada 1.27.1.</li>
+<li>teras: Memerlukan keupayaan sudo untuk <code>sys/mounts/auth/&lt;path&gt;/tune</code>, sepadan dengan <code>sys/auth/&lt;path&gt;/tune</code>.</li>
+<li>teras: Vault kini menolak laluan yang bukan kanonik, seperti laluan yang mengandungi garis miring berganda (<code>path//to/resource</code>)</li>
+<li>teras: Bilik Kebal kini akan mengubah hala laluan tidak berkanun (mengandungi <code>/./</code>, <code>/../</code> atau <code>//</code>) ke laluan yang dibersihkan, bukannya menolak permintaan ini</li>
+<li>teras: bump github.com/hashicorp/cap ke v0.12.0</li>
+<li>teras: alih keluar sokongan untuk atribut pendua dalam fail konfigurasi HCL dan definisi dasar. Menghuraikan HCL dengan atribut pendua kini sentiasa gagal dan pembolehubah persekitaran VAULT_ALLOW_PENDING_REMOVAL_DUPLICATE_HCL_ATTRIBUTES yang sebelum ini memulihkan tingkah laku warisan telah dialih keluar.</li>
+<li>teras: permintaan DR sekunder kini boleh disahkan menggunakan token akar yang dijana pada primer.</li>
+<li>teras: titik akhir sys/generate-root dan sys/replication/dr/secondary/generate-operation-token kini disahkan secara lalai, dengan gelagat lama yang tidak disahkan didayakan dengan menetapkan kunci konfigurasi HCL baharu enable_unauthenticated_access untuk memasukkan nilai &quot;generate-root&quot; atau &quot;generate-operation-token&quot; masing-masing.</li>
+<li>teras: titik akhir sys/rekey kini disahkan secara lalai, dengan gelagat lama yang tidak disahkan didayakan dengan menetapkan kunci konfigurasi HCL baharu enable_unauthenticated_access untuk memasukkan nilai &quot;rekey&quot;.</li>
+<li>teras: Mengalih keluar sokongan untuk Pautan HCP, yang menghubungkan gugusan Vault diurus sendiri ke Platform Awan HashiCorp (HCP). Bilik kebal tidak lagi memulakan sambungan Pautan HCP dan stanza <code>cloud</code> dalam konfigurasi pelayan tidak lagi mempunyai sebarang kesan dan tidak akan dikenali.</li>
+<li>pangkalan data/couchbase: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-database-couchbase/releases/tag/v0.17.0">v0.17.0</a></li>
+<li>pangkalan data/elasticsearch: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-database-elasticsearch/releases/tag/v0.21.0">v0.21.0</a></li>
+<li>pangkalan data/mongodbatlas: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-database-mongodbatlas/releases/tag/v0.18.0">v0.18.0</a></li>
+<li>pangkalan data/redis-elasticache: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-database-redis-elasticache/releases/tag/v0.9.1">v0.9.1</a></li>
+<li>pangkalan data/redis: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-database-redis/releases/tag/v0.9.0">v0.9.0</a></li>
+<li>pangkalan data/snowflake: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-database-snowflake/releases/tag/v0.17.0">v0.17.0</a></li>
+<li>http: Kembalikan kod status 431 dan bukannya 400 apabila pengesahan saiz pengepala token gagal.</li>
+<li>identiti/scim (perusahaan): Togol &quot;allow_group_adoption&quot; ditambahkan untuk membenarkan atau melarang SCIM client daripada menerima kumpulan.</li>
+<li>identiti/scim (perusahaan): Menambah semakan untuk sumber identiti pendua kes yang, jika dikesan, akan menyebabkan operasi SCIM gagal dengan mesej ralat. Untuk menyahdua identiti, sila gunakan bendera pengaktifan <code>force-identity-deduplication</code>.</li>
+<li>identiti/scim (perusahaan): Memuatkan SCIM clients kini akan menguji dan mengalih keluar nama client pendua. SCIM clients kini tidak peka huruf besar-besaran dengan betul.</li>
+<li>identiti/scim: Keluarkan bendera pengaktifan SCIM; Titik akhir SCIM v2 kini sentiasa tersedia tanpa pengaktifan terlebih dahulu</li>
+<li>identiti: Memerlukan keupayaan <code>sudo</code> untuk menggunakan gabungan entiti identiti titik akhir API (<code>identity/entity/merge</code>).</li>
+<li>pelaporan penggunaan lesen (perusahaan): Himpunan pelaporan manual yang dijana oleh <code>vault operator utilization</code> mempunyai format yang diubah. Terutamanya ia mengandungi pelbagai <code>snapshot_records</code> dan bukannya <code>snapshots</code>. Medan <code>decoded_snapshot</code> dalam setiap rekod mengandungi data boleh dibaca manusia yang sebelum ini berada dalam tatasusunan <code>snapshots</code>.</li>
+<li>mfa/duo: Tingkatkan duo_api_golang client kepada 0.2.0 untuk memasukkan pihak berkuasa sijil Duo baharu</li>
+<li>oauth-resource-server: Elakkan issuer_id daripada bermutasi selepas pembuatan profil Pelayan Sumber OAuth. Operator mesti memadam dan mencipta semula profil untuk menukar issuer_id.</li>
+<li>oauth-resource-server: Elakkan unique_id_claim daripada bermutasi selepas pembuatan profil Pelayan Sumber OAuth. Operator mesti memadam dan mencipta semula profil untuk menukar unique_id_claim.</li>
+<li>oauth-resource-server: Ciri Pelayan Sumber OAuth tidak lagi memerlukan pengaktifan melalui titik akhir <code>sys/activation-flags/oauth-resource-server/activate</code>.</li>
+<li>oauth-resource-server: Kemas kini konfigurasi Pelayan Sumber OAuth untuk menyertakan pilihan tuntutan tersuai untuk pengecam dan pelakon unik token.</li>
+<li>pembungkusan: Imej bekas kini dieksport menggunakan reka letak imej OCI termampat.</li>
+<li>pembungkusan: Imej bekas UBI kini dibina pada imej minimum UBI 10.</li>
+<li>rahsia/iklan: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-secrets-ad/releases/tag/v0.23.0">v0.23.0</a></li>
+<li>rahsia/alicloud: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-secrets-alicloud/releases/tag/v0.23.0">v0.23.0</a></li>
+<li>rahsia/azure: Kemas kini pemalam rahsia perusahaan azure untuk memasukkan peranan statik.</li>
+<li>rahsia/azure: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-secrets-azure/releases/tag/v0.28.3+ent">v0.28.3+ent</a></li>
+<li>rahsia/gcp: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-secrets-gcp/releases/tag/v0.25.0">v0.25.0</a></li>
+<li>rahsia/gcpkms: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-secrets-gcpkms/releases/tag/v0.25.0">v0.25.0</a></li>
+<li>rahsia/keymgmt: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-secrets-keymgmt/releases/tag/v0.20.1+ent">v0.20.1+ent</a></li>
+<li>rahsia/kmip: Kemas kini pemalam kepada v0.20.0</li>
+<li>rahsia/kubernetes: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-secrets-kubernetes/releases/tag/v0.14.0">v0.14.0</a></li>
+<li>rahsia/kv: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-secrets-kv/releases/tag/v0.27.0">v0.27.0</a></li>
+<li>rahsia/ldap (perusahaan): Peranan statik akan dipindahkan daripada baris gilir yang diurus pemalam ke sistem Pengurus Putaran Perusahaan Vault. Kemajuan migrasi peranan statik boleh disemak dan diurus melalui titik akhir migrasi statik baharu. Lihat <a href="https://developer.hashicorp.com/vault/docs/secrets/ldap#static-role-migration-to-rotation-manager">dokumentasi LDAP</a> untuk mendapatkan butiran lanjut tentang proses ini.</li>
+<li>rahsia/mongodbatlas: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-secrets-mongodbatlas/releases/tag/v0.18.0">v0.18.0</a></li>
+<li>rahsia/openldap: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-secrets-openldap/releases/tag/v0.19.3+ent">v0.19.3+ent</a></li>
+<li>rahsia/pki: titik akhir tanda-kata kerja tidak lagi mengabaikan sambungan kekangan asas dalam CSR, menggunakannya dalam sijil yang dijana jika isCA=false atau mengembalikan ralat jika isCA=true</li>
+<li>rahsia/ssh: Saiz kunci RSA kini terhad kepada saiz maksimum 8192 bit yang menangani CVE-2026-39829</li>
+<li>rahsia/terraform: Kemas kini pemalam kepada <a href="https://github.com/hashicorp/vault-plugin-secrets-terraform/releases/tag/v0.15.0">v0.15.0</a></li>
+<li>secure-plugin-api: Kemas kini kepada v0.2.0</li>
+<li>storan: Tingkatkan perpustakaan aerospike client kepada v8.</li>
+<li>ui/rahsia: Rahsia laluan url enjin dinamakan semula daripada '/rahsia' kepada '/rahsia-enjin'</li>
+<li>ui: Alih keluar penunjuk status Pautan HCP berikutan penamatan Pautan HCP.</li>
+<li>ui: Alih keluar keupayaan untuk memadam secara pukal enjin rahsia daripada paparan senarai.
+CIRI-CIRI:</li>
+<li><strong>Ubah Sokongan FF1 (Enterprise)</strong>: Tambahkan sokongan untuk algoritma penyulitan pemeliharaan (FPE) format FF1 yang diluluskan NIST dan operasi balut semula baharu untuk membantu peralihan
+daripada FF3-1 hingga FF1.</li>
+<li><strong>PKI External CA (Enterprise)</strong>: Pemalam baharu yang menyediakan keupayaan untuk memperoleh sijil PKI daripada penyedia Public CA melalui protokol ACME</li>
+<li><strong>Sokongan Ejen AI (Beta/Enterprise)</strong>: Menambahkan sokongan beta untuk ejen AI kelas pertama. Menambah Pendaftaran Ejen untuk mendaftarkan ejen dan menambah sokongan untuk menggunakan Vault sebagai pelayan sumber OAuth untuk entiti ejen berdaftar. Apabila dikonfigurasikan, benarkan OAuth 2.0 JWT digunakan untuk membenarkan permintaan terus kepada Vault, tanpa memerlukan token Vault.</li>
+<li><strong>Sokongan Ejen AI (Enterprise)</strong>: Sokongan Vault untuk ejen AI kelas pertama kini Tersedia Secara Umum. Menambah Pendaftaran Ejen untuk mendaftarkan ejen dan menambah sokongan untuk menggunakan Vault sebagai pelayan sumber OAuth untuk entiti ejen berdaftar. Apabila dikonfigurasikan, benarkan OAuth 2.0 JWT digunakan untuk membenarkan permintaan terus kepada Vault, tanpa memerlukan token Vault.</li>
+<li><strong>UI Pendaftaran Ejen (Enterprise)</strong>: Menambah bahagian Keselamatan Agen baharu pada navigasi utama dengan halaman Pendaftaran Ejen yang mana pengendali boleh melihat, mencari dan mengurus ejen AI berdaftar, entiti dan alias Vault yang berkaitan, dasar yang ditetapkan dan status operasi.</li>
+<li><strong>Pemenuhan Cabaran DNS-01 Automatik untuk CA Luaran PKI</strong>: Sepadukan dengan penyedia DNS berikut untuk pemenuhan cabaran DNS-01 automatik: AWS Route53, Azure DNS, Google Cloud DNS dan BIND serta pelayan yang mematuhi RFC2136 yang lain.</li>
+<li><strong>Muat Semula Sijil TLS Automatik</strong>: Pendengar TCP menerima pilihan <code>tls_reload_interval</code> baharu. Apabila ditetapkan, Vault secara berkala menyemak <code>tls_cert_file</code> dan <code>tls_key_file</code> untuk perubahan dan memuatkan semula sijil secara automatik, jadi sijil yang diputar akan diambil tanpa memulakan semula nod atau menghantar SIGHUP.</li>
+<li><strong>Papan pemuka metrik pengebilan</strong>: Buat papan pemuka pengebilan baharu dengan reka letak responsif untuk memaparkan data metrik.</li>
+<li><strong>Mod Gelap (beta)</strong>: Menambahkan sokongan mod gelap pada UI Vault. Pengguna kini boleh memilih antara tema terang, gelap atau pilihan sistem daripada bahagian Penampilan dalam pilihan pengguna.</li>
+<li><strong>Pengurus Pemeriksaan Kesihatan</strong>: Menambah sistem khusus untuk mengurus dan memantau kesihatan pemalam Vault Enterprise. Ini menyediakan pengendali dan jurutera platform dengan mekanisme yang jelas untuk mengesahkan ketersambungan dan pengesahan terhadap sistem luaran.</li>
+<li><strong>Penyatuan Lesen PAO IBM</strong>: Menambah sokongan lesen PAO IBM, membenarkan penggunaan Vault Enterprise dengan kunci lesen IBM PAO. Stanza konfigurasi baharu <code>license_entitlement</code> diperlukan dalam konfigurasi Vault untuk menggunakan lesen IBM. Untuk butiran lanjut, lihat <a href="https://developer.hashicorp.com/vault/docs/license#ibm-pao-license-keys">Dokumentasi Lesen</a>.</li>
+<li><strong>KMIP Bawa CA Anda Sendiri</strong>: Tambahkan API baharu untuk mengurus berbilang CA bagi pengesahan client dan memungkinkan untuk mengimport CA luaran.</li>
+<li><strong>Pemalam LDAP Secrets Engine Enterprise</strong>: Tambahkan pemalam LDAP Secrets Engine Enterprise baharu. Versi perusahaan ini menambah sokongan untuk peranan statik yang diurus sendiri dan sokongan Pengurus Putaran untuk putaran peranan statik automatik. Konfigurasi pemalam baharu boleh ditetapkan sebagai &quot;diurus sendiri&quot;, melangkau keperluan medan bindpass dan membenarkan peranan statik menggunakan kata laluan mereka sendiri untuk memutarkan kelayakan mereka. Putaran kelayakan peranan statik automatik menyokong putaran berjadual yang terperinci dan dasar cuba semula melalui Vault Enterprise.</li>
+<li><strong>Enjin Rahsia LDAP Berputar pada Baca (Enterprise)</strong>: Tambahkan sokongan putar-pada-baca untuk peranan statik dalam enjin rahsia LDAP, mencetuskan putaran kelayakan segera semasa dibaca, dengan tempoh bertenang yang boleh dikonfigurasikan dan penggantian setiap peranan.</li>
+<li><strong>Log Masuk MFA TOTP Self-Enrolment (Enterprise)</strong>: Permudahkan penciptaan bukti kelayakan TOTP MFA log masuk untuk pengguna, membolehkan mereka mendaftar sendiri MFA TOTP menggunakan kod QR (rahsia TOTP) yang dijana semasa log masuk. Fungsi baharu boleh dikonfigurasikan pada skrin konfigurasi kaedah MFA log masuk TOTP dan melalui parameter <code>enable_self_enrollment</code> dalam API.</li>
+<li><strong>Sokongan ML-DSA dalam PKI</strong>: Tambahkan sokongan untuk tandatangan pasca-kuantum dengan kunci ML-DSA dalam enjin rahsia PKI.</li>
+<li><strong>Ruang nama (Enterprise)</strong>: Tambahkan <code>operator_namespace_path</code> pada konfigurasi pendengar untuk menyekat akses HTTP kepada subpokok ruang nama tertentu, membolehkan pengasingan ruang nama setiap pendengar.</li>
+<li><strong>Penghijrahan Kunci PKI BYOK CA (perusahaan)</strong>: Titik akhir <code>POST /pki/keys/:uuid/export</code> yang dilindungi sudo baharu membungkus kunci peribadi CA dengan kunci awam yang dibekalkan pemanggil menggunakan RSA-OAEP-SHA256, ECDH-ES atau ML-KEM. Contoh Vault destinasi boleh mengimport gumpalan melalui <code>POST /pki/keys/import</code> menggunakan <code>wrapped_key</code> dan <code>export_key_hmac</code>. Peristiwa eksport direkodkan sebagai rekod audit yang boleh diganggu gugat yang dikunci pada cap jari SPKI kunci CA, yang bertahan dalam kitaran pemadaman dan import semula dan muncul sebagai amaran pada bacaan penerbit.</li>
+<li><strong>PKCS#12 dan Sokongan JKS</strong>: Menambah sokongan untuk himpunan sijil PKCS#12 (PFX) dan Java keytool (JKS) pada titik akhir PKI yang berkaitan. Himpunan dikembalikan sebagai fail yang dikodkan base64 dan dilindungi kata laluan.</li>
+<li><strong>Eksport Kunci Selamat PKI (Enterprise)</strong>: Tambahkan titik akhir CRUD pengurusan kunci eksport (SENARAI/TULIS/BACA/DELETE /pki/eksport) untuk menyokong pemindahan kunci persendirian CA yang selamat antara lekapan PKI.</li>
+<li><strong>Pemalam (Enterprise)</strong>: Benarkan versi yang disemat mengatasi apabila membuat dan mengemas kini enjin pangkalan data</li>
+<li><strong>Pemalam (Enterprise)</strong>: Benarkan menggantikan versi yang disematkan apabila mendayakan dan menala auth dan rahsia hujung belakang</li>
+<li><strong>Dasar Putaran</strong>: Tambahkan sokongan untuk parameter putaran automatik pada dasar putaran</li>
+<li><strong>SCIM 2.0 Identity Provisioning Beta (Beta/Enterprise)</strong>: Menambahkan sokongan beta untuk Vault untuk bertindak sebagai pelayan SCIM 2.0, membenarkan pengurusan luaran entiti, alias dan kumpulan Vault.</li>
+<li><strong>Sokongan Token SCIM (Enterprise)</strong>: Tambahkan sokongan untuk token SCIM melalui <code>token_type=scim</code> dengan had token aktif per-client dan siling TTL maks.</li>
+<li><strong>Sokongan SLH-DSA untuk tanda Hybrid/sahkan dalam enjin Transit (Enterprise)</strong>: Tambahkan sokongan untuk SLH-DSA sebagai komponen PQC untuk operasi tanda/sahkan Hibrid. Ini serasi dengan kedua-dua ECDSA (p-256, P-384, P-521) dan Ed25519.</li>
+<li><strong>UI Penyegerakan Rahsia</strong>: Menambahkan sokongan Workload Identity Federation (WIF) dalam UI untuk destinasi penyegerakan AWS, Azure dan GCP</li>
+<li><strong>UI Penyegerakan Rahsia</strong>: Menambah sokongan untuk menyegerakkan peranan statik Pangkalan Data</li>
+<li><strong>UI Penyegerakan Rahsia</strong>: Melaksanakan ID kunci AWS KMS dan sokongan kunci KMS serantau</li>
+<li><strong>UI Penyegerakan Rahsia</strong>: Melaksanakan kawasan replika GCP dan sokongan penyulitan</li>
+<li><strong>Pembaharuan katalog UI Enjin Rahsia</strong>: Paparan katalog enjin rahsia yang direka bentuk semula apabila mendayakan enjin, menambahkan lebih banyak deskriptor enjin &amp; keupayaan untuk mencari katalog untuk enjin yang ideal untuk digunakan.</li>
+<li><strong>Sepanduk Persetujuan Telemetri</strong>: Tambahkan sepanduk persetujuan yang membenarkan pengguna menerima atau decline pengumpulan data penggunaan tanpa nama untuk membantu meningkatkan Vault.</li>
+<li><strong>Penyatuan Templat untuk PublicPKICA</strong>: Templat Ejen Bilik Kebal kini dipaparkan semula secara automatik apabila sijil CA luaran PKI dikeluarkan atau diperbaharui.</li>
+<li><strong>Penjana Kod Terraform</strong>: Menambah coretan kod TFVP pada permukaan dasar ACL (tunjukkan, flyout dan borang), dikuasakan oleh enjin pemetaan boleh guna semula baharu untuk menjana HCL daripada muatan Vault API.</li>
+<li><strong>Ketangkasan Kripto Transit</strong>: Membolehkan pelanggan mengubah primitif kriptografi dalam enjin transit. Ini menambah titik akhir baharu <code>/transit/keys/:name/algorithm</code> dan <code>/transit/keys/:name/import_version</code>.</li>
+<li><strong>Pengenalan Dasar ACL UI</strong>: Pengenalan onboarding yang menyediakan konteks ciri kepada pengguna.</li>
+<li><strong>Pengenalan kaedah Pengesahan UI</strong>: Pengenalan onboarding yang menyediakan konteks ciri kepada pengguna.</li>
+<li><strong>Wizard Ruang Nama UI (Enterprise)</strong>: Wizard onboarding yang memberikan nasihat kepada pengguna berdasarkan penggunaan yang dimaksudkan dan membimbing mereka melalui penciptaan ruang nama.</li>
+<li><strong>Penjana Dasar UI (Enterprise)</strong>: Menambahkan penjana dasar ke enjin rahsia KV V2 dan PKI yang diisi semula dengan permintaan API yang berkaitan untuk setiap halaman.</li>
+<li><strong>Pengenalan enjin Rahsia UI</strong>: Pengenalan onboarding yang menyediakan konteks ciri kepada pengguna.</li>
+<li><strong>Log masuk Sijil TLS UI</strong>: Tambahkan sokongan log masuk UI untuk pengesahan sijil (sijil) TLS.</li>
+<li><strong>UI: Sokongan Pemalam Luaran Terbina Hashi</strong>: Mengenal dan menyokong pemalam terbina Hashi apabila dijalankan sebagai binari luaran</li>
+<li><strong>UI: Sokongan Pemalam Luaran Dibina Hashi</strong>: Sokong kemas kini versi pemalam luaran melalui GUI.</li>
+<li><strong>UI: Lekapkan pemalam luaran versi</strong>: Menambah keupayaan untuk melekapkan pemalam luaran yang didaftarkan sebelum ini dan menentukan versi apabila mendayakan enjin rahsia.</li>
+<li><strong>UI: CA Luaran PKI</strong>: Menambah pandangan untuk memeriksa pesanan ACME (pesanan aktif mengikut peranan, carian mengikut ID pesanan atau sijil), akaun ACME, pembekal DNS dan konfigurasi peranan serta mendapatkan semula sijil cache.</li>
+<li><strong>Tetapan Keutamaan Pengguna</strong>: Menambah halaman Keutamaan Pengguna (<code>/vault/&lt;cluster&gt;/user-preferences</code>) yang boleh diakses daripada menu akaun. Termasuk bahagian Data &amp; Privasi dengan togol persetujuan telemetri yang berterusan setiap pelayar dalam localStorage.</li>
+<li><strong>Ejen Bilik Kebal: Sokongan protokol ACME</strong>: Tambahkan sokongan untuk menyokong aliran kerja ACME CA Awam secara asli</li>
+<li><strong>Vault Client (Enterprise)</strong>: Perkenalkan <code>vault-client</code>, binari yang lebih kecil yang merangkumi Ejen Bilik Kebal, Proksi Bilik Kebal dan perintah CLI untuk berinteraksi dengan pelayan Bilik Kebal, tetapi bukan pelayan itu sendiri. Ia tersedia sebagai berkas zip dan imej bekas Alpine.</li>
+<li><strong>oauth-resource-server</strong>: Menambah metrik <code>oauth_denylist.entries.gauge</code> untuk memantau entri senarai penafian token OAuth yang aktif.</li>
+<li><strong>segerak rahsia (perusahaan)</strong>: Menambah sokongan untuk enjin rahsia Pangkalan data sebagai sumber penyegerakan, membenarkan kelayakan peranan statik disegerakkan ke destinasi luaran.</li>
+<li>oauth-resource-server: Menambahkan titik akhir Metadata Sumber Dilindungi OAuth (RFC 9728) untuk menerbitkan jenis authorization_details dan mendayakan penemuan automatik oleh Pelayan Kebenaran melalui /.well-known/oauth-protected-resource</li>
+<li>penyegerakan rahsia: sokongan persekutuan identiti beban kerja yang dilaksanakan untuk aliran penyegerakan rahsia.</li>
+<li>rahsia: Keupayaan tambahan untuk melihat rahsia dalam format YAML
+PENAMBAHBAIKAN:</li>
+<li><strong>Peningkatan UI Enjin Rahsia</strong>: Paparan konfigurasi dikemas kini dan sokongan tala tambahan untuk konfigurasi merentas semua enjin rahsia yang serasi.</li>
+<li><strong>Peningkatan UI bar sisi</strong>: Tambahkan bar navigasi atas, kemas kini struktur navigasi bar sisi dan kemas kini pengepala halaman.</li>
+<li>Kemas kini github.com/dvsekhvalnov/jose2go untuk membetulkan kerentanan keselamatan CVE-2025-63811.</li>
+<li>aktiviti (perusahaan): Tambahkan ruang nama terkumpul client kiraan API di <code>sys/internal/counters/activity/cumulative</code>. Untuk setiap ruang nama dalam respons ia mengembalikan jumlah kiraan client sendiri dan semua ruang nama anaknya.</li>
+<li>pendaftaran ejen (perusahaan): Tambahkan bendera <code>local</code> pada pendaftaran ejen. Apabila <code>local=true</code>, pendaftaran tidak direplikasi kepada kluster replikasi prestasi lain dan disimpan setempat kepada kluster semasa.</li>
+<li>ejen-pendaftaran (perusahaan): Mengalih keluar sekatan yang tidak membenarkan penggunaan 'menafikan' dalam dasar siling, mengakibatkan ralat permintaan.</li>
+<li>agent/pkiexternalca: Gantikan go.uber.org/atomic dengan sync/atomic (stdlib) untuk operasi boolean atom dalam pakej pkiexternalca.</li>
+<li>api: Tambahkan parameter <code>start_month</code> dan <code>end_month</code> pada titik akhir <code>/sys/billing/overview</code> untuk membolehkan data pengebilan pertanyaan untuk julat masa tertentu.</li>
+<li>api: Tambahkan medan jumlah SHA256 pada respons senarai json untuk pemalam luaran.</li>
+<li>api: Tambahkan migration_done_at_epoch pada respons status sys/seal.</li>
+<li>api: Menambah titik akhir <code>sys/reporting/scan</code> yang dibenarkan sudo yang akan mengeluarkan set fail yang mengandungi maklumat tentang keadaan Vault ke lokasi yang ditentukan oleh item konfigurasi <code>reporting_scan_directory</code>.</li>
+<li>auth/aws: Menambahkan metadata OpenAPI yang tiada untuk titik akhir auth aws</li>
+<li>auth/aws: Pindahkan kaedah pengesahan AWS, API client (<code>api/auth/aws</code>) awamnya dan pembantu data log masuk yang dikongsi (<code>internal/awsutil/v2</code>) daripada AWS SDK untuk Go v1 ke v2.</li>
+<li>auth/cert: Menyokong log masuk melalui pengepala sijil yang dimajukan-x walaupun dengan tls dilumpuhkan pada pendengar bilik kebal.</li>
+<li>auth/jwt (OAuth RS): Tambahkan sokongan EdDSA/Ed25519 pada laluan pengesahan JWT pelayan sumber OAuth. Kunci awam Ed25519 kini boleh didaftarkan melalui <code>public_keys</code> dan <code>supported_algorithms = [&quot;EdDSA&quot;]</code> kini diterima pada masa konfigurasi dan masa jalan.</li>
+<li>auth/jwt: Tambahkan medan kekangan parameter (parameter_dibenarkan, parameter_dilarang, parameter_perlu) ke vault:path_access skema jenis RAR dan metadata untuk sokongan Permintaan Kebenaran Sumber OAuth yang lengkap</li>
+<li>auth/ldap: Memerlukan kata laluan bukan kosong pada arahan log masuk untuk menghalang akses tidak disahkan kepada Vault.</li>
+<li>auth/okta: Tambahkan perihalan laluan OpenAPI yang tiada untuk laluan /auth/{okta_mount_path}/verify/{nonce}.</li>
+<li>auth/okta: Menambah metadata OpenAPI yang tiada untuk titik akhir pemalam auth Okta</li>
+<li>auth/spiffe (perusahaan): Tambah pengendali log masuk SPIFFE cli.</li>
+<li>auth/token: Tambahkan senarai penafian global untuk membatalkan JWT OAuth untuk menghalang kebenaran token tertentu merentas semua ruang nama.</li>
+<li>auth/token: Tambahkan titik akhir <code>revoke-oauth</code> untuk membatalkan token OAuth luaran oleh pengeluar dan ID uniknya.</li>
+<li>auth/token: auth/token/revoke-accessor kini menyokong pembatalan token JWT oleh accessor</li>
+<li>ci (perusahaan): Muat naik metrik tempoh peringkat binaan ke Instana untuk pemerhatian CI.</li>
+<li>cli: Alihkan kaedah log masuk spiffe dan tpm CLI ke CE.</li>
+<li>arahan/ejen: Pindahkan AWS client daripada aws-sdk-go v1 kepada aws-sdk-go-v2.</li>
+<li>konfigurasi/pendengar: log amaran pada x-forwarded-untuk konfigurasi yang tidak sah.</li>
+<li>pengebilan penggunaan: Tambahkan titik akhir <code>sys/billing/config</code> baharu untuk membenarkan konfigurasi pengekalan data pengebilan (min 13 bulan, maks 6 tahun).</li>
+<li>penggunaan-bil: Tambahkan penjejakan pengebilan untuk akaun perkhidmatan LDAP dan OpenLDAP
+set perpustakaan sebagai sebahagian daripada kedua-dua metrik peranan HWM dan metrik penggunaan produk kiraan berjalan.</li>
+<li>pengebilan penggunaan: Tambahkan penjejakan pengebilan untuk peranan statik Akaun Tempatan OS untuk menyokong metrik pengebilan berasaskan penggunaan dan penjejakan tanda air tinggi (HWM).</li>
+<li>pengebilan penggunaan: Menambahkan metrik pengebilan penggunaan untuk operasi perlindungan data GCP KMS.</li>
+<li>pengebilan penggunaan: Menambah metrik pengebilan penggunaan untuk token OIDC.</li>
+<li>pengebilan penggunaan: Menambah metrik pengebilan penggunaan untuk sijil CA Luaran PKI.</li>
+<li>pengebilan penggunaan: Menambahkan metrik pengebilan penggunaan untuk token SPIFFE JWT.</li>
+<li>pengebilan penggunaan: Menambah titik akhir <code>sys/billing/overview</code> baharu yang mengembalikan metrik pengebilan penggunaan semasa dan bulan sebelumnya. Boleh diakses melalui kaedah API client <code>client.Sys().BillingOverview()</code>.</li>
+<li>penggunaan-bil: Mendayakan titik akhir <code>sys/billing/overview</code> dalam ruang nama pentadbir.</li>
+<li>bil penggunaan: Nilai Float64 yang dikembalikan oleh <code>sys/billing/overview</code> kini dibundarkan kepada 4 tempat perpuluhan.</li>
+<li>pengebilan penggunaan: Peningkatan pengekalan data pengebilan daripada 2 bulan kepada 37 bulan. Titik akhir <code>/sys/internal/billing/overview</code> API kini mengembalikan data pengebilan penggunaan sejarah selama 37 bulan secara lalai.</li>
+<li>pengebilan penggunaan: Lekapkan data atribusi kini disimpan untuk metrik pengebilan penggunaan. Tempoh pengekalan boleh dikonfigurasikan melalui parameter <code>attribution_retention_months</code> baharu pada <code>sys/billing/config</code> (0–72 bulan, lalai 37). Tetapan kepada 0 melumpuhkan storan atribusi dan segera memadamkan semua data atribusi sedia ada.</li>
+<li>pengebilan penggunaan: Titik akhir <code>/sys/internal/billing/overview</code> API kini sentiasa mengembalikan semua jenis metrik dalam respons, walaupun apabila nilainya adalah sifar. Ini memastikan struktur tindak balas yang konsisten untuk penghuraian sisi client yang lebih mudah.</li>
+<li>teras (perusahaan): Jadikan pengesanan jalan buntu dalam balutan meterai boleh dikonfigurasikan dengan menambahkan &quot;bungkus meterai&quot; pada konfigurasi detect_deadlocks sedia ada.</li>
+<li>teras (perusahaan): Konfigurasi yang disanitasi kini menunjukkan konfigurasi kms_library.</li>
+<li>teras (perusahaan): Tambahkan titik akhir penemuan jenis authorization_details sumber OAuth dan selaraskan semantik padanan tuntutan vault:path_access dengan penilaian laluan/keupayaan; titik akhir penemuan tidak disahkan.</li>
+<li>teras (perusahaan): Tambahkan <code>disallow_env_vars</code> dalam PKCS#11 untuk membenarkan setiap konfigurasi kunci untuk algoritma penyulitan RSA.</li>
+<li>teras (perusahaan): Tambahkan titik akhir <code>sys/config/ui/checklist-state</code> untuk berterusan dan mendapatkan semula kemajuan senarai semak onboarding.</li>
+<li>teras (perusahaan): Tambahkan titik akhir pada <code>sys/config/oauth-resource-server/id/:config_id</code> untuk membaca profil pelayan sumber oauth oleh <code>config_id</code></li>
+<li>teras (perusahaan): Tambahkan tetapan feature_flags_criteria_mode biasa yang mengehadkan suite sifir TLS pendengar.</li>
+<li>teras (perusahaan): Menambah metrik telemetri baharu <code>vault.core.license.termination_time_epoch</code>.</li>
+<li>teras (perusahaan): Jadikan pelayan sumber OAuth JWT <code>typ</code> lebih permisif untuk token daripada IdP seperti Okta dengan membenarkan pengepala <code>typ</code> yang tiada, sambil mengehadkan nilai <code>typ</code> semasa kepada <code>at+jwt</code>, <code>application/at+jwt</code>Z, dan <code>application/at+jwt</code>, dan <code>application/at+jwt</code>.</li>
+<li>teras (perusahaan): benarkan konfigurasi bungkus meterai secretmounts ditukar melalui auth dan/atau mount tune dan bukannya hanya pada penciptaan mount.</li>
+<li>teras (perusahaan): membolehkan pengurus putaran menghantar maklumat putaran yang diperlukan oleh bahagian belakang pemalam semasa pendaftaran dan operasi putaran. Ini membolehkan hujung belakang pemalam mempunyai konteks yang diperlukan untuk mengurus keadaan putaran mereka dengan berkesan.</li>
+<li>teras (perusahaan): membolehkan pengurus putaran menggunakan dasar cuba semula boleh dikonfigurasikan untuk mengehadkan gelagat cuba semula untuk entri putaran dan sertakan mekanisme anak yatim untuk mengendalikan entri yang melebihi percubaan cuba semula maksimum.</li>
+<li>teras (perusahaan): meningkatkan pengendalian ralat pengurus putaran dengan melaksanakan mundur apabila beratur semula putaran gagal</li>
+<li>teras (perusahaan): Ameriolate sealwrap pertikaian kunci untuk laluan teras.</li>
+<li>teras/acl: Menambah pilihan konfigurasi <code>deny_slash_in_templated_path</code> global untuk menolak kehadiran garis miring dalam templat identiti yang diberikan dalam dasar, lalai kepada <code>false</code>.</li>
+<li>teras/bancian: Tambahkan metrik penggunaan produk <code>vault.secret.engine.transform.role.count</code> yang melaporkan bilangan peranan enjin rahsia Transform.</li>
+<li>teras/bancian: Tambah metrik penggunaan produk <code>vault.auth.method.cert.role.count</code>, <code>vault.auth.method.cert.crl.count</code>, <code>vault.auth.method.spiffe.role.count</code> dan <code>vault.auth.method.scep.role.count</code> yang melaporkan bilangan peranan pengesahan Cert dan CRL, peranan pengesahan SPIFFE dan peranan pengesahan SCEP merentas semua ruang nama dan pelekap, serta pelaporan ZFEZPH136Z sama ada kaedah itu didayakan.</li>
+<li>teras/bancian: Tambahkan metrik penggunaan produk yang melaporkan bilangan transformasi enjin rahsia Transform, templat, abjad dan stor serta skop enjin rahsia KMIP, peranan skop dan CA.</li>
+<li>teras/identiti: Tambahkan dua medan baharu pada alias API, external_id dan pengeluar. Medan ini sememangnya tidak melakukan apa-apa yang bermakna dan merupakan sebahagian daripada ciri masa hadapan.</li>
+<li>teras/identiti: Menambah pilihan konfigurasi <code>deny_slash_in_templated_path</code> global untuk menolak kehadiran garis miring dalam templat identiti yang diberikan dalam dasar, lalai kepada <code>false</code>.</li>
+<li>kunci teras/terurus (perusahaan): Benarkan kunci terurus GCP untuk memanfaatkan bukti kelayakan persekutuan identiti beban kerja</li>
+<li>teras/kunci-terurus/PKCS#11 (perusahaan): Tambahkan parameter hujung belakang PKCS#11 <code>rsa_oaep_hash</code> untuk digunakan bagi penyulitan RSA-OAEP dengan mekanisme CKM_RSA_PKCS_OAEP.</li>
+<li>core/managed-keys/PKCS#11 (enterprise): Menyediakan nilai bukan kosong untuk satu medan manakala yang lain sudah disimpan ditolak. Untuk menukar mod pengalamatan, anda mesti mengosongkan medan lama secara eksplisit dengan menghantarnya sebagai rentetan kosong (&quot;&quot;) dalam permintaan yang sama bersebelahan dengan nilai baharu.</li>
+<li>teras/kunci-terurus/PKCS#11 (perusahaan): slot dan token_label kini dikuatkuasakan dengan ketat sebagai pengecam saling eksklusif untuk token HSM</li>
+<li>teras/metrik: Pembacaan dan penyenaraian daripada syot kilat kini dijejaki melalui metrik <code>vault.route.read-snapshot.{mount_point}</code> dan <code>vault.route.list-snapshot.{mount_point}</code>.</li>
+<li>teras/oauth-resource-server (perusahaan): Baca dan senaraikan respons untuk <code>sys/config/oauth-resource-server</code> kini sertakan medan <code>mount_accessor</code> yang mengandungi rentetan aksesori sintetik yang telah dipasang sebelumnya (<code>oauth-resource-server_&lt;namespace_id&gt;_&lt;config_id&gt;</code>). Ini ialah pengakses yang dilaporkan untuk alias bersandarkan profil dalam identiti dan output audit, dan nilai yang digunakan untuk memilih alias tersebut dalam dasar templat.</li>
+<li>teras/oauth-resource-server (perusahaan): Sokongan menetapkan nama tuntutan ganti dalam Konfigurasi Sumber OAuth yang menyatakan tempat untuk membaca butiran kebenaran dalam JWT yang dibentangkan. Pilihan baharu &quot;authorization_details_claim&quot; lalai kepada &quot;authorization_details&quot;.</li>
+<li>core/oauth-resource-server (enterprise): Respons senarai untuk <code>sys/config/oauth-resource-server</code> kini termasuk peta <code>key_info</code> yang dikunci mengikut nama profil, setiap entri membawa <code>config_id</code> dan <code>mount_accessor</code>. Nama profil yang disenaraikan kini diisih dan profil yang butirannya tidak boleh dibaca dilaporkan dalam amaran respons.</li>
+<li>teras/oauth-resource-server: Menyokong lokasi data untuk profil konfigurasi Pelayan Sumber OAuth (profil tidak direplikasi).</li>
+<li>teras/meterai (perusahaan): Memungkinkan nod baharu menyertai kluster yang dikonfigurasikan dengan Ketersediaan Tinggi Seal.</li>
+<li>teras/meterai (perusahaan): Kemas kini perpustakaan Oracle Cloud untuk membolehkan penyepaduan meterai dengan wilayah yang lebih baharu.</li>
+<li>teras/seal: Tingkatkan sys/seal-backend-status untuk memberikan lebih banyak maklumat tentang seal backend.</li>
+<li>teras: Tambahkan stanza konfigurasi <code>ui_settings</code> dengan pilihan <code>ui_telemetry</code>, muncul ke UI melalui titik akhir <code>sys/internal/ui/settings</code>, yang mengawal telemetri penggunaan UI tanpa nama.</li>
+<li>teras: Tulis pembuangan goroutine secara automatik ke direktori temp semasa penutupan (SIGTERM/SIGINT). Direktori output boleh diganti dengan <code>VAULT_STACKTRACE_FILE_PATH</code>, dan dump boleh ditindas dengan medan konfigurasi <code>disable_goroutine_trace_dump</code>.</li>
+<li>teras: Kuatkuasakan OAuth authorization_details vault:path_access kekangan dengan laluan/keupayaan yang ketat dan kawalan peringkat parameter.</li>
+<li>teras: Memperbaiki penamatan goroutine semasa praseal.</li>
+<li>teras: semak baris gilir pengurus putaran setiap 5 saat dan bukannya 10 saat untuk meningkatkan responsif</li>
+<li>dockerfile: bekas kini akan dijalankan sebagai pengguna bilik kebal secara lalai</li>
+<li>acara (perusahaan): Tambahkan sokongan pemberitahuan acara untuk acara pajakan.</li>
+<li>acara (perusahaan): Majukan pemberitahuan acara daripada kelompok primer ke sekunder</li>
+<li>acara: Tambahkan pembolehubah persekitaran <code>VAULT_EVENT_NOTIFICATIONS_BOUNDED_QUEUE_SIZE</code> untuk mengkonfigurasi baris gilir acara terhad untuk pelanggan pemberitahuan acara. Tetapkan kepada integer positif (cth., 16) untuk mendayakan saluran penimbal bersaiz itu (maksimum 1000). Ini menghalang keletihan sumber dalam penggunaan dengan bilangan pelanggan yang tinggi, tetapi melibatkan kos yang berpotensi untuk pelanggan terlepas acara. Lalai kepada 0 (tidak buffer) untuk keserasian ke belakang.</li>
+<li>acara/persegi: Pindahkan pemalam langganan acara SQS daripada aws-sdk-go v1 kepada aws-sdk-go-v2.</li>
+<li>pergi: kemas kini ke golang/x/crypto kepada v0.45.0 untuk menyelesaikan GHSA-f6x5-jh6r-wrfv, GHSA-j5w8-q4qc-rx2x, GO-2025-4134 dan GO-2025-4135.</li>
+<li>identiti/alias entiti: Menambah medan <code>profile_name</code> dan <code>config_id</code> sebagai pintasan untuk menyelesaikan profil Pelayan Sumber OAuth apabila mencipta alias entiti, tanpa memerlukan <code>mount_accessor</code>. Menyelesaikan profil juga mengikat alias kepada pengeluar profil itu, yang memerlukan pengesahan Pelayan Sumber OAuth. Medan adalah saling eksklusif antara satu sama lain dan dengan <code>mount_accessor</code>.</li>
+<li>identiti/scim (perusahaan): Tambahkan titik akhir <code>POST identity/scim/client/&lt;client-name&gt;/link-entity</code> untuk mewujudkan semula pemilikan SCIM ke atas entiti tidak terurus, memulihkan alias terurus dan keahlian kumpulan.</li>
+<li>identiti/scim (perusahaan): Tambahkan titik akhir pentadbir <code>POST identity/scim/client/&lt;client-name&gt;/link-group</code> dan <code>POST identity/scim/client/&lt;client-name&gt;/unlink-group</code>. <code>link-group</code> memindahkan pemilikan kumpulan identiti Vault yang tidak terurus sedia ada kepada SCIM yang dinamakan client; semua ahli kumpulan semasa mesti sudah dimiliki oleh client itu. <code>unlink-group</code> mengalih keluar pemilikan SCIM daripada kumpulan yang dimiliki oleh client pada masa ini, mengembalikannya kepada status tidak terurus.</li>
+<li>identiti/scim (perusahaan): Tambahkan titik akhir <code>POST identity/scim/client/&lt;client-name&gt;/unlink-entity</code> untuk mengalih keluar pautan pemilikan SCIM daripada entiti tanpa memadamkannya.</li>
+<li>identiti/scim (perusahaan): Tambahkan medan <code>allow_user_adoption</code> pada konfigurasi SCIM client. Apabila ditetapkan kepada <code>true</code>, permintaan <code>POST /Users</code> yang <code>userName</code> sepadan dengan alias log masuk sedia ada akan menerima pakai entiti sedia ada dan bukannya mengembalikan konflik. Lalai kepada <code>false</code>.</li>
+<li>identiti/scim (perusahaan): Tambahkan sokongan untuk parameter pertanyaan <code>attributes</code> dan <code>excludedAttributes</code> pada titik akhir Pengguna dan Kumpulan SCIM, membenarkan pemanggil meminta subset atau pengecualian atribut dalam respons setiap RFC 7644.</li>
+<li>identiti/scim (perusahaan): Menambahkan sokongan penapisan pada titik akhir <code>GET /scim/v2/Users</code> dan <code>GET /scim/v2/Groups</code> bagi setiap RFC 7644. Penapis yang disokong: <code>userName eq</code>, <code>externalId eq</code>, <code>active eq</code> dan <code>meta.lastModified gt/ge/lt/le</code> untuk Pengguna; <code>displayName eq</code> dan <code>meta.lastModified gt/ge/lt/le</code> untuk Kumpulan. Ungkapan penapis yang tidak disokong mengembalikan HTTP 400. <code>ServiceProviderConfig</code> kini mengiklankan <code>filter.supported: true</code>.</li>
+<li>identiti/scim (perusahaan): Betulkan PATCH Kumpulan untuk menyokong laluan ahli yang ditapis dalam bentuk <code>members[value eq &quot;uuid&quot;]</code> untuk operasi <code>add</code> dan <code>replace</code>, memadankan format laluan yang telah disokong untuk <code>remove</code>. Ini menyelesaikan ralat Okta (&quot;laluan tidak disokong&quot;) semasa kemas kini keahlian Group Push. Ketidakpadanan pemilikan kumpulan kini mengembalikan 403 Dilarang (sebelum ini 404 Tidak Ditemui); cuba menambah/mengganti ahli yang dimiliki oleh SCIM client yang berbeza kini mengembalikan 403 (sebelum ini 400 dengan butiran gaya tidak ditemui).</li>
+<li>identiti/scim (perusahaan): Tingkatkan prestasi titik akhir penyenaraian Pengguna dan Kumpulan SCIM dengan menggunakan isihan awalan dan bukannya pas isihan berasingan.</li>
+<li>identiti/scim (perusahaan): Menamakan semula parameter persetujuan <code>unlink_aliases</code> kepada <code>unlink_secondary_aliases</code> dan memisahkan muatan tindak balas kepada <code>unlinked_main_alias_id</code> dan <code>unlinked_secondary_alias_ids</code>.</li>
+<li>identiti/scim (perusahaan): Sambungan Pengguna 2.1 kini menyokong atribut <code>aliases</code> yang diuruskan client. SCIM clients boleh menolak tatasusunan entri <code>{mount_accessor, name}</code> pada <code>POST</code>, <code>PUT</code> dan <code>PATCH /Users</code> untuk mencipta, menamakan semula atau mengalih keluar alias kedua pada entiti di luar alias utama yang dikawal oleh <code>alias_mount_accessor</code>.</li>
+<li>identiti/scim (perusahaan): Kemas kini operasi PATCH pada scim/v2/Pengguna untuk membenarkan berbilang pengubahsuaian dalam panggilan tampalan yang sama, sokongan untuk operasi tampalan pada metadata dan nama pengguna sebagai tambahan kepada status aktif dan membenarkan penetapan nilai <code>path</code> dalam operasi tampung</li>
+<li>identiti/scim: Sambungan SCIM baharu untuk Pengguna dan Kumpulan disokong, tetapi saling eksklusif dengan sambungan metadata Pengguna.</li>
+<li>identiti/scim: POST /Users untuk client dengan alias_mount_accessor kini menggunakan entiti sedia ada apabila UserName sepadan dengan alias log masuk sedia ada pada lekapan sasaran, bukannya gagal dengan konflik.</li>
+<li>identiti/scim: Kumpulan tidak terurus (tiada pemilik SCIM) kini kelihatan kepada semua SCIM clients melalui GET /Groups dan GET /Groups/<id>. Kumpulan yang dimiliki oleh client berbeza kekal tersembunyi (403 apabila dibaca terus). Untuk kumpulan yang tidak diurus, tatasusunan ahli ditapis apabila dibaca kepada ahli yang dimiliki oleh client yang meminta sahaja.</li>
+<li>identiti/scim: <code>externalId</code> kini menjadi pilihan pada <code>POST /Users</code> dan tidak lagi diperlukan untuk menjadi unik dalam ruang nama. Berbilang pengguna mungkin berkongsi nilai <code>externalId</code> yang sama.</li>
+<li>identiti/scim: membenarkan penggunaan kumpulan Vault yang tidak diurus hanya pada permintaan PUT atau PATCH SCIM.</li>
+<li>identiti: Sertakan status entiti dan butiran cap masa entiti/alias dalam jawapan key_info senarai entiti.</li>
+<li>jwt/oauth-resource-server: Resolusi profil kini mengikut rantaian nenek moyang ruang nama, membenarkan JWT yang Profil Konfigurasi Pelayan Sumber OAuthnya didaftarkan dalam ruang nama induk untuk mengesahkan permintaan penyasaran sumber dalam ruang nama anak.</li>
+<li>kmip (perusahaan): Tambahkan API percubaan untuk melaksanakan permintaan KMIP.</li>
+<li>pelaporan penggunaan lesen (perusahaan): Tambahkan metrik untuk bilangan sijil PKI yang dikeluarkan.</li>
+<li>pelaporan penggunaan lesen (perusahaan): Laporan penggunaan kini termasuk medan metadata lesen baharu <code>issuer</code>, <code>edition</code>, <code>add_ons</code>, <code>license_start_time</code>, <code>license_expiration_time</code> dan <code>license_termination_time</code>.</li>
+<li>pelaporan penggunaan lesen: Menambahkan metrik pengebilan penggunaan.</li>
+<li>oauth-resource-server: Tambahkan sokongan untuk pilihan kawalan dasar yang terperinci (kekangan parameter) dalam Permintaan Kebenaran Kaya (RAR), termasuk <code>allowed_parameters</code>, <code>denied_parameters</code> dan <code>required_parameters</code> dalam <code>authorization_details</code>.</li>
+<li>oauth-resource-server: Tambahkan sokongan untuk ekspresi templat identiti (mis. <code>{{identity.entity.id}}</code>) dalam Permintaan Kebenaran Kaya (RAR).</li>
+<li>oauth-resource-server: Badan ralat yang dipertingkatkan dikembalikan apabila kebenaran dinafikan oleh dasar siling untuk menunjukkan bahawa dasar siling adalah yang menolak permintaan (<code>CEILING_POLICY_DENIED</code>).</li>
+<li>pki: Tolak sasaran pengesahan yang jelas tidak selamat semasa pengesahan cabaran ACME HTTP-01 dan TLS-ALPN-01</li>
+<li>dasar: tambahkan amaran tentang perbandingan senarai apabila menggunakan parameter_yang dibenarkan atau parameter_yang ditolak</li>
+<li>pelaporan penggunaan produk (perusahaan): Tambahkan metrik penggunaan produk Banci <code>vault.secure_hub_connected</code> untuk melaporkan sama ada kluster disambungkan ke Hab Selamat.</li>
+<li>putaran: Pastikan putaran untuk laluan kongsi hanya dilaksanakan pada nod aktif kluster Utama. Pastikan putaran untuk laluan setempat dilaksanakan pada nod aktif kelompok-tempatan.</li>
+<li>scim: Pengendali PATCH Kumpulan SCIM kini menyokong medan laluan dalam ahli borang[value eq &quot;id&quot;] pada operasi alih keluar.</li>
+<li>scim: Sumber pengguna kini termasuk medan baca sahaja <code>groups</code> yang menyenaraikan keahlian kumpulan langsung yang diuruskan oleh SCIM client yang meminta, setiap RFC 7643.</li>
+<li>sdk/helper/keysutil: Fungsi GetPolicy pengurus kunci kini sentiasa mengembalikan Dasar yang dikunci, walaupun semasa caching didayakan. Struktur PolicyRequest mempunyai medan baharu untuk menunjukkan sama ada pemanggil memerlukan kunci tulis pada dasar.</li>
+<li>sdk/putaran: Halang percubaan putaran pada storan baca sahaja</li>
+<li>sdk: Tambah sokongan NewTestDockerCluster untuk menjalankan pemalam luaran dalam bekas yang sama dengan pelayan.  Tambahkan juga sokongan untuk pemalam tersebut untuk mendedahkan pendengar mereka sendiri, seperti yang dilakukan KMIP.</li>
+<li>sdk: Tambahkan alias_metadata pada medan tokenutil yang digunakan oleh peranan kaedah auth.</li>
+<li>sdk: Kembangkan sokongan untuk pilihan kelompok ujian docker seperti pengedap, perpustakaan km dan penambahan entropi. DockerClusterNode.UpdateConfig kini mengambil set penuh pilihan kluster dan bukannya konfigurasi nod sahaja.</li>
+<li>sdk: tambah WIF dan pembantu putaran untuk menyemak sama ada params telah dikemas kini untuk membolehkan pengguna mengetahui bila perubahan perlu diteruskan pada storan</li>
+<li>penyegerakan rahsia (perusahaan): Menambahkan kaunter telemetri untuk operasi gelung penyesuaian, termasuk bilangan pembetulan yang dikesan, percubaan cuba semula dan hasil operasi (berjaya atau gagal dengan label sebab dalaman/luaran).</li>
+<li>penyegerakan rahsia (perusahaan): Menambahkan kaunter telemetri untuk operasi penyegerakan/nyahsegerak dengan pecahan status mengikut jenis destinasi, dan kaunter operasi terdedah dalam senarai destinasi respons API.</li>
+<li>penyegerakan rahsia: tambah sokongan penyelarasan untuk penyegerakan dan nyahsegerakkan operasi untuk persatuan butiran kunci rahsia</li>
+<li>import rahsia: Tambahkan sokongan untuk <code>allowed_ipv4_cidrs</code> dalam blok konfigurasi <code>source_aws</code> dan <code>source_azure</code> untuk membenarkan sambungan ke julat IPv4 persendirian yang dibenarkan secara eksplisit.</li>
+<li>secrets-pki (perusahaan): Tambahkan data respons dalam format yang dihuraikan pada log audit untuk protokol pendaftaran.</li>
+<li>penyegerakan rahsia (perusahaan): Menambah sokongan untuk bendera force_delete boolean (lalai: palsu). Apabila ditetapkan kepada benar, bendera ini membenarkan pemadaman destinasi walaupun perkaitannya tidak boleh dinyahsegerakkan. Pilihan ini harus digunakan hanya sebagai mekanisme pemadaman pilihan terakhir, kerana sebarang rahsia yang telah disegerakkan kepada pembekal luaran akan kekal yatim piatu dan memerlukan pembersihan manual.</li>
+<li>penyegerakan rahsia (perusahaan): Meningkatkan pengalaman pengguna semasa perubahan kitaran hayat pelekap dengan mencetuskan penyahsegerakan serta-merta rahsia luaran apabila pelekap enjin rahsia dipadamkan atau dilumpuhkan. Dengan mengalihkan logik ini daripada gelung penyesuaian latar belakang kepada panggilan balik terus, sistem menghalang &quot;kebocoran&quot; yang dilihat dan memastikan sumber rahsia luaran dibersihkan secara serentak dengan nyahlekap Vault.</li>
+<li>penyegerakan rahsia: Menambah sokongan untuk penyulitan dikawal pelanggan (Terurus CSP) dalam aliran penyegerakan rahsia untuk destinasi AWS.</li>
+<li>rahsia/aws: Menambahkan metadata OpenAPI yang hilang untuk titik akhir enjin rahsia aws</li>
+<li>rahsia/aws: Pindahkan AWS client daripada aws-sdk-go v1 kepada aws-sdk-go-v2.</li>
+<li>rahsia/pangkalan data: Tambahkan sokongan putaran akar untuk enjin rahsia pangkalan data Snowflake menggunakan kelayakan pasangan kunci.</li>
+<li>rahsia/keymgmt (perusahaan): Tambahkan sokongan untuk kunci AWS KMS berbilang wilayah.</li>
+<li>rahsia/kmip (perusahaan): Patuhi tempoh_usaha_wal_tunggu terbaik yang dikonfigurasikan semasa memajukan permintaan kmip.</li>
+<li>rahsia/kv (perusahaan): Menyokong membaca dan memulihkan rahsia KVv2 daripada syot kilat yang dimuatkan, termasuk pemulihan di tempat dan salin dari laluan dalam pelekap dan ruang nama yang sama.</li>
+<li>rahsia/ldap: Pengguna kini boleh mengurus dan menala sepenuhnya enjin rahsia LDAP. Ini termasuk keupayaan untuk melihat, mengedit dan mengkonfigurasi enjin LDAP.</li>
+<li>rahsia/pki (perusahaan): Benarkan SCEP menggunakan pengeluar yang disokong oleh kunci terurus PKCS#11 berasaskan RSA</li>
+<li>rahsia/pki (perusahaan): Kembalikan keupayaan POSTPKIOoperasi dalam titik akhir SCEP GetCACaps untuk sokongan client warisan yang lebih baik.</li>
+<li>rahsia/pki (perusahaan): Sahkan keseluruhan rantaian dalam mod kriteria biasa; tambah medan untuk membolehkan semakan masa pada pengesahan</li>
+<li>rahsia/pki (perusahaan): Apabila bendera ciri common_criteria_mode didayakan, NotBefore akan sentiasa dianggap sebagai sifar.</li>
+<li>rahsia/pki (perusahaan): Apabila bendera ciri common_criteria_mode didayakan, kuatkuasakan set minimum penggunaan kunci untuk setiap set penggunaan kunci tambahan berdasarkan RFC 5280 Seksyen 4.2.1.12 semasa kemas kini peranan PKI.</li>
+<li>rahsia/pki: Tambah medan konfigurasi ACME challenge_permitted_ip_ranges dan challenge_excluded_ip_ranges konfigurasi untuk mengawal alamat IP yang dibenarkan atau tidak dibenarkan untuk pengesahan cabaran.</li>
+<li>rahsia/pki: Tambahkan sambungan CRL Terbaru (Mata Pengedaran Delta CRL) ke CRL asas</li>
+<li>rahsia/pki: Tambahkan medan <code>extra_subject_names_oids</code> pada peranan untuk membenarkan menentukan komponen nama subjek OID tambahan.</li>
+<li>rahsia/pki: Elakkan memuatkan maklumat pengeluar beberapa kali bagi setiap tandatangan sijil daun</li>
+<li>rahsia/pki: Sertakan AuthorityKeyID sijil dalam medan respons untuk titik akhir API yang mengeluarkan, menandatangani atau mengambil sijil.</li>
+<li>rahsia/pki: OCSP mengisi butiran respons dalam bahagian <code>supplemental_audit_data</code> baharu entri respons log audit. Butiran seperti issuer_id, next_update, ocsp_status, serial_number, revoked_at akan muncul sebagai nilai hmac secara lalai melainkan ditambahkan pada set kunci <code>audit-non-hmac-response-keys</code> pelekap.</li>
+<li>rahsia/pki: tambah medan tambahan untuk memasukkan sebab pembatalan RFC 5280 untuk (/pki/revoke) dan (/pki/revoke-with-key).</li>
+<li>rahsia/pki: apabila dalam mod kriteria biasa, jangan benarkan muat naik sijil tanpa rantai trust.</li>
+<li>rahsia/transit (perusahaan): Laksanakan sokongan pelapik OAEP/PKCS1v15 untuk menyulitkan/menyahsulit operasi untuk kunci terurus.</li>
+<li>rahsia/transit, teras: Tingkatkan had bait rawak yang boleh diperolehi melalui bait rawak APIs.  Dan tambahkan pilihan untuk mendapatkan PRNG bait rawak yang disemai oleh sumber rawak. Ambil perhatian bahawa permintaan untuk sejumlah besar bait akan meningkatkan penggunaan memori Vault dengan sewajarnya.</li>
+<li>rahsia/transit: Tambahkan parameter hash_algorithm dalam operasi penyulitan/nyahsulit untuk kunci RSA.</li>
+<li>rahsia/transit: Tukar kepada menggunakan perpustakaan Trail of Bits untuk pelaksanaan tandatangan PQC dalam Transit</li>
+<li>rahsia/transit: Perbaiki ralat import untuk kunci bukan PKCS#8 agar memerlukan PKCS#8 dengan jelas.</li>
+<li>storan/dynamodb: Pindahkan bahagian belakang storan DynamoDB daripada aws-sdk-go v1 kepada aws-sdk-go-v2.</li>
+<li>storan/s3: Pindahkan bahagian belakang storan fizikal S3 dan ujian autosnapshot daripada AWS SDK v1 kepada AWS SDK v2.</li>
+<li>sys (perusahaan): Tambahkan sys/bil/sijil titik akhir API untuk mendapatkan semula bilangan sijil PKI yang dikeluarkan.</li>
+<li>token: Tambahkan pengelogan nyahpepijat untuk pengendalian token konsisten sebelah pelayan asing</li>
+<li>transit (perusahaan): Tambahkan parameter konteks pada kunci data dan titik akhir kunci terbitan, untuk membenarkan penyulitan kunci terbitan DEK.</li>
+<li>transit (perusahaan): Penyulitan/Penyahsulitan kini disokong untuk kunci terurus untuk semua
+hujung belakang kunci terurus yang disokong.</li>
+<li>ui (perusahaan): Tambahkan widget senarai semak onboarding pada papan pemuka yang membimbing operator baharu melalui langkah persediaan awal Vault, dengan penjejakan kemajuan dan keadaan penyiapan peringkat langkah.</li>
+<li>ui (perusahaan): Item nav pendaftaran ejen kini disembunyikan berdasarkan modul lesen yang ada.</li>
+<li>ui (perusahaan): Pindahkan carta daripada Lineal ke Carta Karbon dalam gambaran keseluruhan penggunaan Client dan papan pemuka penggunaan Vault.</li>
+<li>ui/aktiviti (perusahaan): Tambahkan teks penjelasan untuk menerangkan lajur &quot;Penggunaan Awal&quot; hanya akan mempunyai cap masa untuk clients yang digunakan pada mulanya selepas menaik taraf kepada versi 1.21</li>
+<li>ui/aktiviti (perusahaan): Benarkan pertanyaan manual penggunaan client jika terdapat masalah mendapatkan masa mula lesen.</li>
+<li>ui/aktiviti (perusahaan): Kurangkan permintaan kepada eksport aktiviti API dengan hanya mengambil data baharu apabila papan pemuka pada mulanya dimuatkan atau dimuat semula secara manual.</li>
+<li>ui/aktiviti (perusahaan): Menyokong lungsur bulan penapisan mengikut cap masa ISO atau nilai paparan.</li>
+<li>ui/aktiviti: Paparkan jumlah bukannya clients bulanan baharu untuk kluster terurus HCP</li>
+<li>ui/papan pemuka: Widget papan pemuka disusun semula untuk meningkatkan reka letak dan kebolehgunaan. Widget dikemas kini untuk menggunakan komponen jadual HDS untuk ketekalan yang lebih baik. Mempertingkatkan kad Tindakan Pantas dengan pautan yang kerap digunakan bersama tindakan sedia ada.</li>
+<li>ui/pki: Menambah sokongan untuk mengkonfigurasi parameter <code>server_flag</code>, <code>client_flag</code>, <code>code_signing_flag</code> dan <code>email_protection_flag</code> untuk mencipta/mengemas kini peranan.</li>
+<li>ui/secrets-sync: Tingkatkan penyegerakan peranan statik pangkalan data dengan menetapkan awalan nama peranan yang ditaip dengan &quot;static-roles/&quot; dan memautkan peranan yang disegerakkan ke laluan pelekap yang betul.</li>
+<li>ui/secrets-sync: Alih keluar elemen sari kata dan serbuk roti daripada pengepala halaman penyegerakan Rahsia.</li>
+<li>ui: Tambahkan bahagian &quot;Perihal enjin ini&quot; pada borang pelekap enjin rahsia untuk enjin KV, AWS, Azure, GCP dan Pangkalan Data.</li>
+<li>ui: Tambahkan medan &quot;Laluan konfigurasi&quot; dan &quot;Laluan metadata konfigurasi&quot; pada halaman laluan rahsia KV v2 yang menunjukkan laluan tanpa awalan /v1/ untuk digunakan dalam dasar, konfigurasi Ejen Bilik Kebal dan alatan lain yang merujuk laluan logik.</li>
+<li>ui: Tambahkan butang &quot;Serahkan maklum balas&quot; pada bar sisi navigasi kiri dan menu lungsur turun bawah yang membuka tinjauan maklum balas dalam tab baharu. Tersedia dalam Komuniti, Perusahaan dan HVD.</li>
+<li>ui: Tambahkan pilihan paparan YAML baca sahaja pada halaman butiran rahsia KV v2, di samping paparan UI dan JSON sedia ada.</li>
+<li>ui: Tambahkan acara telemetri penyemak imbas ikut serta, dipancarkan ke Segmen apabila telemetri UI didayakan dan pengguna telah bersetuju. Meliputi wizard ruang nama, penciptaan sumber (enjin rahsia, kaedah pengesahan dan dasar), tindakan pantas papan pemuka, widget enjin rahsia dan halaman pengenalan.</li>
+<li>ui: Tambahkan sokongan untuk membaca dan memulihkan rahsia KV v2 daripada syot kilat. Tambah pilihan format paparan YAML apabila membaca daripada syot kilat.</li>
+<li>ui: Tambahkan sokongan untuk peranan statik LDAP yang diurus sendiri, termasuk menetapkan kata laluan akaun pada halaman buat dan edit serta melihatnya dari halaman butiran peranan.</li>
+<li>ui: Tambahkan liputan ujian yang menegaskan coretan automasi kekal kelihatan apabila mengedit dasar ACL sedia ada</li>
+<li>ui: Komponen Halaman Ditambah::Tab dan memindahkan semua penggunaan Hds::Tab kepadanya</li>
+<li>ui: Menambah pengenalan onboarding untuk Entiti yang menyediakan konteks ciri kepada pengguna.</li>
+<li>ui: Menambah intro onboarding untuk Kumpulan yang menyediakan konteks ciri kepada pengguna.</li>
+<li>ui: Menambah pengenalan sedia untuk Pembekal OIDC yang menyediakan konteks ciri kepada pengguna.</li>
+<li>ui: Selepas clicking Simpan atau Buang dalam mod perubahan yang belum disimpan, pengguna kini akan menavigasi ke pautan destinasi yang dimaksudkan.</li>
+<li>ui: Identiti analitis kini dicache dan digunakan apabila pengguna menerima sepanduk persetujuan, memastikan sesi dikenal pasti dengan betul walaupun apabila persetujuan diberikan selepas laluan kluster dimuatkan.</li>
+<li>ui: Bump <code>@hashicorp/design-system-components</code> daripada 4.24.1 kepada 5.2.0 dan pindahkan token SCSS navigasi sisi yang ditamatkan.</li>
+<li>ui: Bump <code>dompurify</code> dari <code>3.4.6</code> ke <code>3.4.13</code>.</li>
+<li>ui: Bump dompurify ke 3.4.15 untuk menangani nasihat SECVULN</li>
+<li>ui: Bump js-yaml dari 5.2.1 ke 5.4.1</li>
+<li>ui: Bump pnpm.overrides entry untuk <code>tmp</code> daripada 0.2.6 kepada 0.2.7.</li>
+<li>ui: Bump pnpm.overrides entri untuk <code>ws</code> daripada 8.20.1 kepada 8.21.0.</li>
+<li>ui: Bump shell-quote daripada 1.8.4 kepada 1.9.0.</li>
+<li>ui: Membatalkan peranan LDAP atau pengeditan perpustakaan kini kembali ke halaman butirannya dan bukannya senarai.</li>
+<li>ui: Widget lampu sorot ciri papan pemuka kini berkitar melalui berbilang kad &quot;Apa yang Baharu&quot; dengan kedudukan permulaan rawak dan penomboran Belakang/Seterusnya.</li>
+<li>ui: Paparkan ralat secara konsisten merentas aplikasi dan tunjukkan mesej API jika tersedia.</li>
+<li>ui: Dayakan analitis Segmen untuk kluster Vault diurus sendiri dalam pengeluaran</li>
+<li>ui: Mendedahkan medan Kunci Peribadi RSA dalam UI apabila menjana bukti kelayakan dengan enjin rahsia pangkalan data kepingan salji. Sebelum ini, medan ini hanya ditunjukkan dalam cli.</li>
+<li>ui: Tingkatkan lebar item senarai apabila menambahkan dasar pada kumpulan atau entiti untuk memaparkan nama yang lebih panjang dan menambah petua alat untuk menunjukkan label penuh.</li>
+<li>ui: Menghijrahkan komponen ExternalLink ke pautan HDS.</li>
+<li>ui: Lulus persona dalam muatan acara dan keluarkan 'tidak diketahui' apabila tiada persona ditetapkan.</li>
+<li>ui: Perhalusi penyedia analitis Segmen untuk menggunakan ID kluster sebagai instanceId, tinggalkan subscriptionId untuk kluster komuniti. Tambahkan penjejakan acara dan pangkas sifat acara yang tidak digunakan.</li>
+<li>ui: Alih keluar artifak Buku Cerita Vercel yang tidak digunakan (<code>vercel.json</code>, <code>metadata.json</code>) yang tinggal daripada pengalihan keluar Buku Cerita pada tahun 2022</li>
+<li>ui: Namakan semula laluan keutamaan pengguna, komponen dan aset statik kepada keutamaan untuk konsisten</li>
+<li>ui: Gantikan PostHog dengan Segmen sebagai penyedia telemetri tunggal untuk kluster HVD, dan bezakan HVD berbanding penempatan terurus sendiri dalam ciri analisis Segmen.</li>
+<li>ui: Gantikan komponen lungsur turun legasi dengan Dropdown HDS dalam lungsur turun rahsia salinan.</li>
+<li>ui: Gantikan komponen lungsur turun legasi dengan HDS Dropdown dalam halaman penerbit PKI.</li>
+<li>ui: Tatal ke bahagian atas halaman apabila memuatkan langkah 3 wizard penciptaan ruang nama</li>
+<li>ui: Mod pengesahan pemadaman enjin Rahsia kini memerlukan menaip <code>delete-engine</code> untuk mengesahkan, memaparkan nama enjin, kiraan rahsia (enjin KV sahaja) dan senarai perkara yang akan dipadamkan secara kekal. ConfirmModal kini telah dikemas kini untuk menyertakan jenis pilihan untuk mengesahkan.</li>
+<li>ui: Tetapkan saiz penomboran kepada 10 untuk paparan senarai mesej tersuai dan togol keterlihatan butang &quot;Gunakan penapis&quot; berdasarkan pemilihan penapis.</li>
+<li>ui: Tunjukkan amaran apabila pengguna membuat dasar tanpa sebarang keupayaan dalam pelepasan dasar.</li>
+<li>ui: Bekalkan pautan kepada dokumentasi acara telemetri UI dalam sepanduk kebenaran telemetri UI</li>
+<li>ui: Jejaki peristiwa analitik apabila pengguna menukar pilihan skema warna mereka</li>
+<li>ui: Kemas kini dasar ACL/EGP/RGP, kumpulan identiti, alias kumpulan, ruang nama dan paparan senarai enjin rahsia.</li>
+<li>ui: Kemas kini halaman senarai Entiti Identiti dengan komponen jadual baharu dan panel butiran flyout.</li>
+<li>ui: Kemas kini lungsur turun versi KV untuk menggunakan komponen HDS.</li>
+<li>ui: Kemas kini lungsur masukan autolengkap untuk menggunakan komponen lungsur turun HDS.</li>
+<li>ui: Kemas kini salinan dan gaya pada halaman pilihan pengguna</li>
+<li>ui: Kemas kini salinan pada halaman gabungan entiti untuk menentukan ID entiti ialah input data yang diperlukan semasa menggabungkan entiti.</li>
+<li>ui: Kemas kini reka bentuk sidenav dan tambahkan bar navigasi atas.</li>
+<li>ui: Penjajaran bekas halaman dikemas kini dan lebar maks untuk mengurangkan ruang putih dalam port pandangan yang besar</li>
+<li>ui: Tingkatkan Sistem Reka Bentuk HashiCorp (HDS) kepada 6.5.0 dan token reka bentuk kepada 5.1.0.</li>
+<li>ui: Penganalisis Laluan Naik Taraf memilih versi terkini yang tersedia secara lalai dan menunjukkan mesej keadaan apabila pengguna sudah dikemas kini.</li>
+<li>ui: Naik Taraf Penganalisis Laluan memaparkan ralat API</li>
+<li>ui: Halaman Keutamaan Pengguna kini termasuk pemilih persona &quot;Peranan anda&quot; supaya pengguna boleh mengenal pasti diri sebagai Pembangun, Jurutera Platform / Pentadbir Bilik Kebal, Penganalisis Keselamatan atau Lain-lain.</li>
+<li>ui: Halaman pilihan pengguna tidak lagi menunjukkan bahagian Data &amp; Privasi (telemetri) untuk kluster yang diuruskan HVD, di mana togol Segmen tidak boleh digunakan.</li>
+<li>ui: <code>unsafe-inline</code> tidak lagi disertakan dalam arahan CSP <code>style-src</code>.</li>
+<li>ui: tambah pengesahan pada editor dasar visual ACL untuk menghalangnya daripada menyimpan dasar dengan laluan atau keupayaan kosong.</li>
+<li>ui: benarkan navbar sisi boleh dilipat</li>
+<li>pelbagai: Gantikan penggunaan patrickmn/go-cache dengan jellydator/ttlcache untuk mempunyai lebih kawalan ke atas goroutine janitor yang mengendalikan tamat tempoh item.</li>
+<li>vault/acl_util_ent vault/policy_util_ent vault/logical_system_helpers_ent: Mengemas kini github.com/hashicorp/sentinel daripada v0.26.3 kepada terkini untuk berhijrah daripada aws-sdk-go v1 ke aws-sdk.</li>
+<li>peti besi/kunci_terurus: Pindahkan AWS client daripada aws-sdk-go v1 kepada aws-sdk-go-v2.
+PEMBAIKAN BUG:</li>
+<li>Proksi/Ejen: Memperbaiki pepijat yang menyebabkan pengepala kaedah pengesahan terkumpul pada API client yang dikongsi merentas kitaran pengesahan semula.</li>
+<li>Proksi: Memperbaiki pepijat di mana pengepala token Vault mengumpul nilai pendua merentas WebSocket menyambung semula dalam pengemas kini cache rahsia statik.</li>
+<li>Pemulihan Rahsia (perusahaan): Jangan ubah hala ke nod aktif untuk permintaan senarai ke <code>sys/storage/raft/snapshot-load</code> atau baca/padam permintaan ke <code>sys/storage/raft/snapshot-load/{id}</code>. Jika boleh, kendalikan permintaan ini pada siap sedia prestasi, jika tidak, majukan permintaan ke nod aktif.</li>
+<li>Pemulihan Rahsia (perusahaan): Membetulkan panik Vault dalam cli apabila menjalankan <code>vault recover</code> tanpa laluan.</li>
+<li>aktiviti (perusahaan): sys/dalaman/kaunter/aktiviti mengeluarkan jenis pelekap yang betul apabila dipanggil daripada ruang nama bukan akar</li>
+<li>ejen/gcp: dapatkan akaun perkhidmatan daripada <code>GOOGLE_APPLICATION_CREDENTIALS</code> dan bukannya pengekodan keras <code>&quot;default&quot;</code> apabila <code>service_account</code> tidak dikonfigurasikan secara eksplisit, membetulkan <code>Error 400: Invalid form of account ID</code> pada Cloud Run dan GCE dengan akaun perkhidmatan bukan lalai</li>
+<li>agent/pki-external-ca: Betulkan pengekstrakan rantaian CA daripada Vault PKI API respons yang medan <code>ca_chain</code> sentiasa kosong dalam templat kerana pengendalian jenis tindak balas tatasusunan yang salah</li>
+<li>ejen/pkiexternalca: Betulkan pengedaran token ke sistem PKI dan penutupan pelayan cabaran HTTP-01 yang menghalang pemerolehan sijil dan cuba semula</li>
+<li>ejen: Betulkan Ejen Bilik Kebal membuang token cache pada ralat pelayan sementara dan bukannya mencuba semula</li>
+<li>ejen: Memperbaiki kebuntuan kekal dalam <code>AuthHandler.Run</code> apabila <code>pki_external_ca</code> dikonfigurasikan, di mana penghantaran saluran token boleh disekat selama-lamanya selepas pengesahan semula, menghentikan semua pembaharuan sijil dan pemaparan templat secara senyap.</li>
+<li>api: Akaun untuk pengepala Umur HTTP apabila mengira baki seumur hidup pajakan, supaya pajakan dibaca atau diperbaharui melalui proksi caching seperti Vault Agent diperbaharui sebelum tamat tempoh.</li>
+<li>audit/fail: Logik yang menghalang tetapan bit boleh laku pada peranti audit telah dikuatkuasakan semasa membuka meterai dan bukannya pada penciptaan peranti audit baharu, menyebabkan ralat semasa membuka meterai jika peranti audit sedia ada mempunyai kebenaran eksekutif.  Logik kini memberi amaran dan mengosongkan bit exec untuk mengelakkan ralat membuka meterai.</li>
+<li>audit: Betulkan regresi daripada CVE-2025-6000 yang memecahkan pendayaan peranti audit pada Windows apabila direktori pemalam dikonfigurasikan.</li>
+<li>audit: menjadikan fail dan soket bersiri sinki audit sedar konteks supaya permintaan yang dibatalkan atau tamat tempoh berhenti menunggu di sebalik penulisan audit yang disekat, mengurangkan pengumpulan goroutin, memori, sambungan dan deskriptor fail semasa perbalahan sinki audit</li>
+<li>auth/approle (perusahaan): Memperbaiki pepijat yang menghalang kemas berkala berjalan pada prestasi menengah</li>
+<li>auth/approle (perusahaan): Parameter peranan <code>alias_metadata</code> kini mengisi medan metadata tersuai alias bukannya metadata alias.</li>
+<li>auth/approle: Betulkan pengesahan <code>token_bound_cidrs</code> apabila menggunakan /128 blok untuk peranan dan ID rahsia</li>
+<li>auth/aws (perusahaan): Parameter peranan <code>alias_metadata</code> kini mengisi medan metadata tersuai alias bukan metadata alias.</li>
+<li>auth/aws: Betulkan beberapa kes yang cache peranan tidak digunakan dan sebaliknya kami pergi terus ke storan.</li>
+<li>auth/aws: betulkan pepijat di mana kemas kini putaran dan konfigurasi wif tidak diteruskan ke storan</li>
+<li>pengesahan/sijil (perusahaan): Parameter peranan <code>alias_metadata</code> kini mengisi medan metadata tersuai alias bukannya metadata alias.</li>
+<li>auth/cert: Tambahkan sokongan untuk pengepala sijil yang dimajukan-x yang datang daripada AWS ALB.</li>
+<li>auth/gcp: Betulkan kegagalan konteks terputus-putus yang dibatalkan untuk pengesahan Workload Identity Federation (WIF)</li>
+<li>auth/github (perusahaan): Parameter peranan <code>alias_metadata</code> kini mengisi medan metadata tersuai alias bukan metadata alias.</li>
+<li>auth/jwt: Betulkan tiga isu OAuth/RAR kritikal: authorization_details tidak dilog masuk dalam bahagian auth log audit, logik mandatori RAR yang salah memerlukan kedua-dua profil dan pendaftaran untuk wujud, dan laluan rar_types_metadata_endpoint dalam Metadata Sumber Dilindungi OAuth</li>
+<li>auth/jwt: Membetulkan kod status HTTP yang salah yang dikembalikan semasa penilaian dasar siling ejen.</li>
+<li>auth/jwt: Sahkan JWT <code>typ</code> daripada pengepala JOSE sahaja, jadi tuntutan pengepala khusus (seperti <code>typ</code>) yang muncul dalam muatan JWT diabaikan daripada Pengesahan JWT.</li>
+<li>auth/ldap (perusahaan): Parameter peranan <code>alias_metadata</code> kini mengisi medan metadata tersuai alias bukan metadata alias.</li>
+<li>auth/okta (perusahaan): Parameter peranan <code>alias_metadata</code> kini mengisi medan metadata tersuai alias bukan metadata alias.</li>
+<li>auth/radius (perusahaan): Parameter peranan <code>alias_metadata</code> kini mengisi medan metadata tersuai alias bukannya metadata alias.</li>
+<li>auth/scep (perusahaan): Parameter peranan <code>alias_metadata</code> kini mengisi medan metadata tersuai alias bukan metadata alias.</li>
+<li>auth/spiffe (perusahaan): Gunakan rantaian sijil rakan sebaya penuh semasa mengesahkan sijil.</li>
+<li>auth/spiffe: Atasi isu mengemas kini peranan dengan nilai workload_id_pattern bertindih yang terkandung sebelum ini.</li>
+<li>auth/token: Betulkan pepijat yang melangkau keadaan token tempatan pembersihan pada kelompok sekunder PR selepas pembatalan JWT</li>
+<li>auth/token: Memperbaiki pepijat yang mana <code>auth/token/lookup</code> dan <code>auth/token/lookup-self</code> mengembalikan 403 untuk token JWT dalam ruang nama bukan akar.</li>
+<li>auth/token: Halang nod sekunder prestasi daripada menulis kepada senarai penafian OAuth JWT.</li>
+<li>auth/tpm: Betulkan pelaksanaan yang rosak bagi operasi alias-lookahead dan menyelesaikan-peranan.</li>
+<li>auth/tpm: Memperbaik penguncian semasa operasi log masuk.  Kebenaran kembali ditolak untuk pembaharuan log masuk dengan peranan tidak sah.  Betulkan pengendalian kes yang tidak konsisten pada titik akhir log masuk.</li>
+<li>auth/tpm: Gunakan sealwrap untuk CA dalam storan.</li>
+<li>auth/userpass (enterprise): Parameter peranan <code>alias_metadata</code> kini mengisi medan metadata tersuai alias bukannya metadata alias.</li>
+<li>auth: tetap panik apabila menambah integer sebagai pajakan_id dalam pembaharuan.</li>
+<li>aws/auth: Redact nilai metadata contoh EC2 daripada mesej ralat pengesahan AWS.</li>
+<li>cli/log masuk: Betulkan kebocoran pemegang dalam <code>vault login -method=tpm</code> apabila menggunakan peranti tpm mentah seperti /dev/tpm0.</li>
+<li>client/ocsp: Menambah tempoh tangguh untuk memperbaharui entri cache untuk respons OCSP.</li>
+<li>pengebilan penggunaan: Betulkan unit pengebilan token identiti OIDC yang dikira secara tidak betul merentas kitaran flush berkala. Skalar pengebilan kini menggunakan pelarasan tempoh setiap token, jadi skalar yang dilaporkan dan pecahan atribusi setiap pelekapan sentiasa konsisten.</li>
+<li>pengebilan penggunaan: Betulkan pepijat yang mana unit pengebilan sijil PKI, SSH dan SSH OTP daripada nod siap sedia prestasi tidak dimajukan ke nod aktif untuk storan, menyebabkan peristiwa pengebilan pada nod siap sedia hilang.</li>
+<li>pengebilan penggunaan: Betulkan pepijat apabila unit pengebilan token SPIFFE JWT daripada nod siap sedia prestasi tidak dimajukan ke nod aktif untuk storan, menyebabkan peristiwa pengebilan pada nod siap sedia hilang.</li>
+<li>pengebilan penggunaan: Memperbaiki pepijat di mana pengiraan sijil terlaras tempoh SSH dan kiraan OTP yang perwakilan perpuluhannya bermula dengan '4' tidak dapat dibaca semula daripada storan, menyebabkan <code>sys/billing/overview</code> mengembalikan ralat 500 dengan &quot;lz4: nombor ajaib buruk&quot;. Pengekodan storan kini menggunakan rentetan perpuluhan biasa yang konsisten dengan metrik pengebilan lain, mengelakkan kesilapan pengecaman sebagai data yang dimampatkan lz4.</li>
+<li>pengebilan penggunaan: Pepijat yang diperbetulkan di mana pengiraan tempoh token OIDC daripada nod siap sedia prestasi tidak dimajukan ke nod aktif untuk storan, menyebabkan peristiwa pengebilan pada nod siap sedia hilang.</li>
+<li>pengebilan penggunaan: Membetulkan kebuntuan dalam laluan pengebilan KMIP dan mount-scanning dengan mengelakkan pemerolehan kunci bersarang semasa pemasangan dan penghitungan pemalam.</li>
+<li>pengebilan penggunaan: Membetulkan pengiraan peranan dinamik dan statik LDAP dan OpenLDAP dalam pengebilan kes penggunaan untuk menggunakan titik akhir kiraan khusus (kiraan peranan, kiraan peranan statik) dan bukannya pengiraan berasaskan LIST, yang kurang mengira peranan.</li>
+<li>pengebilan penggunaan: Membetulkan pepijat yang menyahsiri aksara baris baharu dalam kiraan yang diambil menyebabkan panik. Kini menghilangkan ruang kosong di hadapan dan di belakang daripada kiraan yang diambil.</li>
+<li>teras (perusahaan): betulkan panik atom tidak sejajar dalam kod replikasi pada platform 32-bit.</li>
+<li>teras (perusahaan): Elakkan pembalut semula meterai pendua, dan pastikan kumpulan sekunder membalut semula selepas penghijrahan meterai.</li>
+<li>teras (perusahaan): Menampan badan POST pada laluan binari untuk membolehkan pembacaan semula pada percubaan pemajuan bukan logik. Menangani isu untuk pengeluaran sijil SCEP, EST dan CMPv2 dengan replikasi entiti yang perlahan</li>
+<li>teras (perusahaan): Betulkan pepijat yang menyebabkan pembalut semula meterai yang tidak perlu.</li>
+<li>teras (perusahaan): Betulkan perlumbaan data dan potensi panik semasa mengelak/membuka kedap</li>
+<li>teras (perusahaan): Betulkan perlumbaan data dan potensi panik semasa mengelak/membuka kedap</li>
+<li>teras (perusahaan): Betulkan ranap apabila pengedap HSM diputuskan</li>
+<li>teras (perusahaan): Betulkan panik dalam <code>collectOperatorImportMetrics</code> apabila <code>router.Route</code> mengembalikan tindak balas sifar tanpa ralat semasa metadata KVv2 dibaca pada nod sekunder prestasi. Keadaan ini berlaku semasa fasa penyegerakan separa strim WAL bagi cantuman awal.</li>
+<li>teras (perusahaan): Simpan metadata pembalut apabila Kumpulan Kawalan membuka pembalut memainkan semula permintaan yang diluluskan yang mengembalikan respons yang dibalut.</li>
+<li>teras (perusahaan): Kemas kini pemeriksaan keadaan Token Konsisten Sebelah (SSCT) apabila digunakan pada kelompok sekunder prestasi. Kod respons 403 akan diutamakan berbanding 412 untuk permintaan token kluster silang yang tidak sah kepada nod aktif sekunder.</li>
+<li>log teras/aktiviti (perusahaan): Betulkan panik dalam pengumpulan metrik dasar CensusReport ACL dengan mengendalikan polisi hilang sementara dan data laluan/kebenaran tiada dasar semasa dasar berubah dengan selamat.</li>
+<li>log teras/aktiviti (perusahaan): Selesaikan isu kestabilan yang mana Vault Enterprise mungkin menghadapi panik semasa peralihan aktiviti pengebilan akhir bulan.</li>
+<li>teras/identiti (perusahaan): Betulkan pengelogan yang berlebihan apabila mengemas kini alias sedia ada</li>
+<li>teras/log masuk: Betulkan panik pada permintaan log masuk yang salah bentuk. Vault kini mengembalikan ralat untuk muatan log masuk yang salah dan bukannya menggugurkan sambungan client (tiada kehilangan data).</li>
+<li>kunci teras/terurus (perusahaan): Benarkan nombor slot melebihi 32 bit dalam kunci terurus PKCS#11.</li>
+<li>kunci teras/terurus (perusahaan): Betulkan pepijat yang menghalang medan max_parallel kunci terurus PKCS#11 daripada dikemas kini.</li>
+<li>kunci teras/terurus (perusahaan): Selesaikan masalah yang menghalang penggunaan kunci 'mac' dan 'generate_random' daripada ditetapkan.</li>
+<li>kunci teras/terurus (perusahaan): Bukti kelayakan client tidak sepatutnya diperlukan apabila menggunakan Identiti Terurus Azure dalam kunci terurus.</li>
+<li>teras/metrik: Memperbaiki pepijat yang log_format = &quot;json&quot; tidak mempunyai kesan pada ralat sink telemetri daripada statsd dan backend statsite.</li>
+<li>teras/lekap: <code>vault secrets move</code> (dan <code>vault auth move</code>) telah tersalah meletakkan pelekap dalam ruang nama akar apabila laluan destinasi mempunyai garis miring di hadapan.</li>
+<li>teras/putaran: elakkan mengalihkan zon waktu dengan mengabaikan cron.SpecSchedule</li>
+<li>teras/putaranMgr: Betulkan penghalaan storan untuk pelekap tempatan dalam ruang nama untuk mengelakkan replikasi metadata dan memastikan pematuhan GDPR.</li>
+<li>teras/meterai: Kebocoran goroutine tetap yang berlaku apabila Penyulitan dan Penyahsulitan tamat masa.</li>
+<li>teras/gambar: Selesaikan isu semasa operasi pemulihan syot kilat item tunggal di mana kunci syot kilat disemak sebelum pengesahan, menyebabkan beberapa permintaan gagal tidak diaudit.</li>
+<li>teras/pembungkus: sys/wrapping/wrap kini menguatkuasakan token pembalut format uuid, mengabaikan sebarang format bungkus yang diminta pemanggil.</li>
+<li>teras: Betulkan arahan <code>vault operator migrate -start</code> apabila berhijrah ke storan bersepadu rakit.</li>
+<li>teras: Betulkan pepijat di mana urutan latar belakang untuk membersihkan baris gilir pengesahan respons MFA berjalan pada PR dan DR sekunder.</li>
+<li>teras: Betulkan kegagalan untuk mengesan ralat semasa penyimpanan menulis kunci totp.</li>
+<li>teras: Kekalkan parameter pertanyaan URL apabila mengubah hala permintaan API yang mengandungi garis miring pendua ke laluan kanoniknya. Sebelum ini, ubah hala menggugurkan parameter seperti <code>?list=true</code>, yang berpotensi mengubah hasil permintaan.</li>
+<li>teras: Kelompok siap sedia kini mengisi medan <code>cluster:</code> apabila <code>sys/metrics</code> dipanggil.</li>
+<li>teras: tafsirkan semua rotation_schedules pengurus putaran baharu sebagai UTC untuk mengelakkan penggunaan tz-local secara tidak sengaja</li>
+<li>teras: peti besi kv put/get sekarang berfungsi dengan token OAuth luaran.</li>
+<li>cubbyhole: Betulkan cubbyhole menulis untuk token JWT dalam ruang nama bukan akar</li>
+<li>pangkalan data/mssql: Betulkan keperluan &quot;sysadmin&quot; semasa pembatalan pajakan dengan menggantikan prosedur <code>sp_msloginmappings</code> tanpa dokumen dengan pertanyaan metadata berbutir. Ini membolehkan pemalam berfungsi dengan <code>VIEW ANY DEFINITION</code> dan bukannya keistimewaan penuh <code>sysadmin</code>.</li>
+<li>pangkalan data/mssql: Betulkan pembatalan rahsia dinamik dengan melaksanakan penyataan tersuai sebagai satu kelompok dan bukannya membelah pada koma bertitik</li>
+<li>pangkalan data/kepingan salji: Betulkan isu rollback WAL untuk putaran kelayakan akar pasangan kunci.</li>
+<li>pangkalan data: menghalang putaran peranan statik dan sambungan init daripada tergantung selama-lamanya apabila panggilan pangkalan data disekat dengan menambahkan tamat masa di sekitar UpdateUser dan Initialize</li>
+<li>default-auth: Betulkan isu apabila menentukan &quot;root&quot; secara eksplisit dalam UI Auth Lalai</li>
+<li>default-auth: Selesaikan isu dengan konfigurasi default-auth warisan yang akan pecah sebagai sebahagian daripada peningkatan kepada versi Vault yang lebih baharu.</li>
+<li>peristiwa (perusahaan): Betulkan pepijat di mana peristiwa berhenti dimajukan ke prestasi kedua selepas nod aktif dimulakan semula atau mempunyai peristiwa perubahan (meterai/membuka kedap, dsb).</li>
+<li>acara (perusahaan): Betulkan acara terlepas apabila berbilang acara clients menentukan ruang nama dan penapis jenis acara yang sama dan satu client terputus sambungan.</li>
+<li>acara (perusahaan): Betulkan panik apabila mereplikasi acara pajakan.</li>
+<li>eksport API: Normalkan parameter akhir_masa dalam eksport aktiviti API ke penghujung bulan untuk memadankan tingkah laku yang dinyatakan dalam dokumentasi.</li>
+<li>go-plugin: Naik taraf go-plugin untuk membetulkan pepijat di mana deskriptor fail boleh dibocorkan apabila menghasilkan pemalam luaran</li>
+<li>http: langkau penghuraian had JSON pada pendengar kluster</li>
+<li>identiti/entiti-alias (perusahaan): Tolak penciptaan alias apabila <code>mount_accessor</code> eksplisit menamakan profil Pelayan Sumber OAuth yang pengeluarnya berbeza daripada <code>issuer</code> yang dibekalkan. Alias ​​sedemikian sebelum ini disimpan tanpa aduan dan kemudian mengikat pengeluar yang dinamakannya dan bukannya profil yang ditunjuk oleh pengakses. Alias ​​yang telah disimpan dengan percanggahan itu terus berfungsi dan tidak disahkan semula, tetapi penyerahan semula satu kepada <code>identity/entity-alias</code> kini ditolak; kemas kini melalui <code>identity/entity-alias/id/{id}</code> sebaliknya, yang tidak terjejas.</li>
+<li>identiti/entiti: Memperbaiki isu di mana alias entiti <code>from_entity</code> tidak dipadamkan dengan betul semasa percantuman entiti.</li>
+<li>identiti/scim (perusahaan): Betulkan respons Kumpulan supaya skema sambungan 2.1 dikembalikan mengikut versi skema lalai client atau skema yang diminta secara eksplisit.</li>
+<li>identiti/scim (perusahaan): Betulkan pengepala respons SCIM <code>meta.location</code> dan <code>Location</code> mengembalikan alamat kluster dalaman dan bukannya alamat yang digunakan oleh client. URL Lokasi kini diperoleh daripada pengepala <code>Host</code> permintaan masuk, memastikan nilai yang betul apabila Vault diakses melalui pengimbang beban atau proksi terbalik seperti HVD.</li>
+<li>identiti: Betulkan pendua entri member_entity_ids dalam kumpulan luaran apabila token log masuk JWT/OIDC membawa masukan nama kumpulan berulang dalam tuntutan kumpulan.</li>
+<li>identiti: Selesaikan isu di mana Vault mungkin menggunakan lebih banyak memori daripada yang dimaksudkan di bawah beban pengesahan yang berat.</li>
+<li>identiti: Memperbaiki isu di mana penggabungan entiti melalui gugusan sekunder Replikasi Prestasi meninggalkan entiti sumber sebagai hantu pada gugusan utama.</li>
+<li>identiti: Pembuatan alias entiti tetap gagal dengan &quot;ruang nama aksesor lekap tidak sepadan dengan ruang nama permintaan&quot; apabila menggunakan aksesor lekap sintetik dalam konteks ruang nama</li>
+<li>identiti: Normalkan laluan nama kumpulan dan entiti kepada huruf kecil sebelum penilaian ACL untuk mengelakkan pintasan dasar menafikan melalui variasi kes</li>
+<li>identiti: Membaiki integriti alias entiti pendua dan/atau berjuntai.</li>
+<li>identiti: membetulkan isu perlumbaan data yang jarang berlaku tetapi mungkin dengan identiti.</li>
+<li>identiti: mengendalikan membuat/mengemas kini alias tanpa external_id atau pengeluar</li>
+<li>jwt/oauth-resource-server: Semakan keupayaan token kini menyokong JWT OAuth dan kebenaran kembali berdasarkan akses yang dibenarkan oleh token.</li>
+<li>kmip (perusahaan): Betulkan pepijat yang menghalang CA warisan daripada berfungsi pada pendengar bernama.</li>
+<li>kmip (perusahaan): Betulkan pepijat yang akan menyebabkan panik pada operasi Buat Pasangan Kunci yang tidak menentukan atribut untuk kunci peribadi atau awam.</li>
+<li>ldap auth (perusahaan): Betulkan putaran kata laluan akar untuk Active Directory dengan melaksanakan pengekodan UTF-16LE dan pengendalian khusus skema. Menambah medan konfigurasi 'skema' baharu (lalai kepada 'openldap' untuk keserasian ke belakang).</li>
+<li>pengelogan: Memperbaiki isu di mana konfigurasi <code>log_requests_level</code> tidak dihormati pada muat semula SIGHUP apabila ditetapkan kepada &quot;mati&quot; atau dialih keluar daripada fail konfigurasi.</li>
+<li>oauth-resource-server (perusahaan): Selesaikan isu di mana penguatkuasaan RAR telah dilangkau apabila tuntutan <code>iss</code> token mempunyai perbezaan kosmetik (mis. sarung yang berbeza atau garis miring yang berbeza) berbanding dengan pengeluar yang disimpan dalam profil pelayan sumber.</li>
+<li>oauth-resource-server (perusahaan): Betulkan isu di mana <code>optional_authorization_details</code> telah diabaikan secara salah untuk aliran kerja yang diwakilkan (OBO) apabila subjek tidak mempunyai pendaftaran ejen, menyebabkan RAR tidak diwajibkan dalam permintaan tersebut.</li>
+<li>oauth-resource-server (perusahaan): Keizinan Pelayan Sumber OAuth kini menganggap tatasusunan <code>authorization_details</code> kosong seperti tuntutan tidak hadir apabila butiran kebenaran adalah pilihan. Sebelum ini, token yang mengandungi tatasusunan kosong telah ditolak dengan <code>RAR_NO_MATCH</code> dan bukannya meneruskan identiti biasa dan kebenaran dasar.</li>
+<li>oauth-resource-server (perusahaan): Betulkan butiran kebenaran <code>vault:path_access</code> yang menafikan permintaan yang dibenarkan dengan <code>RAR_NO_MATCH</code> dalam ruang nama bukan akar dan menganggap kad liar <code>*</code> dan <code>+</code> sebagai aksara literal. Laluan kini dipadankan seperti laluan dasar ACL dalam ruang nama profil pelayan sumber OAuth yang mengesahkan token, termasuk apabila token digunakan dalam ruang nama kanak-kanak.</li>
+<li>pemalam (perusahaan): Betulkan pepijat apabila permintaan kepada pemalam luaran yang mengubah suai storan tidak mengisi pengepala respons X-Vault-Index.</li>
+<li>pemalam/pangkalan data/hana: Memperbaiki risiko suntikan SQL dalam laluan batal DeleteUser lalai dengan memetik nama pengguna dengan selamat sebagai pengecam SQL sebelum penyataan ALTER USER dan DROP USER.</li>
+<li>pemalam/pangkalan data/anjakan merah: Memperbaiki risiko suntikan SQL dalam laluan batal DeleteUser lalai dengan memetik nama pengguna sebagai literal rentetan SQL apabila menggunakan terminteloop(...), menghalang manipulasi struktur pernyataan.</li>
+<li>pemalam: Selesaikan isu dengan arahan <code>vault plugin reload -mounts</code> apabila dijalankan dalam ruang nama akar</li>
+<li>pemalam: Betulkan kegagalan pengesahan tandatangan pemalam dengan kunci pgp tamat tempoh semasa mendaftar pemalam.</li>
+<li>pemalam: Betulkan regresi dalam pemalam sdk di mana pemalam luaran mungkin panik apabila melakukan storan menulis/memadam.</li>
+<li>pemalam: Membaca pemalam versi sahaja tanpa menyatakan <code>-version</code> kini memilih secara automatik apabila hanya satu versi wujud, atau mengembalikan ralat menyenaraikan versi tersedia, bukannya 404 senyap.</li>
+<li>proksi/cache (perusahaan): Memperbaiki pepijat dalam cache rahsia statik yang mana permintaan <code>GET</code> dengan <code>?list=true</code> dicache secara tidak betul dan disiarkan basi.</li>
+<li>kuota: Vault kini melindungi pemalam dengan operasi ResolveRole daripada panik
+mengenai penciptaan kuota.</li>
+<li>replikasi (perusahaan): Benarkan pengendali mengurus konfigurasi syot kilat automatik pada nod kedua DR menggunakan token operasi DR.</li>
+<li>replikasi (perusahaan): selesaikan panik yang jarang berlaku kerana perlumbaan apabila mendayakan sekunder dengan storan Konsul.</li>
+<li>putaran: Betulkan pepijat di mana prestasi sekunder akan panik jika penulisan dibuat pada pelekap tempatan</li>
+<li>sdk/ldaputil: Betulkan mesej ralat salah bentuk yang membenamkan pemegang tempat <code>{{err}}</code> literal dan penanda <code>%!(EXTRA ...)</code> dan balut ralat asas supaya <code>errors.Is</code>/<code>errors.As</code> berfungsi.</li>
+<li>sdk/putaran: Panggilan berikutnya tidak lagi membenarkan kedua-dua medan <code>rotation_period</code> dan <code>rotation_schedule</code> ditetapkan secara serentak. SDK kini secara eksplisit mengosongkan medan lawan untuk menjamin pengecualian bersama.</li>
+<li>sdk/testcluster: Redaksikan nilai token akar daripada mesej log peringkat surih dalam pembantu kelompok ujian Docker.</li>
+<li>sdk: Pembetulan pepijat kecil yang berkaitan dengan pembersihan bekas ujian dan pembinaan imej docker.</li>
+<li>penyegerakan rahsia (perusahaan): selesaikan panik dalam perkaitan set API apabila menggunakan Proksi Vault dengan CIDR terikat token. Kepanikan berlaku kerana kehilangan maklumat sambungan semasa pengesahan CIDR.</li>
+<li>penyegerakan rahsia (perusahaan): panik tetap disebabkan penolakan penunjuk nil apabila mendamaikan persatuan. Penambahan pemeriksaan pengawal untuk menghalang akses kepada rujukan tiada, menjadikan pengendalian persatuan lebih mantap.</li>
+<li>penyegerakan rahsia (perusahaan): Betulkan dasar replikasi Pengurus Rahsia GCP sepanjang permulaan semula Vault.</li>
+<li>penyegerakan rahsia (perusahaan): Betulkan keadaan perlumbaan dalam secretsSetRemoveHandler dengan menyerikan akses transaksi MemDB.</li>
+<li>penyegerakan rahsia (perusahaan): Pengendalian ralat nyahsegerak yang lebih baik dengan menganggap kes di mana destinasi tidak lagi wujud sebagai berjaya.</li>
+<li>rahsia/pki: Betulkan pesanan ACME memuktamadkan syarat perlumbaan di mana permintaan serentak boleh mengeluarkan dua kali sijil dan anak yatim daripada penjejakan berkunci pesanan</li>
+<li>rahsia/pki: menghalang nama semula kunci daripada menerima nama yang telah dipegang oleh kunci lain.</li>
+<li>rahsia (pki): Benarkan pengeluaran sijil tanpa penggunaan kunci server_flag daripada protokol SCEP, EST dan CMPV2.</li>
+<li>penyegerakan rahsia (perusahaan): Membetulkan pepijat yang mana pemadaman versi rahsia KV-V2 terkini menyebabkan rahsia luaran yang berkaitan dipadamkan sepenuhnya. Tugas penyegerakan kini melaksanakan mekanisme sandaran versi untuk mencari dan menyegerakkan versi aktif tertinggi yang tersedia, memastikan kesinambungan dan menghalang pemadaman sumber rahsia luaran yang tidak diingini.</li>
+<li>penyegerakan rahsia (perusahaan): Betulkan <code>LIST /v1/sys/sync/associations</code> yang secara berselang-seli mengembalikan sifar perkaitan/rahsia dengan memajukan permintaan ke nod aktif dan bukannya membenarkannya disampaikan secara setempat oleh tunggu sedia prestasi atau prestasi menengah.</li>
+<li>penyegerakan rahsia (perusahaan): Betulkan pengendalian PATCH destinasi untuk penormalan identiti_token_ttl WIF dan penyahkodan_akaun_e-mel perkhidmatan GCP.</li>
+<li>penyegerakan rahsia (perusahaan): Betulkan destinasi yang dikonfigurasikan dengan <code>allowed_ipv4_addresses</code> atau <code>allowed_ipv6_addresses</code> gagal dengan <code>INTERNAL_VAULT_ERROR</code> selepas perubahan kepimpinan, sehingga konfigurasi destinasi digunakan semula.</li>
+<li>penyegerakan rahsia (perusahaan): Selesaikan isu di mana rahsia tidak disegerakkan dengan betul selepas perubahan konfigurasi destinasi.</li>
+<li>penyegerakan rahsia (perusahaan): Selesaikan isu di mana pemadaman kedai penyegerakan boleh dicuba apabila penyegerakan dilumpuhkan.</li>
+<li>secrets-sync (enterprise):memperbaiki pemetaan kod respons ralat yang salah untuk pengesahan Penyulitan Dikawal Pelanggan Penyegerakan Rahsia GCP, yang dikembalikan sebagai Ralat Pelayan Dalaman 500 dan bukannya 400 Permintaan Buruk.</li>
+<li>penyegerakan rahsia: Betulkan destinasi Pengurus Rahsia GCP yang kehilangan kunci KMS setiap wilayah semasa Vault dimulakan semula.</li>
+<li>penyegerakan rahsia: Membetulkan medan Teg Tersuai dalam paparan Butiran untuk memaparkan kunci dengan nilai kosong</li>
+<li>penyegerakan rahsia: penyegerakan rahsia APIs mengembalikan kod ralat sisi client yang sesuai apabila permintaan tidak sah.</li>
+<li>rahsia/aws: Betulkan penggunaan semula sambungan HTTP STS selepas pemindahan AWS SDK v2</li>
+<li>rahsia/azure: Pastikan pemasangan yang betul bagi pemalam rahsia perusahaan Azure.</li>
+<li>rahsia/pangkalan data (perusahaan): Betulkan pembersihan subproses dan sumber pemalam pangkalan data apabila pemulaan sambungan pangkalan data gagal.</li>
+<li>rahsia/pangkalan data/mssql: Batalkan pendaftaran konfigurasi TLS lapuk apabila tetapan TLS sambungan MySQL berubah atau sambungan ditutup, menghalang kumpulan sijil yang dikekalkan daripada terkumpul.</li>
+<li>rahsia/pangkalan data: Betulkan resume WAL untuk peranan statik rsa_private_key; putaran yang terganggu akan membuang pasangan kekunci dalam penerbangan dan bukannya menggulungnya ke hadapan.</li>
+<li>rahsia/pangkalan data: Betulkan ralat bukti kelayakan yang hilang untuk jenis Pangkalan Data tanpa sokongan urus sendiri secara salah mencadangkan pilihan urus sendiri.</li>
+<li>rahsia/pangkalan data: Bersihkan DisplayName yang dikawal pemanggil sebelum ia digunakan dalam nama pengguna yang dijana untuk mengelakkan suntikan SQL melalui templat nama pengguna. Menambahkan amaran konfigurasi apabila username_template merujuk DisplayName tanpa fungsi truncate.</li>
+<li>rahsia/kmip (perusahaan): Alamatkan penuding nol dalam pengendali ketidaksahihan untuk objek terurus.</li>
+<li>rahsia/ldap: dayakan semakan lesen yang betul pada alias pemalam 'openldap'. Ini membolehkan ciri perusahaan apabila mengkonfigurasi pelekap dengan alias 'openldap'.</li>
+<li>rahsia/ldap (perusahaan): Putaran peranan statik manual menetapkan semula cap masa <code>TTL</code> dan <code>next_vault_rotation</code> dengan betul dan melaraskan rentak putaran automatiknya dengan sewajarnya</li>
+<li>rahsia/nomad: Betulkan kelesuan sambungan di bawah selaras tinggi dengan memperkenalkan HTTP client yang dikongsi bersama dengan had sambungan setiap hos. Sebelum ini, sambungan TCP baharu dibuka untuk setiap permintaan bukti kelayakan, menyebabkan Nomad mengembalikan ralat &quot;terlalu banyak sambungan serentak&quot; HTTP 429 apabila lebih daripada 100 pajakan dijana secara serentak.</li>
+<li>rahsia/pki (perusahaan): Alamat isu ketidaksahihan cache dengan CMPv2 pada nod siap sedia prestasi.</li>
+<li>rahsia/pki (perusahaan): Atasi isu menggunakan SCEP pada nod siap sedia prestasi gagal disebabkan isu ketidaksahihan konfigurasi bersama-sama dengan ralat menulis ke storan</li>
+<li>rahsia/pki (perusahaan): Betulkan SCEP tidak pernah log masuk data audit.</li>
+<li>rahsia/pki (perusahaan): Betulkan ralat penghadaman berkaitan SCEP apabila permintaan mengandungi rentetan oktet kompaun</li>
+<li>rahsia/pki (perusahaan): Betulkan panik dalam penghuraian medan sentinel CMPv2 apabila mesej permintaan sijil kosong.</li>
+<li>rahsia/pki (perusahaan): Betulkan CRL bersatu yang tidak dibina semula selepas pemindahan latar belakang menyalin sijil yang dibatalkan secara tempatan ke dalam storan bersatu.</li>
+<li>rahsia/pki (perusahaan): Sertakan CA akar dalam rantaian untuk titik akhir CIEPS apabila akar ialah pengeluar langsung, melainkan <code>remove_roots_from_chain</code> adalah benar.</li>
+<li>rahsia/pki (perusahaan): Ubah suai titik akhir SCEP GetCACaps untuk menggambarkan algoritma penyulitan dan penghadaman yang dikonfigurasikan secara dinamik.</li>
+<li>rahsia/pki: Betulkan pengeluaran sijil PKI tidak_selepas masa untuk menghormati TTL maks.</li>
+<li>rahsia/pki: Alih keluar nilai tidak sah daripada senarai algoritma ACME yang disokong.</li>
+<li>rahsia/pki: Mengembalikan ralat semasa mengeluarkan/menandatangani sijil yang NotAfternya sebelum NotBefore atau yang tempoh sahnya tidak terkandung oleh CA.</li>
+<li>rahsia/pki: Parameter max_path_length akar/tanda-perantaraan kini dihadkan oleh max_path_length CA yang menandatangani jika ditetapkan.</li>
+<li>rahsia/pki: Titik akhir akar/tanda-perantara seharusnya tidak gagal apabila diberikan CSR dengan sambungan kekangan asas yang mengandungi isCa ditetapkan kepada benar</li>
+<li>rahsia/pki: Beri amaran jika medan Negara pada peranan dan apabila menjana CA tidak mematuhi ISO 3166</li>
+<li>rahsia/pki: benarkan nama DNS gaya glob dalam alt_names.</li>
+<li>rahsia/transit (perusahaan): Tambahkan sokongan kunci terurus pada tanda CSR dan tetapkan titik akhir rantaian sijil.</li>
+<li>rahsia/transit (perusahaan): Alamat panik apabila menggunakan kunci terurus Azure untuk operasi penyulitan dan nyahsulit.</li>
+<li>rahsia/transit (perusahaan): Betulkan pepijat yang menghalang penggunaan kekunci ML-DSA dan SLH-DSA selepas membaca dasar daripada storan.</li>
+<li>rahsia/transit: Tambahkan sokongan kunci terurus pada titik akhir pembalut semula Transit.</li>
+<li>rahsia/transit: Betulkan panik penunjuk sifar apabila memulihkan data sandaran yang salah.</li>
+<li>rahsia/transit: betulkan penandatanganan semula CSR untuk mengekalkan pelanjutan bendera Kritikal dan mengelakkan output ASN.1 cacat apabila Nama Alternatif Subjek dan sambungan tambahan kedua-duanya hadir</li>
+<li>pendaftaran perkhidmatan/konsul: Memperbaiki isu di mana Vault akan membatalkan pendaftaran dirinya secara kekal daripada katalog perkhidmatan Konsul apabila isyarat SIGHUP/muat semula dihantar dan konfigurasi menggunakan Konsul sebagai bahagian belakang storan tanpa rangkap <code>service_registration</code> yang jelas.</li>
+<li>penyimpanan/rakit: menolak nilai <code>performance_multiplier</code> kurang daripada atau sama dengan sifar</li>
+<li>tpm cli: Betulkan ralat apabila menggunakan laluan -tpm-device-path yang jelas yang bukan soket dengan arahan <code>vault tpm</code> dan <code>vault login -method=tpm</code>.</li>
+<li>ui (perusahaan): Betulkan KV v2 tidak memaparkan rahsia dalam ruang nama.</li>
+<li>ui (perusahaan): Betulkan arahan halaman pendaratan Segerak Rahsia yang mengehadkan enjin rahsia yang disokong secara salah kepada KV v2</li>
+<li>ui (perusahaan): Membetulkan borang log masuk supaya input dipaparkan dengan betul apabila token ialah kaedah log masuk pilihan untuk ruang nama.</li>
+<li>ui (perusahaan): betulkan papan pemuka tergantung pada beban awal kerana storan tiada dalam senarai semakStateManager</li>
+<li>ui/pki: Membetulkan penghuraian sijil sambungan <code>key_usage</code> supaya butiran mencerminkan nilai sijil dengan tepat.</li>
+<li>ui/pki: Membetulkan mencipta dan mengemas kini peranan supaya <code>basic_constraints_valid_for_non_ca</code> ditetapkan dengan betul.</li>
+<li>ui/rahsia/pki: Betulkan halaman senarai pengeluar gagal dimuatkan apabila bilangan pengeluar melebihi 10</li>
+<li>ui/transit: Betulkan keadaan pilihan lungsur versi kunci semasa mengedit kunci transit.</li>
+<li>ui: Tambahkan pengesahan medan nama pada LDAP membuat dan mengedit borang peranan.</li>
+<li>ui: Mengendalikan nilai rentetan (&quot;true&quot;/&quot;false&quot;) dengan betul untuk <code>tls_disable</code> apabila memaparkan status TLS dalam widget Konfigurasi Kluster.</li>
+<li>ui: Betulkan ralat 403 pada kaedah auth Konfigurasikan halaman untuk dasar yang memberikan bacaan pada sys/auth* tetapi bukan sys/auth/*.</li>
+<li>ui: Betulkan penjanaan token operasi DR yang gagal dengan ralat 403 dengan menghantar token punca utama sebagai pengepala X-Vault-Token.</li>
+<li>ui: Betulkan permintaan senarai metadata KV v2 yang gagal untuk dasar tanpa garis miring di laluan.</li>
+<li>ui: Betulkan kaedah pengesahan Kubernetes tidak menyimpan <code>token_reviewer_jwt</code> — kunci skema OpenAPI (<code>KubernetesConfigureRequest</code>) yang salah telah digunakan dan bukannya <code>KubernetesConfigureAuthRequest</code>, menyebabkan medan JWT ditinggalkan daripada borang dan muatan API semasa disimpan.</li>
+<li>ui: Betulkan navigasi peranan hierarki LDAP dalam UI</li>
+<li>ui: Betulkan dasar siling pendaftaran ejen tidak dipaparkan kerana nama harta yang salah</li>
+<li>ui: Betulkan sempadan clipping pada jadual widget papan pemuka dengan menggunakan penggayaan tersembunyi limpahan.</li>
+<li>ui: Betulkan halaman entiti untuk menunjukkan mesej kejayaan selepas berjaya mengedit entiti.</li>
+<li>ui: Betulkan pepijat ubah hala terbuka dalam laluan pembekal OIDC.</li>
+<li>ui: Betulkan coretan automasi penciptaan dasar yang tidak dikemas kini apabila bertukar daripada editor visual kepada editor kod</li>
+<li>ui: Betulkan penjana dasar penolakan penjimatan apabila tiada keupayaan dipilih untuk peraturan.</li>
+<li>ui: Betulkan regresi apabila permintaan konfigurasi pengebilan kiraan client mengabaikan pengepala ruang nama akar, menyebabkan 404s pada Pemantauan &gt; Kiraan Client apabila dilihat daripada ruang nama kanak-kanak</li>
+<li>ui: Betulkan penomboran jadual rahsia apabila menukar saiz halaman.</li>
+<li>ui: Betulkan rahsia untuk ubah hala enjin rahsia untuk URL yang ditanda halaman.</li>
+<li>ui: Betulkan halaman butiran peranan statik LDAP urus sendiri yang menunjukkan kata laluan kosong selepas bukti kelayakan secara manual.</li>
+<li>ui: Betulkan jumlah kiraan rahsia yang terikat pada halaman ikhtisar penyegerakan rahsia agar sepadan dengan kunci respons API.</li>
+<li>ui: Memperbaiki isu yang mendayakan enjin rahsia KV daripada siap sedia prestasi atau prestasi menengah memaparkan ralat walaupun pelekap telah berjaya dibuat. UI kini menunggu permintaan untuk dimajukan dan pelekap tersedia sebelum memuatkan enjin baharu.</li>
+<li>ui: Identiti analitis tetap berterusan sepanjang log keluar dengan memanggil tetapan semula pada penyedia Segmen.</li>
+<li>ui: Senarai mesej tersuai tetap untuk memaparkan masa tamat pada lencana mesej Tidak aktif.</li>
+<li>ui: Blok kod dasar edit tetap untuk disegerakkan dengan input dasar pengguna.</li>
+<li>ui: Isu animasi navigasi bar sisi telah diperbaiki</li>
+<li>ui: Membetulkan PKI menjana akar jadi Tidak sah selepas mengawal input tamat tempoh sijil dengan betul.</li>
+<li>ui: Membetulkan borang log masuk supaya param pertanyaan <code>?with=&lt;path&gt;</code> memaparkan hanya pelekap yang ditentukan dengan betul apabila berbilang pelekap jenis pengesahan yang sama dikonfigurasikan dengan <code>listing_visibility=&quot;unauth&quot;</code></li>
+<li>ui: Sembunyikan menu Urus pada peranan LDAP dan halaman butiran pustaka apabila token tidak mempunyai tindakan yang dibenarkan dan tunjukkan Putar bukti kelayakan hanya apabila token boleh mengemas kini laluan peranan putar.</li>
+<li>ui: Bersihkan kunci Storan setempat Segmen apabila persetujuan analitis dinyahclid, jadi data yang dijejaki tidak akan disimpan selepas pengguna menarik diri</li>
+<li>ui: Laporkan nama rancangan perusahaan daripada perkhidmatan versi dan bukannya membuat kesimpulan daripada licenseId</li>
+<li>ui: Selesaikan kelipan pada halaman log masuk apabila garis miring di belakang ditambahkan pada ruang nama dalam medan.</li>
+<li>ui: Menyelesaikan regresi yang menghalang pengguna yang mempunyai kebenaran mencipta dan mengemas kini pada rahsia KV v1 daripada membuka paparan edit. UI kini mengenali dengan betul keupayaan ini dan membenarkan pengeditan tanpa memerlukan akses baca penuh.</li>
+<li>ui: Pulihkan lajur yang boleh saiz semula untuk jadual rahsia dan ruang nama.</li>
+<li>ui: Mengembalikan jenis medan konfigurasi kaedah pengesahan Sijil Kubernetes CA kepada pemilih fail</li>
+<li>ui: Kemas kini penjanaan token operasi DR untuk menerima token akar utama untuk pengesahan.</li>
+<li>ui: Kemas kini pengesahan max_version KV untuk tidak membenarkan nilai negatif.</li>
+<li>ui: Kemas kini jadual daftar masuk akaun LDAP untuk memaparkan perpustakaan LDAP hierarki</li>
+<li>ui: Kemas kini kiraan pustaka LDAP untuk menggambarkan jumlah bilangan nod dan bukannya bilangan direktori</li>
+<li>ui: Amaran pada halaman Peranan LDAP Cipta apabila token tidak dapat membaca konfigurasi enjin, sembunyikan Peranan Cipta apabila token tidak dapat mencipta peranan dan simpan kata laluan yang disimpan apabila ia dibiarkan kosong pada halaman Peranan Edit.</li>
+<li>ui: tambah harta totalItems untuk membetulkan penomboran senarai yang ditapis yang menunjukkan jumlah kiraan halaman yang salah</li>
+<li>ui: betulkan perbaharui pemaparan butang token untuk pembaharuan diri yang ditolak.</li>
+<li>ui: betulkan sepanduk &quot;Tiada akses&quot; palsu apabila menavigasi ke UI Vault dengan <code>?namespace=root</code> dalam URL</li>
+<li>ui: elakkan membuat dasar dengan nama ruang putih sahaja dan potong ruang putih di hadapan/pengekor daripada nama dasar.</li>
+<li>ui: alih keluar input borang 'jenis kelayakan' yang tidak diperlukan apabila menjana rahsia AWS</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>Sumber</strong> <a href="https://github.com/hashicorp/vault">hashicorp/vault</a> · <code>v2.2.0</code> · 2026-10-15 · <a href="https://github.com/hashicorp/vault/releases/tag/v2.2.0">keluaran huluan</a></p>
+</blockquote>
+<ul>
+<li>Verbatim bercermin untuk pengindeksan. Semua hak milik projek huluan.*</li>
+</ul></section>  <p class="upstream-link"> <a href="https://github.com/hashicorp/vault/releases/tag/v2.2.0" target="_blank" rel="noopener"> Tukar senarai · Asal pada GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/vault/2.2.1"> <span class="k">← Se</span> <span class="t">v2.2.1</span> </a> <a href="/releases/vault/2.1.2"> <span class="k">Sebelumnya →</span> <span class="t">v2.1.2</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sumber</div> <ul class="rail-list"> <li> <a href="https://github.com/hashicorp/vault/releases/tag/v2.2.0" target="_blank" rel="noopener"> <span>Asal pada GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/hashicorp/vault" target="_blank" rel="noopener"> <span>hashicorp/vault</span> <span class="d">↗</span> </a> </li> </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Sejarah versi</summary> <ul class="rail-list"> <li> <a href="/releases/vault/2.2.2"> <span class="v">v2.2.2</span> <span class="d">26-11-12</span> </a> </li><li> <a href="/releases/vault/2.2.1"> <span class="v">v2.2.1</span> <span class="d">26-10-22</span> </a> </li><li> <a href="/releases/vault/2.2.0" aria-current="true"> <span class="v">v2.2.0</span> <span class="d">26-10-15</span> </a> </li><li> <a href="/releases/vault/2.1.2"> <span class="v">v2.1.2</span> <span class="d">26-10-07</span> </a> </li><li> <a href="/releases/vault/2.1.1"> <span class="v">v2.1.1</span> <span class="d">26-09-16</span> </a> </li><li> <a href="/releases/vault/2.1.0"> <span class="v">v2.1.0</span> <span class="d">26-09-01</span> </a> </li><li> <a href="/releases/vault/2.0.4"> <span class="v">v2.0.4</span> <span class="d">26-08-04</span> </a> </li><li> <a href="/releases/vault/2.0.3"> <span class="v">v2.0.3</span> <span class="d">26-06-17</span> </a> </li> </ul> <a href="/ms/releases/vault" class="mono rail-all"> Lihat semua 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ms/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Perisikan keluaran sumber terbuka, diterbitkan setiap hari.</p> </div> <div class="footer-col"> <h3>Jejak</h3> <ul> <li><a href="/ms/releases">Keluaran</a></li> <li><a href="/ms/projects">Projek</a></li> <li><a href="/ms/releases.xml">suapan RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arkib</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arkib Cina</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Nota teknikal</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Dasar privasi</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note tergolong dalam projek huluan mereka.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Keluaran carian"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Keluaran carian, projek, versi…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

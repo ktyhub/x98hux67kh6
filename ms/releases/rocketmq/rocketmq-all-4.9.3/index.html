@@ -1,0 +1,342 @@
+<!DOCTYPE html><html lang="ms" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>rocketmq rocketmq-all-4.9.3 Release review — STAGS NextStack</title><meta name="description" content="rocketmq rocketmq-all-4.9.3 · 变更架构图"><meta name="keywords" content="release note sumber terbuka, penjejak keluaran, pengagregat changelog, perubahan pecah, penjejak penamatan, keluaran Kafka, keluaran Spring Boot, keluaran Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ms/releases/rocketmq/rocketmq-all-4.9.3/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ms/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="rocketmq rocketmq-all-4.9.3 Release review — STAGS NextStack"><meta property="og:description" content="rocketmq rocketmq-all-4.9.3 · 变更架构图"><meta property="og:url" content="https://www.stags.cn/ms/releases/rocketmq/rocketmq-all-4.9.3/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ms"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ms","description":"STAGS mengindeks release note daripada projek infrastruktur dan AI — memecahkan perubahan, penamatan dan migrasi — dalam satu suapan yang mengutamakan bahasa Inggeris.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ms/releases/rocketmq/rocketmq-all-4.9.3/#article","headline":"rocketmq rocketmq-all-4.9.3 Release review","datePublished":"2022-02-27","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/rocketmq"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Langkau ke kandungan</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ms/" class="brand" aria-label="STAGS NextStack — Perisikan keluaran sumber terbuka"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ms/releases">Keluaran</a><a href="/ms/projects">Projek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ms/releases" class="navmenu-item">Keluaran</a><a href="/ms/projects" class="navmenu-item">Projek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Keluaran carian"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Cari</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Bahasa"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">MS</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Bahasa"> <p class="langmenu-head">Bahasa</p> <a class="langmenu-item" href="/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/rocketmq/rocketmq_rocketmq-all-4.9.3" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="ms" lang="ms" aria-current="true" data-on="true"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/rocketmq/rocketmq-all-4.9.3/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ms/">Re</a> <span class="sep">/</span> <a href="/ms/releases">Keluaran</a> <span class="sep">/</span> <a href="/ms/releases/rocketmq">rocketmq</a> </nav> <h1 class="detail-title"> <span class="p">rocketmq</span> rocketmq-all-4.9.3 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> Kandungan daripada nota keluaran hulu, tanpa diubah. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Hulu</span> <a href="https://github.com/apache/rocketmq" target="_blank" rel="noopener">apache/rocketmq ↗</a>  <span class="sep" aria-hidden="true"></span> <span>1592 perkataan · 8 min baca</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--release">lepaskan</span> <span><span class="k">Diterbitkan</span>Feb 27, 2022</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ms/releases/rocketmq/rocketmq-all-4.9.3/">Salin pautan</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Halaman ini diterjemahkan secara automatik. Teks asal bahasa Inggeris ialah rujukan.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Tukar seni bina</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 784" width="100%" role="img" aria-label="Change Architecture：rocketmq rocketmq-all-4.9.3" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">rocketmq rocketmq-all-4.9.3 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI, UI, doc</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">mqadmin n</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">namesrvAddr wi</text>
+<text x="309.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">namesrvAddr wi</text>
+<text x="309.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3592</text>
+<rect x="337.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="351.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">quickstar</text>
+<text x="351.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">spelling error</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">corrected spel</text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3558</text>
+<rect x="493.3" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">nameserve</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">typo in namese</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fixed typo in </text>
+<text x="621.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3562</text>
+<rect x="649.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">readme ty</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">typo in README</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fixed typo in </text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3550</text>
+<rect x="804.7" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CLI help </text>
+<text x="818.7" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">configura</text>
+<text x="974.3" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">business flo</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">role chan</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">role change do</text>
+<text x="309.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">role change tr</text>
+<text x="309.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3381</text>
+<rect x="337.7" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="351.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">put messa</text>
+<text x="351.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">messages alway</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">messages succe</text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3459</text>
+<rect x="493.3" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">sendThrea</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">wait time valu</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">wait time valu</text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3509</text>
+<rect x="649.0" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">admin clo</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">admin cloneoff</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">admin cloneoff</text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3551</text>
+<rect x="804.7" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">message h</text>
+<text x="818.7" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">broker pe</text>
+<text x="974.3" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="285.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Timer to </text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">using Timer fo</text>
+<text x="287.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">using Schedule</text>
+<text x="287.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3286</text>
+<rect x="315.4" y="318" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="418.9" cy="334" r="5" fill="var(--live)"/>
+<text x="329.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Validator</text>
+<text x="329.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">checkMessage()</text>
+<text x="420.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="329.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">deduplicated c</text>
+<text x="420.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3424</text>
+<rect x="448.9" y="318" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="334" r="5" fill="var(--live)"/>
+<text x="462.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">reverse D</text>
+<text x="462.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">reverse DNS lo</text>
+<text x="554.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="462.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">reverse DNS lo</text>
+<text x="554.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3586</text>
+<rect x="582.3" y="318" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="685.7" cy="334" r="5" fill="var(--accent)"/>
+<text x="596.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">createUni</text>
+<text x="596.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">sequential ite</text>
+<text x="687.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="596.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">optimized ID g</text>
+<text x="687.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3590</text>
+<rect x="715.7" y="318" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="819.1" cy="334" r="5" fill="var(--accent)"/>
+<text x="729.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">entrySet(</text>
+<text x="729.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">using keySet()</text>
+<text x="821.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="729.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">using entrySet</text>
+<text x="821.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3593</text>
+<rect x="849.1" y="318" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="863.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">message c</text>
+<text x="863.1" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="982.6" y="318" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">access co</text>
+<text x="996.6" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">storage, ind</text>
+<path d="M95 558L95 570" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">mappedFil</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no fail-fast o</text>
+<text x="309.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fail-fast on m</text>
+<text x="309.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3467</text>
+<rect x="337.7" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--live)"/>
+<text x="351.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">commitLog</text>
+<text x="351.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">commitLog path</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">commitLog path</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3463</text>
+<rect x="493.3" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">dledger b</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">batch message </text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fixed batch me</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3600</text>
+<rect x="649.0" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Log4j-cor</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Log4j-core pre</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Log4j-core 2.1</text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3621</text>
+<rect x="804.7" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">message q</text>
+<text x="818.7" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">topic rou</text>
+<text x="974.3" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="568" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="568" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="568" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="608" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)"></text>
+<text x="36" y="632" font-family="var(--sans)" font-size="11" fill="var(--ink-4)"></text>
+<rect x="20" y="710" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="710" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="734" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="756" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)"></text>
+</svg></div> <figcaption>Dilukis oleh Penyelidikan STAGS</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>rocketmq rocketmq-semua-4.9.3</h1>
+<h2>Apa yang Berubah</h2>
+<ul>
+<li>pembersihan remeh oleh @liurongdev dalam https://github.com/apache/rocketmq/pull/3403</li>
+<li>[ISSUE #3420]rocketmq_client.log tidak akan merekodkan penghantaran tak segerak… oleh @panzhi33 dalam https://github.com/apache/rocketmq/pull/3421</li>
+<li>[ISSUE #3370] kumpulan Pengecualian yang sama oleh @meateggmilk dalam https://github.com/apache/rocketmq/pull/3419</li>
+<li>[ISSUE #3430] selesaikan masalah yang menetapkan parameter mqClientApiTimeout tidak berkuat kuasa oleh @haozhijie9527 dalam https://github.com/apache/rocketmq/pull/3431</li>
+<li>[ISSUE #3381] Betulkan pepijat apabila peranan bertukar tetapi tidak mendaftar semula oleh @shendongsd dalam https://github.com/apache/rocketmq/pull/3442</li>
+<li>[ISU #3459] Selesaikan masalah Letakkan mesej ke commitLog sentiasa gagal selepas menghadapi sebarang pengecualian oleh @jameslcj dalam https://github.com/apache/rocketmq/pull/3460</li>
+<li>[ISSUE #3424] Validators.checkMessage() digunakan dua kali. oleh @BingCoke dalam https://github.com/apache/rocketmq/pull/3435</li>
+<li>[ISSUE #3467] Gagal dengan pantas semasa memuatkan fail dengan ralat dipetakanFileSize oleh @Jason918 dalam https://github.com/apache/rocketmq/pull/3466</li>
+<li>[ISSUE #3463] Betulkan isu ralat laluan commitLog oleh @Git-Yang dalam https://github.com/apache/rocketmq/pull/3464</li>
+<li>[ISSUE #3286] gantikan Pemasa dengan ScheduledExecutorService oleh @Git-Yang dalam https://github.com/apache/rocketmq/pull/3287</li>
+<li>[ISSUE #XXXX] tambah ujian defaultRequestProcessor oleh @zhaohai1299002788 dalam https://github.com/apache/rocketmq/pull/3269</li>
+<li>[ISSUE #3487] Penanda aras menyokong AK/SK tersuai oleh @Git-Yang dalam https://github.com/apache/rocketmq/pull/3488</li>
+<li>[ISSUE #3527] Betulkan beberapa ralat tetapan pengepala permintaan dan isu penamaan oleh @dingshuangxi888 dalam https://github.com/apache/rocketmq/pull/3530</li>
+<li>[ISSUE #3528] betulkan: Nilai ChannelOption.SO_BACKLOG tidak boleh dikodkan dengan keras. oleh @XiaoyiPeng dalam https://github.com/apache/rocketmq/pull/3529</li>
+<li>[ISSUE #2516]: Betulkan nilai sendThreadPoolQueueHeadWaitTimeMills ialah 0 pada kebanyakan masa oleh @XiaoyiPeng dalam https://github.com/apache/rocketmq/pull/3509</li>
+<li>betulkan nota yang salah (#3543) oleh @mrhbj dalam https://github.com/apache/rocketmq/pull/3544</li>
+<li>[ISSUE #3562]betulkan kesilapan menaip dalam pilihan arahan permulaan pelayan nama oleh @NAMANIND dalam https://github.com/apache/rocketmq/pull/3563</li>
+<li>[ISSUE #3550] doc:betulkan kesilapan menaip dalam readme oleh @fujian-zfj dalam https://github.com/apache/rocketmq/pull/3557</li>
+<li>Pembetulan [ISSUE #3567]: Nilai lalai item konfigurasi (PushConsumer#consumeThreadMin) dalam dokumen dan kod adalah berbeza. oleh @XiaoyiPeng dalam https://github.com/apache/rocketmq/pull/3568</li>
+<li>[ISSUE #3558] Kosongkan ralat ejaan dalam ulasan dalam permulaan pantas oleh @NAMANIND dalam https://github.com/apache/rocketmq/pull/3572</li>
+<li>[ISSUE #3571] mengoptimumkan: Untuk set besar, gantikan penambahan lelaran berjujukan dengan aliran selari apabila mengira hasil kumulatif. oleh @XiaoyiPeng dalam https://github.com/apache/rocketmq/pull/3540</li>
+<li>[ISSUE #3560] alih keluar status yang tidak digunakan dalam contoh pengguna teratur. oleh @NAMANIND dalam https://github.com/apache/rocketmq/pull/3569</li>
+<li>[Isu #3564] Sertakan namasrvAddr dalam contoh alat mqadmin dengan tanda petikan oleh @HScarb dalam https://github.com/apache/rocketmq/pull/3592</li>
+<li>[Isu #3579]：Betulkan kesilapan ejaan dalam kaedah getter/setter mQClientFactory oleh @ferrirW dalam https://github.com/apache/rocketmq/pull/3581</li>
+<li>[ISSUE #3551] Betulkan pentadbir klonoffset oleh @lushilin dalam https://github.com/apache/rocketmq/pull/3554</li>
+<li>[Isu #3476] Betulkan pemisah terakhir rentetan sifat tiada apabila menggunakan hantaran kelompok oleh @areyouok dalam https://github.com/apache/rocketmq/pull/3479</li>
+<li>[ISSUE #3587] Tinju primitif yang tidak perlu oleh @zhaohai1299002788 dalam https://github.com/apache/rocketmq/pull/3596</li>
+<li>[ISSUE #3565] Mengalih keluar penapis mesej impldev oleh @TakshakRamteke dalam https://github.com/apache/rocketmq/pull/3575</li>
+<li>[ISSUE #3394] betulkan kunci pendua dalam mesej surih oleh @yuz10 dalam https://github.com/apache/rocketmq/pull/3395</li>
+<li>[ISU #3604] Beberapa kaedah antara muka penting menambah ulasan oleh @tianliuliu dalam https://github.com/apache/rocketmq/pull/3606</li>
+<li>[ISSUE #3601] Betulkan pepijat statistik msg batch put oleh @Zanglei06 dalam https://github.com/apache/rocketmq/pull/3600</li>
+<li>[ISSUE #3603] Betulkan(client): ambil dan komit offset perlu menggunakan broker induk terlebih dahulu oleh @lushilin dalam https://github.com/apache/rocketmq/pull/3605</li>
+<li>[ISSUE #3585] [Bahagian F] hapuskan padanan regex dalam semakan nama topik/kumpulan oleh @shuangchengsun dalam https://github.com/apache/rocketmq/pull/3594</li>
+<li>[ISSUE #3593] entrySet() gantikan keySet() oleh @zhaohai1299002788 dalam https://github.com/apache/rocketmq/pull/3595</li>
+<li>[ISSUE #3585] [Bahagian H] Elakkan saiz semula StringBuilder yang tidak perlu pada laluan kritikal oleh @Zanglei06 dalam https://github.com/apache/rocketmq/pull/3612</li>
+<li>[ISSUE #3453]Pengeluar tidak boleh menutup sepenuhnya oleh @panzhi33 dalam https://github.com/apache/rocketmq/pull/3454</li>
+<li>[ISSUE #3602] tambah AdminBrokerProcessor Test oleh @zhaohai1299002788 dalam https://github.com/apache/rocketmq/pull/3599</li>
+<li>[ISSUE #3424] Gilapkan dokumen untuk mengesan bahagian. oleh @JayFrank dalam https://github.com/apache/rocketmq/pull/3573</li>
+<li>tingkatkan versi teras Log4j kepada 2.15.0 oleh @ltamber dalam https://github.com/apache/rocketmq/pull/3621</li>
+<li>[ISU 3585] [Bahagian I] Elakkan saiz semula StringBuffer yang tidak perlu dan Str… oleh @haozhijie9527 dalam https://github.com/apache/rocketmq/pull/3619</li>
+<li>[ISSUE 3585] [Bahagian A] hapuskan carian DNS terbalik dalam MessageExt oleh @areyouok dalam https://github.com/apache/rocketmq/pull/3586</li>
+<li>[ISSUE 3585] [Bahagian D] meningkatkan prestasi createUniqID() oleh @areyouok dalam https://github.com/apache/rocketmq/pull/3590</li>
+<li>[ISSUE #2535] Gunakan satu nilai pembolehubah untuk log maklumat apabila saiz eventQueue lebih daripada 10000. oleh @horizonzy dalam https://github.com/apache/rocketmq/pull/2536</li>
+<li>[ISU 3585] [Bahagian E] hapuskan panggilan getNamespace() pendua apabila tiada ruang nama oleh @areyouok dalam https://github.com/apache/rocketmq/pull/3591</li>
+<li>[ISSUE #3624]DefaultMQPushConsumerTest.testPullMessage_ExceptionOccur… oleh @panzhi33 dalam https://github.com/apache/rocketmq/pull/3626</li>
+<li>[ISSUE #3627]org.apache.rocketmq.broker.processor.SendMessageProcessorTest#testProcessRequest_WithMsgBack gagal oleh @panzhi33 dalam https://github.com/apache/rocketmq/pull/3629</li>
+<li>[Isu #3474] Betulkan serangan mesej haram oleh @Aaron-He dalam https://github.com/apache/rocketmq/pull/3475</li>
+<li>betulkan npe SendMessageProcessorTest oleh @haozhijie9527 dalam https://github.com/apache/rocketmq/pull/3632</li>
+<li>[ISSUE #3635] alih keluar pergantungan log4j dalam client pom oleh @Zanglei06 dalam https://github.com/apache/rocketmq/pull/3636</li>
+<li>[ISSUE #3644] pertukaran parameter oleh @zhaohai1299002788 dalam https://github.com/apache/rocketmq/pull/3647</li>
+<li>[ISSUE #3645] Alih keluar topik TBW102 tidak ditemui amaran log masuk rocketmq-clie… oleh @Zanglei06 dalam https://github.com/apache/rocketmq/pull/3646</li>
+<li>[ISSUE #3624]baiki DefaultMQPushConsumerTest.testPullMessage_ExceptionO… oleh @panzhi33 dalam https://github.com/apache/rocketmq/pull/3639</li>
+<li>[ISSUE #3637] Tambahkan enableDetailStat dalam BrokerConfig supaya kami boleh melumpuhkan statistik peringkat baris gilir. oleh @areyouok dalam https://github.com/apache/rocketmq/pull/3638</li>
+<li>[ISSUE #3630] Betulkan pepijat yang akan digantung oleh broker selepas menggilap kaedah headWaitTimeMills oleh @RongtongJin dalam https://github.com/apache/rocketmq/pull/3631</li>
+<li>[Isu #3649] betulkan gaya kod PR #3475 oleh @Aaron-He dalam https://github.com/apache/rocketmq/pull/3650</li>
+<li>[ISSUE #3622] tingkatkan versi log4j-slf4j-impl kepada 2.15.0 oleh @ltamber dalam https://github.com/apache/rocketmq/pull/3623</li>
+<li>[ISSUE #3651] untuk menambah pilihan saluran netty WRITE_BUFFER_WATER_MARK oleh @tianliuliu dalam https://github.com/apache/rocketmq/pull/3652</li>
+<li>[ISSUE #3654] Travis.yml Poland untuk menjalankan ujian integrasi oleh @RongtongJin dalam https://github.com/apache/rocketmq/pull/3655</li>
+<li>[ISSUE #1486] betulkan CleanUnusedTopicCommand melakukan salah oleh @ChaosYjh dalam https://github.com/apache/rocketmq/pull/1487</li>
+<li>[ISSUE #2472] Tambahkan amalan terbaik pengeluar untuk bahasa Inggeris oleh @coder-zzzz dalam https://github.com/apache/rocketmq/pull/2473</li>
+<li>[ISSUE #1097]Selesaikan masalah penuding nol apabila masa mula penggunaan dibatalkan oleh @ssssssnake dalam https://github.com/apache/rocketmq/pull/1098</li>
+<li>[ISSUE 3585] [Bahagian C] cache hasil parseChannelRemoteAddr() oleh @areyouok dalam https://github.com/apache/rocketmq/pull/3589</li>
+<li>[ISU #1843] Betulkan ralat broker apabila pengeluar menghantar untuk mencuba semula topik oleh @xujianhai666 dalam https://github.com/apache/rocketmq/pull/1844</li>
+<li>[ISSUE #2383] [Peningkatan]Eksport putMessageFailedTimes dengan status broker oleh @maixiaohai dalam https://github.com/apache/rocketmq/pull/2385</li>
+<li>[ISSUE #3613] pembetulan pepijat, selesaikan konflik cincang mesej dalam fail indeks oleh @xijiu dalam https://github.com/apache/rocketmq/pull/3616</li>
+<li>[ISSUE #XXXX] Betulkan ralat ejaan dalam DefaultMessageStore oleh @HScarb dalam https://github.com/apache/rocketmq/pull/3663</li>
+<li>Optimumkan RemotingHelper#parseSocketAddressAddr oleh @rushsky518 dalam https://github.com/apache/rocketmq/pull/1764</li>
+<li>[ISSUE #3585] [Bahagian J] Gunakan MappedByteBuffer dan bukannya FileChannel untuk … oleh @areyouok dalam https://github.com/apache/rocketmq/pull/3657</li>
+<li>[ISSUE #3674] Tingkatkan kes ujian modul alat oleh @xijiu dalam https://github.com/apache/rocketmq/pull/3672</li>
+<li>[ISSUE #3539] Tambah pengesahan parameter oleh @zhaohai1299002788 dalam https://github.com/apache/rocketmq/pull/3656</li>
+<li>[ISSUE #3673] betulkan resetOffsetByTimestampOld() topicRouteMap mengekalkan hubungan broker-queueNums oleh @MatrixHB dalam https://github.com/apache/rocketmq/pull/3686</li>
+<li>[ISSUE #XXXX] optimumkan dokumen alamat lalai namesrv oleh @slievrly dalam https://github.com/apache/rocketmq/pull/3214</li>
+<li>Dokumen [ISSUE #3692]: Ubah suai kandungan tajuk tentang dokumentasi pertanyaan mesej. oleh @XiaoyiPeng dalam https://github.com/apache/rocketmq/pull/3693</li>
+<li>[ISSUE #3696]Optimumkan paparan sambungan pengguna pertanyaan oleh @zhangjidi2016 dalam https://github.com/apache/rocketmq/pull/3697</li>
+<li>[ISSUE #3685] Betulkan ralat ejaan param oleh @RookieRoll dalam https://github.com/apache/rocketmq/pull/3678</li>
+<li>[ISSUE #2969] Tambahkan perintah mesej pengumpulan langkau dalam mqadmin. oleh @zhangjidi2016 dalam https://github.com/apache/rocketmq/pull/2970</li>
+<li>[RIP-9] tambahkan DefaultPullConsumer api dokumen oleh @andrexuDeveloper dalam https://github.com/apache/rocketmq/pull/1085</li>
+<li>[ISSUE #3687] Betulkan ulasan kaedah yang salah tentang mesej transaksi. oleh @XiaoyiPeng dalam https://github.com/apache/rocketmq/pull/3689</li>
+<li>[ISSUE #3173]Asingkan Broker log apabila berbilang perkhidmatan Broker digunakan pada mesin yang sama. oleh @zhangjidi2016 dalam https://github.com/apache/rocketmq/pull/3174</li>
+<li>[ISU #3709] Selesaikan masalah bahawa hasil permintaan maklumat daripada berbilang alamat tidak bertindih semasa mengeksport Metadate. oleh @weibubli dalam https://github.com/apache/rocketmq/pull/3727</li>
+<li>[ISSUE #3733] Tingkatkan versi dledger kepada 0.2.3 oleh @RongtongJin dalam https://github.com/apache/rocketmq/pull/3734</li>
+<li>Dokumen [ISSUE #3728]: Jadikan entri 'Penggunaan kunci' dalam dokumen 'Amalan terbaik' lebih lengkap. oleh @XiaoyiPeng dalam https://github.com/apache/rocketmq/pull/3729</li>
+<li>[ISSUE #3738]Alih keluar pemanggil berlebihan String.valueOf oleh @kealdishx dalam https://github.com/apache/rocketmq/pull/3739</li>
+<li>[ISSUE #3223]Optimumkan skrip permulaan untuk menyokong versi jdk yang lebih besar oleh @ltamber dalam https://github.com/apache/rocketmq/pull/3224</li>
+<li>[Isu #3579] pembetulan ejaan gulung balik untuk mengelakkan masalah tidak serasi oleh @MatrixHB dalam https://github.com/apache/rocketmq/pull/3749</li>
+<li>Dokumen [ISSUE #3751]: Betulkan kesilapan taip dan ralat kecil lain dalam dokumen 'Configuration_Client.md' oleh @XiaoyiPeng dalam https://github.com/apache/rocketmq/pull/3752</li>
+<li>[RIP-28] baris gilir mesej ringan(LMQ) oleh @tianliuliu dalam https://github.com/apache/rocketmq/pull/3694</li>
+<li>[ISSUE #3666] betulkan ralat binaan dalam RIP-28 di getmQclientFactory oleh @ShannonDing dalam https://github.com/apache/rocketmq/pull/3753</li>
+<li>[ISSUE #3666]baiki ralat CI dalam RIP-28 di getmQClientFactory oleh @ShannonDing dalam https://github.com/apache/rocketmq/pull/3754</li>
+<li>[Isu #3556] Betulkan:Apabila broker gagal, rocketmq client tidak boleh mencuba semula di bawah model hantar Async oleh @lwclover dalam https://github.com/apache/rocketmq/pull/3555</li>
+<li>[ISSUE #2580] Semak producerTable atau consumerTable kosong apabila updateTopicRouteInfoFromNameServer oleh @horizonzy dalam https://github.com/apache/rocketmq/pull/2581</li>
+<li>[ISSUE #3642] Paparkan GID dan Topik dengan ruang nama oleh @zhaohai1299002788 dalam https://github.com/apache/rocketmq/pull/3648</li>
+<li>Dokumen [ISSUE #3757]: Gilap dokumen 'Design_Query.md'. oleh @XiaoyiPeng dalam https://github.com/apache/rocketmq/pull/3758</li>
+<li>[ISU #XXXX] Elakkan baris baharu dalam log oleh @yuz10 dalam https://github.com/apache/rocketmq/pull/3762</li>
+<li>[ISSUE #3684] tukar versi jdk client kepada 1.6 oleh @duhenglucky dalam https://github.com/apache/rocketmq/pull/3683</li>
+<li>[ISSUE #951]Memperbaiki masalah offset yang salah dalam ResetOffsetByTimeCommand oleh @ssssssnake dalam https://github.com/apache/rocketmq/pull/1077</li>
+<li>[ISSUE #3773]Menambahkan mesej pengecualian dengan addr broker apabila berlaku tamat masa sambung broker oleh @lwclover dalam https://github.com/apache/rocketmq/pull/3772</li>
+<li>Dokumen [ISSUE #3774]: Gilap dokumen 'Example_Transaction.md'. oleh @XiaoyiPeng dalam https://github.com/apache/rocketmq/pull/3775</li>
+<li>[ISSUE #3015] apabila slaveAckOffset lebih besar daripada commitLog tempatan diimbangi, pecah … oleh @makabakaboom dalam https://github.com/apache/rocketmq/pull/3016</li>
+<li>[ISSUE #3449] Mesej tertunda menyokong penghantaran tak segerak oleh @Git-Yang dalam https://github.com/apache/rocketmq/pull/3458</li>
+<li>[ISSUE #XXXX] Alih keluar kod tidak berguna oleh @Colin678 dalam https://github.com/apache/rocketmq/pull/3695</li>
+<li>[ISSUE #3724]: Menggilap ujian unit kelas ConsumeMessageConcurrentlyService oleh @XiaoyiPeng dalam https://github.com/apache/rocketmq/pull/3725</li>
+<li>Dokumen [ISSUE #3782]: Betulkan nilai lalai parameter 'sendMsgTimeout'. oleh @XiaoyiPeng dalam https://github.com/apache/rocketmq/pull/3783</li>
+<li>[ISSUE #3048]tambah contoh OnewayProducer dan ScheduledMessage oleh @zplovekq dalam https://github.com/apache/rocketmq/pull/3053</li>
+<li>[ISSUE #3794] tambahkan spesifikasi dokumen DefaultMQPullConsumer oleh @Kvicii dalam https://github.com/apache/rocketmq/pull/3796</li>
+<li>[ISSUE #3720]perf: elakkan pengembangan berbilang apabila bilangan elemen dalam kelas <code>MessageConst</code> ditentukan oleh @xdshent dalam https://github.com/apache/rocketmq/pull/3721</li>
+<li>[ISSUE #3801] Gilap dokumen 'CLITools.md'. oleh @XiaoyiPeng dalam https://github.com/apache/rocketmq/pull/3802</li>
+<li>[ISSUE #3789] optimakan: Tandakan nama benang yang menggunakan dengan consumeGroup. oleh @XiaoyiPeng dalam https://github.com/apache/rocketmq/pull/3795</li>
+<li>Pembetulan [ISSUE #3786]: Panjang nilai sifat hendaklah disemak sebelum menukarnya kepada pendek. oleh @XiaoyiPeng dalam https://github.com/apache/rocketmq/pull/3788</li>
+<li>[ISSUE #3812] DefaultMQProducer#sendKernelImpl Line760 tranMsg tidak perlu menyemak nol apabila menggunakan Boolean.parseBoolean() oleh @Kvicii dalam https://github.com/apache/rocketmq/pull/3813</li>
+<li>[Isu-3816] naik taraf log4jv2 kepada 2.17.1 oleh @pjfanning dalam https://github.com/apache/rocketmq/pull/3817</li>
+<li>[Isu-3814] gunakan snakeyaml 1.30 oleh @pjfanning dalam https://github.com/apache/rocketmq/pull/3815</li>
+<li>[ISSUE #3818] kemas kini jambu batu kepada 31.0.1-jre oleh @pjfanning dalam https://github.com/apache/rocketmq/pull/3821</li>
+<li>[ISSUE #3674] tambah ujian untuk AllocateMessageQueueAveragely oleh @yuz10 dalam https://github.com/apache/rocketmq/pull/3811</li>
+<li>[ISSUE #3797] Tingkatkan kod DefaultMQProducerImpl oleh @Kvicii dalam https://github.com/apache/rocketmq/pull/3809</li>
+<li>Kemas kini design.md oleh @caomao95 dalam https://github.com/apache/rocketmq/pull/3835</li>
+<li>[ISSUE #3825] Gunakan nilai lalai SO_SNDBUF/SO_RCVBUF/WRITE_BUFFER_WATER_MARK oleh @areyouok dalam https://github.com/apache/rocketmq/pull/3826</li>
+<li>[ISSUE #3832] untuk meningkatkan prestasi dengan menukar lokasi pembolehubah queueId oleh @Aaron-TangCode dalam https://github.com/apache/rocketmq/pull/3833</li>
+<li>[ISSUE #3674]Tambah ujian unit untuk AllocateMessageQueueAveragelyByCircle oleh @zhangjidi2016 dalam https://github.com/apache/rocketmq/pull/3839</li>
+<li>[ISSUE #3674] tambah ujian untuk computePullFromWhereWithException oleh @yuz10 dalam https://github.com/apache/rocketmq/pull/3844</li>
+<li>Dayakan semula ujian pada ARM64 oleh @martin-g dalam https://github.com/apache/rocketmq/pull/3850</li>
+<li>[ISSUE #3852]Alihkan modul Logappender ke luaran oleh @duhenglucky dalam https://github.com/apache/rocketmq/pull/3851</li>
+<li>[ISSUE #3853]tambah log untuk interruptedException oleh @ni-ze dalam https://github.com/apache/rocketmq/pull/3854</li>
+<li>[ISSUE #3827]Tingkatkan Prestasi mesej transaksi dan mesej jadual oleh @shuangchengsun dalam https://github.com/apache/rocketmq/pull/3828</li>
+<li>[ISSUE #3860] betulkan penggunaan scheduleAtFixedRate yang salah dalam kod client oleh @MatrixHB dalam https://github.com/apache/rocketmq/pull/3861</li>
+<li>[ISSUE #3863] Fail Notis dikemas kini kepada 2022 oleh @llIlll dalam https://github.com/apache/rocketmq/pull/3864</li>
+<li>[ISSUE #2986] Sokongan untuk berbilang fail ACL dalam direktori tetap oleh @sunxi92 dalam https://github.com/apache/rocketmq/pull/3761</li>
+<li>[ISSUE #3836] susut nilai kelas yang tidak digunakan oleh @RishiKumarRay dalam https://github.com/apache/rocketmq/pull/3846</li>
+</ul>
+<h2>Penyumbang Baharu</h2></section>  <p class="upstream-link"> <a href="https://github.com/apache/rocketmq/releases/tag/rocketmq-all-4.9.3" target="_blank" rel="noopener"> Tukar senarai · Asal pada GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/rocketmq/rocketmq-all-4.9.4"> <span class="k">← Se</span> <span class="t">rocketmq-all-4.9.4</span> </a> <a href="/releases/rocketmq/rocketmq-all-5.0.0-preview"> <span class="k">Sebelumnya →</span> <span class="t">rocketmq-all-5.0.0-PREVIEW</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sumber</div> <ul class="rail-list"> <li> <a href="https://github.com/apache/rocketmq/releases/tag/rocketmq-all-4.9.3" target="_blank" rel="noopener"> <span>Asal pada GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/apache/rocketmq" target="_blank" rel="noopener"> <span>apache/rocketmq</span> <span class="d">↗</span> </a> </li> </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Sejarah versi</summary> <ul class="rail-list"> <li> <a href="/releases/rocketmq/rocketmq-all-5.5.1"> <span class="v">rocketmq-all-5.5.1</span> <span class="d">26-08-20</span> </a> </li><li> <a href="/releases/rocketmq/rocketmq-all-5.5.0"> <span class="v">rocketmq-all-5.5.0</span> <span class="d">26-04-10</span> </a> </li><li> <a href="/releases/rocketmq/rocketmq-all-5.4.0"> <span class="v">rocketmq-all-5.4.0</span> <span class="d">25-12-24</span> </a> </li><li> <a href="/releases/rocketmq/rocketmq-all-5.3.4"> <span class="v">rocketmq-all-5.3.4</span> <span class="d">25-11-27</span> </a> </li><li> <a href="/releases/rocketmq/rocketmq-all-5.3.3"> <span class="v">rocketmq-all-5.3.3</span> <span class="d">25-05-07</span> </a> </li><li> <a href="/releases/rocketmq/rocketmq-all-5.3.2"> <span class="v">rocketmq-all-5.3.2</span> <span class="d">25-03-08</span> </a> </li><li> <a href="/releases/rocketmq/rocketmq-all-5.3.1"> <span class="v">rocketmq-all-5.3.1</span> <span class="d">24-09-25</span> </a> </li><li> <a href="/releases/rocketmq/rocketmq-all-5.3.0"> <span class="v">rocketmq-all-5.3.0</span> <span class="d">24-07-17</span> </a> </li> </ul> <a href="/ms/releases/rocketmq" class="mono rail-all"> Lihat semua 23 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ms/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Perisikan keluaran sumber terbuka, diterbitkan setiap hari.</p> </div> <div class="footer-col"> <h3>Jejak</h3> <ul> <li><a href="/ms/releases">Keluaran</a></li> <li><a href="/ms/projects">Projek</a></li> <li><a href="/ms/releases.xml">suapan RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arkib</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arkib Cina</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Nota teknikal</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Dasar privasi</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note tergolong dalam projek huluan mereka.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Keluaran carian"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Keluaran carian, projek, versi…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

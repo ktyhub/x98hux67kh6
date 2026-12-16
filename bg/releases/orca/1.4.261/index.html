@@ -1,0 +1,658 @@
+<!DOCTYPE html><html lang="bg" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>orca v1.4.261 Performance — STAGS NextStack</title><meta name="description" content="Previous release: 1.4.259 — Major performance improvements, automatic cleanup and focused subagent views."><meta name="keywords" content="release notes с отворен код, инструмент за проследяване на версиите, агрегатор changelog, прекъсващи промени, тракер за оттегляне, версии на Kafka, версии на Spring Boot, версии на Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/bg/releases/orca/1.4.261/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/bg/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="orca v1.4.261 Performance — STAGS NextStack"><meta property="og:description" content="Previous release: 1.4.259 — Major performance improvements, automatic cleanup and focused subagent views."><meta property="og:url" content="https://www.stags.cn/bg/releases/orca/1.4.261/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="bg"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"bg","description":"STAGS индексира release notes от инфраструктурни и AI проекти — прекъсващи промени, отхвърляне и миграции — в една емисия на английски език.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/bg/releases/orca/1.4.261/#article","headline":"orca v1.4.261 Performance","datePublished":"2026-11-16","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/stablyai/orca"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Преминете към съдържанието</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/bg/" class="brand" aria-label="STAGS NextStack — Разузнаване за освобождаване с отворен код"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/bg/releases">Издания</a><a href="/bg/projects">проекти</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/bg/releases" class="navmenu-item">Издания</a><a href="/bg/projects" class="navmenu-item">проекти</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Търсене на издания"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Търсене</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="език"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">BG</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="език"> <p class="langmenu-head">език</p> <a class="langmenu-item" href="/releases/orca/1.4.261/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/orca/orca_v1.4.261" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/orca/1.4.261/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/orca/1.4.261/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/orca/1.4.261/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/orca/1.4.261/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/orca/1.4.261/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/orca/1.4.261/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/orca/1.4.261/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/orca/1.4.261/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/orca/1.4.261/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/orca/1.4.261/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/orca/1.4.261/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/orca/1.4.261/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/orca/1.4.261/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/orca/1.4.261/" hreflang="bg" lang="bg" aria-current="true" data-on="true"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/orca/1.4.261/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/orca/1.4.261/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/orca/1.4.261/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/orca/1.4.261/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/orca/1.4.261/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/orca/1.4.261/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/orca/1.4.261/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/orca/1.4.261/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/orca/1.4.261/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/orca/1.4.261/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/orca/1.4.261/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/orca/1.4.261/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/orca/1.4.261/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/orca/1.4.261/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/orca/1.4.261/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/orca/1.4.261/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/orca/1.4.261/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/orca/1.4.261/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/orca/1.4.261/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/bg/">Начало</a> <span class="sep">/</span> <a href="/bg/releases">Издания</a> <span class="sep">/</span> <a href="/bg/releases/orca">orca</a> </nav> <h1 class="detail-title"> <span class="p">orca</span> v1.4.261 </h1> <div class="byline" role="group" aria-label="文章信息">  <span class="by-author"> <span>STAGS 研究组</span> </span> <span class="by-role">Редакция</span>  <span class="sep" aria-hidden="true"></span> <span>6593 думи · 30 мин. прочетено</span>  <span class="by-mode mode-analysis">STAGS анализ</span> </div> <div class="detail-meta"> <span class="chip chip--patch">пластир</span> <span><span class="k">Публикувано</span>Nov 16, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/bg/releases/orca/1.4.261/">Копиране на връзката</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Тази страница е преведена автоматично. Оригиналният английски текст е авторитетният източник.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">АНАЛИЗ STAGS</p> <div class="verdict-hd"> <h2 id="verdict-h">Присъда за надграждане</h2> <span class="verdict-level level-upgrade">Препоръчителен ъпгрейд</span> </div>    <div class="verdict-row verdict-evidence"> <span class="verdict-k">Доказателство</span> <span class="verdict-links"> <a href="https://github.com/stablyai/orca/pull/42212" target="_blank" rel="noopener">Доказателство 1 ↗</a> </span> </div> <p class="verdict-neutral">1 доказателства</p> </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Промяна на архитектурата</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：orca v1.4.261" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">orca v1.4.261 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI, UI and </text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">takeBackA</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not present in</text>
+<text x="309.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">"Take back all</text>
+<text x="309.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#42785</text>
+<rect x="337.7" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="351.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">linkSetti</text>
+<text x="351.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unified link r</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="351.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">separate setti</text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#42802</text>
+<rect x="493.3" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">mcpInChat</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">MCP servers no</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">MCP servers ma</text>
+<text x="621.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#42224</text>
+<rect x="649.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">homeTabSa</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">home tab bar r</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">home tab bar a</text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#41970</text>
+<rect x="804.7" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">cliComman</text>
+<text x="818.7" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">documenta</text>
+<text x="974.3" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">business flo</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">chatHisto</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">chats remained</text>
+<text x="309.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">chats convert </text>
+<text x="309.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#39256</text>
+<rect x="337.7" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--accent)"/>
+<text x="351.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">agentLife</text>
+<text x="351.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">agents stayed </text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="351.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">finished agent</text>
+<rect x="493.3" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">memorySav</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">browser tabs r</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Memory Saver f</text>
+<rect x="649.0" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">androidUp</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">legacy app cou</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">legacy app dir</text>
+<rect x="804.7" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">userAuthF</text>
+<text x="818.7" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">deploymen</text>
+<text x="974.3" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">sqliteEng</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">native chat st</text>
+<text x="309.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">native chat st</text>
+<text x="309.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#39256</text>
+<rect x="337.7" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--live)"/>
+<text x="351.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">mcpProtoc</text>
+<text x="351.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">MCP servers re</text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">MCP protocol i</text>
+<text x="465.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#42224</text>
+<rect x="493.3" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">antigravi</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Antigravity Ch</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Antigravity Ch</text>
+<rect x="649.0" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">piChatSub</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no subagent vi</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Pi Chat shows </text>
+<rect x="804.7" y="318" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">authToken</text>
+<text x="818.7" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="318" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">pluginReg</text>
+<text x="974.3" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">storage, ind</text>
+<rect x="182.0" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">sqliteImp</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">chat table imp</text>
+<text x="309.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">chat table imp</text>
+<text x="309.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#42630</text>
+<rect x="337.7" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--live)"/>
+<text x="351.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">profileRo</text>
+<text x="351.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">profile row im</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">profile row im</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#42693</text>
+<rect x="493.3" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">memorySav</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no tab lifecyc</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Memory Saver c</text>
+<rect x="649.0" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">chatFileP</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">chats and file</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">original chat </text>
+<rect x="804.7" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">configKvS</text>
+<text x="818.7" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">indexMeta</text>
+<text x="974.3" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">SQLite chat store migration anchors 1.4.261's mobile upgrades, Memory Saver gains and refined orchestration flows</text>
+</svg></div> <figcaption>Начертано от STAGS Research</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>orca v1.4.261</h1>
+<p><a href="https://github.com/stablyai/orca/releases/tag/v1.4.259">Предишна версия: 1.4.259</a> — Основни подобрения на производителността, автоматично почистване и фокусирани изгледи на подагенти.</p>
+<h2>Основни подобрения в производителността, чат с курсора и персонализирано + меню ✨</h2>
+<p>Orca 1.4.261 прави натоварените работни процеси в чата по-отзивчиви и освобождава памет от страниците на браузъра, които не сте използвали с часове. Курсорът се присъединява към чат, а персонализирано + меню поставя предпочитаните от вас начини за отваряне на раздели в обсег.</p>
+<ul>
+<li>⚡ <strong>Преминавайте между натоварени чатове с по-малко чакане:</strong> Дългите разговори зареждат своята история в страници, а фоновите отговори вършат по-малко работа в страничната лента и скритите чатове, когато превключвате разговори.</li>
+<li>🌐 <strong>Съхранявайте разделите на браузъра, без да държи всяка страница заредена:</strong> Memory Saver освобождава отговарящите на условията страници след четири часа извън изгледа по подразбиране, след което ги презарежда, когато се върнете. Сайтовете, използващи сесийни бисквитки, също могат да ви държат влезли при рестартиране.</li>
+<li>🤖 <strong>Използване на курсора в чата:</strong> Започнете с влизане с курсора на вашия компютър, изберете модел, усилие и бързо, одобрете команди и отворете отново разговора по-късно.</li>
+<li>➕ <strong>Направете + менюто свое:</strong> Използвайте зъбното колело до новия ред с икони, за да пренаредите действията, да скриете неизползваните избори и да зададете преки пътища. Скритите действия остават достъпни чрез търсене и техните преки пътища.</li>
+<li>⌨️ <strong>Прецизно пренасяне на работата на терминала:</strong> Копиране на контекст, разклоняване и продължаване запазват пространствата, начертани от терминалните програми. Редактиране → Поставяне е насочено към разделения панел, който всъщност има фокус.</li>
+</ul>
+<h2>Акценти</h2>
+<ul>
+<li><strong>Повече място за активна работа:</strong> Memory Saver се прилага и за раздели на браузъра на актуализиран <code>orca serve</code> хост. Разделите на работния плот запазват своето заглавие, история, бисквитки и запазени данни за сайта. Настройки → Браузър ви позволява да промените интервала на неактивност или да изключите Memory Saver.</li>
+<li><strong>Повече възможности за избор на агент:</strong> Antigravity Chat работи на Windows, а Pi Chat показва подагенти. Обикновените команди на Orca CLI избягват стартирането на Electron на поддържани Mac; macOS 13.4 запазва съществуващия стартер.</li>
+<li><strong>Работни пространства с един поглед:</strong> Експерименталните карти на работните пространства показват активност, непрочетени резултати, грешки и офлайн хостове. Изберете Класически или Експериментален от опциите за работно пространство. Агентите, чиито панели са заспали, продължават да показват Готово.</li>
+<li><strong>Навигация по телефона:</strong> Интерфейсът на сдвоения телефон получава групи проекти за настолни компютри и споделени предпочитания за браузър за чат и връзки към терминали, включително Питай всеки път. На настолен компютър, Вземете обратно всички връща контрола върху управляваните от телефона раздели на браузъра.</li>
+</ul>
+<h2>Бележки за съвместимост и надстройка</h2>
+<ul>
+<li><strong>История на чатовете:</strong> Съществуващите чатове се преобразуват в новия магазин на заден план или при първото отваряне. Оригиналните файлове за чат остават на мястото си в тази версия. След понижаване и ново надграждане, чатовете, продължили в по-старата версия, се възстановяват; преобразуван преди това разговор може да се появи до по-новата му версия като втори чат.</li>
+<li>**Презареждане на браузъра: ** Освободените страници се презареждат на място; позицията на превъртане и паметта само за страници могат да се нулират. Desktop Memory Saver оставя страниците заредени, когато открие незапазени редакции или не може безопасно да ги оцени. Спестяванията зависят от това кои страници отговарят на изискванията.</li>
+<li><strong>Android:</strong> Наследеното приложение насочва потребителите да инсталират новото <code>dev.orca.app</code> отделно; не може да се актуализира в новия пакет. Тази версия за настолен компютър не инсталира приложение за телефон.</li>
+<li><strong>Завършени агенти:</strong> Редовете напускат картите на работното пространство, списъка с агенти и таблото за управление, когато процесът излезе или неговият SSH хост прекъсне връзката. Стъклата за спане запазват състоянието си Готово.</li>
+</ul>
+<hr />
+<h2>Какво се промени</h2>
+<h3>📱 Телефон и мобилен телефон</h3>
+<p><em>Телефонни чатове, връзки, връщане на браузъра, групи по проекти и преместване на приложението за Android.</em></p>
+<ul>
+<li>fix(files): отварянето на файл от телефона вече не превключва изгледа на работния плот от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42212</li>
+<li>feat(mobile): изпращайте старите потребители на Android приложения към новото приложение Orca в Google Play от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42285</li>
+<li>feat(mobile): изпратете Android като dev.orca.app в Google Play и GitHub с една подписана от Play компилация от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42295</li>
+<li>скучна работа (мобилен): преминете към 0.0.65 и Android versionCode 29 от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42551</li>
+<li>fix(mobile): предотвратяване на допълнително пространство над заглавката на сесията на iPhone Duo от @justinfjx в https://github.com/stablyai/orca/pull/42375</li>
+<li>fix(mobile): върнете обратно управляваните от телефона раздели на браузъра с Take back all от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42785</li>
+<li>feat(mobile): настройка за една връзка за връзки към чат и терминал, с Питай всеки път от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42802</li>
+<li>feat(mobile): покажете групите проекти на работния плот в списъка с работни пространства от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42457</li>
+<li>feat(mobile): превъртете отговор на чат до началото му от ↑ под него от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42583</li>
+<li>feat(mobile): върнете се към раздела за чат, където сте оставили неговия препис от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42584</li>
+<li>fix(mobile): приложете безопасна зона на лентата с начални раздели първоначално от @niconicohu в https://github.com/stablyai/orca/pull/41970</li>
+<li>feat(mobile): добавете Връщане на всичко към управлявания от телефона банер на браузъра от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42821</li>
+<li>feat(mobile): управлявайте MCP сървъри от /mcp в чат от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42224</li>
+</ul>
+<h3>💬 История на чата и сесиите</h3>
+<p><em>Агенти за чат, новият магазин за чат на SQLite, подагенти, композитор и възстановяване на запазен чат.</em></p>
+<ul>
+<li>Направете SQLite източник на истина за нативни чатове от @brennanb2025 в https://github.com/stablyai/orca/pull/39256</li>
+<li>Запазете оригиналните дневници за чат до по-късна актуализация от @brennanb2025 в https://github.com/stablyai/orca/pull/42479</li>
+<li>fix(native-chat): поддържайте чатовете на по-стара Orca, запазени след понижаване от @brennanb2025 в https://github.com/stablyai/orca/pull/42783</li>
+<li>fix(native-chat): импортирайте таблици, чийто rowid е INTEGER PRIMARY KEY от @Jinwoo-H в https://github.com/stablyai/orca/pull/42630</li>
+<li>fix(native-chat): импортиране на профилни редове, чийто чат запис на стария магазин, вече премахнат от @brennanb2025 в https://github.com/stablyai/orca/pull/42693</li>
+<li>fix(native-chat): отворени чатове, запазени от дневници, които предхождат по-късни таблици от @brennanb2025 в https://github.com/stablyai/orca/pull/42696</li>
+<li>feat(native-chat): стартирайте курсора в чата над неговия ACP сървър от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42193</li>
+<li>feat(native-chat): показвайте заявките за влизане на агент като карта в чата от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42219</li>
+<li>feat(native-chat): управлявайте MCP сървъри от /mcp в Claude и Codex чатове от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42222</li>
+<li>feat(pi): показване на подагенти в родния чат на Pi от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42448</li>
+<li>feat(native-chat): маркирайте вилици с префикс Fork и Forked от хапче от @AmethystLiang в https://github.com/stablyai/orca/pull/42370</li>
+<li>fix(native-chat): /fork по време на отговор се разклонява през най-новия завършен отговор от @brennanb2025 в https://github.com/stablyai/orca/pull/42215</li>
+<li>fix(native-chat): /new започва нов разговор на Codex като /clear от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42445</li>
+<li>fix(native-chat): Клод управлява прекъсва работата на преден план и остава в същия завой от @brennanb2025 в https://github.com/stablyai/orca/pull/42520</li>
+<li>fix(native-chat): покажете чат на Codex с отворен асинхронен въпрос като чакащ за вас от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42459</li>
+<li>fix(native-chat): отворете отново OpenCode чат в папката, в която OpenCode го е преместил от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42590</li>
+<li>fix(native-chat): съпоставете модела на банера на Claude с точната му версия от @Luoqiu1 в https://github.com/stablyai/orca/pull/42287</li>
+<li>fix(native-chat): запазвайте отговора видим, когато Stop hook се провали от @Bensonluo в https://github.com/stablyai/orca/pull/42508</li>
+<li>fix(native-chat): показва грешката на Claude под Подробности, когато чат не успее да започне от @brennanb2025 в https://github.com/stablyai/orca/pull/42524</li>
+<li>fix(acp): показвайте въвеждащото съобщение на формуляр веднъж вместо на всеки въпрос от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42571</li>
+<li>fix(native-chat): избройте инсталираните Antigravity умения в инструмента за избор на наклонена черта от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42572</li>
+<li>fix(native-chat): покажете уменията на плъгина като чипове преди първия отговор от @nwparker в https://github.com/stablyai/orca/pull/42754</li>
+<li>feat(native-chat): визуализирайте файлове с изображения, към които има връзка за отговор от @AmethystLiang в https://github.com/stablyai/orca/pull/42227</li>
+<li>fix(native-chat): визуализирайте поставени изображения, чиято цел за връзка няма разширение от @bubu-dudu-52hz в https://github.com/stablyai/orca/pull/41984</li>
+<li>Покажете текущия модел на чат и усилията в подсказката на композитора от @AmethystLiang в https://github.com/stablyai/orca/pull/42278</li>
+<li>fix(native-chat): накарайте Shift+Enter да започне нов параграф в композитора от @uphy в https://github.com/stablyai/orca/pull/42607</li>
+<li>fix(native-chat): преместване на macOS Ctrl+A/Ctrl+E към линията на каретката през прекъсванията на Shift+Enter от @uphy в https://github.com/stablyai/orca/pull/42409</li>
+<li>fix(native-chat): спрете офертата Add to chat да блокира фокуса на композитора от @nwparker в https://github.com/stablyai/orca/pull/42729</li>
+<li>Запазете визуализациите на въпросите вътре в пръстена за фокусиране от @AmethystLiang в https://github.com/stablyai/orca/pull/42317</li>
+<li>fix(native-chat): оферта Изпращане на последната стъпка на въпрос след пропускане от @AmethystLiang в https://github.com/stablyai/orca/pull/42268</li>
+<li>fix(native-chat): запазване на последния инструмент на субагента в неговия ред между извикванията от @AmethystLiang в https://github.com/stablyai/orca/pull/42514</li>
+<li>Подредена родна типография на текст за чат от @AmethystLiang в https://github.com/stablyai/orca/pull/42359</li>
+<li>perf(native-chat): повторно използване на стабилна идентичност на панела по време на поточно предаване от @brennanb2025 в https://github.com/stablyai/orca/pull/42529</li>
+<li>perf(native-chat): изолирайте абонаментите за странична лента и скрит панел от @brennanb2025 в https://github.com/stablyai/orca/pull/42546</li>
+<li>perf(native-chat): групови публикации на състоянието на фонов отговор от @brennanb2025 в https://github.com/stablyai/orca/pull/42550</li>
+<li>Запазване на неотворени състояния на чат по време на изгонване от @AmethystLiang в https://github.com/stablyai/orca/pull/43061</li>
+</ul>
+<h3>🤝 Работници и координация</h3>
+<p><em>Изпращане на работници, команди за оркестриране и автоматизация.</em></p>
+<ul>
+<li>поправка (оркестрация): затварянето на чат на работник в чата завършва неговото изпращане от @Jinwoo-H в https://github.com/stablyai/orca/pull/42509</li>
+<li>поправка (оркестрация): направете обърнатите към агентите CLI съвети да сочат към команди, които работят от @nwparker в https://github.com/stablyai/orca/pull/42745</li>
+<li>поправка (оркестрация): добавете --run към входящата кутия за оркестрация от @nwparker в https://github.com/stablyai/orca/pull/42747</li>
+<li>feat(automations): обединете страниците за автоматизация (опция D) от @AmethystLiang в https://github.com/stablyai/orca/pull/41620</li>
+<li>поправка (автоматизация): запазване на началния час на изпълнение, след като неговият терминал е изчистен от @AmethystLiang в https://github.com/stablyai/orca/pull/42226</li>
+</ul>
+<h3>🤖 Агенти, модели и акаунти</h3>
+<p><em>Стартиране на агент, избор на модел, влизане, отчитане на състоянието и използването.</em></p>
+<ul>
+<li>Активиране на антигравитационен чат в Windows от @brennanb2025 в https://github.com/stablyai/orca/pull/41021</li>
+<li>Коригирайте два антигравитационни дефекта, открити в прегледа след сливането на #41021 от @brennanb2025 в https://github.com/stablyai/orca/pull/42896</li>
+<li>поправка (антигравитация): показва избор на усилие за неработещи семейства модели от @jiahaoChen в https://github.com/stablyai/orca/pull/42282</li>
+<li>поправка (антигравитация): пропуснете скрипта за кука и python3 извън панел Orca от @brennanb2025 в https://github.com/stablyai/orca/pull/42790</li>
+<li>fix(pi): приемете --model/--effort за стартиране на Pi агент и worker-start от @lucas-wu-wakakak в https://github.com/stablyai/orca/pull/42255</li>
+<li>поправка (бележки): поддържайте неактивни лансирани от Orca Pi раздели, избираеми в Изпращане на бележки до от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42797</li>
+<li>Пропуснете непроменената подготовка за стартиране на управлявания Codex от @brennanb2025 в https://github.com/stablyai/orca/pull/42225</li>
+<li>Дайте на OpenCode компонентите на MCP сървъра от @brennanb2025 в https://github.com/stablyai/orca/pull/42208</li>
+<li>fix(rate-limits): показва индивидуален лимит на разходите на Codex като прозорец за месечно използване от @swaroop477 в https://github.com/stablyai/orca/pull/41791</li>
+<li>feat (лента на състоянието): здравни цветове и превключвател Използвано/Наляво за използване от @AmethystLiang в https://github.com/stablyai/orca/pull/42466</li>
+<li>поправка (лента на състоянието): цветни ленти за използване само в картите с подробности за доставчика от @AmethystLiang в https://github.com/stablyai/orca/pull/42795</li>
+<li>fix(usage): възстановява повредени кеш записи за използване на източник, вместо да се проваля всяко сканиране от @shani-singh1 в https://github.com/stablyai/orca/pull/42418</li>
+<li>поправка (статистика): поддържайте големи разходи за използване в техните плочки за преглед от @iwosmu в https://github.com/stablyai/orca/pull/42725</li>
+<li>fix(ai-vault): запазване на Kimi v2 epoch-ms времеви отпечатъци на сесията от @nwparker в https://github.com/stablyai/orca/pull/42712</li>
+<li>fix(cloud-auth): показва реалния резултат от влизане в раздела за обратно извикване на браузъра от @thefrikidude в https://github.com/stablyai/orca/pull/34207</li>
+<li>Премахване на задържането на завършен агент от @brennanb2025 в https://github.com/stablyai/orca/pull/40774</li>
+<li>Съхранявайте готовите агенти, отбелязани с Готово, докато панелите им спят от @brennanb2025 в https://github.com/stablyai/orca/pull/41793</li>
+<li>Промените в състоянието на агент спират повторното публикуване на цялата графика на сесията от @brennanb2025 в https://github.com/stablyai/orca/pull/42104</li>
+<li>Поддържайте проверките за завършване видими за непрочетени агенти от @AmethystLiang в https://github.com/stablyai/orca/pull/43065</li>
+</ul>
+<h3>🧹 Почистване на работното пространство и жизнен цикъл</h3>
+<p><em>Архивиране на скриптове, изтриване и състояние на премахнато работно пространство.</em></p>
+<ul>
+<li>Изпълнение на архивни скриптове за работни пространства на папка на проектна група от @brennanb2025 в https://github.com/stablyai/orca/pull/41687</li>
+<li>fix(worktrees): поточно предаване на сондата на подмодула, така че големи репо позиции могат да бъдат изтрити от @Mystery01092000 в https://github.com/stablyai/orca/pull/42174</li>
+<li>fix(session): премахване на запазеното състояние на сесията на изтрито работно пространство от @brennanb2025 в https://github.com/stablyai/orca/pull/42580</li>
+<li>Изясняване на фиксирането на почистването и защитата на игнорираните файлове от @AmethystLiang в https://github.com/stablyai/orca/pull/42616</li>
+</ul>
+<h3>🗂️ Работни пространства, прозорци и навигация</h3>
+<p><em>Карти на работното пространство, менюто +, раздели, прозорци и навигация в страничната лента.</em></p>
+<ul>
+<li>feat(tab-bar): персонализиран ред с икони за менюто + (#40359) от @nwparker в https://github.com/stablyai/orca/pull/42936</li>
+<li>fix(tab-bar): класиране на именувани агенти преди настройките на модела в полето за всичко в нов раздел от @nwparker в https://github.com/stablyai/orca/pull/42870</li>
+<li>стил (лента с раздели): съответства на височината на полето за въвеждане на нов раздел към стандартния вход от 36px от @nwparker в https://github.com/stablyai/orca/pull/42873</li>
+<li>Подобрете картите на страничната лента на работното пространство и състоянието на активността от @AmethystLiang в https://github.com/stablyai/orca/pull/41894</li>
+<li>Добавете превключвател за стил на карта към опциите на работното пространство от @AmethystLiang в https://github.com/stablyai/orca/pull/42313</li>
+<li>Обяснете актуализациите на експерименталните карти на работното дърво от @AmethystLiang в https://github.com/stablyai/orca/pull/42314</li>
+<li>Пуснете номерирани маркери от съвета за картите на работното дърво от @AmethystLiang в https://github.com/stablyai/orca/pull/42493</li>
+<li>Обяснете синята непрочетена точка в съвета за картите на работното дърво от @AmethystLiang в https://github.com/stablyai/orca/pull/42836</li>
+<li>поправка (странична лента): премахнете празното пространство за подробности от картите на работното пространство от @AmethystLiang в https://github.com/stablyai/orca/pull/42867</li>
+<li>Избягвайте дублиране на непрочетени точки на карти на работното пространство от @AmethystLiang в https://github.com/stablyai/orca/pull/42810</li>
+<li>перф.: карти на таблото за управление на прозоречен агент от @brennanb2025 в https://github.com/stablyai/orca/pull/41372</li>
+<li>perf(pickers): прозорец на инструментите за избор на работно пространство за автоматизация и инсталиране на умения от @brennanb2025 в https://github.com/stablyai/orca/pull/41396</li>
+<li>feat(tabs): добавете преки пътища за включване, за да преместите активния раздел наляво и надясно от @nwparker в https://github.com/stablyai/orca/pull/42661</li>
+<li>fix(tabs): запазване на раздел clicks работещ, докато агент clicks в браузъра от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42663</li>
+<li>поправка (странична лента): нека ред click ръчно въвежда в отворения терминал отново от @Jinwoo-H в https://github.com/stablyai/orca/pull/42806</li>
+<li>fix(window): ограничаване на слушателите на основния прозорец до 30 и коригиране на две „унищожени“ течове на слушатели от @haydenflinner в https://github.com/stablyai/orca/pull/42595</li>
+<li>fix(window): презареждане, принудително презареждане и затваряне, изчакайте състоянието на прозореца да достигне диска от @brennanb2025 в https://github.com/stablyai/orca/pull/42596</li>
+<li>perf(layout): пропускайте неизползваните отчети за нормализиране в командите на панела от @AmethystLiang в https://github.com/stablyai/orca/pull/42615</li>
+</ul>
+<h3>⌨️ Терминали и clipboard</h3>
+<p><em>Въвеждане на терминал, връзки, жизнен цикъл на сесията и поведение на clipboard.</em></p>
+<ul>
+<li>fix(terminal): синхронизирайте паркирани наблюдатели с текущата присъда за паркиране, а не с първото изобразяване от @registered2nd в https://github.com/stablyai/orca/pull/42021</li>
+<li>fix(terminal): маршрут Редактиране &gt; Поставяне към разделения панел, който притежава фокус от @Pr1p в https://github.com/stablyai/orca/pull/41585</li>
+<li>fix(terminal): отваряйте връзки на middle-click вместо да изпускате или поставяте от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42579</li>
+<li>feat(terminal): добавете бутон за копиране към тост за грешка на терминала от @nwparker в https://github.com/stablyai/orca/pull/42679</li>
+<li>feat(terminal): добавете пряк път за копиране на идентификатор на сесия с възможност за повторно свързване от @OriginalByteMe в https://github.com/stablyai/orca/pull/31814</li>
+<li>fix(terminal): запазване на позиционираните от курсора пропуски в контекста на копиране, разклоняване и продължаване чрез @abruption в https://github.com/stablyai/orca/pull/38908</li>
+<li>fix(terminal): премахнете предупреждението за възобновяване и заглавието на раздела от диалоговия прозорец за затваряне от @nwparker в https://github.com/stablyai/orca/pull/42368</li>
+<li>fix(terminal): затворете неактивна обвивка за влизане при затваряне, вместо да изчакате SIGKILL грацията от @thefrikidude в https://github.com/stablyai/orca/pull/42767</li>
+<li>fix(daemon): регистрирайте защо терминална сесия е приключила вместо гол код 0 от @AmethystLiang в https://github.com/stablyai/orca/pull/42481</li>
+<li>feat(daemon): улавяне на присъдата на macOS, когато на терминален хост е отказана папка от @Jinwoo-H в https://github.com/stablyai/orca/pull/42153</li>
+<li>fix(mac): дайте на терминалния хост собствен изпълним UUID, така че локалната мрежа да работи в терминали от @nwparker в https://github.com/stablyai/orca/pull/42245</li>
+<li>Дайте на macOS терминалния хост изпълнимия UUID на приложението (#21988) от @Jinwoo-H в https://github.com/stablyai/orca/pull/42270</li>
+<li>поправка (cli): запазване на $ и обратни точки в буквални команди, отпечатани за PowerShell от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42656</li>
+</ul>
+<h3>🌐 Браузър и визуализации</h3>
+<p><em>Икономия на паметта, запазени влизания, профили, разширения и управлявани от агенти страници.</em></p>
+<ul>
+<li>Безплатни неактивни скрити страници на браузъра на работния плот от @brennanb2025 в https://github.com/stablyai/orca/pull/40653</li>
+<li>feat(browser): безплатно неактивно обслужване на раздели на браузъра под Memory Saver и възстановяване при повторното им използване от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42686</li>
+<li>поправка (браузър): запазване на сайтовете влезли при рестартиране чрез възстановяване на сесийните бисквитки от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42587</li>
+<li>feat(браузър): изберете профил на браузър за нови раздели на всяко репо от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42803</li>
+<li>Подобрете разширенията на браузъра от @AmethystLiang в https://github.com/stablyai/orca/pull/41829</li>
+<li>fix(browser): стартирайте разширенията на профил на браузъра с първата му страница, а не при стартиране от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42683</li>
+<li>perf: запазете хранилището на разширението на браузъра извън основната нишка от @brennanb2025 в https://github.com/stablyai/orca/pull/42189</li>
+<li>fix(browser): изтриване на хранилището на изтрит профил, когато премахването на разширението е неуспешно от @bbingz в https://github.com/stablyai/orca/pull/41928</li>
+<li>fix(browser): поддържа десктопа на място, когато --environment click на агент отвори връзка от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42205</li>
+<li>fix(browser): отказвайте команди exec, които напускат страницата на Orca; пазете orcad Chromium без глава от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42200</li>
+<li>fix(browser): запазване на диалоговите прозорци за печат и Windows Hello, агент тръгва от превземане на екрана от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42209</li>
+<li>fix(browser): пазете раздели и прозорци, отворени за агент, извън изгледа на потребителя от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42218</li>
+<li>fix(browser): отказване --environment команди на браузъра, които не назовават страница или работно дърво от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42221</li>
+<li>fix(browser): дръжте env и конфигурацията на потребителския агент-браузър далеч от помощника на браузъра на Orca за десктоп от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42231</li>
+<li>Поддържайте предупрежденията за сертификат за отдалечен браузър, действащи от @brennanb2025 в https://github.com/stablyai/orca/pull/41235</li>
+<li>fix(browser): запазете буквалните обратни наклонени черти в пътищата на файловете на macOS/Linux, отворени в браузъра от @hsusul в https://github.com/stablyai/orca/pull/42257</li>
+<li>fix(browser): накарайте <code>orca cookie delete</code> да премахне само посочената бисквитка от @nwparker в https://github.com/stablyai/orca/pull/42279</li>
+<li>feat(cli): нека orca fill прочете стойността си от stdin от @prateek в https://github.com/stablyai/orca/pull/29850</li>
+<li>поправка: възстановяване на метаданните на браузъра след възстановяване на гост от @nwparker в https://github.com/stablyai/orca/pull/42494</li>
+<li>fix(browser): запазете „Изчистване на бисквитките по подразбиране“ достъпно, с потвърждение от @kaluli123123 в https://github.com/stablyai/orca/pull/15044</li>
+<li>fix(browser): винаги отговаряйте на заявки за режим на захващане и ги пропускайте на неактивни страници от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42664</li>
+<li>fix(browser): изобразете обслужваните страници извън екрана, така че екранните снимки без глава показват страницата от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42676</li>
+<li>fix(browser): спиране на екранни снимки на цяла страница и в емулиран мащаб, повтарящи страницата в плочки от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42667</li>
+<li>fix(browser): стартирайте ненаблюдавани обслужващи раздели на браузъра при ниска скорост на кадрите от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42660</li>
+<li>fix(browser): спирайте фонова страница със сдвоен работен плот да покрива избрания раздел от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42787</li>
+<li>поправка (браузър): преброяване на clicks във вградени рамки като въвеждане на страница от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42823</li>
+</ul>
+<h3>🔀 Контрол на източника и интеграции</h3>
+<ul>
+<li>Git операции, PR анкети, GitHub задачи и свързани услуги. *</li>
+<li>feat(github): PR настройка за каданс за автоматично опресняване за ограничаване на фонов PR/проверки анкетиране (STA-8667) от @AmethystLiang в https://github.com/stablyai/orca/pull/40541</li>
+<li>feat(tasks): филтрирайте GitHub задачи от няколко автора от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42450</li>
+<li>fix(tasks): показване на кеширани GitHub редове при промяна на филтъра и запазване на реда на номера на проблема от @AmethystLiang в https://github.com/stablyai/orca/pull/42128</li>
+<li>fix(source-control): отворете друго работно пространство от инструмента за избор на клонове като страничната лента от @mancunianez в https://github.com/stablyai/orca/pull/41930</li>
+<li>поправка (github): открийте конфигурирани натискащи глави без опасни претенции за сливане от @AmethystLiang в https://github.com/stablyai/orca/pull/41205</li>
+<li>fix(git): отмяна на съобщението за поемане, преди агентът да се появи от @AnddyAgudelo в https://github.com/stablyai/orca/pull/10937</li>
+<li>поправка (github): запазете свързания проблем в тяхното запазено хранилище от @Katsuma-Takehisa в https://github.com/stablyai/orca/pull/25867</li>
+<li>fix(jira): третира хостваните от Atlassian сайтове, запазени като самостоятелно хоствани като облак от @brthapa-maitri в https://github.com/stablyai/orca/pull/42728</li>
+<li>Спрете изоставените Git деца, преди да започнете работа на опашка от @brennanb2025 в https://github.com/stablyai/orca/pull/42562</li>
+</ul>
+<h3>📝 Редактор и файлове</h3>
+<ul>
+<li>Отваряне на файл, редактиране, Markdown и външен вид на редактора. *</li>
+<li>fix(markdown): подчертайте YAML frontmatter в редактора на източника от @AmethystLiang в https://github.com/stablyai/orca/pull/42169</li>
+<li>fix(editor): отворете VS Code-family редактори в линията clicked на macOS от @nwparker в https://github.com/stablyai/orca/pull/42613</li>
+<li>fix(editor): запазване на собственото разширение на файл без заглавие при първо Запазване като от @kiendle в https://github.com/stablyai/orca/pull/42658</li>
+<li>feat(editor): обвързващ пряк път за превключване на изгледа Редактиране/Промени от @innocarpe в https://github.com/stablyai/orca/pull/11144</li>
+<li>fix(editor): спрете да третирате прозата след [етикет]: като дефиниция на референтна връзка от @fbartho в https://github.com/stablyai/orca/pull/19798</li>
+<li>feat(editor): добавете PowerShell към езици за блокиране на обогатен код от @nwparker в https://github.com/stablyai/orca/pull/42753</li>
+<li>feat(themes): оставете темите на приложението да задават цвета за избор на редактор на код от @nwparker в https://github.com/stablyai/orca/pull/42349</li>
+<li>feat(themes): Match Terminal рисува селекцията на терминала в редактора на код от @nwparker в https://github.com/stablyai/orca/pull/42685</li>
+<li>поправка (теми): поддържайте нефокусиран избор на редактор, който може да се чете от @nwparker в https://github.com/stablyai/orca/pull/42536</li>
+<li>fix(бързи команди): превъртете тялото на редактора с div, така че разширените опции да останат достъпни от @nwparker в https://github.com/stablyai/orca/pull/42586</li>
+</ul>
+<h3>🎙️ Настройки, глас и разширения</h3>
+<p><em>Известия, предпочитания, теми, плъгини, умения и локализация.</em></p>
+<ul>
+<li>feat(notifications): добавете опция за тих звук от @nwparker в https://github.com/stablyai/orca/pull/42497</li>
+<li>поправка (известия): заглушаване на звуците за известия, възпроизвеждани от Orca по време на macOS Focus от @nwparker в https://github.com/stablyai/orca/pull/42366</li>
+<li>поправка (известия): спазвайте Windows Focus Assist за персонализирано аудио от @nwparker в https://github.com/stablyai/orca/pull/42539</li>
+<li>fix(notifications): задръжте завършеното известие, докато цел на Codex продължава да работи от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42838</li>
+<li>поправка (известия): преначертайте акцент/вход/граница върху повърхността за известия от @AmethystLiang в https://github.com/stablyai/orca/pull/42207</li>
+<li>fix(settings): дайте достъпни имена на неименувани контроли за настройки от @nwparker в https://github.com/stablyai/orca/pull/42216</li>
+<li>Съхранявайте дълги списъци с настройки на агенти в превъртащи се карти от @AmethystLiang в https://github.com/stablyai/orca/pull/42211</li>
+<li>fix(settings): край на записа на пряк път на click-away, така че глобалните преки пътища да се възобновят от @clarkchen в https://github.com/stablyai/orca/pull/42400</li>
+<li>поправка (macos): FDA тост копие + вграден ред за действие от @AmethystLiang в https://github.com/stablyai/orca/pull/41892</li>
+<li>поправка (теми): изскачащите прозорци следват темата на приложението от @nwparker в https://github.com/stablyai/orca/pull/42347</li>
+<li>fix(theme): спазвайте акцентите на темата в инструмента на активната странична лента и поддържайте избраните заглавия в пълен контраст от @im-adarsh в https://github.com/stablyai/orca/pull/36881</li>
+<li>fix(skills): спрете да маркирате притежавани от потребители бивши компютърни копия до текущо пакетно умение от @shubhamrawat-gh в https://github.com/stablyai/orca/pull/42472</li>
+<li>feat(plugins): отделете кодовите езици от преводите в браузъра на приставките от @nwparker в https://github.com/stablyai/orca/pull/42680</li>
+<li>feat(plugins): проверете извикванията на хоста API спрямо освободената Orca при валидиране от @nwparker в https://github.com/stablyai/orca/pull/42662</li>
+<li>fix(plugins): дата на външния вид и етажите на типографията на редактора към техните издания от @nwparker в https://github.com/stablyai/orca/pull/42691</li>
+<li>fix(plugins): връща нулев контекст на работното пространство, когато няма работно пространство, фокусирано от @bbingz в https://github.com/stablyai/orca/pull/42762</li>
+<li>feat(plugins): избройте агентите на всяко работно пространство с agents.list({workspaceId}) от @crilofer в https://github.com/stablyai/orca/pull/40743</li>
+<li>fix(i18n): преведете 1302 липсващи японски UI низа от @the-jv-inc в https://github.com/stablyai/orca/pull/42028</li>
+<li>fix(i18n): запълване на пропуските в покритието на опростен китайски чрез @x-Ai в https://github.com/stablyai/orca/pull/41954</li>
+<li>fix(i18n): пълни преводи на турски в Общи настройки от @emi-ran в https://github.com/stablyai/orca/pull/42782</li>
+<li>fix(i18n): превежда меню за добавяне на проект и съвет за обиколка за свиване на всички на опростен китайски от @gaokui2010 в https://github.com/stablyai/orca/pull/42106</li>
+<li>fix(i18n): завършете остатъците от локализация на работния плот от @OrcaWin в https://github.com/stablyai/orca/pull/36787</li>
+<li>Локализиране на съобщенията за проверка на скрипта за настройка от @AmethystLiang в https://github.com/stablyai/orca/pull/42232</li>
+<li>fix(i18n): повторете неуспешен езиков каталог, когато записаният език бъде избран отново в Настройки от @Pr1p в https://github.com/stablyai/orca/pull/41538</li>
+<li>fix(i18n): възстановяване на запазения език след каталог с бавно стартиране от @nwparker в https://github.com/stablyai/orca/pull/42819</li>
+<li>Коригиране на преводи на излизане и работни процеси от @AmethystLiang в https://github.com/stablyai/orca/pull/41419</li>
+<li>поправка (умения): пропускане на Claude синхронизиране на скреч папки (.trash, .staging) по време на откриване на умения от @bbingz в https://github.com/stablyai/orca/pull/42610</li>
+</ul>
+<h3>⚡ Стартиране и работа във фонов режим</h3>
+<p><em>CLI стартиране, orcad, актуализации, съхранение и използване на фонови ресурси.</em></p>
+<ul>
+<li>perf(cli): избягвайте стартирането на Electron за обикновени Mac команди от @brennanb2025 в https://github.com/stablyai/orca/pull/42259</li>
+<li>fix(cli): показва името на извиканата команда (orca-ide) в помощ и предложения за Linux от @nwparker в https://github.com/stablyai/orca/pull/42711</li>
+<li>Преместване на запазени сървърни четения и записвания от основната нишка от @brennanb2025 в https://github.com/stablyai/orca/pull/42253</li>
+<li>поправка (съхранение): възстановяване на остарели управлявани времена на изпълнение при стартиране и странични колички на източника за използване на gzip от @brennanb2025 в https://github.com/stablyai/orca/pull/42807</li>
+<li>fix(updater): оставете актуализациите на macOS да се инсталират, докато отдалечен orcad изпълнява помощния си браузър от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42665</li>
+<li>fix(orcad): поддържайте управляваните сървъри извън портовете за изпълнение на настолното приложение от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42668</li>
+<li>поправка (мрежа): третирайте грешките на тип услуга на сокет като най-доброто усилие от @nwparker в https://github.com/stablyai/orca/pull/42700</li>
+</ul>
+<h3>🖥️ Симулатор и автоматизация на работния плот</h3>
+<p><em>Управление на работния плот без кражба на фокус, екранни снимки, достъпност и емулатор.</em></p>
+<ul>
+<li>поправка (cli): дръжте orca отворена и компютърните разрешения да не заемат преден план от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42166</li>
+<li>подвиг (компютър): приложението за стартиране стартира настолни приложения, без да излиза на преден план от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42197</li>
+<li>fix(computer): въведете в текстовите полета на Windows, без да премествате прозореца напред от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42165</li>
+<li>корекция (компютър): click, настройване и превъртане на Windows бутони, текстови полета, комбинирани полета и списъци, без да премествате прозореца напред от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42237</li>
+<li>fix(computer): изчакайте --enabled чете забранено състояние от хоста, а не от текста на етикета от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42260</li>
+<li>поправка (използване на компютър): четене на минимизирани, скрити и други-Space macOS прозорци без --restore-window от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42182</li>
+<li>поправка (използване на компютър): върнете показалеца след macOS --restore-window clicks, превъртане и плъзгане от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42643</li>
+<li>поправка (използване на компютър): позволете на агентите на macOS click да прочетат собствените прозорци на Orca и да четат Gecko приложения като Zotero от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42652</li>
+<li>поправка (компютър): click macOS прозорци, които отказват фокус, когато --restore-window е разрешено от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42824</li>
+<li>поправка (използване на компютър): четене на етикети на SwiftUI и именувайте персонализирани действия на macOS от @jxnxts в https://github.com/stablyai/orca/pull/42829</li>
+<li>feat(компютър): избройте приложенията на macOS без икона на Dock, докато показват прозорец от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42786</li>
+<li>feat(computer): добавете флагове за по-малки екранни снимки на macOS, Windows и Linux от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42801</li>
+<li>поправка (компютър): докладвайте за заключен екран вместо за липсваща Достъпност от @Jinwoo-H в https://github.com/stablyai/orca/pull/42277</li>
+<li>поправка (компютър): върнете се към /usr/bin/python3, когато PATH python3 не може да зареди PyGObject на Linux от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42617</li>
+<li>fix(computer): докладвайте за недостъпна шина за достъпност на Linux вместо срив от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42642</li>
+<li>fix(new-tab): не проверявайте слушателя на модема на Android емулатора от @Pr1p в https://github.com/stablyai/orca/pull/42774</li>
+</ul>
+<h3>🛠️ Тестове, CI и поддръжка</h3>
+<p><em>Зависимости, вътрешна организация, инструменти за издаване и поддръжка на тестов пакет.</em></p>
+<ul>
+<li>fix(release): изграждане на Linux x64 на ubuntu-24.04, за да се запази базовата линия на node-pty x86-64 от @nwparker в https://github.com/stablyai/orca/pull/42210</li>
+<li>тест: премахнете терминала с ниска стойност, таблата и покритието на актуализатора от @OrcaWin в https://github.com/stablyai/orca/pull/42213</li>
+<li>тест: премахнете стартирането с ниска стойност и покритието на акаунта от @OrcaWin в https://github.com/stablyai/orca/pull/42206</li>
+<li>тест: премахнете 88 нискостойностни CLI, терминални и проекционни кутии от @OrcaWin в https://github.com/stablyai/orca/pull/42228</li>
+<li>тест: премахнете 43 случая на изпълнение и мост с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42234</li>
+<li>тест: премахнете пакетите от каталог и анимация и повтарящите се случаи на въвеждане от @OrcaWin в https://github.com/stablyai/orca/pull/42238</li>
+<li>тест: премахнете случаите на включване и валидиране на плъгини с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42243</li>
+<li>тест: премахнете комплектите за тестване на плъгини и повтарящите се случаи на едновременност от @OrcaWin в https://github.com/stablyai/orca/pull/42248</li>
+<li>тест: премахнете пакета за планиране само на фалшиви пакети и описи на твърдения от @OrcaWin в https://github.com/stablyai/orca/pull/42250</li>
+<li>тест: премахнете макетния само редактор, IPC статус и стартиращи пакети от @OrcaWin в https://github.com/stablyai/orca/pull/42258</li>
+<li>тест: премахнете само фалшиви известия и IPC пакети от @OrcaWin в https://github.com/stablyai/orca/pull/42263</li>
+<li>тест: премахване на потребителски пакети с ниска стойност и празен тест за изтриване от @OrcaWin в https://github.com/stablyai/orca/pull/42265</li>
+<li>chore(e2e): използвайте компактен точков репортер, когато AI агент стартира Playwright от @nwparker в https://github.com/stablyai/orca/pull/42267</li>
+<li>тест: премахнете страничната лента с ниска стойност и UI пакетите от @OrcaWin в https://github.com/stablyai/orca/pull/42273</li>
+<li>скучна работа (тест): заредете конфигурацията на Vitest като естествен ESM, за да премахнете предупреждението за configLoader от @nwparker в https://github.com/stablyai/orca/pull/42266</li>
+<li>тест: премахнете споделените и работните тестове с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42276</li>
+<li>тест: премахнете само фалшиви пакети и твърдения за крехки хамути от @OrcaWin в https://github.com/stablyai/orca/pull/42281</li>
+<li>тест: премахнете само фалшивите пакети и собствения пакет за въвеждане на текст от @OrcaWin в https://github.com/stablyai/orca/pull/42283</li>
+<li>тест: премахнете реле с ниска стойност, работно пространство и UI пакети от @OrcaWin в https://github.com/stablyai/orca/pull/42288</li>
+<li>тест: премахнете излишния браузър и фалшиви пакети за изпълнение от @OrcaWin в https://github.com/stablyai/orca/pull/42292</li>
+<li>тест: премахване на потребителски интерфейс с ниска стойност и пакети от процеси от @OrcaWin в https://github.com/stablyai/orca/pull/42297</li>
+<li>тест: премахване на синтетичен планировчик и примери за маршрутизиране от @OrcaWin в https://github.com/stablyai/orca/pull/42299</li>
+<li>тест: премахване на граници с ниска стойност и помощни пакети от @OrcaWin в https://github.com/stablyai/orca/pull/42304</li>
+<li>рефакторинг: организирайте таблото за управление и изскачащите модули от собственик от @nwparker в https://github.com/stablyai/orca/pull/42302</li>
+<li>тест: премахване на мобилни и транспортни помощни пакети от @OrcaWin в https://github.com/stablyai/orca/pull/42306</li>
+<li>Актуализирайте значката за изтегляния README от @buf0-bot[bot] в https://github.com/stablyai/orca/pull/42311</li>
+<li>тест: премахнете мобилно време за изпълнение с ниска стойност и пакети от помощни програми от @OrcaWin в https://github.com/stablyai/orca/pull/42315</li>
+<li>тест: премахнете примерите за табло за управление и браузър с ниска стойност CLI от @OrcaWin в https://github.com/stablyai/orca/pull/42316</li>
+<li>тест: премахване на премахване на стартиране с ниска стойност и примери за постоянство от @OrcaWin в https://github.com/stablyai/orca/pull/42318</li>
+<li>тест: премахнете навигацията с ниска стойност и покритието за възстановяване от @OrcaWin в https://github.com/stablyai/orca/pull/42319</li>
+<li>рефакторинг: организирайте редакторски документи и модули за преглед от @nwparker в https://github.com/stablyai/orca/pull/42310</li>
+<li>Актуализиране на E2E тестове за меню на проекта и готовност за стартиране от @AmethystLiang в https://github.com/stablyai/orca/pull/41923</li>
+<li>тест: премахнете нативни, кеширани и trust примери с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42321</li>
+<li>рефактор (редактор): организирайте основните модули по собственик на функция от @nwparker в https://github.com/stablyai/orca/pull/42325</li>
+<li>тест: премахнете работното дърво с ниска стойност, жизнения цикъл и стартирайте тестове от @OrcaWin в https://github.com/stablyai/orca/pull/42329</li>
+<li>рефактор (странична лента): групови панели и състояние на преглед от собственик от @nwparker в https://github.com/stablyai/orca/pull/42332</li>
+<li>refactor(projects): групирайте проектни повърхности по собственик на функция от @nwparker в https://github.com/stablyai/orca/pull/42339</li>
+<li>тест: премахване на родни, разширения и редакторски пакети с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42333</li>
+<li>рефактор (емулатор): групирайте модули на панела по собственик на функция от @nwparker в https://github.com/stablyai/orca/pull/42340</li>
+<li>тест: премахнете разрешенията с ниска стойност и редакторските пакети от @OrcaWin в https://github.com/stablyai/orca/pull/42341</li>
+<li>тест: премахнете ниски стойности за включване, редактор и плъгини от @OrcaWin в https://github.com/stablyai/orca/pull/42344</li>
+<li>тест: премахване на маргинален терминал, анотация и PDF случаи от @OrcaWin в https://github.com/stablyai/orca/pull/42348</li>
+<li>тест: премахнете маргиналния хост, стартиране и Mermaid покритие от @OrcaWin в https://github.com/stablyai/orca/pull/42352</li>
+<li>преработване (сесии): групиране на жизнения цикъл и опционални модули от собственик от @nwparker в https://github.com/stablyai/orca/pull/42353</li>
+<li>тест: премахване на маргинален IME, мобилна крайна точка и случаи на демон от @OrcaWin в https://github.com/stablyai/orca/pull/42354</li>
+<li>тест: премахване на маргинална файлова система, преглед и покритие от @OrcaWin в https://github.com/stablyai/orca/pull/42358</li>
+<li>тест: премахнете случаите на маркиране, сгъване и невалидност с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42361</li>
+<li>refactor(native-chat): групов препис и модули за въвеждане от собственик от @nwparker в https://github.com/stablyai/orca/pull/42362</li>
+<li>refactor(plugins): групирайте backend модули чрез дефиниране на собственик от @nwparker в https://github.com/stablyai/orca/pull/42365</li>
+<li>тест: премахнете случаите на git guard и terminal hydration с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42364</li>
+<li>тест: премахване на каталожна схема с ниска стойност и тестове на платформа от @OrcaWin в https://github.com/stablyai/orca/pull/42376</li>
+<li>Актуализирайте значката за изтегляния README от @buf0-bot[bot] в https://github.com/stablyai/orca/pull/42381</li>
+<li>тест: премахнете миграцията с ниска стойност и договорните пакети от @OrcaWin в https://github.com/stablyai/orca/pull/42379</li>
+<li>тест: премахнете прекалено голямата нативна карта за чат и композиторски пакети от @OrcaWin в https://github.com/stablyai/orca/pull/42382</li>
+<li>рефактор (cli): групирайте модули за изпълнение по отговорност от @nwparker в https://github.com/stablyai/orca/pull/42378</li>
+<li>тест: премахнете случаи на възстановяване с ниска стойност, мобилни и RPC от @OrcaWin в https://github.com/stablyai/orca/pull/42384</li>
+<li>тест: премахнете случаите на слаб препис, порт и тема на икона от @OrcaWin в https://github.com/stablyai/orca/pull/42387</li>
+<li>тест: изтриване на разлики с ниска стойност, пакети за навигация и форматиране на ключове от @OrcaWin в https://github.com/stablyai/orca/pull/42389</li>
+<li>рефакторинг (мобилен): групирайте собствени модули за чат чрез дефиниране на собственик от @nwparker в https://github.com/stablyai/orca/pull/42388</li>
+<li>тест: премахнете мобилните пакети с ниска стойност и излишните твърдения от @OrcaWin в https://github.com/stablyai/orca/pull/42390</li>
+<li>тест: премахване на редактор с ниска стойност, проверки и пакети от каталог от @OrcaWin в https://github.com/stablyai/orca/pull/42393</li>
+<li>refactor(mobile): групирайте модули за транскрипция чрез дефиниране на собственик от @nwparker в https://github.com/stablyai/orca/pull/42394</li>
+<li>тест: премахване на представяне с ниска стойност и помощни пакети от @OrcaWin в https://github.com/stablyai/orca/pull/42395</li>
+<li>тест: премахнете обиколка с ниска стойност, автоматизация и тестове за артефакти от @OrcaWin в https://github.com/stablyai/orca/pull/42399</li>
+<li>тест: премахнете естествените проверки с ниска стойност и проверките за проекция на кука от @OrcaWin в https://github.com/stablyai/orca/pull/42401</li>
+<li>тест: премахнете класовете само за отказ на скрийншот на Linux от @OrcaWin в https://github.com/stablyai/orca/pull/42405</li>
+<li>тест: премахнете сондата за откриване на Windows само за метаданни от @OrcaWin в https://github.com/stablyai/orca/pull/42411</li>
+<li>рефактор (мобилен): групирайте модули на работното дърво чрез дефиниране на собственик от @nwparker в https://github.com/stablyai/orca/pull/42406</li>
+<li>тест: премахнете 19 тънки адаптера и презентационни пакета от @OrcaWin в https://github.com/stablyai/orca/pull/42414</li>
+<li>рефактор (мобилен): организирайте преглед на разликите и собственици на заявки за изтегляне от @nwparker в https://github.com/stablyai/orca/pull/42416</li>
+<li>тест: премахнете седем тънки адаптера и пакета за прожектиране от @OrcaWin в https://github.com/stablyai/orca/pull/42419</li>
+<li>рефактор (мобилен): групово създаване на работно пространство и представяне на работно дърво от @nwparker в https://github.com/stablyai/orca/pull/42420</li>
+<li>тест: премахване на мобилни и замразени базови проверки с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42422</li>
+<li>тест: премахнете тънки пакети и слаб компютърен драйвер за дим от @OrcaWin в https://github.com/stablyai/orca/pull/42425</li>
+<li>рефакторинг (мобилен): организирайте редактора на маркдаун и прегледайте собствениците от @nwparker в https://github.com/stablyai/orca/pull/42428</li>
+<li>тест: премахнете пакети с ниска стойност и излишни случаи от @OrcaWin в https://github.com/stablyai/orca/pull/42429</li>
+<li>тест: премахнете случаите на стартиране, навигация и договор с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42430</li>
+<li>рефактор (мобилен): организирайте собственици на споделени презентации от @nwparker в https://github.com/stablyai/orca/pull/42432</li>
+<li>тест: премахнете мобилната обвивка с ниска стойност и тестовете за преминаване от @OrcaWin в https://github.com/stablyai/orca/pull/42434</li>
+<li>тест: премахнете слабия оракул за връщане назад и излишните приспособления от @OrcaWin в https://github.com/stablyai/orca/pull/42440</li>
+<li>рефакторинг (мобилен): организирайте прехвърляне на страници и собственици на презентации от @nwparker в https://github.com/stablyai/orca/pull/42439</li>
+<li>тест: премахнете излишните проби и пакета с примери с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42444</li>
+<li>рефактор (мобилен): организирайте модула за записване и адаптерите на домейни от @nwparker в https://github.com/stablyai/orca/pull/42446</li>
+<li>тест: премахнете CLI с ниска стойност и случаи на композитор от @OrcaWin в https://github.com/stablyai/orca/pull/42447</li>
+<li>Актуализирайте значката за изтегляния README от @buf0-bot[bot] в https://github.com/stablyai/orca/pull/42453</li>
+<li>рефакторинг (мобилен): организирайте собствената собственост на обвивката от @nwparker в https://github.com/stablyai/orca/pull/42451</li>
+<li>тест: премахнете слабите комплекти и неизползваните тестови приспособления от @OrcaWin в https://github.com/stablyai/orca/pull/42452</li>
+<li>тест: премахнете пакетите за тънка мобилна готовност от @OrcaWin в https://github.com/stablyai/orca/pull/42454</li>
+<li>тест: премахване на браузър с ниска стойност и пакети от обвивки на приложения от @OrcaWin в https://github.com/stablyai/orca/pull/42458</li>
+<li>рефакторинг: групирайте модулите на лентата на състоянието по собственост на функция от @nwparker в https://github.com/stablyai/orca/pull/42456</li>
+<li>тест: премахнете браузъра с ниска стойност, CLI и тестовете за внимание от @OrcaWin в https://github.com/stablyai/orca/pull/42461</li>
+<li>тест: пенсиониране на браузър с ниска стойност, CLI и UI пакети от @OrcaWin в https://github.com/stablyai/orca/pull/42462</li>
+<li>тест: премахнете тестове за хост, обаждащ се и потребителски интерфейс с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42465</li>
+<li>тест: премахнете тестовете за браузър с ниска стойност, възстановяване и активност от @OrcaWin в https://github.com/stablyai/orca/pull/42467</li>
+<li>тест: премахнете браузър с ниска стойност, CLI и пакети за активност от @OrcaWin в https://github.com/stablyai/orca/pull/42468</li>
+<li>тест: премахнете бисквитките с ниска стойност, времето за изпълнение и пакетите с ресурси от @OrcaWin в https://github.com/stablyai/orca/pull/42469</li>
+<li>рефакторинг: организирайте плаващо работно пространство и прескачане на модули с палитра от @nwparker в https://github.com/stablyai/orca/pull/42463</li>
+<li>тест: премахване на бисквитки с ниска стойност, обслужване и пакети за външен вид от @OrcaWin в https://github.com/stablyai/orca/pull/42474</li>
+<li>тест: премахнете излишния Markdown и актуализирайте пакетите за дим Electron от @OrcaWin в https://github.com/stablyai/orca/pull/42477</li>
+<li>ci: изолирайте комплекти за освобождаване на умения за реален процес от @brennanb2025 в https://github.com/stablyai/orca/pull/42483</li>
+<li>тест: премахване на примери за анализатор с ниска стойност, маршрутизиране и съхранение от @OrcaWin в https://github.com/stablyai/orca/pull/42485</li>
+<li>fix(release): възстановете 258 поправки на работния поток на изданието (чернова 403, изолация на набор от умения) от @brennanb2025 в https://github.com/stablyai/orca/pull/42343</li>
+<li>тест: премахнете шаблона с ниска стойност, настройките и браузърните пакети от @OrcaWin в https://github.com/stablyai/orca/pull/42492</li>
+<li>тест: премахнете разширението с ниска стойност, настройките и пакетите за конфигурация от @OrcaWin в https://github.com/stablyai/orca/pull/42495</li>
+<li>тест: премахнете браузъра с ниска стойност, CLI и пакетите от @OrcaWin в https://github.com/stablyai/orca/pull/42503</li>
+<li>Актуализирайте значката за изтегляния README от @buf0-bot[bot] в https://github.com/stablyai/orca/pull/42505</li>
+<li>рефакторинг: организирайте гостите на браузъра, анотацията и собствениците на chrome от @nwparker в https://github.com/stablyai/orca/pull/42478</li>
+<li>тест (e2e): актуализиране на остарели селектори на настройки и анкета за готовност за обслужване на Windows от @AmethystLiang в https://github.com/stablyai/orca/pull/41365</li>
+<li>docs(e2e): правилен паритет на оформлението на терминала и пътища на скрипта за проверка на оформлението на работното пространство от @mia-ambr в https://github.com/stablyai/orca/pull/42427</li>
+<li>тест: премахване на агенти с ниска стойност, мобилни устройства и пакети с инструменти от @OrcaWin в https://github.com/stablyai/orca/pull/42507</li>
+<li>тест: премахване на сесия с ниска стойност, препис и пакети с инструменти от @OrcaWin в https://github.com/stablyai/orca/pull/42521</li>
+<li>тест: премахнете основните споделени и скриптови пакети за изобразяване с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42533</li>
+<li>тест: премахнете основните споделени и скриптови пакети за рендиране с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42541</li>
+<li>fix(test): запазване на постоянните фиксирани сесии независимо от Vitest от @nwparker в https://github.com/stablyai/orca/pull/42543</li>
+<li>тест: премахнете основните споделени и скриптови пакети за рендиране с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42548</li>
+<li>Актуализирайте значката за изтегляния README от @buf0-bot[bot] в https://github.com/stablyai/orca/pull/42554</li>
+<li>тест: премахване на конфигурация за мобилен транспорт с ниска стойност и пакети документи от @OrcaWin в https://github.com/stablyai/orca/pull/42552</li>
+<li>тест: премахнете основния и e2e пакета за облачно изобразяване с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42560</li>
+<li>тест: премахнете 79 пакета с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42564</li>
+<li>тест: премахнете 54 пакета с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42569</li>
+<li>тест: премахнете 48 пакета с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42573</li>
+<li>relay-edge: входен режим и проверка на идентификационни данни само за четене (тъмно) от @nwparker в https://github.com/stablyai/orca/pull/42566</li>
+<li>тест (e2e): следвайте текущото меню за прием на проекти от @nwparker в https://github.com/stablyai/orca/pull/42577</li>
+<li>тест: премахнете 54 пакета с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42578</li>
+<li>тест: премахнете 120 пакета с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42585</li>
+<li>тест: премахнете 93 пакета с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42591</li>
+<li>тест: премахнете 50 пакета с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42593</li>
+<li>тест: премахнете 58 пакета с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42597</li>
+<li>Актуализирайте AGENTS.md от @nwparker в https://github.com/stablyai/orca/pull/42599</li>
+<li>тест: премахнете 54 пакета с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42600</li>
+<li>тест: премахнете 58 пакета с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42603</li>
+<li>ci(release): насочете R2 android/най-новото огледало към новото приложение за Android от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42592</li>
+<li>рефакторинг (споделено): групиране на собствениците на хост и среда за изпълнение по домейн от @nwparker в https://github.com/stablyai/orca/pull/42528</li>
+<li>тест: премахнете 53 пакета с ниска стойност и отрежете излишните случаи от @OrcaWin в https://github.com/stablyai/orca/pull/42624</li>
+<li>тест: премахнете 42 тестови пакета с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42626</li>
+<li>тест: премахнете 55 пакета с ниска стойност и отрежете излишните случаи от @OrcaWin в https://github.com/stablyai/orca/pull/42633</li>
+<li>тест: премахнете 54 тестови пакета с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42636</li>
+<li>тест: премахнете 52 пакета с ниска стойност и изрежете проби от дневник от @OrcaWin в https://github.com/stablyai/orca/pull/42640</li>
+<li>тест: премахнете 47 тестови пакета с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42648</li>
+<li>тест: премахнете 287 пакета с ниска стойност от комбиниран одит от @OrcaWin в https://github.com/stablyai/orca/pull/42659</li>
+<li>тест: покрийте краен срок за отговор при сканиране на мрежата при риск от @AmethystLiang в https://github.com/stablyai/orca/pull/42244</li>
+<li>рефакторинг (backend): разделяне на orcad и стартиране на настолен компютър в подвижни модули от @brennanb2025 в https://github.com/stablyai/orca/pull/42537</li>
+<li>тест: премахнете 31 пакета с ниска стойност от комбиниран одит от @OrcaWin в https://github.com/stablyai/orca/pull/42666</li>
+<li>тест: премахнете 14 пакета с ниска стойност и един самостоятелен драйвер от комбиниран одит от @OrcaWin в https://github.com/stablyai/orca/pull/42670</li>
+<li>тест: премахнете 4 пакета с ниска стойност и тесни случаи на правила за артефакти от комбиниран одит от @OrcaWin в https://github.com/stablyai/orca/pull/42672</li>
+<li>тест: премахнете 4 пакета с ниска стойност и тесни случаи на магазин за известия от комбиниран одит от @OrcaWin в https://github.com/stablyai/orca/pull/42677</li>
+<li>тест: премахнете 11 пакета с ниска стойност и случаи на правила за тема/NVM от комбиниран одит от @OrcaWin в https://github.com/stablyai/orca/pull/42678</li>
+<li>тест: премахнете седем пакета с ниска стойност и отрежете случаите на файловата система от @OrcaWin в https://github.com/stablyai/orca/pull/42688</li>
+<li>рефакторинг: групи споделени агенти и собственици на договори за умения от @nwparker в https://github.com/stablyai/orca/pull/42620</li>
+<li>рефактор: групирайте споделен браузър и собственици на реч от @nwparker в https://github.com/stablyai/orca/pull/42702</li>
+<li>Актуализирайте значката за изтегляния README от @buf0-bot[bot] в https://github.com/stablyai/orca/pull/42625</li>
+<li>рефактор: организира споделена телеметрия, образование и договори за платформа от @nwparker в https://github.com/stablyai/orca/pull/42713</li>
+<li>рефакторинг: групови процеси и платформени модули по собственост от @nwparker в https://github.com/stablyai/orca/pull/42742</li>
+<li>рефакторинг: организира споделен проект и модули за работно пространство от @nwparker в https://github.com/stablyai/orca/pull/42757</li>
+<li>рефактор: организира споделен вход и терминални протоколи от @nwparker в https://github.com/stablyai/orca/pull/42772</li>
+<li>документи: правилни документи за обновяване на Windows и преместени пътища на скриптове на сътрудници от @mia-ambr в https://github.com/stablyai/orca/pull/42766</li>
+<li>рефактор: организирайте споделена паралелност и текстови примитиви от @nwparker в https://github.com/stablyai/orca/pull/42777</li>
+<li>рефакторинг: организира споделени агентски акаунти и собственици на използване от @nwparker в https://github.com/stablyai/orca/pull/42781</li>
+<li>поправка: импортиране на статус на агент към преместения модул за равенство на структурни стойности от @brennanb2025 в https://github.com/stablyai/orca/pull/42793</li>
+<li>тест: премахнете 16 пакета с ниска стойност и отрежете случаи на процес/поток от @OrcaWin в https://github.com/stablyai/orca/pull/42805</li>
+<li>рефакторинг: организира споделен жизнен цикъл и собственици по време на изпълнение от @nwparker в https://github.com/stablyai/orca/pull/42792</li>
+<li>поправка: поправете основната компилация след преместването на модула за въпроси на Codex async от @Jinwoo-H в https://github.com/stablyai/orca/pull/42818</li>
+<li>fix(native-chat): поправка на грешки при основно импортиране и прожекция от @nwparker в https://github.com/stablyai/orca/pull/42817</li>
+<li>тест: премахнете 34 пакета с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42822</li>
+<li>тест: премахнете 32 пакета с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42831</li>
+<li>тест: премахнете 57 пакета с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42851</li>
+<li>тест: премахнете 55 пакета с ниска стойност от @OrcaWin в https://github.com/stablyai/orca/pull/42858</li>
+<li>тест: премахнете 55 пакета с ниска стойност и драйвер за твърдения от @OrcaWin в https://github.com/stablyai/orca/pull/42605</li>
+<li>тест: премахнете 78 пакета с ниска стойност и отрежете излишните случаи от @OrcaWin в https://github.com/stablyai/orca/pull/42621</li>
+</ul>
+<h3>↩️ Възстановени и изпратени по-рано промени</h3>
+<p><em>Задържани кредити за вече извършена работа в 1.4.259.</em></p>
+<ul>
+<li>поправка (настройки): превключване на дейността по почистване за изпълнение за изпълнения, които са оставили история (вече изпратени в 1.4.259) от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42251</li>
+<li>perf(workspace-cleanup): проверете отново само премахнатото работно пространство (вече изпратено в 1.4.259) от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42252</li>
+<li>fix(native-chat): забравете отворения субагент на раздела за чат, когато разделът се затвори (вече изпратено в 1.4.259) от @AmoabaKelvin в https://github.com/stablyai/orca/pull/42254</li>
+<li>тест (браузър): нулиране на прокси резолверите на границите на приспособлението (вече доставени в 1.4.259) от @brennanb2025 в https://github.com/stablyai/orca/pull/42269</li>
+<li>Възстановяване на изтриването на работното пространство на сървърни хостове (вече изпратени в 1.4.259) от @brennanb2025 в https://github.com/stablyai/orca/pull/41858</li>
+<li>Възстановяване на „корекция: обяснете почистването на обединеното работно пространство и поддържайте видимите отзиви свежи (#41200)“ (вече изпратено в 1.4.259) от @AmethystLiang в https://github.com/stablyai/orca/pull/42275</li>
+</ul>
+<h2>Сътрудници</h2>
+<p>@abruption, @AmethystLiang, @AmoabaKelvin, @AnddyAgudelo, @bbingz, @Bensonluo, @brennanb2025, @brthapa-maitri, @bubu-dudu-52hz, @buf0-bot[bot], @clarkchen, @crilofer, @emi-ran, @fbartho, @gaokui2010, @haydenflinner, @hsusul, @im-adarsh, @innocarpe, @iwosmu, @jiahaoChen, @Jinwoo-H, @justinfjx, @jxnxts, @kaluli123123, @Katsuma-Takehisa, @kiendle, @lucas-wu-wakakak, @Luoqiu1, @mancunianez, @mia-ambr, @Mystery01092000, @niconicohu, @nwparker, @OrcaWin, @OriginalByteMe, @Pr1p, @prateek, @registered2nd, @shani-singh1, @shubhamrawat-gh, @swaroop477, @the-jv-inc, @thefrikidude, @uphy, @x-Ai.
+Допълнителни източници: @dunzkoi, @Tobshub.</p>
+<h2>Нови сътрудници</h2></section>  <p class="upstream-link"> <a href="https://github.com/stablyai/orca/releases/tag/v1.4.261" target="_blank" rel="noopener"> Промяна на списъка · Оригинал на GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/orca/1.4.262"> <span class="k">← Следваща</span> <span class="t">v1.4.262</span> </a> <a href="/releases/orca/1.4.259"> <span class="k">Предишен →</span> <span class="t">v1.4.259</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Източник</div> <ul class="rail-list"> <li> <a href="https://github.com/stablyai/orca/releases/tag/v1.4.261" target="_blank" rel="noopener"> <span>Оригинал на GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/stablyai/orca" target="_blank" rel="noopener"> <span>stablyai/orca</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">На тази страница</summary> <nav> <a href="#" class>Основни подобрения в производителността, чат с курсора и персонализирано + меню ✨</a><a href="#" class>Акценти</a><a href="#" class>Бележки за съвместимост и надстройка</a><a href="#" class>Какво се промени</a><a href="#" class="lv3">📱 Телефон и мобилен телефон</a><a href="#" class="lv3">💬 История на чата и сесиите</a><a href="#" class="lv3">🤝 Работници и координация</a><a href="#" class="lv3">🤖 Агенти, модели и акаунти</a><a href="#" class="lv3">🧹 Почистване на работното пространство и жизнен цикъл</a><a href="#" class="lv3">🗂️ Работни пространства, прозорци и навигация</a><a href="#" class="lv3">⌨️ Терминали и clipboard</a><a href="#" class="lv3">🌐 Браузър и визуализации</a><a href="#" class="lv3">🔀 Контрол на източника и интеграции</a><a href="#" class="lv3">📝 Редактор и файлове</a><a href="#" class="lv3">🎙️ Настройки, глас и разширения</a><a href="#" class="lv3">⚡ Стартиране и работа във фонов режим</a><a href="#" class="lv3">🖥️ Симулатор и автоматизация на работния плот</a><a href="#" class="lv3">🛠️ Тестове, CI и поддръжка</a><a href="#" class="lv3">↩️ Възстановени и изпратени по-рано промени</a><a href="#" class>Сътрудници</a><a href="#" class>Нови сътрудници</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">История на версиите</summary> <ul class="rail-list"> <li> <a href="/releases/orca/1.4.271"> <span class="v">v1.4.271</span> <span class="d">26-11-22</span> </a> </li><li> <a href="/releases/orca/1.4.269"> <span class="v">v1.4.269</span> <span class="d">26-11-21</span> </a> </li><li> <a href="/releases/orca/1.4.268"> <span class="v">v1.4.268</span> <span class="d">26-11-21</span> </a> </li><li> <a href="/releases/orca/1.4.267"> <span class="v">v1.4.267</span> <span class="d">26-11-20</span> </a> </li><li> <a href="/releases/orca/1.4.266"> <span class="v">v1.4.266</span> <span class="d">26-11-20</span> </a> </li><li> <a href="/releases/orca/1.4.265"> <span class="v">v1.4.265</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/orca/1.4.264"> <span class="v">v1.4.264</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/orca/1.4.263"> <span class="v">v1.4.263</span> <span class="d">26-11-18</span> </a> </li> </ul> <a href="/bg/releases/orca" class="mono rail-all"> Вижте всички 39 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/bg/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Интелигентни данни за издаване с отворен код, публикувани ежедневно.</p> </div> <div class="footer-col"> <h3>Писта</h3> <ul> <li><a href="/bg/releases">Издания</a></li> <li><a href="/bg/projects">проекти</a></li> <li><a href="/bg/releases.xml">RSS канал</a></li> </ul> </div> <div class="footer-col"> <h3>Архив</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">китайски архив</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Технически бележки</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Мета</h3> <ul> <li><a href="/privacy">Политика за поверителност</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note принадлежат към техните проекти нагоре по веригата.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Търсене на издания"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Търсете издания, проекти, версии..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

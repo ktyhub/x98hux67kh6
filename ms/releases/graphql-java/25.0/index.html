@@ -1,0 +1,429 @@
+<!DOCTYPE html><html lang="ms" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>graphql-java v25.0 Performance — STAGS NextStack</title><meta name="description" content="The existing PerLevelDataLoaderStrategy has been refactored which lead to simplifications and performance improvements."><meta name="keywords" content="release note sumber terbuka, penjejak keluaran, pengagregat changelog, perubahan pecah, penjejak penamatan, keluaran Kafka, keluaran Spring Boot, keluaran Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ms/releases/graphql-java/25.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ms/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="graphql-java v25.0 Performance — STAGS NextStack"><meta property="og:description" content="The existing PerLevelDataLoaderStrategy has been refactored which lead to simplifications and performance improvements."><meta property="og:url" content="https://www.stags.cn/ms/releases/graphql-java/25.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ms"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ms","description":"STAGS mengindeks release note daripada projek infrastruktur dan AI — memecahkan perubahan, penamatan dan migrasi — dalam satu suapan yang mengutamakan bahasa Inggeris.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ms/releases/graphql-java/25.0/#article","headline":"graphql-java v25.0 Performance","datePublished":"2025-11-10","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/graphql-java/graphql-java"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Langkau ke kandungan</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ms/" class="brand" aria-label="STAGS NextStack — Perisikan keluaran sumber terbuka"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ms/releases">Keluaran</a><a href="/ms/projects">Projek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ms/releases" class="navmenu-item">Keluaran</a><a href="/ms/projects" class="navmenu-item">Projek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Keluaran carian"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Cari</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Bahasa"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">MS</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Bahasa"> <p class="langmenu-head">Bahasa</p> <a class="langmenu-item" href="/releases/graphql-java/25.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/graphql-java/graphql-java_25.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/graphql-java/25.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/graphql-java/25.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/graphql-java/25.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/graphql-java/25.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/graphql-java/25.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/graphql-java/25.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/graphql-java/25.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/graphql-java/25.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/graphql-java/25.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/graphql-java/25.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/graphql-java/25.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/graphql-java/25.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/graphql-java/25.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/graphql-java/25.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/graphql-java/25.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/graphql-java/25.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/graphql-java/25.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/graphql-java/25.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/graphql-java/25.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/graphql-java/25.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/graphql-java/25.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/graphql-java/25.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/graphql-java/25.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/graphql-java/25.0/" hreflang="ms" lang="ms" aria-current="true" data-on="true"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/graphql-java/25.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/graphql-java/25.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/graphql-java/25.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/graphql-java/25.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/graphql-java/25.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/graphql-java/25.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/graphql-java/25.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/graphql-java/25.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/graphql-java/25.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ms/">Re</a> <span class="sep">/</span> <a href="/ms/releases">Keluaran</a> <span class="sep">/</span> <a href="/ms/releases/graphql-java">graphql-java</a> </nav> <h1 class="detail-title"> <span class="p">graphql-java</span> v25.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> Kandungan daripada nota keluaran hulu, tanpa diubah. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Hulu</span> <a href="https://github.com/graphql-java/graphql-java" target="_blank" rel="noopener">graphql-java/graphql-java ↗</a>  <span class="sep" aria-hidden="true"></span> <span>2315 perkataan · 11 min baca</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--major">jurusan</span> <span><span class="k">Diterbitkan</span>Nov 10, 2025</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ms/releases/graphql-java/25.0/">Salin pautan</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Halaman ini diterjemahkan secara automatik. Teks asal bahasa Inggeris ialah rujukan.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Tukar seni bina</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：graphql-java v25.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">graphql-java v25.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Developer-fa</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="121.4" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="285.4" cy="70" r="5" fill="var(--amber)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Instrumen</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">getFetchedValu</text>
+<text x="287.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">getFetchedObje</text>
+<rect x="315.4" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="418.9" cy="70" r="5" fill="var(--live)"/>
+<text x="329.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GraphQL.u</text>
+<text x="329.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">scattered unco</text>
+<text x="420.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="329.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">centralized un</text>
+<rect x="448.9" y="54" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="552.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="462.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">JSpecify </text>
+<text x="462.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">limited nullab</text>
+<text x="554.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="462.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">expanded JSpec</text>
+<text x="554.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3891</text>
+<rect x="582.3" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="70" r="5" fill="var(--live)"/>
+<text x="596.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DataFetch</text>
+<text x="596.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not implemente</text>
+<text x="687.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">implemented</text>
+<text x="687.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3964</text>
+<rect x="715.7" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="819.1" cy="70" r="5" fill="var(--live)"/>
+<text x="729.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ReactiveS</text>
+<text x="729.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">uncleaned code</text>
+<text x="821.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="729.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">cleaned up</text>
+<text x="821.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3908</text>
+<rect x="849.1" y="54" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="863.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Execution</text>
+<text x="863.1" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="982.6" y="54" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GraphQL J</text>
+<text x="996.6" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Query execut</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="268.8" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">PerLevelD</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">monolithic per</text>
+<text x="270.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">refactored wit</text>
+<rect x="298.8" y="186" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--live)"/>
+<text x="312.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CHAINED D</text>
+<text x="312.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not available</text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="312.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">chained DataLo</text>
+<rect x="415.5" y="186" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="502.2" cy="202" r="5" fill="var(--live)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">EXHAUSTED</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not available</text>
+<text x="504.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">dispatches whe</text>
+<rect x="532.2" y="186" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="546.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DataLoade</text>
+<text x="546.2" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not supported</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="546.2" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">DataLoaders ga</text>
+<rect x="649.0" y="186" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="735.8" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">EngineRun</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">buggy state ha</text>
+<text x="737.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fixed and impr</text>
+<text x="737.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3911</text>
+<rect x="765.8" y="186" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="202" r="5" fill="var(--live)"/>
+<text x="779.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Field val</text>
+<text x="779.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">materialized f</text>
+<text x="854.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="779.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">no unnecessary</text>
+<text x="854.5" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3943</text>
+<rect x="882.5" y="186" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Execution</text>
+<text x="896.5" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="999.2" y="186" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Execution</text>
+<text x="1013.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engine </text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">NonNullab</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">created for ev</text>
+<text x="309.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">no longer allo</text>
+<text x="309.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3929</text>
+<rect x="337.7" y="318" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--accent)"/>
+<text x="351.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FpKit</text>
+<text x="351.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">used Java stre</text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="351.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">no longer uses</text>
+<text x="465.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3932</text>
+<rect x="493.3" y="318" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Optional/</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Optional.map()</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">replaced with </text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3930</text>
+<rect x="649.0" y="318" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--accent)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Document </text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">fixed parser d</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">configurable m</text>
+<rect x="804.7" y="318" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Execution</text>
+<text x="818.7" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="318" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Execution</text>
+<text x="974.3" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Dependencies</text>
+<rect x="182.0" y="450" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="285.4" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">java-data</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">older version</text>
+<text x="287.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">5.0.1</text>
+<rect x="315.4" y="450" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="418.9" cy="466" r="5" fill="var(--accent)"/>
+<text x="329.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AST/direc</text>
+<text x="329.4" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">redundant allo</text>
+<text x="420.9" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="329.4" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">reduced alloca</text>
+<rect x="448.9" y="450" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="552.3" cy="466" r="5" fill="var(--accent)"/>
+<text x="462.9" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">archunit-</text>
+<text x="462.9" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">1.2.0</text>
+<text x="554.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="462.9" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">1.4.0</text>
+<text x="554.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3907</text>
+<rect x="582.3" y="450" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="685.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="596.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">JMH tests</text>
+<text x="596.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">mixed in with </text>
+<text x="687.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="596.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">moved into ded</text>
+<text x="687.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3916</text>
+<rect x="715.7" y="450" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="819.1" cy="466" r="5" fill="var(--accent)"/>
+<text x="729.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">EnricoMi/</text>
+<text x="729.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">2.18.0</text>
+<text x="821.1" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="729.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">2.19.0</text>
+<text x="821.1" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3906</text>
+<rect x="849.1" y="450" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="863.1" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GraphQL t</text>
+<text x="863.1" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="982.6" y="450" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Execution</text>
+<text x="996.6" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Substantive major release: breaking instrumentation API change plus new DataLoader strategies and runtime/memory efficiency gains; upgrade if you use custom field-completion instrumentation, chained/subscription/deferred DataLoaders, or need efficiency, otherwise skippable.</text>
+</svg></div> <figcaption>Dilukis oleh Penyelidikan STAGS</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>graphql-java v25.0</h1>
+<h2>Sorotan</h2>
+<ul>
+<li><strong>Memecahkan instrumentasi API</strong> — Nilai medan terwujud tidak lagi sentiasa dibalut dengan <code>FetchedValue</code>. Instrumen tersuai menggunakan <code>graphql.execution.instrumentation.parameters.InstrumentationFieldCompleteParameters#getFetchedValue</code> mesti berhijrah ke <code>#getFetchedObject</code> dan mengendalikan sama ada <code>FetchedValue</code> atau POJO biasa.</li>
+<li><strong>Pelaksanaan DataLoader</strong> — <code>PerLevelDataLoaderStrategy</code> difaktorkan semula, dan strategi <code>CHAINED</code> dan <code>EXHAUSTED</code> baharu tersedia melalui konfigurasi luar biasa API (<code>GraphQL.unusualConfiguration()</code>). Pemuat berantai mengekalkan batching setiap peringkat, manakala <code>EXHAUSTED</code> dihantar apabila enjin menjadi melahu dengan semantik berbilang benang, seperti pemuat JS. DataLoaders juga mendapat langganan dan sokongan <code>@defer</code>, dan <code>java-dataloader</code> beralih ke 5.0.1.</li>
+<li><strong>Kecekapan masa jalan dan ingatan</strong> — Mengalih keluar pembalut <code>CompletableFuture</code> yang tidak diperlukan dan peruntukan pengesah berulang, menggantikan aliran laluan panas dan rantai <code>Optional</code> dengan operasi langsung dan mengurangkan peruntukan AST, arahan dan pendaftaran jenis. Perkhidmatan berkemampuan tinggi atau respons besar harus dinaik taraf; changelog tidak memberikan angka penanda aras kuantitatif.</li>
+<li><strong>Konfigurasi dan kebolehbatalan</strong> — <code>GraphQL.unusualConfiguration()</code> memusatkan tetapan luar biasa seperti had kedalaman penghurai, manakala anotasi JSpecify yang dikembangkan meningkatkan kontrak kebolehbatalan untuk Kotlin dan analisis statik. Import JSpecify adalah pilihan untuk OSGi, dan anotasi ini sendiri tidak mengubah tingkah laku masa jalan.</li>
+<li><strong>Panduan naik taraf</strong> — Ini ialah keluaran utama yang substantif, bukan teg semula. Tingkatkan jika anda menggunakan instrumentasi penyiapan medan tersuai, Pemuat Data berantai/langganan/tertunda atau memerlukan peningkatan kecekapan masa jalan; perkhidmatan yang mengelak laluan tersebut boleh melangkauinya dengan munasabah jika mereka tidak memerlukan konfigurasi atau peningkatan kebolehbatalan.</li>
+</ul>
+<h1>Perubahan penting</h1>
+<h2>Pemuat data</h2>
+<h3>Strategi pemfaktoran semula</h3>
+<p>PerLevelDataLoaderStrategy sedia ada telah difaktorkan semula yang membawa kepada pemudahan dan peningkatan prestasi.</p>
+<h3>Strategi baharu</h3>
+<p>Dua strategi baru diperkenalkan: BERRANTAI dan HARUS. Kedua-duanya boleh dikonfigurasikan melalui <code>UnusalConfiguration</code> (lihat bahagian seterusnya).
+CHAINED membenarkan DataLoader berantai digunakan sambil mengekalkan strategi penghantaran setiap peringkat.
+EXHAUSTED ialah strategi baharu sepenuhnya yang berfungsi berdasarkan penghantaran apabila enjin tidak sibuk. Ia mencerminkan strategi penghantaran pemuat data JS, tetapi untuk sistem berbilang benang.</p>
+<h3>Konfigurasi Luar Biasa</h3>
+<p>Mekanisme konfigurasi yang lebih umum telah ditambahkan untuk &quot;konfigurasi luar biasa&quot;.  Yang kami maksudkan ialah konfigurasi kami tidak mengharapkan ramai orang menggunakannya tetapi jika mereka melakukannya sekarang di tempat yang lebih biasa
+Contohnya jika anda ingin menukar kedalaman maksimum yang akan diterima oleh penghurai dokumen, anda boleh memanggil kaedah berikut.</p>
+<pre><code>        var parserOptions = newParserOptions().maxRuleDepth(99).build()
+        GraphQL.unusualConfiguration().parsing().setDefaultParserOptions(parserOptions)
+</code></pre>
+<h3>JSpecify Anotasi</h3>
+<p>Pasukan ini mula menerima anotasi https://jspecify.dev/ sebagai cara untuk menunjukkan medan yang boleh dibatalkan dan tidak boleh dibatalkan.  Banyak kelas penting telah menambahkan anotasi ini untuk membantu menjadikannya lebih jelas dari segi semantik apabila nilai boleh menjadi batal atau tidak.</p>
+<h1>Memecahkan Perubahan</h1>
+<p>Objek pembalut <code>FetchedValue</code> tidak selalu dikembalikan pada pengambil medan atas sebab prestasi.    Ini bermakna <code>graphql.execution.instrumentation.parameters.InstrumentationFieldCompleteParameters#getFetchedObject</code> dicipta untuk menggantikan kaedah <code>getFetchedValue</code> yang lebih lama dan objek pulangan kadangkala boleh menjadi <code>FetchedValue</code> atau kadangkala nilai POJO yang mudah.</p>
+<h1>Peningkatan prestasi</h1>
+<p>Satu siri peningkatan prestasi telah dibuat untuk mengurangkan jejak memori perpustakaan.  Pengendali Java <code>.stream()</code> juga boleh menjadi lebih perlahan daripada gelung yang lebih langsung dan kebanyakan panggilan ini telah ditukar atas sebab prestasi.</p>
+<ul>
+<li>elakkan membalut materialized fieldValueObject dalam CompletableFuture oleh @samuelAndalon dalam https://github.com/graphql-java/graphql-java/pull/3943</li>
+<li>ExecutionStrategyParameters kini mempunyai perubahan langsung tanpa Builder oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/3935</li>
+<li>ExecutionStepInfo kini mempunyai perubahan langsung tanpa Builder oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/3934</li>
+<li>FpKit kini lebih lama menggunakan strim atas sebab prestasi oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/3932</li>
+<li>Laksanakan toString/hashCode/equals untuk DataFetcherResult oleh @AlexandreCarlton dalam https://github.com/graphql-java/graphql-java/pull/3964</li>
+<li>Memperkenalkan penapis dan kaedah penting peta untuk menggantikan panggilan .stream() oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/3931</li>
+<li>Mengalih keluar beberapa Optional.map() dan .stream() atas sebab prestasi oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/3930</li>
+<li>Berhenti membuat NonNullableFieldValidator setiap untuk setiap objek atau medan senarai oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/3929</li>
+</ul>
+<h2>Apa yang Berubah</h2>
+<ul>
+<li>Bump EnricoMi/publish-unit-test-result-action daripada 2.18.0 ke 2.19.0 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/3906</li>
+<li>Tambahkan anotasi kebolehbatalan JSpecify pada DataFetcherResult oleh @dondonz dalam https://github.com/graphql-java/graphql-java/pull/3891</li>
+<li>Bersihkan ReactiveSupport oleh @hantsy dalam https://github.com/graphql-java/graphql-java/pull/3908</li>
+<li>Alih keluar import yang tidak digunakan oleh @ngocnhan-tran1996 dalam https://github.com/graphql-java/graphql-java/pull/3905</li>
+<li>Bump com.tngtech.archunit:archunit-junit5 daripada 1.2.0 ke 1.4.0 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/3907</li>
+<li>tambah ujian prestasi pemuat data oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/3913</li>
+<li>Betulkan dan tingkatkan keadaan EngineRunning oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/3911</li>
+<li>pindahkan ujian jmh ke dalam folder khusus oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/3916</li>
+<li>Kembalikan &quot;Pengesahan spesifikasi baharu: Medan akar langganan tidak boleh mengandungi @langkau atau @termasuk pada set pemilihan akar&quot; oleh @dondonz dalam https://github.com/graphql-java/graphql-java/pull/3917</li>
+<li>Bump org.junit.jupiter:junit-jupiter dari 5.12.1 ke 5.12.2 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/3915</li>
+<li>Bump com.google.code.gson:gson dari 2.12.1 ke 2.13.0 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/3914</li>
+<li>Bump io.projectreactor:reactor-core dari 3.7.4 ke 3.7.5 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/3923</li>
+<li>Penanda aras pertanyaan memori yang besar oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/3921</li>
+<li>Penamaan buruk dalam pelari oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/3928</li>
+<li>Bump com.google.code.gson:gson dari 2.13.0 ke 2.13.1 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/3937</li>
+<li>Bump com.fasterxml.jackson.core:jackson-databind daripada 2.18.3 ke 2.19.0 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/3936</li>
+<li>elakkan membalut materialized fieldValueObject dalam CompletableFuture oleh @samuelAndalon dalam https://github.com/graphql-java/graphql-java/pull/3943</li>
+<li>Ujian oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/3946</li>
+<li>Ujian oleh @andimarek-atlassian dalam https://github.com/graphql-java/graphql-java/pull/3947</li>
+<li>kurangkan garpu kepada 2 untuk membuat ujian perf lebih pantas oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/3948</li>
+<li>ResponseMapFactory #3857 oleh @dfa1 dalam https://github.com/graphql-java/graphql-java/pull/3894</li>
+<li>OSGI - Jadikan org.jspecify.* import pilihan oleh @schulm dalam https://github.com/graphql-java/graphql-java/pull/3949</li>
+<li>Nyatakan batal untuk beberapa kelas <code>graphql.schema.idl</code> oleh @mk868 dalam https://github.com/graphql-java/graphql-java/pull/3895</li>
+<li>betulkan kes apabila serpihan ditangguhkan dan tidak ditangguhkan pada masa yang sama untuk medan bertindih oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/3953</li>
+<li>Jadikan import pilihan JSpecify lebih khusus oleh @dondonz dalam https://github.com/graphql-java/graphql-java/pull/3959</li>
+<li>Mendapatkan semula pengambil harta tunggal tidak akan mencipta objek DataFetcherFactoryEnvironment oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/3942</li>
+<li>ExecutionStrategyParameters kini mempunyai perubahan langsung tanpa Builder oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/3935</li>
+<li>ExecutionStepInfo kini mempunyai perubahan langsung tanpa Builder oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/3934</li>
+<li>FpKit kini lebih lama menggunakan strim atas sebab prestasi oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/3932</li>
+<li>Laksanakan toString/hashCode/equals untuk DataFetcherResult oleh @AlexandreCarlton dalam https://github.com/graphql-java/graphql-java/pull/3964</li>
+<li>tambah tangguh kes ujian oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/3967</li>
+<li>Tambah DataLoader 5.0.0 oleh @dondonz dalam https://github.com/graphql-java/graphql-java/pull/3958</li>
+<li>Memperkenalkan penapis dan kaedah penting peta untuk menggantikan panggilan .stream() oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/3931</li>
+<li>Mengalih keluar beberapa Optional.map() dan .stream() atas sebab prestasi oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/3930</li>
+<li>Berhenti membuat NonNullableFieldValidator setiap untuk setiap objek atau medan senarai oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/3929</li>
+<li>Dayakan rantaian DataLoader (bersarang) oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/3872</li>
+<li>Elakkan kegagalan ujian TCK yang jarang berlaku oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/3975</li>
+<li>Bump com.tngtech.archunit:archunit-junit5 daripada 1.4.0 kepada 1.4.1 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/3957</li>
+<li>Mekanisme konfigurasi umum oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/3945</li>
+<li>kemas kini pengesahan pembalut gradle oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/3982</li>
+<li>Bump io.projectreactor:reactor-core dari 3.7.5 ke 3.7.6 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/3977</li>
+<li>siri SourceLocation yang menentukan oleh @jbellenger dalam https://github.com/graphql-java/graphql-java/pull/3987</li>
+<li>buat pemuat data berfungsi di dalam blok tangguh oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/3980</li>
+<li>Bump EnricoMi/publish-unit-test-result-action daripada 2.19.0 ke 2.20.0 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/3990</li>
+<li>Tambahkan peraturan ArchUnit untuk mengharamkan anotasi kebolehtelapan javax &amp; JetBrains oleh @dondonz dalam https://github.com/graphql-java/graphql-java/pull/3985</li>
+<li>Penjana pertanyaan oleh @felipe-gdr dalam https://github.com/graphql-java/graphql-java/pull/3979</li>
+<li>naik taraf antlr oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/3997</li>
+<li>pemuatan sedikit lebih cekap sekiranya strategi tidak sesuai oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/4001</li>
+<li>Bump org.apache.groovy:groovy-json daripada 4.0.26 ke 4.0.27 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/3998</li>
+<li>Bump org.junit.jupiter:junit-jupiter dari 5.12.2 ke 5.13.0 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/3999</li>
+<li>Kilang respons sebagai konfigurasi oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/3950</li>
+<li>Bump org.apache.groovy:groovy dari 4.0.26 ke 4.0.27 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4000</li>
+<li>meminimumkan kerja yang dilakukan apabila pemuat data berantai dilumpuhkan oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/4003</li>
+<li>pastikan konteks graphql DFEImpl tidak pernah batal oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/4004</li>
+<li>jadikan DFE lebih boleh dimaklumkan oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/4005</li>
+<li>tambah kaedah untuk menghuraikan definisi medan daripada Parser oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/4006</li>
+<li>Penghantaran DataLoader untuk Langganan oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/3988</li>
+<li>Tambahkan URL Sonatype baharu oleh @dondonz dalam https://github.com/graphql-java/graphql-java/pull/4009</li>
+<li>Menambah sokongan mudah ralat dan membetulkan pepijat pemuat data berantai oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/4002</li>
+<li>Bump net.bytebuddy:byte-buddy dari 1.17.5 ke 1.17.6 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4012</li>
+<li>Bump net.bytebuddy:byte-buddy-agent daripada 1.17.5 ke 1.17.6 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4013</li>
+<li>Bump io.projectreactor:reactor-core dari 3.7.6 ke 3.7.7 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4014</li>
+<li>Bump com.fasterxml.jackson.core:jackson-databind daripada 2.19.0 ke 2.19.1 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4015</li>
+<li>Bump org.junit.jupiter:junit-jupiter dari 5.13.0 ke 5.13.1 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4007</li>
+<li>Bump com.google.errorprone:error_prone_core daripada 2.37.0 ke 2.39.0 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4030</li>
+<li>Bump net.ltgt.errorprone dari 4.2.0 ke 4.3.0 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4031</li>
+<li>Bump com.gradleup.shadow dari 8.3.6 ke 8.3.7 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4029</li>
+<li>Bump org.jetbrains.kotlin.jvm dari 2.1.21 ke 2.2.0 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4018</li>
+<li>Menambah sokongan untuk penerbit Flow yang kembali dari pengambil data medan langganan oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/3910</li>
+<li>Bump org.junit.jupiter:junit-jupiter dari 5.13.1 ke 5.13.2 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4032</li>
+<li>Beberapa pelarasan dalam QueryGenerator yang digunakan oleh @felipe-gdr dalam https://github.com/graphql-java/graphql-java/pull/4011</li>
+<li>Bump com.uber.nullaway:nullaway dari 0.12.6 ke 0.12.7 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4019</li>
+<li>Tambahkan acara penambahan antara muka dalam SchemaDiff oleh @mgadda dalam https://github.com/graphql-java/graphql-java/pull/3984</li>
+<li>Menambahkan kes ujian Unit untuk Pair.java oleh @surajdm123 dalam https://github.com/graphql-java/graphql-java/pull/4036</li>
+<li>Menambahkan kes Ujian Unit untuk EscapeUtil oleh @surajdm123 dalam https://github.com/graphql-java/graphql-java/pull/4035</li>
+<li>Menambah salinan baca sahaja bagi pendaftaran jenis atas sebab prestasi oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/4021</li>
+<li>AstPrinter yang lebih cekap memori oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/4028</li>
+<li>Batalkan sokongan operasi oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/3890</li>
+<li>Bekas arahan yang lebih cekap memori oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/4027</li>
+<li>Membenarkan membuat skema olok-olok yang terdapat nilai lalai pada skema tersuai oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/4039</li>
+<li>Tambah UAT untuk TreeTransformerUtil oleh @surajdm123 dalam https://github.com/graphql-java/graphql-java/pull/4037</li>
+<li>Menambahkan kes ujian untuk QueryGeneratorOptions oleh @surajdm123 dalam https://github.com/graphql-java/graphql-java/pull/4038</li>
+<li>Bump org.junit.jupiter:junit-jupiter dari 5.13.2 ke 5.13.3 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4042</li>
+<li>Bump com.gradleup.shadow dari 8.3.7 ke 8.3.8 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4041</li>
+<li>Bump com.graphql-java:java-dataloader daripada 5.0.0 ke 5.0.1 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4043</li>
+<li>Ini mengalih keluar pembalut FetchedValue secara lalai oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/3924</li>
+<li>Peningkatan kelajuan akses isPossibleType oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/4040</li>
+<li>Tingkatkan kebolehtelapan input Pelaksanaan oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/4046</li>
+<li>Mengalih keluar lebih banyak .streams() dengan kod penapisAndMap kami oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/4044</li>
+<li>Bump com.google.errorprone:error_prone_core daripada 2.39.0 ke 2.40.0 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4052</li>
+<li>menambah Profiler oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/3976</li>
+<li>Sokong pertanyaan nol apabila menjalankan permintaan APQ oleh @timward60 dalam https://github.com/graphql-java/graphql-java/pull/4049</li>
+<li>betulkan ulangan sehingga kegagalan penggunaan oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/4054</li>
+<li>permudahkan penghantaran pemuat data yang tertangguh dengan tidak menggunakan tetingkap kelompok oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/4055</li>
+<li>Kemungkinan untuk menjalankan penanda aras JMH tanpa binaan JAR oleh @dfa1 dalam https://github.com/graphql-java/graphql-java/pull/4057</li>
+<li>Mengalih keluar ejen java GraphQL oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/4058</li>
+<li>Bump org.apache.groovy:groovy dari 4.0.27 ke 4.0.28 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4066</li>
+<li>Bump com.fasterxml.jackson.core:jackson-databind daripada 2.19.1 ke 2.19.2 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4065</li>
+<li>Bump com.graphql-java:java-dataloader daripada 5.0.1 ke 5.0.2 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4064</li>
+<li>Bump io.projectreactor:reactor-core dari 3.7.7 ke 3.7.8 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4062</li>
+<li>Bump com.google.errorprone:error_prone_core daripada 2.40.0 ke 2.41.0 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4067</li>
+<li>Sedikit lebih cepat buka bungkus bukan batal oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/4059</li>
+<li>ulas pemproses secara lalai oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/4071</li>
+<li>pembersihan kelas Ejen yang tidak digunakan lagi oleh @andimarek di https://github.com/graphql-java/graphql-java/pull/4070</li>
+<li>Tweak profiler untuk siri JSON oleh @dondonz dalam https://github.com/graphql-java/graphql-java/pull/4068</li>
+<li>Sokongan medan tunggal MergedField oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/4056</li>
+<li>Melarang ujian JMH daripada mempunyai lebih daripada 2 garpu oleh @dondonz dalam https://github.com/graphql-java/graphql-java/pull/4075</li>
+<li>Alih keluar import yang tidak digunakan oleh @ngocnhan-tran1996 dalam https://github.com/graphql-java/graphql-java/pull/4078</li>
+<li>Memerlukan anotasi JSpecify pada kelas API Awam dan API Percubaan baharu oleh @dondonz dalam https://github.com/graphql-java/graphql-java/pull/3892</li>
+<li>Tentukan ketiadaan untuk nod dalam pakej <code>graphql.language</code> oleh @mk868 dalam https://github.com/graphql-java/graphql-java/pull/3899</li>
+<li>Kemas kini lencana dan tambahkan pautan buku oleh @dondonz dalam https://github.com/graphql-java/graphql-java/pull/4079</li>
+<li>Bump com.gradleup.shadow dari 8.3.8 ke 9.0.1 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4080</li>
+<li>Betulkan IncrementalExecutionResult.transform() untuk mengekalkan medan tambahan oleh @AndreaRomani dalam https://github.com/graphql-java/graphql-java/pull/4073</li>
+<li>Keunikan nama medan sambungan jenis disemak sekali sahaja oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/4076</li>
+<li>Bump com.uber.nullaway:nullaway dari 0.12.7 ke 0.12.8 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4081</li>
+<li>Tindakan bump/daftar keluar dari 4 hingga 5 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4082</li>
+<li>Sokongan tertunda tetap untuk mempunyai Instrumentasi yang betul oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/4083</li>
+<li>Larang Map.of dan sediakan kaedah alternatif oleh @dondonz dalam https://github.com/graphql-java/graphql-java/pull/4086</li>
+<li>Bump io.projectreactor:reactor-core dari 3.7.8 ke 3.7.9 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4090</li>
+<li>Bump com.gradleup.shadow dari 9.0.1 ke 9.0.2 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4091</li>
+<li>Bump org.eclipse.jetty:jetty-server daripada 11.0.25 ke 11.0.26 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4092</li>
+<li>Bump org.jetbrains.kotlin.jvm dari 2.2.0 ke 2.2.10 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4093</li>
+<li>Bump net.bytebuddy:byte-buddy dari 1.17.6 ke 1.17.7 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4094</li>
+<li>Tambahkan <code>@NullUnmarked</code> pada pembina oleh @dondonz dalam https://github.com/graphql-java/graphql-java/pull/4087</li>
+<li>Cuba kembalikan perubahan bayang ini dengan penyahpepijatan JMH oleh @dondonz dalam https://github.com/graphql-java/graphql-java/pull/4095</li>
+<li>Bump com.uber.nullaway:nullaway dari 0.12.8 ke 0.12.9 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4100</li>
+<li>Bump actions/setup-java dari 4 hingga 5 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4101</li>
+<li>Tindakan bump/lapuk dari 9 hingga 10 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4110</li>
+<li>Bump aws-actions/configure-aws-credentials daripada 4 hingga 5 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4109</li>
+<li>Bump com.fasterxml.jackson.core:jackson-databind daripada 2.19.2 ke 2.20.0 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4106</li>
+<li>Mengalih keluar watak ' daripada mesej introspeksi oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/4112</li>
+<li>Jangan sertakan Kotlin stdlib sebagai kebergantungan oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/4113</li>
+<li>Bump io.projectreactor:reactor-core dari 3.7.9 ke 3.7.11 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4117</li>
+<li>Bump org.jetbrains.kotlin.jvm dari 2.2.10 ke 2.2.20 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4116</li>
+<li>Bump com.google.code.gson:gson dari 2.13.1 ke 2.13.2 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4114</li>
+<li>Peningkatan prestasi dl berantai tanpa penguncian oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/4123</li>
+<li>peningkatan prestasi pemuat data berantai oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/4122</li>
+<li>Bump com.google.errorprone:error_prone_core daripada 2.41.0 ke 2.42.0 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4125</li>
+<li>Versi 5.0.3 pemuat data oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/4126</li>
+<li>Pemudahan penjejakan setiap peringkat dan peningkatan prestasi oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/4128</li>
+<li>pembersihan dan ulasan untuk penjejakan pemuat data oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/4129</li>
+<li>Bump com.uber.nullaway:nullaway dari 0.12.9 ke 0.12.10 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4124</li>
+<li>Strategi penghantaran pemuat data berasaskan Keletihan Baharu oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/4130</li>
+<li>Bump gradle/tindakan dari 4 hingga 5 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4132</li>
+<li>Memoize tahap ResultPath oleh @AlexandreCarlton dalam https://github.com/graphql-java/graphql-java/pull/4135</li>
+<li>Lebih banyak peningkatan prestasi DataLoaders Berantai oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/4136</li>
+<li>Bump net.bytebuddy:byte-buddy dari 1.17.7 ke 1.17.8 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4137</li>
+<li>ENF: mergedField mengandungi pendua dan menyebabkan arahan Pertanyaan gagal oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/4139</li>
+<li>keluarkan yang tidak perlu disegerakkan oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/4138</li>
+<li>Catatkan masa ujian dan ujian paling perlahan oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/4140</li>
+<li>Kemas kini kepada Shadow 9.x dan konfigurasikan tugas khas oleh @dondonz dalam https://github.com/graphql-java/graphql-java/pull/4097</li>
+<li>Kembalikan &quot;Kemas kini ke Shadow 9.x dan konfigurasikan tugas khas&quot; oleh @dondonz dalam https://github.com/graphql-java/graphql-java/pull/4143</li>
+<li>Bump io.projectreactor:reactor-core dari 3.7.11 ke 3.7.12 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4144</li>
+<li>Betulkan saiz beberapa peta dan koleksi oleh @kilink dalam https://github.com/graphql-java/graphql-java/pull/4148</li>
+<li>Elakkan peruntukan Senarai dan Rentetan dalam inRightLocation oleh @kilink dalam https://github.com/graphql-java/graphql-java/pull/4149</li>
+<li>Pengeluaran semula isu 4133 oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/4142</li>
+<li>Betulkan anotasi nullability untuk mapAndDropNulls oleh @kilink dalam https://github.com/graphql-java/graphql-java/pull/4150</li>
+<li>Optimumkan GraphqlTypeComparators oleh @kilink dalam https://github.com/graphql-java/graphql-java/pull/4151</li>
+<li>Tingkatkan FpKit.concat, presize koleksi / peta oleh @kilink dalam https://github.com/graphql-java/graphql-java/pull/4152</li>
+<li>Betulkan parameter FpKit.concat oleh @kilink dalam https://github.com/graphql-java/graphql-java/pull/4154</li>
+<li>Bump org.jetbrains.kotlin.jvm dari 2.2.20 ke 2.2.21 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4156</li>
+<li>Bump com.google.errorprone:error_prone_core daripada 2.42.0 ke 2.43.0 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4155</li>
+<li>Tambahkan arahan Copilot oleh @dondonz dalam https://github.com/graphql-java/graphql-java/pull/4158</li>
+<li>tegaskan dengan pemalar jika boleh oleh @kilink dalam https://github.com/graphql-java/graphql-java/pull/4153</li>
+<li>Menambah Instrumentasi untuk hasil reaktif dan apabila ia selesai oleh @bbakerman dalam https://github.com/graphql-java/graphql-java/pull/4084</li>
+<li>Menghuraikan rentetan heks kepada nombor dengan lebih cekap oleh @kilink dalam https://github.com/graphql-java/graphql-java/pull/4160</li>
+<li>Naik taraf Shadow 9.0 oleh @dondonz dalam https://github.com/graphql-java/graphql-java/pull/4159</li>
+<li>jadikan DataFetcherResult jspecify lebih baik oleh @andimarek dalam https://github.com/graphql-java/graphql-java/pull/4141</li>
+<li>Bump EnricoMi/publish-unit-test-result-action daripada 2.20.0 ke 2.21.0 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4163</li>
+<li>Bump com.fasterxml.jackson.core:jackson-databind daripada 2.20.0 ke 2.20.1 oleh @dependabot[bot] dalam https://github.com/graphql-java/graphql-java/pull/4161</li>
+<li>Kemas kini kepada DataLoader 6.0.0 oleh @dondonz dalam https://github.com/graphql-java/graphql-java/pull/4157</li>
+</ul>
+<h2>Penyumbang Baharu</h2></section>  <p class="upstream-link"> <a href="https://github.com/graphql-java/graphql-java/releases/tag/v25.0" target="_blank" rel="noopener"> Tukar senarai · Asal pada GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/graphql-java/26.0.beta-1"> <span class="k">← Se</span> <span class="t">v26.0.beta-1</span> </a> <a href="/releases/graphql-java/25.0.beta-9"> <span class="k">Sebelumnya →</span> <span class="t">v25.0.beta-9</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sumber</div> <ul class="rail-list"> <li> <a href="https://github.com/graphql-java/graphql-java/releases/tag/v25.0" target="_blank" rel="noopener"> <span>Asal pada GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/graphql-java/graphql-java" target="_blank" rel="noopener"> <span>graphql-java/graphql-java</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Pada halaman ini</summary> <nav> <a href="#" class>Sorotan</a><a href="#" class>Pemuat data</a><a href="#" class="lv3">Strategi pemfaktoran semula</a><a href="#" class="lv3">Strategi baharu</a><a href="#" class="lv3">Konfigurasi Luar Biasa</a><a href="#" class="lv3">JSpecify Anotasi</a><a href="#" class>Apa yang Berubah</a><a href="#" class>Penyumbang Baharu</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Sejarah versi</summary> <ul class="rail-list"> <li> <a href="/releases/graphql-java/26.1"> <span class="v">v26.1</span> <span class="d">26-08-24</span> </a> </li><li> <a href="/releases/graphql-java/26.0"> <span class="v">v26.0</span> <span class="d">26-04-23</span> </a> </li><li> <a href="/releases/graphql-java/26.0.beta-2"> <span class="v">v26.0.beta-2</span> <span class="d">26-02-19</span> </a> </li><li> <a href="/releases/graphql-java/26.0.beta-1"> <span class="v">v26.0.beta-1</span> <span class="d">26-01-14</span> </a> </li><li> <a href="/releases/graphql-java/25.0" aria-current="true"> <span class="v">v25.0</span> <span class="d">25-11-10</span> </a> </li><li> <a href="/releases/graphql-java/25.0.beta-9"> <span class="v">v25.0.beta-9</span> <span class="d">25-10-12</span> </a> </li><li> <a href="/releases/graphql-java/25.0.beta-8"> <span class="v">v25.0.beta-8</span> <span class="d">25-09-28</span> </a> </li><li> <a href="/releases/graphql-java/24.3"> <span class="v">v24.3</span> <span class="d">25-09-23</span> </a> </li> </ul> <a href="/ms/releases/graphql-java" class="mono rail-all"> Lihat semua 13 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ms/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Perisikan keluaran sumber terbuka, diterbitkan setiap hari.</p> </div> <div class="footer-col"> <h3>Jejak</h3> <ul> <li><a href="/ms/releases">Keluaran</a></li> <li><a href="/ms/projects">Projek</a></li> <li><a href="/ms/releases.xml">suapan RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arkib</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arkib Cina</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Nota teknikal</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Dasar privasi</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note tergolong dalam projek huluan mereka.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Keluaran carian"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Keluaran carian, projek, versi…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

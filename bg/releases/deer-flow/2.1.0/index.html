@@ -1,0 +1,822 @@
+<!DOCTYPE html><html lang="bg" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>deer-flow v2.1.0 Release review — STAGS NextStack</title><meta name="description" content="DeerFlow 2.1 builds on the 2.0 super-agent harness with a focus on trust, scale, and operability: verifiable agent execution, durable batch delegation, plu"><meta name="keywords" content="release notes с отворен код, инструмент за проследяване на версиите, агрегатор changelog, прекъсващи промени, тракер за оттегляне, версии на Kafka, версии на Spring Boot, версии на Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/bg/releases/deer-flow/2.1.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/bg/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="deer-flow v2.1.0 Release review — STAGS NextStack"><meta property="og:description" content="DeerFlow 2.1 builds on the 2.0 super-agent harness with a focus on trust, scale, and operability: verifiable agent execution, durable batch delegation, plu"><meta property="og:url" content="https://www.stags.cn/bg/releases/deer-flow/2.1.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="bg"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"bg","description":"STAGS индексира release notes от инфраструктурни и AI проекти — прекъсващи промени, отхвърляне и миграции — в една емисия на английски език.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/bg/releases/deer-flow/2.1.0/#article","headline":"deer-flow v2.1.0 Release review","datePublished":"2026-09-24","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/bytedance/deer-flow"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Преминете към съдържанието</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/bg/" class="brand" aria-label="STAGS NextStack — Разузнаване за освобождаване с отворен код"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/bg/releases">Издания</a><a href="/bg/projects">проекти</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/bg/releases" class="navmenu-item">Издания</a><a href="/bg/projects" class="navmenu-item">проекти</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Търсене на издания"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Търсене</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="език"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">BG</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="език"> <p class="langmenu-head">език</p> <a class="langmenu-item" href="/releases/deer-flow/2.1.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/deer-flow/deer-flow_2.1.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/deer-flow/2.1.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/deer-flow/2.1.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/deer-flow/2.1.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/deer-flow/2.1.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/deer-flow/2.1.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/deer-flow/2.1.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/deer-flow/2.1.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/deer-flow/2.1.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/deer-flow/2.1.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/deer-flow/2.1.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/deer-flow/2.1.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/deer-flow/2.1.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/deer-flow/2.1.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/deer-flow/2.1.0/" hreflang="bg" lang="bg" aria-current="true" data-on="true"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/deer-flow/2.1.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/deer-flow/2.1.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/deer-flow/2.1.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/deer-flow/2.1.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/deer-flow/2.1.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/deer-flow/2.1.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/deer-flow/2.1.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/deer-flow/2.1.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/deer-flow/2.1.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/deer-flow/2.1.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/deer-flow/2.1.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/deer-flow/2.1.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/deer-flow/2.1.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/deer-flow/2.1.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/deer-flow/2.1.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/deer-flow/2.1.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/deer-flow/2.1.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/deer-flow/2.1.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/deer-flow/2.1.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/bg/">Начало</a> <span class="sep">/</span> <a href="/bg/releases">Издания</a> <span class="sep">/</span> <a href="/bg/releases/deer-flow">deer-flow</a> </nav> <h1 class="detail-title"> <span class="p">deer-flow</span> v2.1.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> Съдържанието идва от оригиналните release notes, без промени. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Оригинален източник</span> <a href="https://github.com/bytedance/deer-flow" target="_blank" rel="noopener">bytedance/deer-flow ↗</a>  <span class="sep" aria-hidden="true"></span> <span>3896 думи · 18 мин. прочетено</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--minor">второстепенен</span> <span><span class="k">Публикувано</span>Sep 24, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/bg/releases/deer-flow/2.1.0/">Копиране на връзката</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Тази страница е преведена автоматично. Оригиналният английски текст е авторитетният източник.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Промяна на архитектурата</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：deer-flow v2.1.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">deer-flow v2.1.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)"></text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="50.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="214.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">X-Trace-I</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">client-supplie</text>
+<text x="216.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">unconditional </text>
+<text x="216.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5119</text>
+<rect x="244.3" y="54" width="50.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="276.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="258.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">/mnt/skil</text>
+<text x="258.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">DEER_FLOW_HOST</text>
+<text x="278.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="258.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">/mnt/skills re</text>
+<text x="278.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4178</text>
+<rect x="306.5" y="54" width="50.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="70" r="5" fill="var(--accent)"/>
+<text x="320.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">sandbox.r</text>
+<text x="320.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">E2B replicas n</text>
+<text x="340.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="320.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">enforced capac</text>
+<text x="340.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4391</text>
+<rect x="368.8" y="54" width="50.3" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="401.1" cy="70" r="5" fill="var(--amber)"/>
+<text x="382.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">database.</text>
+<text x="382.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">database.check</text>
+<text x="403.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="382.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">database.check</text>
+<rect x="431.1" y="54" width="50.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="445.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Docker de</text>
+<text x="445.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Docker exposed</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="445.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">binds 127.0.0.</text>
+<rect x="493.3" y="54" width="50.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="70" r="5" fill="var(--accent)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">memory co</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">DeerMem-privat</text>
+<text x="527.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">memory.manager</text>
+<rect x="555.6" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="587.9" cy="70" r="5" fill="var(--live)"/>
+<text x="569.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Extension</text>
+<text x="569.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no out-of-tree</text>
+<text x="589.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">deerflow exten</text>
+<rect x="617.9" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="650.1" cy="70" r="5" fill="var(--live)"/>
+<text x="631.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Workspace</text>
+<text x="631.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">flat conversat</text>
+<text x="652.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="631.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Projects, conv</text>
+<rect x="680.1" y="54" width="50.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="712.4" cy="70" r="5" fill="var(--accent)"/>
+<text x="694.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Settings-</text>
+<text x="694.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">MCP servers no</text>
+<text x="714.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="694.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">MCP servers ma</text>
+<rect x="742.4" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="756.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Batch tas</text>
+<text x="756.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no batch progr</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="756.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">progress panel</text>
+<rect x="804.7" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="836.9" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SkillScan</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">binaries/neste</text>
+<text x="838.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">every file byt</text>
+<rect x="866.9" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="70" r="5" fill="var(--live)"/>
+<text x="880.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">XML artif</text>
+<text x="880.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">XML artifacts </text>
+<text x="901.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="880.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">served as down</text>
+<rect x="929.2" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="961.5" cy="70" r="5" fill="var(--live)"/>
+<text x="943.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Local sel</text>
+<text x="943.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">local self-reg</text>
+<text x="963.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="943.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">can be closed </text>
+<rect x="991.5" y="54" width="50.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1005.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CHANGELOG</text>
+<text x="1005.5" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1053.7" y="54" width="50.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1067.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">BIND_HOST</text>
+<text x="1067.7" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)"></text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="65.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="229.8" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Delegatio</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">redundant re-d</text>
+<text x="231.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">system-maintai</text>
+<rect x="259.8" y="186" width="65.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="202" r="5" fill="var(--live)"/>
+<text x="273.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Process-w</text>
+<text x="273.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">per-run or ad-</text>
+<text x="309.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="273.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">one process-wi</text>
+<rect x="337.7" y="186" width="65.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--live)"/>
+<text x="351.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Durable b</text>
+<text x="351.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no durable bat</text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">opt-in SQL-bac</text>
+<rect x="415.5" y="186" width="65.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">task cont</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">task shared li</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">task(context_m</text>
+<rect x="493.3" y="186" width="65.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="541.2" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Acceptanc</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no determinist</text>
+<text x="543.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">acceptance_cri</text>
+<rect x="571.2" y="186" width="65.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="585.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Subagent </text>
+<text x="585.2" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">subagent repor</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="585.2" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">reports must c</text>
+<rect x="649.0" y="186" width="65.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="696.8" cy="202" r="5" fill="var(--accent)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MCP durab</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">MCP tasks lost</text>
+<text x="698.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">durable task r</text>
+<rect x="726.8" y="186" width="65.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="740.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Gateway s</text>
+<text x="740.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">trace id from </text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="740.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">server-control</text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5119</text>
+<rect x="804.7" y="186" width="65.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="202" r="5" fill="var(--accent)"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">E2B mount</text>
+<text x="818.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">operator mount</text>
+<text x="854.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="818.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">mounts targeti</text>
+<text x="854.5" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4178</text>
+<rect x="882.5" y="186" width="65.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="930.3" cy="202" r="5" fill="var(--accent)"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chat stre</text>
+<text x="896.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">full values st</text>
+<text x="932.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="896.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">messages-tuple</text>
+<rect x="960.3" y="186" width="65.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Orchestra</text>
+<text x="974.3" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1038.2" y="186" width="65.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1052.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Conversat</text>
+<text x="1052.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)"></text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="223.8" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Verifiabl</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">tool calls unv</text>
+<text x="225.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">tamper-evident</text>
+<rect x="253.8" y="318" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="295.7" cy="334" r="5" fill="var(--live)"/>
+<text x="267.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">RBAC prov</text>
+<text x="267.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no built-in au</text>
+<text x="297.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="267.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">built-in RBAC </text>
+<rect x="325.7" y="318" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="367.5" cy="334" r="5" fill="var(--live)"/>
+<text x="339.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OIDC/SSO </text>
+<text x="339.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no generic OID</text>
+<text x="369.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="339.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">generic OIDC/S</text>
+<rect x="397.5" y="318" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="439.4" cy="334" r="5" fill="var(--live)"/>
+<text x="411.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tool allo</text>
+<text x="411.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">empty allowlis</text>
+<text x="441.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="411.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">empty allowlis</text>
+<rect x="469.4" y="318" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="511.2" cy="334" r="5" fill="var(--live)"/>
+<text x="483.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Pluggable</text>
+<text x="483.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">DeerMem-only m</text>
+<text x="513.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="483.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">memory.manager</text>
+<rect x="541.2" y="318" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="583.1" cy="334" r="5" fill="var(--live)"/>
+<text x="555.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Memory ba</text>
+<text x="555.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">backends witho</text>
+<text x="585.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="555.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">backend withou</text>
+<rect x="613.1" y="318" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="654.9" cy="334" r="5" fill="var(--live)"/>
+<text x="627.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Sandbox p</text>
+<text x="627.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">limited sandbo</text>
+<text x="656.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="627.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">four new sandb</text>
+<rect x="684.9" y="318" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="726.8" cy="334" r="5" fill="var(--live)"/>
+<text x="698.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Prompt-in</text>
+<text x="698.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no broad sanit</text>
+<text x="728.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="698.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">sanitization a</text>
+<rect x="756.8" y="318" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="798.6" cy="334" r="5" fill="var(--live)"/>
+<text x="770.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Out-of-tr</text>
+<text x="770.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">fork required </text>
+<text x="800.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="770.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Python extensi</text>
+<rect x="828.6" y="318" width="59.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="870.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="842.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Checkpoin</text>
+<text x="842.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">O(N²) thread s</text>
+<text x="872.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="842.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">dual-mode chec</text>
+<rect x="900.5" y="318" width="59.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="942.3" cy="334" r="5" fill="var(--accent)"/>
+<text x="914.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Skill run</text>
+<text x="914.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">nested SKILL.m</text>
+<text x="944.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="914.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">SKILL.md direc</text>
+<text x="944.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4178</text>
+<rect x="972.3" y="318" width="59.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="986.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Agent rea</text>
+<text x="986.3" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1044.2" y="318" width="59.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1058.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MCP proto</text>
+<text x="1058.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)"></text>
+<rect x="182.0" y="450" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="245.4" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MemoryRun</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">O(n) scan for </text>
+<text x="247.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">indexed scan b</text>
+<rect x="275.4" y="450" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="466" r="5" fill="var(--live)"/>
+<text x="289.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Dedup see</text>
+<text x="289.4" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">O(n) dedup sca</text>
+<text x="340.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="289.4" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">dedup via seen</text>
+<rect x="368.8" y="450" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="432.2" cy="466" r="5" fill="var(--live)"/>
+<text x="382.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SQL batch</text>
+<text x="382.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no batch persi</text>
+<text x="434.2" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">SQL-backed dur</text>
+<rect x="462.2" y="450" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="466" r="5" fill="var(--live)"/>
+<text x="476.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Subagent </text>
+<text x="476.2" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">step history n</text>
+<text x="527.6" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="476.2" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">persisted for </text>
+<rect x="555.6" y="450" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="569.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">memory.ba</text>
+<text x="569.6" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">DeerMem-privat</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="569.6" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">auto-migrated </text>
+<rect x="649.0" y="450" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="712.4" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">storage_p</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">file-style sto</text>
+<text x="714.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">root directory</text>
+<rect x="742.4" y="450" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="805.8" cy="466" r="5" fill="var(--accent)"/>
+<text x="756.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Checkpoin</text>
+<text x="756.4" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">1000</text>
+<text x="807.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="756.4" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">10</text>
+<rect x="835.8" y="450" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="899.2" cy="466" r="5" fill="var(--accent)"/>
+<text x="849.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LangGraph</text>
+<text x="849.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no DeltaChanne</text>
+<text x="901.2" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="849.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">DeltaChannel u</text>
+<rect x="929.2" y="450" width="81.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Run/event</text>
+<text x="943.2" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1022.6" y="450" width="81.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1036.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Skill fil</text>
+<text x="1036.6" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Strong upgrade for nearly everyone — structural trust/security, scale, and enterprise operability gains outweigh the breaking-change migration (trace-id contract, reserved /mnt/skills, memory config shape, enforced caps, loopback binding), which mainly burdens teams with custom DeerMem settings or storage classes.</text>
+</svg></div> <figcaption>Начертано от STAGS Research</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body"><h1>елен-поток v2.1.0</h1>
+<h2>Акценти</h2>
+<ul>
+<li><strong>Важни промени — бюджетирайте прозорец за миграция</strong>: това не е добавка на 2.0 корекция. Всеки HTTP отговор на шлюза вече носи безусловна заглавка <code>X-Trace-Id</code>, а предоставените от client <code>deerflow_trace_id</code> в метаданните за изпълнение се презаписват — изпратете заглавката на заявката <code>X-Trace-Id</code>, за да закачите id на корелация (<code>logging.enhance.enabled</code> вече е само за извеждане в журнал). <code>/mnt/skills</code> е запазен: <code>DEER_FLOW_HOST_SKILLS_PATH</code> / <code>SKILLS_HOST_PATH</code> се игнорират, E2B монтирания, насочени към него, се пропускат, а <code>SKILL.md</code> директория вече е граница на пакета, така че вложените умения спират да се регистрират независимо. <code>sandbox.replicas</code> се прилага за E2B (правилото по подразбиране <code>wait</code> вече може да провали ход); <code>database.checkpoint_delta_snapshot_frequency</code> се премести на <code>database.checkpoint_delta.snapshot_frequency</code> с 1000→10 по подразбиране (задайте го изрично, за да запазите стария каданс); и Docker свързва <code>127.0.0.1</code> по подразбиране (задайте <code>BIND_HOST</code> да го изложи). Паметта може да се включва чрез <code>memory.manager_class</code>: DeerMem-private настройките мигрират автоматично в <code>memory.backend_config</code> с предупреждение, <code>/memory/config</code> промени формата, <code>storage_path</code> вече е главна директория (старите стойности на стила на файла са отпаднали), персонализираните класове за съхранение се преместват на нов път и приемат <code>config</code> в <code>__init__</code>, а бекенд без <code>search()</code> се проваля бързо в режим <code>tool</code>.</li>
+<li><strong>Trust и сигурността са подобрени структурно, а не козметично</strong>: изпълнението на проверяем агент означава, че извикванията на инструмента носят разписки, очевидни за фалшифициране, отчетите на субагентите трябва да цитират разписки, водещият агент кръстосано проверява, а <code>acceptance_criteria</code> се проверяват детерминистично от страна на родителя с нерешими резултати, докладвани НЕПРОВЕРЕНИ. SkillScan вече получава всеки файлов байт (двоични файлове, вложени архиви, NUL байтове); локални пясъчни кутии Docker се свързват с мостовия шлюз, изпълняват seccomp по подразбиране, премахват всички възможности и получават <code>no-new-privileges</code>; XML артефактите се сервират като изтегляния; празен списък с разрешени инструменти вече отказва вместо неуспешно отваряне; и има широк дезинфекциращ пропуск за бързо инжектиране през факти от паметта, <code>SOUL.md</code>, описания на субагенти и резултати от уеб/MCP инструмента. Ако изпълнявате untrusted умения/съдържание или работни натоварвания с множество клиенти, само те оправдават надграждането.</li>
+<li><strong>Мащабът на субагента и дългосрочната производителност получават истинска работа</strong>: поддържана от системата книга за делегиране плюс пълна граница на разклоняване предотвратява излишно повторно делегиране, един контролер на капацитет за целия процес управлява паралелността, а включването <code>batch_task</code> изпълнява трайни, възобновяеми партиди, поддържани от SQL (лизинг, повторни опити, пауза/възобновяване/отказ, панел за напредък); <code>task(context_mode=&quot;snapshot&quot;)</code> моментни снимки на родителския контекст и историята на стъпките на подагента се запазва. Производителността е от значение за дълги периоди: съхранението на контролни точки с двоен режим с LangGraph <code>DeltaChannel</code> намалява съхранението на нишки от O(N²) до почти линейно, потоците за чат изпращат <code>messages-tuple</code> + <code>updates</code> + <code>custom</code> вместо пълния <code>values</code> (~75% от полезния товар на SSE е препредадена история) и няколко O(n)→индексирани сканирания (напр. <code>MemoryRunStore</code> от <code>thread_id</code>, дедупляция чрез набор от сеен-идентификатори). Потребителите, занимаващи се с тежки изследвания/кодиране и партиди, се възползват най-много.</li>
+<li><strong>Оперативност за екипи и предприятия</strong>: сменяема памет добавя OpenViking, mem0 и Honcho HTTP бекендове плюс вграден FTS5/BM25 адаптер, LLM-подпомогната консолидация и премахване на остарелостта. Удостоверяването на предприятието пристига чрез общ OIDC/SSO (Keycloak), токени за персонален достъп с обхват и вграден доставчик на RBAC, който налага оторизация на инструмент/модел/пясъчна среда както при асемблиране, така и по време на изпълнение, с възможност за затваряне на локална саморегистрация. MCP се превръща в производствена инфраструктура (трайно време за изпълнение на задачи, оцеляващо при рестартиране, инжектиране на идентификационни данни за потребител, сървъри, управлявани от настройките), а разширенията извън дървото Python (<code>deerflow extensions install/upgrade/enable/disable/remove</code>, 0.2 API, <code>RunEvidenceReader</code>) ви позволяват да разширявате без разклонение. Работното пространство печели проекти, разклоняване на разговори и препратени разговори.</li>
+<li><strong>Присъда за надстройка — твърдо да за почти всички</strong>: 772 обединени PR-а със значителни trust, работа по мащаба, сигурността и оперативността правят 2.1 завладяващо надграждане, особено за внедрявания с множество клиенти/предприятия, работни натоварвания със съдържание untrusted и дълги или тежки партиди. Основната цена е миграцията с критична промяна по-горе — договор за проследяване на идентификатор, запазен <code>/mnt/skills</code>, форма на конфигурация на паметта, наложени ограничения, обвързване с обратна връзка — така че екипите с персонализирани настройки на DeerMem или персонализирани класове за съхранение трябва да планират тази работа. Само тривиални, еднопотребителски, краткосрочни внедрявания без персонализирани интеграции могат разумно да отложат.</li>
+</ul>
+<h1>DeerFlow 2.1.0</h1>
+<p>DeerFlow 2.1 се основава на сбруята за суперагент 2.0 с акцент върху <strong>trust,
+мащаб и оперативност</strong>: проверяемо изпълнение на агент, трайно пакетно делегиране,
+включваща се памет, четири нови доставчика на пясъчна среда, разширение извън дървото
+система и удостоверяване и оторизация от ниво на предприятието — обвити в a
+много по-богато работно пространство с проекти, разклоняване на разговори и препратки
+разговори.
+Тази версия затваря етапа [2.1.0] (https://github.com/bytedance/deer-flow/milestone/2)
+с <strong>772 обединени PR-а</strong> от изданието 2.0.0.</p>
+<blockquote>
+<p>📖 Пълни бележки: <a href="CHANGELOG.md">CHANGELOG.md</a> · <a href="CHANGELOG_zh.md">中文版</a></p>
+</blockquote>
+<hr />
+<h2>⚠️ Фантастични промени</h2>
+<ul>
+<li><strong>Идентификаторите за проследяване са безусловни</strong> — всеки HTTP отговор на Gateway носи
+<code>X-Trace-Id</code> заглавка, а <code>logging.enhance.enabled</code> вече контролира извеждането на журнала
+само. Доставените от Client <code>deerflow_trace_id</code> стойности в метаданните за изпълнение са
+презаписани, така че заглавката, регистрационните файлове и продължаващото изпълнение не могат да не са съгласни - изпратете
+заглавката на заявката <code>X-Trace-Id</code> за закачане на id на корелация. ([#5119])</li>
+<li><strong><code>/mnt/skills</code> е запазено</strong> за управлявани активирани само прогнози за умения.
+<code>DEER_FLOW_HOST_SKILLS_PATH</code> / <code>SKILLS_HOST_PATH</code> вече не се използват и
+Монтиранията на E2B оператор, насочени към този път, се пропускат с предупреждение.
+([#4178])</li>
+<li><strong><code>sandbox.replicas</code> се прилага</strong> за E2B като ограничение на капацитета; по подразбиране
+Политиката <code>wait</code> вече може да провали хода на агента, вместо да надхвърли ограничението.
+([#4391])</li>
+<li><strong>Директория <code>SKILL.md</code> е граница на пакет по време на изпълнение</strong> — вложен <code>SKILL.md</code>
+файловете са поддържащи данни, вече не са регистрирани като независими умения.
+([#4098])</li>
+<li><strong>Паметта е включена</strong> (<code>memory.manager_class</code>): лични настройки на DeerMem
+преместване в <code>memory.backend_config</code> (автоматично мигрирано с предупреждение),
+<code>/memory/config</code> промени формата, <code>storage_path</code> вече е основна директория
+(стойностите на наследения файлов стил се изпускат с предупреждение), персонализирани класове за съхранение
+преминете към нов път и вземете <code>config</code> в <code>__init__</code> и бекенд без
+<code>search()</code> се повреди бързо в режим <code>tool</code>. ([#4122], [#4023], [#4324])</li>
+<li><strong><code>database.checkpoint_delta_snapshot_frequency</code></strong> преместен на
+<code>database.checkpoint_delta.snapshot_frequency</code> и неговата подразбиране е променена от
+<code>1000</code> до <code>10</code> — задайте го изрично, за да запазите стария каданс. ([#4516])</li>
+<li><strong>Docker свързва loopback по подразбиране</strong> — публикуваният входен порт се свързва
+<code>127.0.0.1</code> и в двата файла за композиране, съответстващи на документирания local-trust
+модел на разгръщане; задайте <code>BIND_HOST</code> за излагане на стека на други интерфейси.
+([#4618])</li>
+</ul>
+<h2>✨ Акценти</h2>
+<ul>
+<li><strong>Проверяемо изпълнение на агент</strong> — всяко извикване на инструмент носи доказателство за подправяне,
+подпечатана по време на изпълнение разписка и обвързана книга за разписки достига до модела
+контекст; Докладите на субагентите трябва да цитират разписки за инструменти с проверими резултати
+обработва кръстосаните проверки на водещия агент; и <code>acceptance_criteria</code> на
+делегирането се проверява детерминистично от родителската страна (съществуване на файл,
+записан статус на излизане от тестова команда), с докладвано нещо неразрешимо
+НЕПРОВЕРЕН. ([#4659], [#5076], [#5090], [#5109], [#4365])</li>
+<li><strong>Субагенти в мащаб</strong> — предотвратява поддържана от системата книга за делегиране
+излишно повторно делегиране и разклоняване на общите граници ([#3877], [#4115]);
+един контролер за капацитет за целия процес управлява паралелността и включване
+Инструментът <code>batch_task</code> управлява големи колекции от независими елементи като издръжливи,
+възобновяеми SQL-подкрепени партиди с лизинг, повторни опити, пауза/възобновяване/отказ и
+панел за прогрес на чата ([#4998], [#5289]); <code>task(context_mode=&quot;snapshot&quot;)</code>
+носи копие по време на изпращане на родителския разговор ([#5367]); и
+хронологията на стъпките на субагента се запазва и се показва в нишката. ([#3845])</li>
+<li><strong>Планираните задачи растат</strong> — графиците <code>interval</code> се присъединяват към <code>once</code> и <code>cron</code>
+([#5291]); предстоящите събития на cron могат да бъдат прегледани преди запазване
+([#5381]); хронологията на изпълнение филтрира от страна на сървъра по статус и страници назад
+потребителският интерфейс ([#5384], [#5363]); задачи могат да фиксират <code>lead_agent</code> или персонализиран агент
+([#5286], [#5288]); заетите събития остават на опашка трайно при рестартирания
+([#4918]); и възстановяването на няколко екземпляра вече не прекъсва изпълнението на живо.
+([#4713])</li>
+<li><strong>Плъгируема памет</strong> — нови бекендове на OpenViking, mem0 и Honcho през HTTP
+([#4509], [#4528], [#4730]); вграден адаптер за извличане FTS5/BM25
+([#4360]); Подпомогнато от LLM консолидиране и изрязване на остарелост ([#3996],
+[#3860], [#4143]); инкрементално съхранение на факти за всеки агент ([#4279]); хибрид
+политика за изгонване ([#4789]); гарантирано инжектиране на корекция на факта ([#3592]);
+и деактивиране на факти от страна на запис. ([#5254])</li>
+<li><strong>Повече пясъчни кутии, по-строг контрол</strong> — нов E2B, BoxLite (micro-VM с топла
+pool), Tenki и доставчици на OpenSandbox ([#3883], [#3940], [#3951], [#4382],
+[#4877]); включване <code>isolated</code> / домейн-<code>allowlist</code> мрежов изход за локално
+Docker пясъчници, с отказани домейни, които могат да бъдат одобрени чрез човешко въвеждане
+карта ([#5152]); и закалени местни контейнери - свързване на порта на моста,
+seccomp по подразбиране, отпаднали възможности. ([#4986])</li>
+<li><strong>Извъндървовидни разширения</strong> — Python разширенията допринасят за междинен софтуер,
+наблюдатели на жизнен цикъл и системен модел, услуги на шлюз и HTTP рутери,
+управлявани с <code>deerflow extensions install/upgrade/enable/disable/remove</code>
+([#4636], [#4684], [#4780], [#5347]); удължител 0.2 API позволява разширения
+наблюдавайте какво е направил агентът ([#4863]); и нов договор <code>RunEvidenceReader</code>
+управлява трайно, базирано на курсора променено откриване. ([#5405])</li>
+<li><strong>Enterprise auth &amp; authorization</strong> — общ OIDC/SSO с поддръжка на Keycloak
+([#3506]); персонални токени за достъп с правила за маршрут с обхват ([#5041]); а
+вграден доставчик на RBAC с наложено разрешение за инструмент, модел и пясъчник
+както при сглобяване, така и по време на изпълнение ([#4260], [#4370], [#4540], [#4911], [#4439]);
+локалната саморегистрация може да бъде затворена за предоставяне само на SSO ([#4311]);
+и предпочитанията на акаунта оцеляват след изчистен браузър. ([#5397])</li>
+<li><strong>MCP като производствена инфраструктура</strong> — трайно време за изпълнение на задачите оцелява
+Gateway се рестартира и отчита напредъка в потребителския интерфейс на чата ([#4665], [#4690],
+[#4833]); споделените сървъри могат да инжектират идентификационни данни за всеки потребител или карта
+тайни с обхват на заявка за заглавки ([#4868], [#5010]); сървърите се управляват
+от Настройки ([#5022]); и окачен stdio сървър вече не може да спира
+Сглобяване на шлюз или агент. ([#4657], [#5217])</li>
+<li><strong>По-богато време на изпълнение</strong> — бюджетите за токени за изпълнение се споделят адитивно между лидера
+агент и субагенти ([#3412]); гол продължения с проследено, ограничено
+брой ([#3858]); Двурежимното съхранение на контролни точки намалява дългосрочното съхранение на нишки
+от O(N²) до почти линейно ([#4292], [#4638]); трайният контекст оцелява
+обобщаване ([#3556], [#3887], [#3906]); бележки за задачи за включване и
+извикване на компактна история ([#5382]); изпълнение може да чете споменато по-рано
+разговори, предоставени от SDK и композитора ([#5399], [#5463],
+[#5465]); структурирани полета на формуляр за пояснение ([#4406]); и конфигурируеми
+ограничения за рекурсия за Gateway и планирани изпълнения. ([#5390], [#4848])</li>
+<li><strong>Модели и знания</strong> — модел на агент и настройки за генериране ([#4347]);
+допълнителен ограничител на заявка-допускане за темпове на повиквания на доставчик ([#5432]);
+любими модели за всеки потребител ([#5441]); профил Z.AI GLM-5.3-Flash и MiniMax
+Код ACP поддръжка ([#5074], [#4846]); включване на <code>knowledge_search</code> през RAGFlow
+или LightRAG ([#4955], [#5209]); Подкрепен от драматург агентски контрол на браузъра
+([#4187]); и нови доставчици на търсене — Serply, Tencent Cloud WSA, София,
+GroundRoute, Crawl4AI, fastCRW и Parallel — с естествени филтри за актуалност.
+([#5023], [#5057], [#5099], [#5239], [#3675], [#3821], [#3585], [#3881],
+[#3866], [#5028])</li>
+<li><strong>Работно пространство</strong> — Проектите организират чатове с инструкции за всеки проект, a
+рафт за документи и двупосочна промоция на файлове ([#5265], [#5443]); асистент
+превръща клона в странични разговори с отличителни заглавия ([#3950],
+[#3934], [#4983]); последният отговор се регенерира и потребителят редактира и
+повторно изпълнение на място ([#3637], [#4377]); архивиране на чатове, възстановяване и фиксиране
+([#5236], [#4442]); контур на разговор навигира в дълги чатове ([#5025]);
+Визуализация на CSV/TSV артефакти като таблици ([#5284]); текстови артефакти преливат
+диапазони от байтове и изтегляне на файлове на изпълнение като един zip ([#5056], [#5117]);
+MCP сървърите, интеграциите и уменията се преместват в специална възможност
+център ([#5468]); и персонализираните агенти получават имена за показване, ниво на внедряване
+каталог на субагента и режим <code>memory_enabled: false</code> без състояние. ([#5324],
+[#4887], [#5167])</li>
+<li><strong>Канали</strong> — нов конектор за Buzz (Nostr) ([#4649], [#4727]); <code>/агент list</code> / <code>/agent use</code> IM команди превключват разговор към този на собственика
+Персонализирани агенти ([#5168]); Дедупирането на уебкукичка, поддържано от Postgres, позволява няколко под
+обслужва същия канал ([#4210]); и DingTalk печели файл/изображение
+прикачени файлове. ([#4423])</li>
+</ul>
+<h2>🚀 Изпълнение</h2>
+<ul>
+<li>Двурежимно съхранение на контролни точки с LangGraph <code>DeltaChannel</code> реже резба
+съхранение от O(N²) до почти линейно за дълги изследвания/кодиране. ([#4292])</li>
+<li>Искане на потоци за чат <code>messages-tuple</code> + <code>updates</code> + <code>custom</code> вместо пълно
+<code>values</code> моментни снимки — препредадената история беше ~75% от SSE полезния товар. ([#5159])</li>
+<li>Индекс <code>MemoryRunStore</code> от <code>thread_id</code> и <code>MemoryRunEventStore</code> събития от
+<code>run_id</code> за премахване на O(n) сканирания. ([#3562], [#3686])</li>
+<li><code>read_file</code> чете само заявения диапазон от редове от пясъчника вместо
+първо извличане на целия файл. ([#3824])</li>
+<li><code>view_image</code> инжектира съдържание чрез <code>wrap_model_call</code>, така че до 20 MB base64
+вече не се намира в две контролни точки на гледано изображение. ([#5014])</li>
+<li>Кеширане на регулярни изрази за пренаписване на пътя на пясъчната среда и маскиране на изхода за екземпляр.
+([#3648], [#3713])</li>
+<li>Frontend: обединяване на поточни рендове към бюджет на рамка, спиране на повторното извличане
+съдържание на съобщението на всяка част, извличане на данни за копиране с кеша и
+прилагане на маршрутни JS/CSS бюджети. ([#4425], [#4441], [#5095])</li>
+<li>Рамките на живо в браузъра се кодират като JPEG, намалявайки размера на полезния товар на прогреса. ([#4836])</li>
+<li>Обвързана памет на шлюза след стартиране на терминала. ([#5112])</li>
+<li>Дедупликиране на поточно предавани AI съобщения чрез набор от сеен-ид (O(n²) → O(n)). ([#3687])</li>
+<li>Индексиране на резултати от извикване на инструмент за група. ([#4411])</li>
+</ul>
+<h2>🔒 Сигурност</h2>
+<ul>
+<li><strong>Skill review gate</strong> — SkillScan вече получава всеки файл байт по байт
+(двоични файлове, вложени архиви и NUL байтове вече не избягват сканирането),
+извличането на архив е ограничено от броя на членовете, както и от размера и инсталатора,
+експортна охрана и скенер споделят една дефиниция на кодов файл/изпълним магически файл.
+([#5431], [#4241])</li>
+<li><strong>Защита при незабавно инжектиране</strong> — нов мидълуер за дезинфекция на въвеждане и с двете
+затворени байпаси; untrusted съдържание в подканите на модела (факти за паметта,
+<code>SOUL.md</code>, описания на подагенти, метаданни за умения) HTML-екраниран; MindIE
+рамката на отговора на инструмента е избягала; и <code>web_capture</code> и инструмент с произход от MCP
+резултатите са дезинфекцирани през същата trust граница като вградените уеб инструменти.
+([#3662], [#5375], [#4028], [#4253], [#4839])</li>
+<li><strong>Sandbox hardening</strong> — локалните Docker sandboxes свързват публикуваните портове към
+Docker bridge gateway, стартирайте seccomp профила по подразбиране на Docker, изтрийте всички
+възможности и вземете <code>no-new-privileges</code>; <code>SSH_AUTH_SOCK</code> е изтъркан от
+средата на пясъчника; и файловете с проектирани умения са копия, а не
+твърди връзки, така че писането в пясъчна среда не може да промени каноничния източник.
+([#4986], [#5145], [#4825], [#4830])</li>
+<li><strong>Тайни</strong> — наследените тайни променливи на средата се почистват от
+среда за умения; Аргументите на MCP stdio launcher и env vars са ограничени
+в конфигурацията API; идентификационните данни, които не могат да пътуват като стойности на HTTP заглавка, са
+отхвърлен на границата на конфигурацията; и превключвателите на уменията вече не съществуват
+разреши <code>$VAR</code> тайни в <code>extensions_config.json</code>. ([#4018], [#4617],
+[#5066], [#5357])</li>
+<li><strong>Артефакти</strong> — вече не се заблуждава защитата за запис само за изходи
+процентно кодирани точкови сегменти или символни връзки и XML артефакти (всеки <code>+xml</code>
+включен тип) се сервират като прикачени файлове за изтегляне, така че активното съдържание не може
+обадете се на API със сесията на зрителя. ([#5321], [#5353])</li>
+<li><strong>Упълномощаване</strong> — празен списък с разрешени инструменти вече отказва, вместо да се проваля
+отворен; run-create се прилага на крайни точки на поток/изчакване без състояние; a отменен
+Предоставянето на <code>sandbox:execute</code> се проверява отново преди повторно използване на пясъчника; Custom-Agent
+разрешените списъци с умения се прилагат на ниво файлова система в пясъчника; и
+действията за анулиране/връщане към GET поток се отхвърлят с 405.
+([#4067], [#5030], [#5006], [#5077], [#5092])</li>
+<li><strong>Други</strong> — SSRF предпазител за самостоятелно хоствани <code>web_fetch</code> доставчици; Чучулига CLI
+дърветата на идентификационните данни налагат частни ACL в Windows; и streamdown
+санирането е възстановено в персонализирани вериги rehype. ([#3942], [#5141], [#4987])</li>
+</ul>
+<h2>🐛 Забележителни поправки</h2>
+<ul>
+<li><strong>Изпълнения и време за изпълнение</strong> — отменете изпълнение от всеки работещ шлюз на живо, не само
+собственик; cross-worker idempotent reuse вече не блокира постоянно
+резба; повторните опити с ключ разрешават потребителя на заявката последователно; изключването
+run drain преживява многократно анулиране; и ремонтната миграция лекува
+бази данни, които безшумно пропуснаха схемата на часовник за промяна на изпълнение. ([#4500],
+[#5393], [#5401], [#5487], [#5517])</li>
+<li><strong>Middleware</strong> — ключове за откриване на цикъл <code>read_file</code> по точен диапазон на линията, така че
+странирането през файл вече не изключва твърдото спиране; <code>max_turns</code> вече предоставя
+завоите, които назовава (беше предадено като суперстъпки на LangGraph, ~7–8 на ход);
+символичните бюджети се задържат през целите; предпазители, които премахват повикванията на инструменти
+вече не се прекъсва всеки следващ ход на Клод/Отговори; и повторни извиквания на модела
+повторно доставяне на предупреждения в опашка. ([#5486], [#5485], [#5410], [#5447], [#5433])</li>
+<li><strong>Subagents</strong> — субагент запазва инструкциите си след уплътняване на контекста;
+грешка на делегиран субагент вече не проваля изпълнението родител; многократно
+анулираните субагенти вече не пропускат своя слот за изпълнение; и Windows
+проверките за приемане се затварят неуспешно при команди извън обхвата. ([#5454], [#5407],
+[#5477], [#5162])</li>
+<li><strong>Инструменти за пясъчник</strong> — отдалечени <code>list_dir</code> / <code>glob</code> / <code>grep</code> неуспешни отчети
+вместо да измисляте &quot;празна директория&quot; или &quot;няма съвпадения&quot;; <code>read_file</code>
+отрязването се отчита в редове с точната точка на възобновяване; хост-път
+маскиращи дръжки за свързване в стил <code>$PATH</code> и правопис на Windows с наклонена черта;
+едновременните подагенти работят след тавана на обвивката на AIO сесията; и CJK инструмент
+изходът вече не е изкривен в PowerShell. ([#5264], [#5422], [#5380],
+[#5474], [#5418], [#5373], [#5178], [#5440])</li>
+<li><strong>Модели</strong> — токенът OAuth на Claude Code се чете веднъж на процес, така че заглавието,
+обобщаване и моделите на субагентите спират да губят своите акредитиви; модели с
+<code>supports_reasoning_effort</code> вече не успява да изгради; Невалиден инструмент на Codex
+обажданията се сдвояват с техните резултати; и <code>api_base</code> се почита на всеки
+<code>BaseChatOpenAI</code> подклас. ([#5411], [#5403], [#5509], [#4146])</li>
+<li><strong>Канали</strong> — WeCom clips и се разделя над ограничението на протокола от 20 KB вместо
+отпадане на отговора; едно недекодируемо WeChat съобщение вече не изпуска своето
+партида; мъртъв Discord client вече не спира изходящите изпращания и замразява
+канал басейн; Telegram <code>rich_messages</code> се изобразява само когато текстът е действителен
+съдържа богати конструкции; и входящата медия WeChat/WeCom се предава поточно,
+ограничени по размер и разрешени за хостове. ([#5148], [#4231], [#5227], [#5470],
+[#5225])</li>
+<li><strong>Умения и тайни</strong> — превключването на умение вече не записва разрешени тайни
+в <code>extensions_config.json</code>; възстановете референциите на <code>$VAR</code> и завъртете всички
+идентификационни данни, изложени по този начин. ([#5357])</li>
+<li><strong>Планировчик</strong> — прилага се глобалният бюджет <code>max_concurrent_runs</code>
+SQLite (не само Postgres) и за ръчни тригери; и състезание за изпращане
+който може да стартира две изпълнения за една задача, е затворен. ([#5469], [#4769],
+[#4105])</li>
+<li><strong>MCP</strong> — паралелните синхронни повиквания към един stdio сървър вече не се отменят
+взаимно свързване; сесийният пул поддържа ограничението на капацитета си под
+едновременна инициализация; и трайното анкетиране на задачи запазва обединените
+сесии през изчакване на протокола. ([#5396], [#4962], [#5027])</li>
+<li><strong>Frontend</strong> — редът на съобщенията остава стабилен при дълги прогони и се свързва отново;
+въведените от човека карти запазват хода, който ги е поискал; въведеното от потребителя е
+възстановено след повторно свързване на инкрементален поток; страничната лента за изтриване на чат пита
+първо за потвърждение; и client излъчва поточно извикване на инструмент веднъж, с
+пълните си аргументи. ([#5293], [#4892], [#5428], [#5406], [#5408])</li>
+</ul>
+<h2>📦 Разгръщане и операции</h2>
+<ul>
+<li><strong>Docker</strong> — публикуваният входен порт обвързва loopback по подразбиране (вж.
+прекъсващи промени); <code>make up</code> чака истинска сонда за изправност на Gateway преди това
+обявяване на стека за готов; стартирането толерира липсващ <code>.env</code>; и Windows
+Git Bash предварителната проверка и обработката на сокетите работят. ([#4618], [#4658], [#4806],
+[#5371], [#5402])</li>
+<li><strong>Kubernetes</strong> — Услугите за пясъчник по подразбиране са <code>ClusterIP</code> вместо
+<code>NodePort</code>, така че пясъчниците са достъпни само вътре в клъстера ([#4190]);
+ClusterIP услуги и PVC монтажи с обхват за всяко умение ([#4016], [#3928]); и
+допълнителна количка на брокер на идентификационни данни на Lark пази тайните на приложението
+файлова система sandbox. ([#4501])</li>
+<li><strong>Здраве и готовност</strong> — новият <code>GET /health/ready</code> работи с ограничена база данни
+сонда и връща 503, докато базата данни е недостъпна; <code>/health</code> остава
+чиста жизненост. ([#5166])</li>
+<li><strong>Nginx</strong> — маршрутите на нишки, които чакат повикване на модел, позволяват 600 секунди (a
+бавен <code>/compact</code> вече не връща 504 за приложена работа) и дълъг
+подканите за чат преминават <code>/api/langgraph/</code> без необработени 500. ([#5505], [#4277])</li>
+<li><strong>Конфигурация</strong> — персонализирана схема PostgreSQL се избира чрез
+<code>postgres_schema</code> и създаден автоматично ([#3442]); <code>recursion_limit</code> и
+<code>scheduler.recursion_limit</code> са конфигурируеми за внедряване ([#5390], [#4848]);
+и <code>make dev</code> запазва <code>ollama</code> uv екстра при рестартиране. ([#5318])</li>
+<li><strong>Надстройки</strong> — стартирането толерира база данни, мигрирана към прегледаната по-нова
+ревизия, запазване на възможност за връщане назад ([#5219]); наследените нишки получават събитие за изпълнение
+запълване със семена ([#4590]); и връзките на Postgres оцеляват при изчакване на неактивност чрез
+<code>pool_recycle</code>. ([#4230])</li>
+<li><strong>CI &amp; опаковане</strong> — работният поток за модулен тест на бекенда се разделя на четири
+паралелни фрагменти с изолиран Postgres/Redis ([#5137]); и преименуваните
+Пакетът <code>tenki</code> замества премахнатия от PyPI <code>tenki-sandbox</code>. ([#5087])</li>
+</ul>
+<h2>🙌 Благодаря</h2>
+<p>Огромни благодарности на 178 сътрудници, които доведоха до 772 обединени PR в 2.1.0
+крайъгълен камък и на всички, които подадоха проблеми, тестваха компилации и споделиха
+обратна връзка. DeerFlow 2.1 нямаше да съществува без вас.
+По азбучен ред:</p>
+<ul>
+<li>@0717lee — Фенгмин Ли</li>
+<li>@ajayr</li>
+<li>@alanhuangyoo</li>
+<li>@Amazingjun-j — юни</li>
+<li>@angus-guo — гадже</li>
+<li>@aniketwaghh — Аникет Уаг</li>
+<li>@AnnaSuSu — Wenchao An</li>
+<li>@AnoobFeng</li>
+<li>@AoHanBei</li>
+<li>@axsapronov — Александър Сапронов</li>
+<li>@AZE98 — Азе</li>
+<li>@Baldwinzc</li>
+<li>@Beautyl0ve</li>
+<li>@belharethsami — Сами Белхарет</li>
+<li>@BetterAndBetterII — Yuzhong Zhang</li>
+<li>@betterkite</li>
+<li>@Beverly621</li>
+<li>@bjtolo</li>
+<li>@BlueX888 — Хакими</li>
+<li>@Boooobby</li>
+<li>@chaoxi007</li>
+<li>@chengjoey</li>
+<li>@chenjiahan — Джиахан Чен</li>
+<li>@chetan655 — Четан Шарма</li>
+<li>@chuenchen309 — Андрю Чен</li>
+<li>@codeingforcoffee</li>
+<li>@CorgiBoyG — RongJie G</li>
+<li>@ Creeper998</li>
+<li>@cuishuang — cui филтър</li>
+<li>@CyanYuMu</li>
+<li>@cybersentia</li>
+<li>@cyberspace-cs — булебой</li>
+<li>@Czile-create — Czile</li>
+<li>@d33kayyy</li>
+<li>@dajiaohuang — Wu Shuwen</li>
+<li>@DaoyuanLi2816 — Даоюан Ли</li>
+<li>@dcaldr — Дан Калдр</li>
+<li>@deepcoldy — DeepCold</li>
+<li>@DengY11 — И Дън</li>
+<li>@diegodscamara — Диего Камара</li>
+<li>@DorianZheng</li>
+<li>@ech0hol — Zhipeng Zheng</li>
+<li>@ehz0ah — z1gon</li>
+<li>@Eilen6316 — Айлън Шин</li>
+<li>@fallintoplace — Мин Ву</li>
+<li>@fancyboi999 — Xinmin Zeng</li>
+<li>@FanouZeng-TT</li>
+<li>@felix-windsor — Феликс Уанг</li>
+<li>@fgoll</li>
+<li>@fszcd — GGbond</li>
+<li>@georgeatparallel — Джордж Пикет</li>
+<li>@georgelichen</li>
+<li>@ggnnggez — Нан Гао</li>
+<li>@GodBlf — Xuehao Xu</li>
+<li>@goloisme</li>
+<li>@googio — Serply</li>
+<li>@haimingZZ — Крис З</li>
+<li>@HaotianChen616</li>
+<li>@hata33 — hataa</li>
+<li>@he-yufeng — Юфенг Хе</li>
+<li>@heart-scalpel</li>
+<li>@hetaoBackend — DanielWalnut
+-@Huang-404-Q</li>
+<li>@Huixin615</li>
+<li>@hyeonsang010716 — Hyeonsang Cho</li>
+<li>@icn5381</li>
+<li>@imohammedansari — Мохамед Ансари</li>
+<li>@IshaanPotle — Ишан Потле</li>
+<li>@jamespud — разпръскване</li>
+<li>@Janlaywss — Джанлай</li>
+<li>@Jholly2008 — Jholly</li>
+<li>@jianpingpei — мугуо</li>
+<li>@jiaqiang000 — jiaqiang0000</li>
+<li>@jie101234 — jie</li>
+<li>@jp0xz</li>
+<li>@kapil971390</li>
+<li>@kassdinzheng123 — Джън Хаоран</li>
+<li>@KevinAndrewDong — донг</li>
+<li>@kongxiangxin — Ще бъда на 18 следващата година</li>
+<li>@KXHXK — KXH</li>
+<li>@Leeminjing — Лий минджинг</li>
+<li>@LittleChenLiya — Възхищавам се</li>
+<li>@liunianxuxie</li>
+<li>@LKL-ZREO</li>
+<li>@lllyfff</li>
+<li>@lucky798213 — синьо</li>
+<li>@luojiyin1987 — luo jiyin</li>
+<li>@ly-wang19</li>
+<li>@lyxnbclass — Шон</li>
+<li>@ март-77</li>
+<li>@MeiSiristhebest — Нефелибата
+-@MeloMei</li>
+<li>@MiaoRuidx</li>
+<li>@Michael-Yu2978 — Майкъл</li>
+<li>@ming1523</li>
+<li>@Miracle778</li>
+<li>@mvanhorn — Мат Ван Хорн</li>
+<li>@nankingjing — 黄云龙</li>
+<li>@NewAmorend — Аморенд</li>
+<li>@nicochow</li>
+<li>@nothingyuancando — Цай Юан</li>
+<li>@now-ing</li>
+<li>@Osamaali313 — Сайед Осама Али Шах</li>
+<li>@parthiban-sivakumar — Партибан Сивакумар</li>
+<li>@patrick-andstar — Wu JiaCheng</li>
+<li>@pclin1212 — pclin</li>
+<li>@PeaceMaker-best</li>
+<li>@PiedPiper911</li>
+<li>@poijygfdyy — NanPan</li>
+<li>@praxstack — Пракс Ланистър</li>
+<li>@pwd11 — wd_pan</li>
+<li>@qin-chenghan</li>
+<li>@qingbo1011</li>
+<li>@rain02333z-spec</li>
+<li>@ranxi2001 — Муха</li>
+<li>@rayhpeng</li>
+<li>@richardmilles</li>
+<li>@Рики-7-Ян</li>
+<li>@RongfuShuiping</li>
+<li>@ruirui6946 — yang rui</li>
+<li>@RykerFeng — Ryker_Feng</li>
+<li>@ShenAC-SAC — AochenShen99</li>
+<li>@ShiroKSH — Кушида</li>
+<li>@ShitK</li>
+<li>@shoemoney — Джереми Шомейкър</li>
+<li>@Shxiao101 — Шсяо</li>
+<li>@simpleqt — Чен Жицян</li>
+<li>@sontianye — Не ме е страх</li>
+<li>@sqsge</li>
+<li>@starslittle</li>
+<li>@sunshine-lang — Слънчице</li>
+<li>@Syt3s</li>
+<li>@Терминатор6</li>
+<li>@thefoolgy</li>
+<li>@therenansimoes</li>
+<li>@знаеш ли</li>
+<li>@TNsparrow — Мейсън Джоу</li>
+<li>@Totoro-qaq — Тоторо</li>
+<li>@Tsubaki-01 — Уен Цян</li>
+<li>@TuNaiChao — Не си</li>
+<li>@tvost2 — Отавио Родригес Сантана</li>
+<li>@tzlwn1 — СПЕЦ</li>
+<li>@Undermoon1412</li>
+<li>@us — Рецепта S</li>
+<li>@Старт — Вики</li>
+<li>@vantanco</li>
+<li>@Vanzeren — Зерен Уанг</li>
+<li>@VectorPeak</li>
+<li>@wcy12378 — Крис</li>
+<li>@whhe — Хе Уанг</li>
+<li>@WillemJiang — Не съм сигурен какво да правя</li>
+<li>@winklemad — Мадан Кумар</li>
+<li>@Wsp030914 — Рок</li>
+<li>@Wuong</li>
+<li>@wutongyuonce — Денят на благодарността</li>
+<li>@xiaodu5</li>
+<li>@xiaoqianbaobao — Не съм сигурен какво да правя</li>
+<li>@xiawiie — Това</li>
+<li>@XIIRUAN</li>
+<li>@yeejhyang</li>
+<li>@yjchen101</li>
+<li>@yong326 — Йонг</li>
+<li>@yu-xin-c — Звезден鱼</li>
+<li>@yusufgurdogan — Юсуф Гурдоган</li>
+<li>@yym36991</li>
+<li>@YZJF</li>
+<li>@zaoshangduziteng — Болка в стомаха сутрин</li>
+<li>@ZenCGL — ChenglongZ</li>
+<li>@zeng-bohan</li>
+<li>@ZeroMadLife — ChiHaYa</li>
+<li>@zhangbububu — Keswyk Cheung</li>
+<li>@zhangwei-way</li>
+<li>@Zhengcy05</li>
+<li>@zhernrong92</li>
+<li>@zhfeng — Джън Фън</li>
+<li>@zhuiyueya — ChaseMoon</li>
+<li>@zkforge — Джоу Кай</li>
+<li>@zwj110610 — zgenu
+Вижте пълния списък с автори и PR на
+<a href="https://github.com/bytedance/deer-flow/milestone/2">важна страница</a>.</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>Източник</strong> <a href="https://github.com/bytedance/deer-flow">bytedance/deer-flow</a> · <code>v2.1.0</code> · 2026-09-24 · <a href="https://github.com/bytedance/deer-flow/releases/tag/v2.1.0">версия нагоре</a>
+<em>Огледално дословно за индексиране. Всички права принадлежат на проекта нагоре по веригата.</em></p>
+</blockquote></section>  <p class="upstream-link"> <a href="https://github.com/bytedance/deer-flow/releases/tag/v2.1.0" target="_blank" rel="noopener"> Промяна на списъка · Оригинал на GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/deer-flow/2.2.0"> <span class="k">← Следваща</span> <span class="t">v2.2.0</span> </a> <a href="/releases/deer-flow/2.0.0"> <span class="k">Предишен →</span> <span class="t">v2.0.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Източник</div> <ul class="rail-list"> <li> <a href="https://github.com/bytedance/deer-flow/releases/tag/v2.1.0" target="_blank" rel="noopener"> <span>Оригинал на GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/bytedance/deer-flow" target="_blank" rel="noopener"> <span>bytedance/deer-flow</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">На тази страница</summary> <nav> <a href="#" class>Акценти</a><a href="#" class>⚠️ Фантастични промени</a><a href="#" class>✨ Акценти</a><a href="#" class>🚀 Изпълнение</a><a href="#" class>🔒 Сигурност</a><a href="#" class>🐛 Забележителни поправки</a><a href="#" class>📦 Разгръщане и операции</a><a href="#" class>🙌 Благодаря</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">История на версиите</summary> <ul class="rail-list"> <li> <a href="/releases/deer-flow/2.2.0"> <span class="v">v2.2.0</span> <span class="d">26-11-04</span> </a> </li><li> <a href="/releases/deer-flow/2.1.0" aria-current="true"> <span class="v">v2.1.0</span> <span class="d">26-09-24</span> </a> </li><li> <a href="/releases/deer-flow/2.0.0"> <span class="v">v2.0.0</span> <span class="d">26-06-25</span> </a> </li> </ul> <a href="/bg/releases/deer-flow" class="mono rail-all"> Вижте всички 3 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/bg/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Интелигентни данни за издаване с отворен код, публикувани ежедневно.</p> </div> <div class="footer-col"> <h3>Писта</h3> <ul> <li><a href="/bg/releases">Издания</a></li> <li><a href="/bg/projects">проекти</a></li> <li><a href="/bg/releases.xml">RSS канал</a></li> </ul> </div> <div class="footer-col"> <h3>Архив</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">китайски архив</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Технически бележки</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Мета</h3> <ul> <li><a href="/privacy">Политика за поверителност</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note принадлежат към техните проекти нагоре по веригата.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Търсене на издания"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Търсете издания, проекти, версии..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

@@ -1,0 +1,971 @@
+<!DOCTYPE html><html lang="bg" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>sglang v0.5.9 Release review — STAGS NextStack</title><meta name="description" content="LoRA Weight Loading Overlap with Computation: Overlap LoRA weight loading with computation during inference, reducing TTFT by 78% and TPOT by 34.88% on lar"><meta name="keywords" content="release notes с отворен код, инструмент за проследяване на версиите, агрегатор changelog, прекъсващи промени, тракер за оттегляне, версии на Kafka, версии на Spring Boot, версии на Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/bg/releases/sglang/0.5.9/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/bg/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="sglang v0.5.9 Release review — STAGS NextStack"><meta property="og:description" content="LoRA Weight Loading Overlap with Computation: Overlap LoRA weight loading with computation during inference, reducing TTFT by 78% and TPOT by 34.88% on lar"><meta property="og:url" content="https://www.stags.cn/bg/releases/sglang/0.5.9/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="bg"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"bg","description":"STAGS индексира release notes от инфраструктурни и AI проекти — прекъсващи промени, отхвърляне и миграции — в една емисия на английски език.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/bg/releases/sglang/0.5.9/#article","headline":"sglang v0.5.9 Release review","datePublished":"2026-02-24","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/sgl-project/sglang"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Преминете към съдържанието</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/bg/" class="brand" aria-label="STAGS NextStack — Разузнаване за освобождаване с отворен код"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/bg/releases">Издания</a><a href="/bg/projects">проекти</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/bg/releases" class="navmenu-item">Издания</a><a href="/bg/projects" class="navmenu-item">проекти</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Търсене на издания"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Търсене</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="език"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">BG</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="език"> <p class="langmenu-head">език</p> <a class="langmenu-item" href="/releases/sglang/0.5.9/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/sglang/sglang_v0.5.9" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/sglang/0.5.9/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/sglang/0.5.9/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/sglang/0.5.9/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/sglang/0.5.9/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/sglang/0.5.9/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/sglang/0.5.9/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/sglang/0.5.9/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/sglang/0.5.9/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/sglang/0.5.9/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/sglang/0.5.9/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/sglang/0.5.9/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/sglang/0.5.9/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/sglang/0.5.9/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/sglang/0.5.9/" hreflang="bg" lang="bg" aria-current="true" data-on="true"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/sglang/0.5.9/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/sglang/0.5.9/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/sglang/0.5.9/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/sglang/0.5.9/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/sglang/0.5.9/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/sglang/0.5.9/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/sglang/0.5.9/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/sglang/0.5.9/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/sglang/0.5.9/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/sglang/0.5.9/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/sglang/0.5.9/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/sglang/0.5.9/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/sglang/0.5.9/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/sglang/0.5.9/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/sglang/0.5.9/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/sglang/0.5.9/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/sglang/0.5.9/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/sglang/0.5.9/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/sglang/0.5.9/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/bg/">Начало</a> <span class="sep">/</span> <a href="/bg/releases">Издания</a> <span class="sep">/</span> <a href="/bg/releases/sglang">sglang</a> </nav> <h1 class="detail-title"> <span class="p">sglang</span> v0.5.9 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> Съдържанието идва от оригиналните release notes, без промени. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Оригинален източник</span> <a href="https://github.com/sgl-project/sglang" target="_blank" rel="noopener">sgl-project/sglang ↗</a>  <span class="sep" aria-hidden="true"></span> <span>9788 думи · 45 мин. прочетено</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--patch">пластир</span> <span><span class="k">Публикувано</span>Feb 24, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/bg/releases/sglang/0.5.9/">Копиране на връзката</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Тази страница е преведена автоматично. Оригиналният английски текст е авторитетният източник.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Промяна на архитектурата</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：sglang v0.5.9" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">sglang v0.5.9 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI and API </text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Anthropic Co</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No native Anth</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Native Anthrop</text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18630</text>
+<rect x="493.3" y="54" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--accent)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Commit-to-Ve</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No easy way to</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Commit-to-vers</text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18450</text>
+<rect x="804.7" y="54" width="299.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CLI Configur</text>
+<text x="818.7" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Business flo</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Prefill-D</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Centralized KV</text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Distributed KV</text>
+<text x="387.5" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#14626</text>
+<rect x="415.5" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Speculati</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Out-of-index b</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fixed out-of-i</text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18958</text>
+<rect x="649.0" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="202" r="5" fill="var(--accent)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GB300 NVL</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Standard deplo</text>
+<text x="854.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Optimization f</text>
+<rect x="882.5" y="186" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Session M</text>
+<text x="896.5" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LoRA Weig</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">LoRA weight lo</text>
+<text x="340.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">LoRA weight lo</text>
+<text x="340.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#15512</text>
+<rect x="368.8" y="318" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="334" r="5" fill="var(--accent)"/>
+<text x="382.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TRT-LLM N</text>
+<text x="382.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Standard atten</text>
+<text x="527.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">TRT-LLM DSA ke</text>
+<text x="527.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16758</text>
+<rect x="555.6" y="318" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="712.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="569.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Flashinfe</text>
+<text x="569.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Default MoE ro</text>
+<text x="714.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="569.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Flashinfer all</text>
+<text x="714.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#14668</text>
+<rect x="742.4" y="318" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="899.2" cy="334" r="5" fill="var(--accent)"/>
+<text x="756.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FA4 (FP4 </text>
+<text x="756.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Standard preci</text>
+<text x="901.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="756.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">FP4 attention </text>
+<text x="901.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#13539</text>
+<rect x="929.2" y="318" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Core Engi</text>
+<text x="943.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage, dep</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Symmetric</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Dynamic memory</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Pre-allocated </text>
+<text x="387.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#17089</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Flashinfe</text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Previous Flash</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Flashinfer 0.6</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#17700</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AITER upd</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Previous AITER</text>
+<text x="854.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">AITER 0.1.10.p</text>
+<text x="854.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18741</text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">KV Cache </text>
+<text x="896.5" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">FP8 production readiness, 3-5x Blackwell acceleration, and expanded multi-platform deployment capabilities with reliable speculative decoding</text>
+</svg></div> <figcaption>Начертано от STAGS Research</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>sglang v0.5.9</h1>
+<h1>Акценти</h1>
+<ul>
+<li><strong>LoRA Weight Loading Overlap with Computation</strong>: Припокрива LoRA Weight Loading loading с изчисление по време на извод, намалявайки TTFT с ~78% и TPOT с ~34.88% на големи адаптери: #15512</li>
+<li><strong>TRT-LLM NSA Kernel Integration за DeepSeek V3.2</strong>: Интегрирайте TRT-LLM DSA ядра за Native Sparse Attention, повишавайки производителността на DeepSeek V3.2 с 3x-5x на Blackwell платформи с trtllm както за --nsa-prefill-backend, така и за --nsa-decode-backend
+(с малък спад на точността): #16758, #17662, #18389</li>
+<li><strong>Flashinfer All-to-All MoE Dispatcher</strong>: Добавете Flashinfer all-to-all MoE dispatcher за ефективна експертна паралелна комуникация, позволяваща оптимизирано маршрутизиране в модели на MoE: #14668</li>
+<li><strong>FA4 (FP4 Attention) Поддръжка за мултимодален енкодер</strong>: Въведете FP4 внимание бекенд и функция за внимание с променлива дължина за мултимодални енкодери, което позволява извод с по-ниска точност за модели на визуален език: #13539</li>
+<li><strong>Anthropic Compatible API Endpoint</strong>: Добавяне на естествена Anthropic API съвместимост към SGLang, позволяваща директна интеграция с инструменти и clients, създадени за формата Anthropic API: #18630</li>
+<li><strong>SGLang-Diffusion Advanced Optimizations</strong>: Готови за производство подобрения, включително шардинг на последователност на ниво токен, паралелно VAE декодиране, слети ядра, поддръжка на Nunchaku и FP8 и множество нови модели в приставката ComfyUI: <a href="https://lmsys.org/blog/">блог</a></li>
+<li><strong>Spec V2 Critical bug fix</strong>: Коригиране на грешка извън индекса, причинена от събиране на боклук на факла в спекулативно декодиране v2, подобряване на надеждността на спекулативната проверка: #18958</li>
+<li><strong>Внедряване на DeepSeek на GB300 NVL72</strong>: Работа по оптимизация за извеждане на дълъг контекст, използвайки дезагрегиране на предварително попълване-декодиране и други SGLang функции на най-новата платформа GB300 на NVIDIA: <a href="https://lmsys.org/blog/">блог</a></li>
+<li><strong>Bump AITER версия до 0.1.10.post3</strong>: Поддръжка на FP8 Prefill/Decode/KV Cache</li>
+<li><strong>Търсене на ангажимент към версия в docs.sglang.io</strong>: Лесно намиране на най-ранната официална версия, която включва даден PR или ангажимент, рационализиране на проследяването на изданията за потребители и разработчици: #18450, <a href="https://docs.sglang.io/references/release_lookup.html">връзка</a></li>
+</ul>
+<h2>Поддръжка на нов модел</h2>
+<ul>
+<li>Kimi-K2.5: #17789, <a href="https://cookbook.sglang.io/autoregressive/Moonshotai/Kimi-K2.5">готварска книга</a></li>
+<li>GLM-5: <a href="https://cookbook.sglang.io/autoregressive/GLM/GLM-5">готварска книга</a> (все още изисква персонализиран docker за ъпгрейд на трансформатори, ще последва с rc версия, тъй като ъпгрейдът на трансформатори е рисковано)</li>
+<li>Qwen 3.5: #18489, #18926, #18937, <a href="https://cookbook.sglang.io/autoregressive/Qwen/Qwen3.5">готварска книга</a></li>
+<li>MiniMax 2.5: <a href="https://cookbook.sglang.io/autoregressive/MiniMax/MiniMax-M2.5">готварска книга</a></li>
+<li>Ernie4.5-VL: #15679</li>
+<li>Стъпка 3-VL: #17513</li>
+<li>Стъпка-3.5-Flash: #18084, <a href="https://cookbook.sglang.io/autoregressive/StepFun/Step3.5">готварска книга</a></li>
+<li>LLaDA 2.1: <a href="https://cookbook.sglang.io/autoregressive/LLaDA/LLaDA-2.1">готварска книга</a></li>
+<li>Пръстен 2.5 1T / Ling 2.5 1T: #18598, <a href="https://cookbook.sglang.io/autoregressive/InclusionAI/Ring-2.5-1T">готварска книга</a>, <a href="https://cookbook.sglang.io/autoregressive/InclusionAI/Ling-2.5-1T">готварска книга</a></li>
+<li>MOVA (дифузия): #17704</li>
+<li>GLM-OCR: #17582, <a href="https://cookbook.sglang.io/autoregressive/GLM/GLM-OCR">готварска книга</a></li>
+<li>DeepSeek-OCR-2: #17897</li>
+</ul>
+<h2>SGLang-дифузия</h2>
+<ul>
+<li>Поддръжка на множество нови модели в ComfyUI Plugin</li>
+<li>Паралелно сгъване и паралелно VAE декодиране за по-бързо генериране на изображения/видео</li>
+<li>Поддръжка на Nunchaku и FP8 за дифузионни модели</li>
+<li>Разделяне на последователност (на ниво токен), което замества разделянето на рамка за подобрена ефективност</li>
+<li>Поддръжка на LTX-2: #17495, #17496</li>
+<li>Поддръжка на MOVA модел: #17704</li>
+<li>Cache-DiT оптимизации и слети подобрения на ядрото</li>
+<li>Многобройни корекции на грешки и рефактори в дифузионния тръбопровод</li>
+</ul>
+<h2>Изпълнение</h2>
+<ul>
+<li>Интегриране на TRT-LLM NSA ядра с до 3-5 пъти ускорение на Blackwell: #16758, #17662, #18389</li>
+<li>LoRA припокриване при натоварване на тегло, намаляващо TTFT с ~78%: #15512</li>
+<li>Flashinfer всички към всички MoE диспечер: #14668</li>
+<li>FA4 за мултимодален енкодер: #13539</li>
+<li>Оптимизиране на GDN декодиране за Qwen3 Следващ: #17094</li>
+<li>Настройте слети MoE ядра за Llama-4-Scout, MiniMax M2: #17891, #18851, #18833</li>
+<li>Симетрично предварително разпределение на паметта за избягване на фрагментация: #17089</li>
+<li>Оптимизиране на ядрото fused_moe triton TMA: #18782</li>
+<li>Fused triton ядро за Ernie4.5-VL ротационно вграждане: #18856</li>
+<li>Поддържа MxINT4 Flashinfer TRT-LLM MoE GEMM: #16892</li>
+<li>AITER bias MoE поддръжка за GPT-OSS MxFP4: #17735</li>
+</ul>
+<h2>Дезагрегиране на предварително попълване-декодиране</h2>
+<ul>
+<li>Поддръжка на KV трансфер с MORI-IO: #14626</li>
+<li>Mooncake вътрешен възел NVLink KV трансфер: #17866</li>
+<li>Подобряване на изчислението на отместването на KV за MHA модел с различен размер на TP: #18163</li>
+<li>Документ SGLANG_MOONCAKE_CUSTOM_MEM_POOL: #18259</li>
+</ul>
+<h2>Дифузия LLM (dLLM)</h2>
+<ul>
+<li>Премахнете ограничението за размера на партидата на графиката на cuda: #17458</li>
+<li>Алгоритъм JointThreshold за съвместно M2T и T2T декодиране: #18171</li>
+<li>Основна dLLM стратегия за планиране и внедряване: #17484</li>
+</ul>
+<h2>Спекулативно декодиране</h2>
+<ul>
+<li>Коригиране на грешка извън индекса, причинена от събиране на боклук с факла в Spec V2: #18958</li>
+<li>Преместете напред времето за изчакване преди проверка, за да коригирате несъответствието на филтъра Eagle v1: #18760</li>
+</ul>
+<h2>Зависимости</h2>
+<ul>
+<li>Flashinfer актуализиран до 0.6.3: #17700</li>
+<li>AITER актуализиран до 0.1.10.post3: #18741</li>
+<li>Механизмът за трансфер на Mooncake е актуализиран до 0.3.9: #18316</li>
+</ul>
+<h2>Хардуер на AMD</h2>
+<ul>
+<li>AITER актуализиран до v0.1.10.post3 с поддръжка на FP8 Prefill, FP8 Decode, FP8 KV Cache</li>
+<li>Стандартизация на ROCm 7 и отмяна на ROCm 6.3: #17785</li>
+<li>Kimi K2.5 Ден 0 ROCm поддръжка: #17863</li>
+<li>FP8 интеграция на ядрото за предварително попълване на вниманието: #18528</li>
+<li>Припокриване на две партиди за MORI EP: #17953</li>
+<li>DeepSeek V3.2 и Kimi-K2 нощни CI тестове: #17523</li>
+</ul>
+<h2>NPU/Ascend</h2>
+<ul>
+<li>Поддръжка за MiniCPM3-4B: #16866</li>
+<li>Поддръжка на Qwen 3.5 на Ascend: #18544</li>
+<li>Подобрения в точността за StableLM-2: #17470</li>
+<li>Поправки на грешки за DeepSeek V3.2 и DeepSeek-VL2: #17007</li>
+</ul>
+<h2>CPU Backend</h2>
+<ul>
+<li>Оптимизирайте Qwen3-Next модел на CPU: #12525</li>
+<li>Оптимизиране на flash_attn_varlen_func: #15708</li>
+<li>Добавяне на INT4 ядра за CPU: #8226</li>
+</ul>
+<h2>Отслабване на ядрото</h2>
+<ul>
+<li>Мигрирайте ядрото за преопаковане на GPTQ-Marlin към JIT: #18543</li>
+<li>Мигрирайте ядрото за преопаковане на AWQ Marlin към JIT: #18949</li>
+</ul>
+<h2>Документация</h2>
+<ul>
+<li>Добавяне на RL документация: #17663</li>
+<li>Актуализиране на описанието на компилацията на факела: #17819</li>
+<li>Прецизиране на документите за декодиране на спецификации за SpecV2/STANDALONE/NGRAM: #18321</li>
+<li>Консолидирайте документацията за разпространение: #18095</li>
+</ul>
+<h1>Какво се промени</h1>
+<ul>
+<li>Актуализирайте теста README с документация на CI регистъра и насоки 5090/H100 от @alisonshao в https://github.com/sgl-project/sglang/pull/17368</li>
+<li>актуализиране на документи за зависимост на npu от @amote-i в https://github.com/sgl-project/sglang/pull/17573</li>
+<li>[AMD] CI - мигриране на тест за перформанс и коригиране на stage-b-test-1-gpu-amd от @yctseng0211 в https://github.com/sgl-project/sglang/pull/17340</li>
+<li>Пропуснете mm инициализиране на пул функции, за да избегнете EPD OOM от @liusy58 в https://github.com/sgl-project/sglang/pull/16388</li>
+<li>Актуализирайте настройката mamba env от @ispobock в https://github.com/sgl-project/sglang/pull/17566</li>
+<li>[NPU] корекция на грешки: корекция за dsv3.2 и dsvl2 от @JiaruiChang5268 в https://github.com/sgl-project/sglang/pull/17007</li>
+<li>[AMD CI] Добавете 2-GPU sgl-ядро тестове от @bingxche в https://github.com/sgl-project/sglang/pull/17555</li>
+<li>Lazy import torchao от @merrymercy в https://github.com/sgl-project/sglang/pull/17626</li>
+<li>Активирайте отново unit-test-deepep-8-gpu и unit-test-backend-4-gpu-gb200 от @alisonshao в https://github.com/sgl-project/sglang/pull/17438</li>
+<li>коригиране на неуспешно стартиране на gpt-oss с piecewise cuda графика от @zminglei в https://github.com/sgl-project/sglang/pull/17532</li>
+<li>[NPU] [CI] временно деактивира mtp теста от @iforgetmyname в https://github.com/sgl-project/sglang/pull/17614</li>
+<li>[NPU] актуализиран документ за Ascend NPU от @Hexq0210 в https://github.com/sgl-project/sglang/pull/17621</li>
+<li>изключете dit_layerwise_offload за wan на rocm от @zyzshishui в https://github.com/sgl-project/sglang/pull/17569</li>
+<li>задайте cooldown_interval_minutes на 0 за liusy58 от @liusy58 в https://github.com/sgl-project/sglang/pull/17637</li>
+<li>Поддържа симетрично предварително разпределение на паметта, за да се избегне фрагментация от @nvcastet в https://github.com/sgl-project/sglang/pull/17089</li>
+<li>[DeepSeek V3.2] Активирайте trtllm NSA с bf16 kvcache от @akhilg-nv в https://github.com/sgl-project/sglang/pull/16758</li>
+<li>добавете fa4 mm backend и varlen func от @vincentzed в https://github.com/sgl-project/sglang/pull/13539</li>
+<li>[Рефактор] Алгебричен тип данни за nextn config + някои основни рефактори от @xyjixyjixyji в https://github.com/sgl-project/sglang/pull/17347</li>
+<li>[DLLM] Премахване на ограничението за размера на графиката на cuda от @btw616 в https://github.com/sgl-project/sglang/pull/17458</li>
+<li>Добавете експерти с връщане към крайните точки за завършвания и чат/завършвания от @mansoor-s в https://github.com/sgl-project/sglang/pull/17434</li>
+<li>[MUSA][1/N] sglang.check_env от @yeahdongcn в https://github.com/sgl-project/sglang/pull/16959</li>
+<li>[MUSA][2/N] sgl-ядро, изградено от @yeahdongcn в https://github.com/sgl-project/sglang/pull/17053</li>
+<li>поправете post_residual_addition по-общо от @nanjiangwill в https://github.com/sgl-project/sglang/pull/17286</li>
+<li>функция: добавяне на openai съвместима API заявка към bench_serving от @dougyster в https://github.com/sgl-project/sglang/pull/17219</li>
+<li>[NPU]модел за поддръжка MiniCPM3-4B за npu от @McZyWu в https://github.com/sgl-project/sglang/pull/16866</li>
+<li>[NPU] решава проблем с точността за stablelm-2-1-6b за npu от @McZyWu в https://github.com/sgl-project/sglang/pull/17470</li>
+<li>[Docker] Инсталирайте cudnn==9.16 за изображение на cuda 13, за да избегнете грешка при проверка от @Fridge003 в https://github.com/sgl-project/sglang/pull/17668</li>
+<li>Рефакторинг: Извлечете общите помощни програми на DeepSeek в споделен модул от @DotSlash-A в https://github.com/sgl-project/sglang/pull/16969</li>
+<li>[Дифузия] LTX-2 Поддръжка PR1 от @gmixiaojin в https://github.com/sgl-project/sglang/pull/17495</li>
+<li>[Дифузия] LTX-2 Поддържа PR2 от @gmixiaojin в https://github.com/sgl-project/sglang/pull/17496</li>
+<li>поправка: именуване на нощно колело за не-пост версии от @dougyster в https://github.com/sgl-project/sglang/pull/17538</li>
+<li>[Ядро на JIT] Добавете малко CUDA Runtime API Wrapper за JIT Kernel Header от @HydraQYH в https://github.com/sgl-project/sglang/pull/17588</li>
+<li>Поправка: грешка sigmoid в kda от @strgrb в https://github.com/sgl-project/sglang/pull/17508</li>
+<li>Използвайте attn tp group при вграждане за повече модели от @ispobock в https://github.com/sgl-project/sglang/pull/17570</li>
+<li>[Дифузия] Добавяне на вграждане на времето на дифузия към ядрото на jit от @BBuf в https://github.com/sgl-project/sglang/pull/17658</li>
+<li>Преместете fa4 от sgl-kernel към jit kernel от @BBuf в https://github.com/sgl-project/sglang/pull/17353</li>
+<li>добавете пример за документация за неизползвана функция за зареждане и почистване на припокриване на LoRA от @glenliu21 в https://github.com/sgl-project/sglang/pull/17464</li>
+<li>[Bugfix] поправете TypeError, когато log-requests-level &gt;=2 при предварително загряване на възел от @yunkchen в https://github.com/sgl-project/sglang/pull/17129</li>
+<li>[Kimi-Linear] Рефактор Kimi-Linear за поддръжка на RadixLinearAttention от @yuan-luo в https://github.com/sgl-project/sglang/pull/17506</li>
+<li>[NPU] torch_npu Profiler tensorboard тип корекция на пътя от @mengchengTang в https://github.com/sgl-project/sglang/pull/17545</li>
+<li>[NVIDIA] Добавяне на flashinfer all-to-all MOE dispatcher от @trevor-m в https://github.com/sgl-project/sglang/pull/14668</li>
+<li>Коригирайте проблема с времето за изчакване на теста в pr-test от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/17681</li>
+<li>Коригирайте теста за индексиране на NSA и го преместете в тест за предварително ангажиране от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/17682</li>
+<li>Временно деактивирайте теста за зареждане на припокриване на lora поради нестабилност от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/17683</li>
+<li>поправка: Рефакторинг register_image_processor за използване на kwarg вместо позиционен arg от @JustinTong0323 в https://github.com/sgl-project/sglang/pull/17685</li>
+<li>[дифузия]: Коригирайте ZImage SP шардинг за надпис и латент от @dutsc в https://github.com/sgl-project/sglang/pull/17301</li>
+<li>Коригирайте условието за задействане на манипулатора на команда с наклонена черта, като изрежете коментарите от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/17691</li>
+<li>Добавете валидиране на PyTorch .bin файл към валидиране на CI тегло от @alisonshao в https://github.com/sgl-project/sglang/pull/17533</li>
+<li>[DeepSeek-V3.2] Коригирайте TRT-LLM NSA в target_verify/draft_extend от @mmangkad в https://github.com/sgl-project/sglang/pull/17662</li>
+<li>Коригиране на размера на пула памет swa със спецификация от @ispobock в https://github.com/sgl-project/sglang/pull/17630</li>
+<li>[Refactore] [CI] Премахване на излишни CI тестове, стъпка 2 от @Makcum888e в https://github.com/sgl-project/sglang/pull/17584</li>
+<li>връщане на ред от https://github.com/sgl-project/sglang/pull/17584/ от @Makcum888e в https://github.com/sgl-project/sglang/pull/17701</li>
+<li>[Рефакторинг] Използвайте помощната програма is_in_ci() в JIT бенчмаркове на ядрото от @luke396 в https://github.com/sgl-project/sglang/pull/17118</li>
+<li>използвайте публикувана кутия за анализатор на разсъждения от @slin1237 в https://github.com/sgl-project/sglang/pull/17709</li>
+<li>актуализация за използване на официален пакет с протокол openai от @slin1237 в https://github.com/sgl-project/sglang/pull/17710</li>
+<li>премахване на самоуправляваните протоколи, тъй като е заменен с официална oai спецификация от @slin1237 в https://github.com/sgl-project/sglang/pull/17711</li>
+<li>[diffusion] refactor: премахване на безполезни lazy-import cache-dit кодове от @mickqian в https://github.com/sgl-project/sglang/pull/17659</li>
+<li>Поддържа mxint4 flashinfer_trtllm moe gemm от @HandH1998 в https://github.com/sgl-project/sglang/pull/16892</li>
+<li>Няколко актуализации на нощните тестове от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/17694</li>
+<li>Добавете всички типове в pyproject.tml, за да включите поддръжка на дифузия от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/17697</li>
+<li>Удължете времето за изчакване на тестовете на ядрото b200 за разлики в процесора от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/17718</li>
+<li>[разни] премахва анализатора на инструмента и бенчмарка на дървото, тъй като те не са смислени atm от @slin1237 в https://github.com/sgl-project/sglang/pull/17719</li>
+<li>[Разни] заменете съществуващия код за извикване на инструмент с нов пакет от щайги от @slin1237 в https://github.com/sgl-project/sglang/pull/17720</li>
+<li>Качвайте нощни тестови показатели към GH артефакти от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/17696</li>
+<li>Коригиране на нестабилен стрийминг logprobs тест чрез обработка на детокенизиращо текстово буфериране от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/17687</li>
+<li>[Корекция на грешка] Многократно добавяне на modelslim quant_config и корекция на грешка с &quot;enable-piecewise-cuda-graph&quot; на NPU от @chenxu214 в https://github.com/sgl-project/sglang/pull/17511</li>
+<li>Коригиране на инсталация на sgl-ядро: неуспешно вместо резервен PyPI, когато липсват артефакти от @alisonshao в https://github.com/sgl-project/sglang/pull/17728</li>
+<li>Добавете EP=2 към нощните тестове на qwen235b от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/17738</li>
+<li>Актуализирайте nightly-test-nvidia.yml, за да премахнете натискането на тригера от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/17625</li>
+<li>премахнете самостоятелно управлявания mcp, тъй като е заменен с официален rmcp кашон от @slin1237 в https://github.com/sgl-project/sglang/pull/17740</li>
+<li>[Kimi-Linear] Премахване на дублиран код в kimi-linear от @yuan-luo в https://github.com/sgl-project/sglang/pull/17731</li>
+<li>[NIXL] Добавяне на персонализиран NIXL бекенд избор за KVManager от @zackyoray в https://github.com/sgl-project/sglang/pull/17146</li>
+<li>Обединяване на тестови пакети за производителност/точност в обикновени пакети от етап b от @alisonshao в https://github.com/sgl-project/sglang/pull/17609</li>
+<li>премахнете самостоятелно управлявания wasm, тъй като е заменен с официален smg wa… от @slin1237 в https://github.com/sgl-project/sglang/pull/17746</li>
+<li>Изключете някои дифузионни пакети за ARM в изданието docker от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/17745</li>
+<li>актуализирайте крайната точка wasm от @slin1237 в https://github.com/sgl-project/sglang/pull/17748</li>
+<li>[Коригиране] Подаване на липсващ бекенд аргумент в pipelines_core инициализация от @Prozac614 в https://github.com/sgl-project/sglang/pull/17343</li>
+<li>премахнете мултимодалния, тъй като това е напълно мъртъв код от @slin1237 в https://github.com/sgl-project/sglang/pull/17750</li>
+<li>подобрение на точността за baichuan2-13B за npu от @McZyWu в https://github.com/sgl-project/sglang/pull/16868</li>
+<li>Bump FI версия от @shaharmor98 в https://github.com/sgl-project/sglang/pull/17700</li>
+<li>рефактор мамба радикс кеш логика в server_args от @yizhang2077 в https://github.com/sgl-project/sglang/pull/17645</li>
+<li>[AMD CI] Добавяне на moonshotai/Kimi-K2-Instruct-0905 тестови случаи от @sogalin в https://github.com/sgl-project/sglang/pull/17656</li>
+<li>[NPU]DeepSeek-V3.2 поддържа npu mlaprolog от @lawtherWu в https://github.com/sgl-project/sglang/pull/15381</li>
+<li>Добавете test_gpt_oss_4gpu.py към B200 тестов пакет от @alisonshao в https://github.com/sgl-project/sglang/pull/17743</li>
+<li>поправка: премествайте всяка нощ whl в папка с версия на cuda от @dougyster в https://github.com/sgl-project/sglang/pull/17762</li>
+<li>[NPU] Разделете pyproject npu от pyproject other от @Makcum888e в https://github.com/sgl-project/sglang/pull/17641</li>
+<li>Специална логика за проверка на здравето от @whybeyoung в https://github.com/sgl-project/sglang/pull/17734</li>
+<li>[Документи] Добавете RL документация от @zijiexia в https://github.com/sgl-project/sglang/pull/17663</li>
+<li>fix(processor): поддържа InternS1 text_config в InternVL процесор от @Mahdi-CV в https://github.com/sgl-project/sglang/pull/17040</li>
+<li>[bugfix] Вътрешна обработка на hf3fs срив # 16614 от @leihuang-sketch в https://github.com/sgl-project/sglang/pull/16938</li>
+<li>[дифузия] Поддръжка на Qwen-Image, Multi-GPU Z-Image и подобрена интеграция на ComfyUI от @niehen6174 в https://github.com/sgl-project/sglang/pull/17678</li>
+<li>Поддържа модел Kimi-K2.5 от @yhyang201 в https://github.com/sgl-project/sglang/pull/17789</li>
+<li>[HiCache][HA 1/N] Поддържа HiCache съхранение по време на изпълнение прикачване/отделяне от @alphabetc1 в https://github.com/sgl-project/sglang/pull/15892</li>
+<li>поправка: запазване на събития за прекъсване на връзката в api ключ междинен софтуер от @alphabetc1 в https://github.com/sgl-project/sglang/pull/17253</li>
+<li>[AMD] Актуализиране на dsv3.2 AMD GPU документи и унифицира ROCm TileLang build от @hubertlu-tw в https://github.com/sgl-project/sglang/pull/17783</li>
+<li>[Коригиране на грешка] Коригиране на анализатор на разсъждения, когато continue_final_message=true от @laixinn в https://github.com/sgl-project/sglang/pull/17065</li>
+<li>[GLM-OCR] Поддържа GLM-OCR модел от @zRzRzRzRzRzRzR в https://github.com/sgl-project/sglang/pull/17582</li>
+<li>fix(quantization): добавете sgl_kernel резервен вариант за FP4 квантуване на Blackwell GPU от @MikkoParkkola в https://github.com/sgl-project/sglang/pull/17816</li>
+<li>[Документ] Актуализиране на описанието на факела, компилиран от @Fridge003 в https://github.com/sgl-project/sglang/pull/17819</li>
+<li>[NPU] Адаптирайте cann 8.5: използвайте sfa и опция за индексиране на светкавици от cann и CI актуализация от @monkeyLoveding в https://github.com/sgl-project/sglang/pull/17615</li>
+<li>[DeepSeek] Актуализиране на тестове и документ за контролна точка DeepSeek V3.2 NVFP4 от @Fridge003 в https://github.com/sgl-project/sglang/pull/17657</li>
+<li>[Diffusion] dit-precision refactor от @fsygd в https://github.com/sgl-project/sglang/pull/17751</li>
+<li>Накарайте flashMLA да работи на: Cu13, B300 от @vincentzed в https://github.com/sgl-project/sglang/pull/17600</li>
+<li>[hybrid-model] почистване и консолидиране на излишни полета в RadixLinearAttention от @zminglei в https://github.com/sgl-project/sglang/pull/17660</li>
+<li>Подайте идентификатори на GPU, за да убиете определени устройства в скрипта. от @hnyls2002 в https://github.com/sgl-project/sglang/pull/17840</li>
+<li>[AMD] Отхвърляне на ROCm 6.3 артефакти и стандартизиране на gfx942 на ROCm 7 от @hubertlu-tw в https://github.com/sgl-project/sglang/pull/17785</li>
+<li>[Дифузия] glm-image прилага flashinfer въже от @BBuf в https://github.com/sgl-project/sglang/pull/17689</li>
+<li>Корекция на [дифузия]: корекция на потискане на регистъра на грешките в неосновни рангове от @mickqian в https://github.com/sgl-project/sglang/pull/17712</li>
+<li>[diffusion] feat: добавете аргумент за контролиране на броя на предварително изтеглените слоеве в Layerwise-offload от @mickqian в https://github.com/sgl-project/sglang/pull/17693</li>
+<li>[дифузия] Коригиране на връх, генериран от @yashikagandhi-google в https://github.com/sgl-project/sglang/pull/17611</li>
+<li>поправка: добавете отклонение, когато активирате резервния вариант mm от @gongyisheng в https://github.com/sgl-project/sglang/pull/17690</li>
+<li>[AMD] CI - активиране на deepseekv3.2 на MI325-8gpu и обединяване на пакети от тестове за перформанс/точност в пакети на етап b от @yctseng0211 в https://github.com/sgl-project/sglang/pull/17633</li>
+<li>[DSv32] Индексатор на припокриване qk проекция и количество за активиране от @zianglih в https://github.com/sgl-project/sglang/pull/17688</li>
+<li>[Diffusion] Изтриване на sgl-kernel остаряло time_embedding ядро от @BBuf в https://github.com/sgl-project/sglang/pull/17278</li>
+<li>Добавяне на сървър за табло за управление на производителността и интерфейс за нощни CUDA тестове от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/17725</li>
+<li>[дифузия] документ: поправете грешна команда за изпълнение на docker от @mickqian в https://github.com/sgl-project/sglang/pull/17856</li>
+<li>[JIT ядро] Актуализирайте jit_kernel кеша и разработете документ от @BBuf в https://github.com/sgl-project/sglang/pull/17842</li>
+<li>[AMD] Добавете Kimi-K2, DeepSeek-V3.2 тестове към нощния CI от @michaelzhang-ai в https://github.com/sgl-project/sglang/pull/17523</li>
+<li>[дифузия] comfyui: коригиране на печатна грешка при импортиране от @triple-mu в https://github.com/sgl-project/sglang/pull/17834</li>
+<li>[AMD][Kimi K2.5 Ден 0] ROCm: маршрут W4A16 MoE до Triton и коригиране на товаренето с пакетирано тегло от @jhinpan в https://github.com/sgl-project/sglang/pull/17863</li>
+<li>[MUSA][7/N] Подобряване на обвивката на CUDA / PyNccl, за да поддържа откриване на свързаност на MTLink от @gingerXue в https://github.com/sgl-project/sglang/pull/17499</li>
+<li>[Perf] Tune Llama-4-Scout-17B-16E-Instruct fused moe ядро от @zhendonghua в https://github.com/sgl-project/sglang/pull/17891</li>
+<li>Направете функциите в logits_processor.py и sampler.py по-модулни от @merrymercy в https://github.com/sgl-project/sglang/pull/17885</li>
+<li>[Дифузия] Поддържа MOVA модел от @CloudRipple в https://github.com/sgl-project/sglang/pull/17704</li>
+<li>[JIT Kernel]Поддръжка на fused_add_rmsnorm в JIT Kernel от @HydraQYH в https://github.com/sgl-project/sglang/pull/17677</li>
+<li>[Коригиране][trtllm-mha] Канонизирайте крачките, когато num_head = 1 от @xyjixyjixyji в https://github.com/sgl-project/sglang/pull/17732</li>
+<li>Интегриране mori бекенд за EP a2a комуникация на данни от @kkHuang-amd в https://github.com/sgl-project/sglang/pull/17012</li>
+<li>подвиг: добавете персонализирано регистриране на заглавката на заявката от @joearedmond в https://github.com/sgl-project/sglang/pull/17786</li>
+<li>актуализиране на документи за изкачване от @amote-i в https://github.com/sgl-project/sglang/pull/17741</li>
+<li>[КОРЕКЦИЯ] kimi_k2 разсъждаващ парсер от @JustinTong0323 в https://github.com/sgl-project/sglang/pull/17901</li>
+<li>Коригиране на нестабилни извиквания на инструменти в модела Kimi K2.5 от @JustinTong0323 в https://github.com/sgl-project/sglang/pull/17914</li>
+<li>[MUSA][4/N] Добавете общи помощни програми за устройства, разпределен бекенд и персонализирано операционно окабеляване от @yeahdongcn в https://github.com/sgl-project/sglang/pull/17246</li>
+<li>[PD] Поддръжка на KV трансфер с MORI-IO от @maning00 в https://github.com/sgl-project/sglang/pull/14626</li>
+<li>Корекция [Diffusion][MOVA]: разрешаване на несъответствието на библиотеката в планировчика и актуализиране на името на метода за разтоварване от @CloudRipple в https://github.com/sgl-project/sglang/pull/17916</li>
+<li>[дифузионен] модел: преместете проверката на tp_rmsnorm към WanTransformerBlock от @triple-mu в https://github.com/sgl-project/sglang/pull/17792</li>
+<li>Добавете поддръжка на aiter bias moe в gpt-oss mxfp4 модел от @kkHuang-amd в https://github.com/sgl-project/sglang/pull/17735</li>
+<li>[дифузия]: подравнете дифузионната зависимост на sglang AMD pyproject_other.toml с pyproject.toml от @ZiguanWang в https://github.com/sgl-project/sglang/pull/16225</li>
+<li>[wip] синхронизиране с upstream zImage от @yhyang201 в https://github.com/sgl-project/sglang/pull/17822</li>
+<li>Добавете поддръжка на mxfp8 за онлайн квантуване, Triton dense linear и CUTLASS MoE от @zianglih в https://github.com/sgl-project/sglang/pull/17449</li>
+<li>Поддръжка на LightOnOCR-2-1B от @shvmjndl в https://github.com/sgl-project/sglang/pull/17806</li>
+<li>[дифузия]: добавете фиктивен атрибут на устройство, за да коригирате AttributeError от @Ratish1 в https://github.com/sgl-project/sglang/pull/17949</li>
+<li>Добавете тестове за извикване на инструменти за DeepSeek V3.2 в нощен CI от @harvenstar в https://github.com/sgl-project/sglang/pull/17951</li>
+<li>[MUSA] Добавяне на конфигурация за етикетиране от @yeahdongcn в https://github.com/sgl-project/sglang/pull/17923</li>
+<li>Коригирайте <code>torch.__version__</code> за PEP440 от @EduardDurech в https://github.com/sgl-project/sglang/pull/15682</li>
+<li>Коригирайте обхвата на capture_sizes за pcg от @ch-wan в https://github.com/sgl-project/sglang/pull/17956</li>
+<li>Коригирайте обработката на logprob_start_len за заявки само за предварително попълване от @ch-wan в https://github.com/sgl-project/sglang/pull/17395</li>
+<li>подвиг: добавете изчакване за напред от @zhooooong в https://github.com/sgl-project/sglang/pull/17831</li>
+<li>[AMD] коригира версия на pip sglang от @yctseng0211 в https://github.com/sgl-project/sglang/pull/17950</li>
+<li>Добавете проследяване на паралелността към отчета за използване на бегача от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/17963</li>
+<li>Поддръжка на DeepSeek-OCR-2 в SGLang (тръбопровод за OCR2 визуализация, подравняване на токенизация и корекции при зареждане на тегло) #17833 от @baonudesifeizhai в https://github.com/sgl-project/sglang/pull/17897</li>
+<li>добавете безтегловна qk норма към интерфейса RMSNorm за Llama 4 от @b8zhong в https://github.com/sgl-project/sglang/pull/12813</li>
+<li>Поддръжка на GPTJForCausalLM от @wenchen76 в https://github.com/sgl-project/sglang/pull/7839</li>
+<li>[Поправка] Премахване на неизползван импортиран тип в gpt_j.py от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/17975</li>
+<li>Коригирайте сценария, при който eh_proj се квантува в теглата на bailing moe nextn от @LHXuuu в https://github.com/sgl-project/sglang/pull/17808</li>
+<li>[Intel GPU] коригира устройство в DeepseekScalingRotaryEmbedding за стартиране на DeepSeek-V2-Lite BF16 на XPU от @polisettyvarma в https://github.com/sgl-project/sglang/pull/10021</li>
+<li>Коригиране на спад в производителността на латентността при предварително попълване при сервиране от пейка от @gaopengff в https://github.com/sgl-project/sglang/pull/14592</li>
+<li>[Intel GPU] коригира грешка при импортиране за стартиране на модел DeepSeek-V2-Lite с BF16 на XPU от @polisettyvarma в https://github.com/sgl-project/sglang/pull/10858</li>
+<li>[CPU] Оптимизирайте Qwen3-следващия модел на CPU от @jianan-gu в https://github.com/sgl-project/sglang/pull/12525</li>
+<li>[CPU] оптимизира flash_attn_varlen_func от @mingfeima в https://github.com/sgl-project/sglang/pull/15708</li>
+<li>[CPU][INT4] Добавете INT4 ядра за CPU от @jianan-gu в https://github.com/sgl-project/sglang/pull/8226</li>
+<li>fix(бенчмарк): добавете липсващи аргументи за спекулативен бенчмарк за декодиране от @cswuyg в https://github.com/sgl-project/sglang/pull/17974</li>
+<li>[NPU] подобрява точността за модел kimi-vl-a3b-instruct от @McZyWu в https://github.com/sgl-project/sglang/pull/17480</li>
+<li>адаптирайте изтеглянето на MODELSCOPE от @Hide-on-bushsh в https://github.com/sgl-project/sglang/pull/17922</li>
+<li>Увеличете времето за изчакване на зависимостта при инсталиране за gb200 от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/17977</li>
+<li>Проследяване на SGLang: Подобрете атрибутите на коренния обхват от @zhanghaotong в https://github.com/sgl-project/sglang/pull/17008</li>
+<li>Добавяне на състояние на графиката на cuda към предварително попълнен дневник от @ispobock в https://github.com/sgl-project/sglang/pull/17836</li>
+<li>Коригирайте повторното сериализиране на показалеца на SHM в вниманието на DP. от @FlamingoPg в https://github.com/sgl-project/sglang/pull/17930</li>
+<li>актуализирайте npu документи от @amote-i в https://github.com/sgl-project/sglang/pull/17987</li>
+<li>[Модел] Добавете поддръжка на K-EXAONE модел от @xvyaward в https://github.com/sgl-project/sglang/pull/16294</li>
+<li>[КОРЕКЦИЯ НА ГРЕШКА] Коригиране на dp размер &gt; 1 за модел qwen3 vl от @zju-stu-lizheng в https://github.com/sgl-project/sglang/pull/17624</li>
+<li>[Разпространение] Коригиране на грешка по подразбиране на lora lora_scale от @BBuf в https://github.com/sgl-project/sglang/pull/17982</li>
+<li>Оптимизиране на GDN декодиране за Qwen3 Next от @samuellees в https://github.com/sgl-project/sglang/pull/17094</li>
+<li>[BugFix] Коригиране на сривове на сървъра, когато req.grammar и ngram spec са активирани от @SYChen123 в https://github.com/sgl-project/sglang/pull/17585</li>
+<li>[NPU] поддържа режим llama-3.2-11B-vision-instruct за NPU от @JiaruiChang5268 в https://github.com/sgl-project/sglang/pull/17492</li>
+<li>[sglang] поправка mm token подплатена стойност припокриване с текстов токен id от @bixue2010 в https://github.com/sgl-project/sglang/pull/17781</li>
+<li>актуализация на документ за версия на CANN от @wangtiance в https://github.com/sgl-project/sglang/pull/18014</li>
+<li>[NPU] коригира sgl-kernel-npu пакет url грешка в npu.Dockerfile от @22dimensions в https://github.com/sgl-project/sglang/pull/18017</li>
+<li>Добавете ROCm + Mori docker инструкции за изграждане в rocm.Dockerфайл от @kkHuang-amd в https://github.com/sgl-project/sglang/pull/18018</li>
+<li>[Разпространение] Коригирайте FLUX.1-schnell несъответствие на аргумент за вграждане на време от @BBuf в https://github.com/sgl-project/sglang/pull/17988</li>
+<li>Коригирайте откриването на cuBLAS &gt;=12.9 за именуване на пакети cu12/cu13 от @mmangkad в https://github.com/sgl-project/sglang/pull/17766</li>
+<li>Коригирайте .gitignore може да игнорира файлове като core_attention.py от @yeahdongcn в https://github.com/sgl-project/sglang/pull/18021</li>
+<li>【документи】【NPU】Актуализиране на документи за експертен паралелизъм за Ascend NPU от @husf1130 в https://github.com/sgl-project/sglang/pull/17940</li>
+<li>добавете тест за използване на reasoning_tokens за извикване на инструмент от @harvenstar в https://github.com/sgl-project/sglang/pull/18022</li>
+<li>Намалете споделената памет на ядрото на topk от 128KB на 32KB за по-добра заетост от @hammersam в https://github.com/sgl-project/sglang/pull/17747</li>
+<li>Коригирайте OOM в зареждането на теглото на DeepSeek чрез отлагане на материализирането на dict (тегла) от @hsuchifeng в https://github.com/sgl-project/sglang/pull/17744</li>
+<li>[EPD][Perf] паралелно изпраща ZMQ за сървър за кодиране от @ZhengWG в https://github.com/sgl-project/sglang/pull/16487</li>
+<li>[Поправка] Triton TP MoE Dpsk V3/Qwen3 кодер със SwapAB от @b8zhong в https://github.com/sgl-project/sglang/pull/17965</li>
+<li>Добавете присвояване launch_command в дъмп за срив от @merrymercy в https://github.com/sgl-project/sglang/pull/17967</li>
+<li>[diffusion] refactor: разделяне на component_loader на файлове по компоненти от @mickqian в https://github.com/sgl-project/sglang/pull/17820</li>
+<li>[Поправка] Връщане към използване на бекенда на CUTLASS <code>mm_fp4</code> от @b8zhong в https://github.com/sgl-project/sglang/pull/17369</li>
+<li>[MUSA] Актуализирайте директорията на трета страна за build/_deps от @yeahdongcn в https://github.com/sgl-project/sglang/pull/18035</li>
+<li>Актуализация на [CPU] toml файл от @ZailiWang в https://github.com/sgl-project/sglang/pull/17861</li>
+<li>Актуализирайте python/sglang/README.md от @haojin2 в https://github.com/sgl-project/sglang/pull/18045</li>
+<li>[Производителност] Оптимизиране на Mllama LayerNorm -&gt; Актуализация от @vincentzed в https://github.com/sgl-project/sglang/pull/9725</li>
+<li>Поправка: Премахнете дублиращото се присвояване за use_w4afp8 от @tianchongchong в https://github.com/sgl-project/sglang/pull/17858</li>
+<li>[Perf] Добавете Flashinfer DeepGEMM SM90 за SwapAB оптимизация от @b8zhong в https://github.com/sgl-project/sglang/pull/15514</li>
+<li>подвиг: валидиране на ib устройства в сървърни аргументи от @acelyc111 в https://github.com/sgl-project/sglang/pull/17598</li>
+<li>Подобряване на извеждането на грешки в ежевечерни тестове от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/18053</li>
+<li>Пропуснато предупреждение на sm100 от @mattteochen в https://github.com/sgl-project/sglang/pull/18000</li>
+<li>Коригиране на команда за етап на повторно изпълнение с обединена история на ангажименти от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/17960</li>
+<li>[BugFix] Коригиране на чернова на модел, определен конфигурационен файл от @khalil2ji3mp6 в https://github.com/sgl-project/sglang/pull/17815</li>
+<li>Задаване на url индекс на факла в pyproject.toml от @Fridge003 в https://github.com/sgl-project/sglang/pull/16802</li>
+<li>[метрични] Незадължителни допълнителни метрични етикети от @yinghai в https://github.com/sgl-project/sglang/pull/18049</li>
+<li>[BugFix] коригира проблем с точността на gpt-oss при активиране на piecewise cuda графика от @zminglei в https://github.com/sgl-project/sglang/pull/18013</li>
+<li>Коригирайте разпределението на swa kv кеш памет от @ispobock в https://github.com/sgl-project/sglang/pull/18039</li>
+<li>Деактивирайте временно test_mla_int8_deepseek_v3.py от @alisonshao в https://github.com/sgl-project/sglang/pull/18057</li>
+<li>Мигрирайте задания за работен поток с 4 GPU/8 GPU към етап c и добавете декоратори на CI регистър от @alisonshao в https://github.com/sgl-project/sglang/pull/17299</li>
+<li>Коригирайте инсталационния скрипт за H200 runners от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/18050</li>
+<li>[Bugfix] коригира грешката на дисплея (непоследователен контекст) от @lingebeng в https://github.com/sgl-project/sglang/pull/17699</li>
+<li>[модел] Поддържа MiniCPM-V 4.5 от @tc-mb в https://github.com/sgl-project/sglang/pull/9610</li>
+<li>Коригиране на валидирането на заявка за дифузия, за да позволи липсващи входни артефакти, ако входът съдържа само текст от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/16610</li>
+<li>Оптимизиране на all_reduce в RMSNormTP в minimax_m2 от @rogeryoungh в https://github.com/sgl-project/sglang/pull/16483</li>
+<li>Коригирайте зависимостта на CUDA 12 при импортиране на Mooncake в официално изображение на CUDA 13.x от @ZhenshengWu в https://github.com/sgl-project/sglang/pull/17540</li>
+<li>[Функция] Поддръжка на file:// URL формат за мултимодални входове от @ppraneth в https://github.com/sgl-project/sglang/pull/14490</li>
+<li>поддръжка на qwen3-next eagle3 от @sleepcoo в https://github.com/sgl-project/sglang/pull/14607</li>
+<li>feat: Добавете поддръжка на Ling Flash v2.0 за Eagle3 от @yefei12 в https://github.com/sgl-project/sglang/pull/15119</li>
+<li>Преместете изтритите 8-GPU тестове в test/manual/ от @alisonshao в https://github.com/sgl-project/sglang/pull/18060</li>
+<li>Нулирайте състоянието на изгонване на swa при оттегляне от @ispobock в https://github.com/sgl-project/sglang/pull/18059</li>
+<li>Адаптиране на параметър [NPU] disaggregation_decode_enable_fake_auto от @Estrella-xx в https://github.com/sgl-project/sglang/pull/17811</li>
+<li>[NPU] поддържа експертите Enable return routed от @jiashaokun-1 в https://github.com/sgl-project/sglang/pull/17025</li>
+<li>[VLM] Оптимизиране на get_rope_index за GLM4v от @yuan-luo в https://github.com/sgl-project/sglang/pull/17420</li>
+<li>Оптимизиране на custom-all-reduce от @yuan-luo в https://github.com/sgl-project/sglang/pull/17674</li>
+<li>[КОРЕКЦИЯ НА ГРЕШКА]: използването само на език не трябва да запазва място за визуалния енкодер от @koush в https://github.com/sgl-project/sglang/pull/18011</li>
+<li>[TestFix] пренаписване на LoRA припокриващи се зареждащи тестове от @glenliu21 в https://github.com/sgl-project/sglang/pull/18047</li>
+<li>[Поправка] Премахнете кода за неизползване в MiMo-V2-Flash от @yuan-luo в https://github.com/sgl-project/sglang/pull/18051</li>
+<li>Поправка: Избягвайте двойно намаляване във VLM DP внимание от @yhyang201 в https://github.com/sgl-project/sglang/pull/17991</li>
+<li>[дифузия] cli: въведе обща конфигурация на бекенда за внимание в ServerArgs от @mickqian в https://github.com/sgl-project/sglang/pull/18036</li>
+<li>Корекция на [дифузия]: коригиране на липсващи имена на компоненти за VAELoader от @mickqian в https://github.com/sgl-project/sglang/pull/18069</li>
+<li>Добавяне на валидиране на bootstrap_room за откриване на повреда на метаданни в PD дезагрегиране от @Simon-Li в https://github.com/sgl-project/sglang/pull/17430</li>
+<li>[AMD] Коригиране на aiter версия в rocm изображение от @yctseng0211 в https://github.com/sgl-project/sglang/pull/18076</li>
+<li>Прецизирайте логиката на logprob за обработка на заявки от @ch-wan в https://github.com/sgl-project/sglang/pull/17986</li>
+<li>[EPD][refactor]: представяне на BaseMMReceiver за транспортна интеграция на gRPC от @liusy58 в https://github.com/sgl-project/sglang/pull/17921</li>
+<li>Подобрете филтрирането на задачи за тест за извършване на тест за sglang-kernel от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/18054</li>
+<li>поправка: прехвърляне на енкодер zmq_to_tokenizer, когато хостът слуша 0.0.0.0 от @RangerCD в https://github.com/sgl-project/sglang/pull/17929</li>
+<li>поправка: правилно картографиране на префикса за зареждане на тегло за Qwen3-VL от @Lollipop в https://github.com/sgl-project/sglang/pull/18024</li>
+<li>[дифузия] CI: отхвърля WarmupRunner в CI от @yingluosanqian в https://github.com/sgl-project/sglang/pull/18038</li>
+<li>[AMD] позволява на MoRI да пуска и нощни компилации от @HaiShaw в https://github.com/sgl-project/sglang/pull/18101</li>
+<li>[Дифузия] Коригиране на грешка в Ring Parallel с FA4 от @BBuf в https://github.com/sgl-project/sglang/pull/18062</li>
+<li>поддръжка на smem в ядрото per_token_quant_fp8 от @zhangxin81 в https://github.com/sgl-project/sglang/pull/16725</li>
+<li>[Дифузия] премахва зависимостта от ускоряване за картографиране на устройства от @RubiaCx в https://github.com/sgl-project/sglang/pull/18026</li>
+<li>Поддръжка на [NPU]mindspore модел moe от @zzzzzzzxh в https://github.com/sgl-project/sglang/pull/15363</li>
+<li>документи: преместете deepseek_ocr в популярна употреба на модела и добавете препратка към готварска книга от @sglang-bot в https://github.com/sgl-project/sglang/pull/18120</li>
+<li>[NPU] актуализира нощни тестове от @Sugar920 в https://github.com/sgl-project/sglang/pull/17952</li>
+<li>добавете поддръжка на модел Step-3.5-Flash от @yhyang201 в https://github.com/sgl-project/sglang/pull/18084</li>
+<li>[DeepSeek V3.2] [Поправка на грешка] Индексатор на срезове и подложка fa3, когато не може да стартира cuda графика от @xu-yfei в https://github.com/sgl-project/sglang/pull/17076</li>
+<li>[NPU] поддържа dsv32 radixcache при изкачване от @khalil2ji3mp6 в https://github.com/sgl-project/sglang/pull/17964</li>
+<li>[MiMoV2Flash] [feat]: поддържа две пакетни припокривания от @TZHelloWorld в https://github.com/sgl-project/sglang/pull/17634</li>
+<li>[Коригиране] надпревара за данни в пула req_to_token от @cctry в https://github.com/sgl-project/sglang/pull/17850</li>
+<li>Активирайте повторно test_mla_int8_deepseek_v3.py след корекция на HF токена от @alisonshao в https://github.com/sgl-project/sglang/pull/18123</li>
+<li>функция: добавяне на gpt-oss 120b нощен тест от @dougyster в https://github.com/sgl-project/sglang/pull/18134</li>
+<li>[Производителност] Оптимизиране на ефективността на изгонване на радикс кеш от @YiXR в https://github.com/sgl-project/sglang/pull/14339</li>
+<li>[Diffsuion &amp; JIT_kernel] QKNorm cross heads ядро от @BBuf в https://github.com/sgl-project/sglang/pull/18073</li>
+<li>[HiCache]: Поддържа DeepSeek v32 разтоварване на процесора от @hzh0425 в https://github.com/sgl-project/sglang/pull/17415</li>
+<li>[дифузия] UX: подобряване на регистрирането от @mickqian в https://github.com/sgl-project/sglang/pull/18122</li>
+<li>[Преместване на ядрото на sgl-kernel към JIT] Добавете JIT concat MLA ядра от @celve в https://github.com/sgl-project/sglang/pull/17889</li>
+<li>Добавете конфигурация triton_fused_moe за GLM-4.7-FP8 tp8 H20 H20-3e от @HanHan009527 в https://github.com/sgl-project/sglang/pull/18091</li>
+<li>[Diffusion] корекция, обслужваща image_edit get input image грешка от @BBuf в https://github.com/sgl-project/sglang/pull/18109</li>
+<li>MoE Refactor: Рефактор <code>modelopt_quant.py</code> -&gt; <code>flashinfer_trllm.py</code> от @b8zhong в https://github.com/sgl-project/sglang/pull/16685</li>
+<li>Поддържа Markdown/удобно за тетрадка експортиране на документация за интеграция надолу по веригата от @klhhhhh в https://github.com/sgl-project/sglang/pull/18131</li>
+<li>[TestFix] използвайте единични тестове за тестове за зареждане на припокриване на LoRA от @glenliu21 в https://github.com/sgl-project/sglang/pull/18140</li>
+<li>[NVIDIA] Добавете --top-k аргумент към run_eval.py от @kaixih в https://github.com/sgl-project/sglang/pull/18025</li>
+<li>Анализатор на инструмента Gigachat 3 и тестове от @ajpqs в https://github.com/sgl-project/sglang/pull/14765</li>
+<li>[HiCache] корекция: прилага extra_backend_tag в Mooncake batch_exists от @00fish0 в https://github.com/sgl-project/sglang/pull/17265</li>
+<li>[Perf] Използвайте safetensors <code>load_file</code> в многопоточно зареждане от @mmangkad в https://github.com/sgl-project/sglang/pull/18124</li>
+<li>[Docker] Премахване на твърдо кодирана часова зона <code>America/Los_Angeles</code>, по подразбиране UTC от @mmangkad в https://github.com/sgl-project/sglang/pull/18121</li>
+<li>AMD PD/D PR ci от @Lzy17 в https://github.com/sgl-project/sglang/pull/17183</li>
+<li>Загряване преди профилиране на латентността на предварителното запълване за динамично оразмеряване на парче от @xiaoweiw-nv в https://github.com/sgl-project/sglang/pull/17198</li>
+<li>[PD] feat: поддръжка на mooncake intra-node nvlink kv трансфер от @TTThanos в https://github.com/sgl-project/sglang/pull/17866</li>
+<li>[Корекция на грешка] Коригирайте Mistral Large 3 NVFP4 TRTLLM MoE от @elvischenv в https://github.com/sgl-project/sglang/pull/18065</li>
+<li>поправка: добавете cu13 dev контейнер към нашето издание от @ishandhanani в https://github.com/sgl-project/sglang/pull/18192</li>
+<li>Възстановяване на счупени шаблони за изключване на sgl_kernel във филтър за пътеки от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/18193</li>
+<li>активиране на ut тест за xpu устройства от @DiweiSun в https://github.com/sgl-project/sglang/pull/11712</li>
+<li>[HiCache] feat: Добавяне на подробна разбивка на посещенията в кеша за HiCache в <code>sglext</code> и Prometheus показатели от @vladnosiv в https://github.com/sgl-project/sglang/pull/17648</li>
+<li>[Дифузия] Импортирайте само sgl_kernel в потребителски op cuda път (SiluAndMul и RMSNorm) от @yeahdongcn в https://github.com/sgl-project/sglang/pull/15592</li>
+<li>Хардуер [дифузия]: поддържа модели на дифузия на MTGPU (multi-GPU, 5/N) от @yeahdongcn в https://github.com/sgl-project/sglang/pull/17318</li>
+<li>Хардуер [дифузия]: поддържа модели на дифузия на MTGPU (doc, 6/N) от @yeahdongcn в https://github.com/sgl-project/sglang/pull/17346</li>
+<li>добавете тестов случай за повикване на паралелен инструмент за поточно предаване от @harvenstar в https://github.com/sgl-project/sglang/pull/18097</li>
+<li>Актуализиране на проверката за преименуване на теглото за Qwen3 Embeddings от @satyamk7054 в https://github.com/sgl-project/sglang/pull/17535</li>
+<li>поправка: гарантиране, че нощните whls са маркирани с последния комит от @dougyster в https://github.com/sgl-project/sglang/pull/18204</li>
+<li>[дифузия] поправка грешка в кеша на сървъра при непрекъснати динамични заявки от @nono-Sang в https://github.com/sgl-project/sglang/pull/17140</li>
+<li>[Документи] поправка на readme печатна грешка от @kuafou в https://github.com/sgl-project/sglang/pull/18207</li>
+<li>Коригирайте сесията за мултимодални и я изложете чрез Engine от @aurickq в https://github.com/sgl-project/sglang/pull/18152</li>
+<li>предпазител qkvbfg linear в един gemm и f_b g_b в пакетен gemm. от @strgrb в https://github.com/sgl-project/sglang/pull/17801</li>
+<li>поправка: блъскане всяка нощ whl версия от @dougyster в https://github.com/sgl-project/sglang/pull/18212</li>
+<li>Поддръжка на Markdown/удобна за тетрадка експортиране на документация за интеграция надолу по веригата (копиране на всички markdown и първи файлове) от @klhhhhh в https://github.com/sgl-project/sglang/pull/18223</li>
+<li>[разпръскване] сливане на ядро: затворено остатъчно изместване на мащаба на layernorm и сливане на ядрото с промяна на мащаба на layernorm за Qwen-Image, WAN и HunyuanВидео от @jianyingzhu в https://github.com/sgl-project/sglang/pull/14717</li>
+<li>[DeepGemm] Добавяне на флаг за бързо загряване от @Fridge003 в https://github.com/sgl-project/sglang/pull/18111</li>
+<li>[RadixTree][5/N Refactor]: Въведете методи за предварителна и последваща обработка за съвпадение на ключове от @hzh0425 в https://github.com/sgl-project/sglang/pull/18147</li>
+<li>Преместване на _alloc_extend_naive от npu разпределителя от @ch-wan в https://github.com/sgl-project/sglang/pull/18200</li>
+<li>[Дифузия] собственик на актуализирания код от @BBuf в https://github.com/sgl-project/sglang/pull/18247</li>
+<li>[Разпространение] Регистрационен файл с подкана за понижаване от информация за отстраняване на грешки. от @Evrard-Nil в https://github.com/sgl-project/sglang/pull/17813</li>
+<li>Уверете се, че винаги деактивираме symm паметта без dp padding от @nvcastet в https://github.com/sgl-project/sglang/pull/18129</li>
+<li>оптимизирайте get_topk_ragged чрез сливане на get k и k_scale triton kernel от @BJWang-ant в https://github.com/sgl-project/sglang/pull/16043</li>
+<li>[diffusion][mova] чисти кодове от @CloudRipple в https://github.com/sgl-project/sglang/pull/18107</li>
+<li>[дифузия] коригира грешката на излишното използване на паметта на GPU-0 от @nono-Sang в https://github.com/sgl-project/sglang/pull/18221</li>
+<li>Поддръжка на предаване на spaces_between_special_tokens на заявка от @RunningLeon в https://github.com/sgl-project/sglang/pull/17939</li>
+<li>поддръжка на interns1-pro от @RunningLeon в https://github.com/sgl-project/sglang/pull/18145</li>
+<li>[diffusion] refactor: преместете model_stages в папка stages от @mickqian в https://github.com/sgl-project/sglang/pull/18248</li>
+<li>[AMD] Добавяне на kimi mi35x нощен тест, организация на папки и няколко поправки за стабилност от @michaelzhang-ai в https://github.com/sgl-project/sglang/pull/17895</li>
+<li>корекция: коригирайте MockModelRunner в тестове за внимание от @zack041 в https://github.com/sgl-project/sglang/pull/18240</li>
+<li>Добавяне на слята конфигурация на MoE за Qwen3-Coder-Next-FP8 на H100 TP=2 от @mmangkad в https://github.com/sgl-project/sglang/pull/18195</li>
+<li>[Bugfix] коригира очевидна логическа грешка от @lingebeng в https://github.com/sgl-project/sglang/pull/18254</li>
+<li>поправка: добавете SGLANG_IS_IN_CI env var към работния процес на освобождаване на документи от @zwang86 в https://github.com/sgl-project/sglang/pull/18225</li>
+<li>коригиране на moe gemm config init на kimi k2.5 от @cicirori в https://github.com/sgl-project/sglang/pull/18064</li>
+<li>[дифузия] скучна работа: забранете китайските йероглифи от @mickqian в https://github.com/sgl-project/sglang/pull/18249</li>
+<li>[PD] подобрява изчислението на kv отместването за MHA модел с различен tp размер от @Ch3ngY1 в https://github.com/sgl-project/sglang/pull/18163</li>
+<li>[PD] doc: Документ SGLANG_MOONCAKE_CUSTOM_MEM_POOL и поддържани стойности от @stmatengss в https://github.com/sgl-project/sglang/pull/18259</li>
+<li>[документи] коригиране на правописни и правописни грешки от @app/ в https://github.com/sgl-project/sglang/pull/18276</li>
+<li>Поддържа Markdown/удобно за преносими компютри експортиране на документация за интеграция надолу по веригата (конвертиране на rat файлове в md файлове и запазване) от @klhhhhh в https://github.com/sgl-project/sglang/pull/18278</li>
+<li>Коригирайте test_return_routed_experts за използване на sglext на ниво отговор от @alisonshao в https://github.com/sgl-project/sglang/pull/18274</li>
+<li>[Дифузия] Поддържа разтоварване по слоеве за mova от @BBuf в https://github.com/sgl-project/sglang/pull/18272</li>
+<li>[XPU] Интегрирайте MoE и незначителни подобрения в бекенда за внимание на XPU от @airMeng в https://github.com/sgl-project/sglang/pull/13561</li>
+<li>[КОРЕКЦИЯ] Винаги поддържайте TP &gt; 4 за FP4 Gemm от @danielafrimi в https://github.com/sgl-project/sglang/pull/17300</li>
+<li>[графика на части]: поддържа MiniMax-M2 от @hzh0425 в https://github.com/sgl-project/sglang/pull/18217</li>
+<li>[PD] Малко почистване на кода за бекенда на mooncake от @ShangmingCai в https://github.com/sgl-project/sglang/pull/18279</li>
+<li>docker: добавете корекция за увеличаване на времето за изчакване на GPU deepep от @ishandhanani в https://github.com/sgl-project/sglang/pull/18298</li>
+<li>[дифузия][гореща корекция] корекция на грешка в точността, причинена от PR 14717 от @yingluosanqian в https://github.com/sgl-project/sglang/pull/18296</li>
+<li>[Ядро] Добавете JIT apply_rope_with_cos_sin_cache_inplace от @pansicheng в https://github.com/sgl-project/sglang/pull/18155</li>
+<li>генерира грешка, ако има адаптер с added_tokens от @glenliu21 в https://github.com/sgl-project/sglang/pull/18046</li>
+<li>[diffusion] feat: позволете на TP групата на T5 да използва повторно SP групата на трансформатора от @nono-Sang в https://github.com/sgl-project/sglang/pull/17818</li>
+<li>Оптимизации на NixlKVManager от @ovidiusm в https://github.com/sgl-project/sglang/pull/17654</li>
+<li>Коригирайте нестабилния test_frequency_penalty_reduces_word_repetition чрез използване на детерминистични семена от @alisonshao в https://github.com/sgl-project/sglang/pull/18285</li>
+<li>Рефактор (qwen3-vl) оптимизира интерполацията на кодиране на позиция от @aaaandychen в https://github.com/sgl-project/sglang/pull/16781</li>
+<li>[Doc] прецизиране на документите за декодиране на спецификации за SpecV2/STANDALONE/NGRAM от @alphabetc1 в https://github.com/sgl-project/sglang/pull/18321</li>
+<li>[Doc] добавете секция с обобщение за документ за декодиране на спецификации от @alphabetc1 в https://github.com/sgl-project/sglang/pull/18323</li>
+<li>[Ядро] Мигрирайте GPTQ-Marlin GEMM ядрото към JIT от @celve в https://github.com/sgl-project/sglang/pull/18067</li>
+<li>поправете най-добрата практика на npu от @amote-i в https://github.com/sgl-project/sglang/pull/18330</li>
+<li>[diffusion][hot fix] fix torch.compile graph break причинено от torch._dynamo.disable от @yingluosanqian в https://github.com/sgl-project/sglang/pull/18336</li>
+<li>добавете hicache jit тест от @XucSh в https://github.com/sgl-project/sglang/pull/17847</li>
+<li>Корекция на [diffusion]: разтоварване на модела на текстов енкодер в етапа на кодиране на изображение от @xiaoyewww в https://github.com/sgl-project/sglang/pull/18317</li>
+<li>Добавете Nemotron 3 Nano тестове от @shaharmor98 в https://github.com/sgl-project/sglang/pull/18119</li>
+<li>Добавяне на CI разрешение за Shunkangz, dongjiyingdjy, samuellees от @Fridge003 в https://github.com/sgl-project/sglang/pull/18377</li>
+<li>[Документи] Добавете поддръжка на Falcon H1, Hunyuan-Large, Qwen3-Omni и актуализирайте използването на дифузия от @pokymono в https://github.com/sgl-project/sglang/pull/17888</li>
+<li>добавете хибриден модел PD към конектор NIXL от @nealvaidya в https://github.com/sgl-project/sglang/pull/16229</li>
+<li>Обединяване на пакети stage-c-test-large-4-gpu в разделени пакети от @alisonshao в https://github.com/sgl-project/sglang/pull/18325</li>
+<li>Възстановяване на „[Компилация] Активиране на пълно ядро в aarch64 колело“ от @Fridge003 в https://github.com/sgl-project/sglang/pull/18385</li>
+<li>[Qwen3Next] Оптимизиране на fused_sigmoid_gating_delta_rule_update_kernel от @hlu1 в https://github.com/sgl-project/sglang/pull/18271</li>
+<li>Поддръжка на execute_shell_command за поддръжка на env var от @zhaochenyang20 в https://github.com/sgl-project/sglang/pull/18390</li>
+<li>[NPU] актуализира npu doc от @Hexq0210 в https://github.com/sgl-project/sglang/pull/18344</li>
+<li>[Дифузия] Прилагане на fused_norm_scale_shift към MOVA от @BBuf в https://github.com/sgl-project/sglang/pull/18257</li>
+<li>[Документ] Актуализирайте ръководството за инсталиране на CUDA 13, за да инсталирате първо факла от @mmangkad в https://github.com/sgl-project/sglang/pull/18404</li>
+<li>Премахнете ненужния аргумент norm_type от dits на GLM-Image от @haojin2 в https://github.com/sgl-project/sglang/pull/18382</li>
+<li>[Документ] Коригирайте остарялата документация на <code>--fp4-gemm-backend</code> от @mmangkad в https://github.com/sgl-project/sglang/pull/18350</li>
+<li>Корекция на [diffusion]: спазвайте опцията dist_timeout от @mickqian в https://github.com/sgl-project/sglang/pull/18386</li>
+<li>[diffusion] постижение: поддържа запазване на видеоклипове директно на сървъра, за да се избегнат допълнителните разходи за тензорен трансфер от @nono-Sang в https://github.com/sgl-project/sglang/pull/18253</li>
+<li>[Kimi-K2.5] Коригирайте картографиране на теглото на NVFP4 Kimi-K2.5 и списък за изключване от @mmangkad в https://github.com/sgl-project/sglang/pull/18370</li>
+<li>[NPU][diffusion] модел: поддръжка на WAN/FLUX/Qwen-Image/Qwen-Image-edit на Ascend от @Makcum888e в https://github.com/sgl-project/sglang/pull/13662</li>
+<li>[Коригиране] Коригиране на избор на бекенд след актуализация на версията на flashinfer от @DarkSharpness в https://github.com/sgl-project/sglang/pull/18364</li>
+<li>поправка: синхронизиране server_args.kv_cache_dtype при откриване на FP8 KV кеш от @zack041 в https://github.com/sgl-project/sglang/pull/18394</li>
+<li>[diffusion] feat: поддържа ефективна последователност от @nono-Sang в https://github.com/sgl-project/sglang/pull/18161</li>
+<li>[ModelOpt] Коригиране на счупено стартиране на Qwen3-235B-A22B-Instruct-2507-NVFP4 от @vincentzed в https://github.com/sgl-project/sglang/pull/18189</li>
+<li>[diffusion] refactor: групирайте зареждащите компоненти в директорията component_loaders/ от @mickqian в https://github.com/sgl-project/sglang/pull/18438</li>
+<li>Коригирайте бекенда на TRT-LLM MLA, прилагайки k_scale към BF16 KV кеш в BMM1 от @debo3 в https://github.com/sgl-project/sglang/pull/18396</li>
+<li>[дифузия] скучна работа: преразгледайте заглавието на процеса от @mickqian в https://github.com/sgl-project/sglang/pull/18446</li>
+<li>Добавяне на поддръжка за тензорен паралелизъм към LFM2 ShortConv слоеве от @tugot17 в https://github.com/sgl-project/sglang/pull/17777</li>
+<li>[Kimi-K2.5] Коригиране на липсващия <code>quant_config</code> в <code>KimiK25</code> от @mmangkad в https://github.com/sgl-project/sglang/pull/18440</li>
+<li>Актуализирайте информацията за автора в pyproject.toml от @merrymercy в https://github.com/sgl-project/sglang/pull/18453</li>
+<li>[ModelOPT] Поддържа Qwen 3 Next Coder NVFP4 от @vincentzed в https://github.com/sgl-project/sglang/pull/18224</li>
+<li>Рефакторинг на Mooncake TE като споделен разпределен компонент от @ShangmingCai в https://github.com/sgl-project/sglang/pull/17810</li>
+<li>[BugFix][PD]Коригиране на изтичане на metadata_buffer_index при прекъсване в PD от @ZhengWG в https://github.com/sgl-project/sglang/pull/17483</li>
+<li>поправка: поправете грешния тип върната стойност на проектант на модела от @acelyc111 в https://github.com/sgl-project/sglang/pull/18105</li>
+<li>поправка: използвайте --no-build-isolation за human-eval инсталация от @harvenstar в https://github.com/sgl-project/sglang/pull/18455</li>
+<li>[AMD] Актуализиране на aiter до v0.1.10.post2 от @bingxche в https://github.com/sgl-project/sglang/pull/18423</li>
+<li>[AMD] CI - Коригиране на ежедневното пускане на изображения на AMD и зависимостта при инсталиране от @yctseng0211 в https://github.com/sgl-project/sglang/pull/18452</li>
+<li>[DLLM] Добавяне на алгоритъм JointThreshold за съвместно M2T и T2T декодиране от @edwardzjl в https://github.com/sgl-project/sglang/pull/18171</li>
+<li>Накарайте MoEs с компресирани тензори да поддържат игнорирани слоеве от @LHXuuu в https://github.com/sgl-project/sglang/pull/17828</li>
+<li>Възстановяване на „оптимизиране на get_topk_ragged чрез сливане на get k и k_scale triton kernel“ от @Fridge003 в https://github.com/sgl-project/sglang/pull/18471</li>
+<li>feat: Добавяне на поддръжка на ModelScope за мултимодални_ген модели от @yrk111222 в https://github.com/sgl-project/sglang/pull/17924</li>
+<li>[дифузия] скучна работа: поправете нечисто изключване и изтичане на ресурси от @mickqian в https://github.com/sgl-project/sglang/pull/18477</li>
+<li>[Функция] Поддържа двупосочно внимание за Gemma-3 от @zzhbrr в https://github.com/sgl-project/sglang/pull/10707</li>
+<li>Преминете <code>quantize_config</code> към <code>_initialize_model</code> от @klshuster в https://github.com/sgl-project/sglang/pull/18273</li>
+<li>Коригиране на MMLU бенчмарк за автоматично изтегляне на данни и разрешаване на проблема с пътя от @JustinTong0323 в https://github.com/sgl-project/sglang/pull/18486</li>
+<li>[МОДЕЛ] Добавяне на поддръжка за модели Qwen3.5 от @zju-stu-lizheng в https://github.com/sgl-project/sglang/pull/18489</li>
+<li>[AMD] добави amd ci монитор от @bingxche в https://github.com/sgl-project/sglang/pull/17476</li>
+<li>feat(kv-events): Добавяне на средно поле към типове KV събития за проследяване на ниво на съхранение от @ishandhanani в https://github.com/sgl-project/sglang/pull/18205</li>
+<li>документи: разширете и актуализирайте документацията на modelopt от @zack041 в https://github.com/sgl-project/sglang/pull/18479</li>
+<li>Добавяне на показател cache_config_info. от @kartikx в https://github.com/sgl-project/sglang/pull/17273</li>
+<li>[HiCache][PP] добавете тестов случай за съвместимост от @stmatengss в https://github.com/sgl-project/sglang/pull/16395</li>
+<li>Коригиране на неактивна пакетна прогноза dtype в спецификация v2 от @Qiaolin-Yu в https://github.com/sgl-project/sglang/pull/18379</li>
+<li>Направете bench_one_batch_server съвместим за повече бекендове от @maocheng23 в https://github.com/sgl-project/sglang/pull/18512</li>
+<li>[EPD] Добавяне на механизъм за уведомяване за коригиране на висене на сървъра и добавяне на време за изчакване env var от @liusy58 в https://github.com/sgl-project/sglang/pull/18229</li>
+<li>Deepseekv32 съвместимост с transformers v5 от @JustinTong0323 в https://github.com/sgl-project/sglang/pull/18297</li>
+<li>Поддръжка на GlmMoeDsaForCausalLM от @JustinTong0323 в https://github.com/sgl-project/sglang/pull/18521</li>
+<li>[AMD] Включете aiter-prebuild от @yctseng0211 в https://github.com/sgl-project/sglang/pull/18425</li>
+<li>Корекция [HiCache]: StorageMetricsCollector беше инициализиран два пъти от @alphabetc1 в https://github.com/sgl-project/sglang/pull/18354</li>
+<li>[DLLM] Основна dLLM стратегия за планиране и внедряване от @ClawSeven в https://github.com/sgl-project/sglang/pull/17484</li>
+<li>[diffusion] feat: поддържа паралелно wan-vae декодиране от @nono-Sang в https://github.com/sgl-project/sglang/pull/18179</li>
+<li>[NPU] [CI] Активиране на стартиране на мултимодален NPU CI при промени само в multimodal_gen от @Makcum888e в https://github.com/sgl-project/sglang/pull/18523</li>
+<li>Корекция на [дифузия]: коригирайте fsdp от @mickqian в https://github.com/sgl-project/sglang/pull/18187</li>
+<li>[sgl-kernel] надграждане deepgemm от @BBuf в https://github.com/sgl-project/sglang/pull/18362</li>
+<li>[NPU][документи] подобряват документите за най-добри практики на Ascend NPU от @husf1130 в https://github.com/sgl-project/sglang/pull/18360</li>
+<li>[NPU] актуализира npu doc от @Hexq0210 в https://github.com/sgl-project/sglang/pull/18474</li>
+<li>fix(config): Поддръжка за настройка на Mamba състояние dtype чрез конфигурационен файл от @zju-stu-lizheng в https://github.com/sgl-project/sglang/pull/18532</li>
+<li>[NPU][docs]коригиране на грешка относно хипервръзка за най-добра практика за ascend npu от @husf1130 в https://github.com/sgl-project/sglang/pull/18561</li>
+<li>Възстановяване на „[sgl-kernel] upgrade deepgemm“ от @Fridge003 в https://github.com/sgl-project/sglang/pull/18562</li>
+<li>Tilelang sparse decode fwd за dsv32 mi355 от @1am9trash в https://github.com/sgl-project/sglang/pull/18488</li>
+<li>Коригирайте ключа на кеша на радикса, за да включите генерираните токени в многооборот (регресия) от @ycchen-tw в https://github.com/sgl-project/sglang/pull/16521</li>
+<li>Коригиране на грешен дневник за предварително попълване. от @hnyls2002 в https://github.com/sgl-project/sglang/pull/18570</li>
+<li>[Документ] Изчерпателно ръководство: Най-добри практики за навигация в DP, DPA и SMG от @zhaohaidao в https://github.com/sgl-project/sglang/pull/18096</li>
+<li>Подобрете ръководството за SMG с предимствата на системите за внедряване на RL от @zhaochenyang20 в https://github.com/sgl-project/sglang/pull/18588</li>
+<li>Добавете процент на попадения в кеша UT от @hnyls2002 в https://github.com/sgl-project/sglang/pull/18566</li>
+<li>[AMD] Коригирайте срива на Janus-Pro и добавете Kimi-K2.5 нощен тест от @michaelzhang-ai в https://github.com/sgl-project/sglang/pull/18269</li>
+<li>Коригиране на грешка в dsv3.2 от @BourneSun0527 в https://github.com/sgl-project/sglang/pull/18553</li>
+<li>Fp8 интеграция на ядрото с предварително попълване на attn от @1am9trash в https://github.com/sgl-project/sglang/pull/18528</li>
+<li>Регистрирайте cp-atten-allgather буфери със symm памет от @wangfakang в https://github.com/sgl-project/sglang/pull/17756</li>
+<li>[NPU] поддържа модел skywork-reward-gemma2-2-27B-v0.2 от @McZyWu в https://github.com/sgl-project/sglang/pull/16947</li>
+<li>[V3.2] Промяна на метода за разделяне на CP токена по подразбиране на <code>--round-robin-split</code> от @Fridge003 в https://github.com/sgl-project/sglang/pull/18613</li>
+<li>добавете поддръжка за активиране на lora с вграждане на модели от @vedantjh2 в https://github.com/sgl-project/sglang/pull/17780</li>
+<li>Коригирайте статистиките за предварително попълване за dllm от @ispobock в https://github.com/sgl-project/sglang/pull/18632</li>
+<li>Добавете LMF2 MoE моделна архитектура от @tugot17 в https://github.com/sgl-project/sglang/pull/17997</li>
+<li>Почистване на шумни съобщения в регистрационния файл при стартиране и рефакторинг loader.py от @merrymercy в https://github.com/sgl-project/sglang/pull/18531</li>
+<li>[дифузия] документи: консолидирайте документацията за разпространение в документи от @qianyue76 в https://github.com/sgl-project/sglang/pull/18095</li>
+<li>[PCG] GPT OSS Triton Kernel Support от @Oasis-Git в https://github.com/sgl-project/sglang/pull/18405</li>
+<li>[Bugfix] коригира грешка в конфигурацията, причинена от PR #18273 от @1195343015 в https://github.com/sgl-project/sglang/pull/18535</li>
+<li>Избягвайте линейното синхронизиране на поток от kimi от @vincentzed в https://github.com/sgl-project/sglang/pull/16186</li>
+<li>Добавяне на CI разрешение за Chen-0210 от @Chen-0210 в https://github.com/sgl-project/sglang/pull/18494</li>
+<li>glm5 md от @liupeng374 в https://github.com/sgl-project/sglang/pull/18655</li>
+<li>Корекция на [diffusion]: webui не може правилно да показва генерирано видео с помощта на wan2.2 от @yeahdongcn в https://github.com/sgl-project/sglang/pull/18473</li>
+<li>Избройте още CI изпълнения за <code>pr-test</code> от @hnyls2002 в https://github.com/sgl-project/sglang/pull/18650</li>
+<li>актуализиране на glm5 readme на npu от @xiaobaicxy в https://github.com/sgl-project/sglang/pull/18657</li>
+<li>коригирайте максималния паралел за <code>/rerun-stage</code> от @hnyls2002 в https://github.com/sgl-project/sglang/pull/18658</li>
+<li>Актуализирайте синтактичния анализ на конфигурацията за квантуване на modelopt от @Edwardf0t1 в https://github.com/sgl-project/sglang/pull/13919</li>
+<li>[Mamba] Добавете поддръжка на float16 за SSM кеш dtype от @danielafrimi в https://github.com/sgl-project/sglang/pull/18444</li>
+<li>Опитайте отново да коригирате максималния паралел за ръчно задействан тест. от @hnyls2002 в https://github.com/sgl-project/sglang/pull/18686</li>
+<li>Актуализиране на ci разрешение от @ispobock в https://github.com/sgl-project/sglang/pull/18693</li>
+<li>[AMD] rocm 7.2 издаване на изображение, PR тест, Нощен тест от @yctseng0211 в https://github.com/sgl-project/sglang/pull/17799</li>
+<li>[Flashinfer Autotune] Коригирайте срива при автонастройка на FlashInfer FP4 MoE чрез премахване на неправилно изравняване на скала на hidden_states_scale от @YAMY1234 в https://github.com/sgl-project/sglang/pull/18500</li>
+<li>[Qwen3_5] Имплементация на клас Refactor <code>Qwen3_5ForCausalLMMTP</code> от @zju-stu-lizheng в https://github.com/sgl-project/sglang/pull/18538</li>
+<li>Актуализирайте командите README, за да включите опцията за пътя на модела от @wplf в https://github.com/sgl-project/sglang/pull/18557</li>
+<li>поправка: /metrics endpoint винаги отчита engine_type=&quot;unified&quot; в режим на дезагрегиране на PD от @2JooYeon в https://github.com/sgl-project/sglang/pull/18552</li>
+<li>[Z-изображение] Заменете TextEncoderConfig с Qwen3TextConfig от @rootonchair в https://github.com/sgl-project/sglang/pull/18560</li>
+<li>[AMD] Активиране на изграждането на изображение за версия за ROCm 7.2.0 от @akao-amd в https://github.com/sgl-project/sglang/pull/18698</li>
+<li>[Ascend]Поддръжка на qwen3.5 от @chenxu214 в https://github.com/sgl-project/sglang/pull/18544</li>
+<li>[AMD] нулиране на времето за освобождаване на AMD изображение и намаляване на времето за CI опашка с @yctseng0211 в https://github.com/sgl-project/sglang/pull/18707</li>
+<li>[AMD] Коригиране на проблем с точността при изпълнение на TP4 dsv3 модел с mtp от @1am9trash в https://github.com/sgl-project/sglang/pull/18607</li>
+<li>добавете tool_choice=автоматичен нощен тестов случай от @harvenstar в https://github.com/sgl-project/sglang/pull/18302</li>
+<li>Накарайте базирания на PR docker и работния процес на pypi да работи за раздвоен PR от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/18720</li>
+<li>Коригиране на нестабилни наказателни тестове чрез използване на по-висока температура за сравнение на ефекта от @alisonshao в https://github.com/sgl-project/sglang/pull/18380</li>
+<li>Добавяне на статистика за искане на <code>spec_accept_histogram</code> от @scottjlee в https://github.com/sgl-project/sglang/pull/18332</li>
+<li>рефактор: заменете локалната прото компилация с smg-grpc-proto пакет от @slin1237 в https://github.com/sgl-project/sglang/pull/18682</li>
+<li>[BUGFIX] поправка на грешка в кеша на радикс мамба в дръжката в server_args от @yizhang2077 в https://github.com/sgl-project/sglang/pull/18723</li>
+<li>Коригирайте проблема с инсталацията на B200 от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/18725</li>
+<li>рефакторинг: консолидирайте gRPC client в споделена зависимост от кашон от @slin1237 в https://github.com/sgl-project/sglang/pull/18730</li>
+<li>ускорете изграждането на sgl-ядро от @BBuf в https://github.com/sgl-project/sglang/pull/18586</li>
+<li>поправка: версия на изображението в работния процес на pypi pr от @dougyster в https://github.com/sgl-project/sglang/pull/18735</li>
+<li>рефакторинг: премахнете псевдонимите за повторно експортиране на каси от lib.rs от @slin1237 в https://github.com/sgl-project/sglang/pull/18737</li>
+<li>Повторно използване на инициализиран механизъм за трансфер в магазина за лунна торта от @ShangmingCai в https://github.com/sgl-project/sglang/pull/18460</li>
+<li>Създайте ROCm7.2 изображение с най-новия AITER v0.1.10.post3 от @HaiShaw в https://github.com/sgl-project/sglang/pull/18741</li>
+<li>[Разпространение] [ГРЕШКА] Поправете липсващата инициализация на конфигурацията на GLM-Image текстов енкодер от @haojin2 в https://github.com/sgl-project/sglang/pull/18704</li>
+<li>Коригирайте невалидни пътища за импортиране в glm_image.py от @alisonshao в https://github.com/sgl-project/sglang/pull/18757</li>
+<li>Върнете промените в weight_utils.py от @merrymercy в https://github.com/sgl-project/sglang/pull/18759</li>
+<li>подвиг: поддръжка на търсене на издание от @alphabetc1 в https://github.com/sgl-project/sglang/pull/18450</li>
+<li>Промяна на glm5 readme на npu от @BourneSun0527 в https://github.com/sgl-project/sglang/pull/18768</li>
+<li>[AMD] Коригиране на мултимодален тест 1 GPU от @bingxche в https://github.com/sgl-project/sglang/pull/18716</li>
+<li>[дифузия] Позволява настройка на качеството на генерираните изображения/видеоклипове чрез заявки. от @IPostYellow в https://github.com/sgl-project/sglang/pull/17937</li>
+<li>[ГРЕШКА] коригиран проблем със зареждането на локален модел в мултимодален тест за генериране от @blazingbhavneek в https://github.com/sgl-project/sglang/pull/18687</li>
+<li>[Ядро] Добавете JIT rotary_embedding_kernel от @pansicheng в https://github.com/sgl-project/sglang/pull/17934</li>
+<li>[Spec] Преместване напред на времето за изчакване преди проверка, за да се коригира несъответствието на филтъра на Eagle v1 от @hnyls2002 в https://github.com/sgl-project/sglang/pull/18760</li>
+<li>[diffusion] feat: поддръжка на tp за qwen-image-edit-2511 от @xiaoyewww в https://github.com/sgl-project/sglang/pull/18619</li>
+<li>Преименувайте env vars за изчакване на заявка за етапи на изчакване/работа от @hnyls2002 в https://github.com/sgl-project/sglang/pull/18766</li>
+<li>[Корекция на грешка] Добавяне на предупреждения при несъответствие на индекса на кеша на индексатора на NSA в PD модул от @ShangmingCai в https://github.com/sgl-project/sglang/pull/18727</li>
+<li>Поддържа модел LingV2_5 от @ant-yy в https://github.com/sgl-project/sglang/pull/18598</li>
+<li>[diffusion] feat: поддържа SparseVideoGen2 бекенд за внимание от @tie-pilot-qxw в https://github.com/sgl-project/sglang/pull/17507</li>
+<li>[график] Коригирайте връщането на поточно предаване на customized_info от @yinghai в https://github.com/sgl-project/sglang/pull/18654</li>
+<li>Почистване на неизползваните етапи на повторно изпълнение от @ispobock в https://github.com/sgl-project/sglang/pull/18788</li>
+<li>Коригирайте разпределението на mamba кеша от @ispobock в https://github.com/sgl-project/sglang/pull/18786</li>
+<li>Тест за подобряване на gsm8k от @ispobock в https://github.com/sgl-project/sglang/pull/18791</li>
+<li>Почистване на журнала за отстраняване на грешки за модел Ring от @ispobock в https://github.com/sgl-project/sglang/pull/18793</li>
+<li>Добавена защита на наличността на cuda от @mattteochen в https://github.com/sgl-project/sglang/pull/18480</li>
+<li>[diffusion] refactor: обединяване на излишни параметри default_dtype и param_dtype в FSDP loader от @mickqian в https://github.com/sgl-project/sglang/pull/18789</li>
+<li>Корекция на [diffusion]: webui task_type проверка от @yeahdongcn в https://github.com/sgl-project/sglang/pull/18462</li>
+<li>[дифузия] поправка на печатна грешка от @triple-mu в https://github.com/sgl-project/sglang/pull/18790</li>
+<li>[дифузия] скучна работа: използвайте групирани P2P операции в VAE паралелно декодиране от @mickqian в https://github.com/sgl-project/sglang/pull/18728</li>
+<li>[Отслабване на ядрото] Мигрирайте GPTQ-Marlin препакетирайте ядрото към JIT от @celve в https://github.com/sgl-project/sglang/pull/18543</li>
+<li>рефакторинг паралелно състояние на контекст от @dongjiyingdjy в https://github.com/sgl-project/sglang/pull/17213</li>
+<li>[bugfix] коригира изтичането на mamba слот, когато планирането е неуспешно с radix кеша (#15840) от @kuafou в https://github.com/sgl-project/sglang/pull/16067</li>
+<li>коригиране на kv кеш с двойно освобождаване за заявки, които вече са завършени и са били освободени по време на изпреварване от @JD-ETH в https://github.com/sgl-project/sglang/pull/18694</li>
+<li>Актуализирайте уведомения потребител в post_ci_failures_to_slack.py от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/18817</li>
+<li>[FlashInfer] Увеличете версията на FlashInfer от 0.6.2 до 0.6.3 от @mmangkad в https://github.com/sgl-project/sglang/pull/18448</li>
+<li>Актуализирайте таблото за управление на производителността за нощни тестове от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/18824</li>
+<li>[Perf] рефакторинг на части cuda графика поддръжка на Qwen3-Next от @zminglei в https://github.com/sgl-project/sglang/pull/17613</li>
+<li>feat: добавете SGLANG_DISTRIBUTED_INIT_METHOD_OVERRIDE env var от @YazhiGao в https://github.com/sgl-project/sglang/pull/18743</li>
+<li>[PD-Disagg] Коригиране на двойно освобождаване, когато предварително компилираната партида е прекратена. от @hnyls2002 в https://github.com/sgl-project/sglang/pull/18822</li>
+<li>Добавете комплекти за прекъсване на изчакване за нормален / орел. от @hnyls2002 в https://github.com/sgl-project/sglang/pull/18815</li>
+<li>[Env] централизира hicache променливи в environ.py от @alphabetc1 в https://github.com/sgl-project/sglang/pull/17204</li>
+<li>Обработване на прекъсване за оттеглени заявки в опашката за предварително разпределяне на disagg декодиране от @qmzznbxhl в https://github.com/sgl-project/sglang/pull/18705</li>
+<li>[дифузия][MUSA] корекция: счупване на платформата MUSA, причинено от PR #13662 от @yeahdongcn в https://github.com/sgl-project/sglang/pull/18456</li>
+<li>Коригиране/частично генериране от липсващи метаданни в опашка за чакане от @JD-ETH в https://github.com/sgl-project/sglang/pull/17610</li>
+<li>[VLM][LLM] Оптимизиране на fused_moe triton ядро tma от @yuan-luo в https://github.com/sgl-project/sglang/pull/18782</li>
+<li>[AMD] Коригиране на грешки при изграждане на sgl-model-gateway в ROCm Docker, издание от @bingxche в https://github.com/sgl-project/sglang/pull/18836</li>
+<li>Ядро: оптимизирайте метаданните за декодиране в бекенда с множество спецификации на NSA със слети ядра от @Johnsonms в https://github.com/sgl-project/sglang/pull/17554</li>
+<li>Коригирайте dsv32 encode_messages от @whybeyoung в https://github.com/sgl-project/sglang/pull/18126</li>
+<li>Добавете ci тест за модел пръстен от @ispobock в https://github.com/sgl-project/sglang/pull/18829</li>
+<li>feat: Поддръжка на <code>mrope_section</code> с <code>rope_type: &quot;yarn&quot;</code> от @raayandhar в https://github.com/sgl-project/sglang/pull/13313</li>
+<li>Активирайте SGLANG_ENABLE_SPEC_V2 за нощни спекулативни тестове за декодиране от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/18719</li>
+<li>[отслабване на ядрото] Преместете fast_hadamard_transform в jit_kernel от @BBuf в https://github.com/sgl-project/sglang/pull/18475</li>
+<li>[Дифузия] opt vae декодиране с <code>channels_last_3d</code> от @BBuf в https://github.com/sgl-project/sglang/pull/18540</li>
+<li>Добавете CI разрешения от @mmangkad в https://github.com/sgl-project/sglang/pull/18847</li>
+<li>Коригиране на зареждането на модел за DeepSeek-V3.2-AWQ от @bingps в https://github.com/sgl-project/sglang/pull/16907</li>
+<li>[Doc] Преобразуване на спекулативния бележник за декодиране в markdow от @alphabetc1 в https://github.com/sgl-project/sglang/pull/18395</li>
+<li>Модел: Поддръжка на IBM Granite (Dense/Mamba + MoE) от @blazingbhavneek в https://github.com/sgl-project/sglang/pull/18040</li>
+<li>[КОРЕКЦИЯ] Правилна JIT компилация на ядро на по-нови графични процесори с остарели метаданни на драйвера. от @muse-coder в https://github.com/sgl-project/sglang/pull/18496</li>
+<li>[AMD] Fix/qwen3 5 amd rope cutedsl резервен вариант от @andyluo7 в https://github.com/sgl-project/sglang/pull/18753</li>
+<li>[Perf] Настройте MiniMax M2 слято moe ядро на H100 GPU от @zhendonghua в https://github.com/sgl-project/sglang/pull/18851</li>
+<li>perf: добавете конфигурация за настройка на minimax-2.5 fused_moe за h20 от @zhangxiaolei123456 в https://github.com/sgl-project/sglang/pull/18833</li>
+<li>[дифузия]: Активирайте torch.compile за UlyssesAttention от @Ratish1 в https://github.com/sgl-project/sglang/pull/18840</li>
+<li>коригиране на грешка на kimi2.5 при dp2 tp4 от @haowen-han в https://github.com/sgl-project/sglang/pull/18604</li>
+<li>Extract dumper и prefill delayer тества общи помощни средства от @fzyzcjy в https://github.com/sgl-project/sglang/pull/18857</li>
+<li>Добавяне на липсващи тестове за самосвал от @fzyzcjy в https://github.com/sgl-project/sglang/pull/18859</li>
+<li>[AMD] Коригиране на неуспешни тестове на 1-GPU през нощта и регресия на bench_serving от @michaelzhang-ai в https://github.com/sgl-project/sglang/pull/18761</li>
+<li>[diffusion] quant: добавете поддръжка за svdquant и nunchaku от @mickqian в https://github.com/sgl-project/sglang/pull/18549</li>
+<li>промяна на npu.dockerfile от @chenxu214 в https://github.com/sgl-project/sglang/pull/18835</li>
+<li>[дифузия]: Подобрете повторното използване на буфера за разтоварване по слоеве и обработката на споделено съхранение от @Ratish1 в https://github.com/sgl-project/sglang/pull/18611</li>
+<li>функция: добавяне на ангажимент за изграждане към работния процес на sgl ядрото от @dougyster в https://github.com/sgl-project/sglang/pull/18853</li>
+<li>Разрешете бързото загряване на DeepGemm в CI, за да предотвратите прекъсвания на студения кеш от @alisonshao в https://github.com/sgl-project/sglang/pull/18823</li>
+<li>актуализирайте конфигурацията преди ангажиране от @SoluMilken в https://github.com/sgl-project/sglang/pull/18860</li>
+<li>поправка: актуализиране на Blackwell log/съобщения за грешка, за да включи SM12x от @blake-snc в https://github.com/sgl-project/sglang/pull/18751</li>
+<li>поправка: добавете SM110 (Jetson AGX Thor) към проверка на възможностите на Blackwell от @WiwilZ в https://github.com/sgl-project/sglang/pull/18787</li>
+<li>тест: добавете тест за Modelopt FP8 на SM90 от @zack041 в https://github.com/sgl-project/sglang/pull/18463</li>
+<li>fix_get_quant_method_in_fused_moe_condition от @tom-zju в https://github.com/sgl-project/sglang/pull/18459</li>
+<li>Използвайте краткотраен nccl порт чрез get_free_port() от @chanh в https://github.com/sgl-project/sglang/pull/18009</li>
+<li>подвиг: разкриване на политика на consistent_hashing в рутер Python CLI args от @bledden в https://github.com/sgl-project/sglang/pull/17972</li>
+<li>Подобрете опциите за профилиране за bench_serving от @akhilg-nv в https://github.com/sgl-project/sglang/pull/16991</li>
+<li>Коригиране на libnuma.so не излиза от @QiuMike в https://github.com/sgl-project/sglang/pull/15355</li>
+<li>fix(sgl-kernel): поддържа предварително зареждане на CUDA 13 по време на изпълнение за DGX Spark от @blake-snc в https://github.com/sgl-project/sglang/pull/18747</li>
+<li>fix(sgl-kernel): използвайте &gt;= 120 за изпращане на ядрото на SM12x CUDA от @blake-snc в https://github.com/sgl-project/sglang/pull/18750</li>
+<li>Създайте ascend_npu_qwen3_5_examples.md от @chenxu214 в https://github.com/sgl-project/sglang/pull/18864</li>
+<li>Актуализирайте ascend_npu_support.rst от @chenxu214 в https://github.com/sgl-project/sglang/pull/18868</li>
+<li>Добавяне на claude умения за sgl-ядро и jit-ядро от @BBuf в https://github.com/sgl-project/sglang/pull/18855</li>
+<li>Nsa trtllm mla sparse fp8 поддръжка с Deepseek v3.2 NVFP4 от @rainj-me в https://github.com/sgl-project/sglang/pull/18389</li>
+<li>поправка: суфикс за дата на разработка всеки ден от @dougyster в https://github.com/sgl-project/sglang/pull/18873</li>
+<li>[VLM] Оптимизирайте ротационното вграждане на Ernie4.5-VL със слято тритоново ядро от @yuan-luo в https://github.com/sgl-project/sglang/pull/18856</li>
+<li>Корекция на [diffusion]: избягвайте запазването на изхода за заявки за загряване от @mickqian в https://github.com/sgl-project/sglang/pull/18867</li>
+<li>[diffusion] refactor: refactor server_args коригира и валидира логиката от @mickqian в https://github.com/sgl-project/sglang/pull/18863</li>
+<li>[Разлика]: поддържа променлива на средата SGLANG_TORCH_PROFILER_DIR за директория на журнала на профилиращия от @Johnsonms в https://github.com/sgl-project/sglang/pull/18454</li>
+<li>[AMD] MORI-EP превключвател за междуядрения тип от @Duyi-Wang в https://github.com/sgl-project/sglang/pull/18437</li>
+<li>Обърнете дъмпера, за да деактивирате по подразбиране и преработете обработката на средата от @fzyzcjy в https://github.com/sgl-project/sglang/pull/18878</li>
+<li>Променете изходния формат на дъмпа, за да диктувате със стойност и метаданни от @fzyzcjy в https://github.com/sgl-project/sglang/pull/18879</li>
+<li>Съберете метаданни от по-високо ниво, за да изхвърлите резултат от @fzyzcjy в https://github.com/sgl-project/sglang/pull/18880</li>
+<li>Поддържа изхвърляне на градиенти, параметри, мързеливи стойности от @fzyzcjy в https://github.com/sgl-project/sglang/pull/18881</li>
+<li>поправка: обединяване на тръбопровода за изграждане на изображение docker от @dougyster в https://github.com/sgl-project/sglang/pull/18814</li>
+<li>поправка: добавяне на регистриране на производителността за нощна дифузия от @dougyster в https://github.com/sgl-project/sglang/pull/18023</li>
+<li>Коригирайте нощен срив на test_lora_qwen3: заменете адаптера с added_tokens от @alisonshao в https://github.com/sgl-project/sglang/pull/18884</li>
+<li>Актуализирайте ascend_npu_qwen3_5_examples.md от @realray808 в https://github.com/sgl-project/sglang/pull/18888</li>
+<li>[Дифузия] Коригирайте псевдонима на моментна снимка на теглото на LoRA при разединяване от @ChangyiYang в https://github.com/sgl-project/sglang/pull/18883</li>
+<li>Коригирайте регистрацията на GLM-4V процесор, когато glm_ocr не е наличен от @alisonshao в https://github.com/sgl-project/sglang/pull/18885</li>
+<li>[JIT ядро] hd=512,1024 в JIT QK норма (базирана на cta) от @vincentzed в https://github.com/sgl-project/sglang/pull/17515</li>
+<li>Регистриране на [дифузия]: подобряване на пиковите vram регистри от @mickqian в https://github.com/sgl-project/sglang/pull/18865</li>
+<li>Възстановяване на „[дифузия]: Подобрете повторното използване на буфера за разтоварване по слоеве и обработката на споделено съхранение“ от @mickqian в https://github.com/sgl-project/sglang/pull/18866</li>
+<li>[Модел] Добавете Qwen3ForRewardModel и коригирайте Qwen3ForSequenceClassification от @shvmjndl в https://github.com/sgl-project/sglang/pull/17992</li>
+<li>[Perf] ~9,5 пъти по-бързо зареждане на теглото на Blackwell MXFP4 MoE от @mmangkad в https://github.com/sgl-project/sglang/pull/18858</li>
+<li>[разпръскване][Wan]: поправете бекендовете за рядко внимание, прилагани към кръстосано внимание от @Ratish1 в https://github.com/sgl-project/sglang/pull/17596</li>
+<li>преработете бекенда на FAKE трансфер и премахнете параметъра --disaggregation-decode-enable-fake-auto от @Estrella-xx в https://github.com/sgl-project/sglang/pull/18345</li>
+<li>[2/N] Рефактор на квантуване: Компресирани тензорни MoE схеми от @TamirBaydasov в https://github.com/sgl-project/sglang/pull/17503</li>
+<li>Коригиране на modelopt FP8 създаване на тежести от @danielafrimi в https://github.com/sgl-project/sglang/pull/18447</li>
+<li>Коригиране на GLM-5 слят споделен експерт от @FrankMinions в https://github.com/sgl-project/sglang/pull/18804</li>
+<li>[дифузия]: коригира срива на планировчика на ZMQ съобщения с неочакван брой кадри от @Ratish1 в https://github.com/sgl-project/sglang/pull/17890</li>
+<li>Адаптирайте Qwen2Model._update_causal_mask за трансформатори==4.57.1 от @pansicheng в https://github.com/sgl-project/sglang/pull/18774</li>
+<li>Оператор [diffusion]: обединяване на ротационно вграждане impl от @triple-mu в https://github.com/sgl-project/sglang/pull/18164</li>
+<li>[Разни] добавяне на поле за метаданни в UpdateWeightFromDiskReqInput от @happierpig в https://github.com/sgl-project/sglang/pull/18821</li>
+<li>Пропуснете нестабилния test_tool_choice_required_non_streaming за Mistral от @alisonshao в https://github.com/sgl-project/sglang/pull/18889</li>
+<li>[AMD] Коригиране на срив на RotaryEmbedding на AMD/ROCm (регресия от #17934) от @michaelzhang-ai в https://github.com/sgl-project/sglang/pull/18903</li>
+<li>[TBO] корекция на cuda графика периодично се дезактивира грешка от @billishyahao в https://github.com/sgl-project/sglang/pull/18320</li>
+<li>[Diffusion] [NPU] [Doc] Добавяне на NPU документация за sglang-diffusion от @Makcum888e в https://github.com/sgl-project/sglang/pull/18894</li>
+<li>Възстановяване на „[AMD] Коригиране на срив на RotaryEmbedding на AMD/ROCm (регресия от #17934)“ от @HaiShaw в https://github.com/sgl-project/sglang/pull/18922</li>
+<li>[дифузия]: поправка на рядко видео поколение 2 бекенд, прилагано към кръстосано внимание от @Ratish1 в https://github.com/sgl-project/sglang/pull/18900</li>
+<li>[Дифузия] Поправка за получаване на име на модел, когато локалният път на модела завършва с &quot;/&quot; от @Makcum888e в https://github.com/sgl-project/sglang/pull/18918</li>
+<li>ROCm използва rotary_embedding от sgl-kernel от @HaiShaw в https://github.com/sgl-project/sglang/pull/18920</li>
+<li>[Дифузия] [NPU] Коригирайте CI, управляван от @Makcum888e в https://github.com/sgl-project/sglang/pull/18921</li>
+<li>Възстановяване на „оператор [diffusion]: unify rotary embedding impl“ от @mickqian в https://github.com/sgl-project/sglang/pull/18929</li>
+<li>[PCG] поддържа piecewise cuda графика за kimi-линеен модел от @zminglei в https://github.com/sgl-project/sglang/pull/18849</li>
+<li>[дифузия]: MOVA torch.compile избира от @triple-mu в https://github.com/sgl-project/sglang/pull/18914</li>
+<li>[gRPC] Поправете стартирането на планировчика, повредено от паралелния рефактор на контекста от @slin1237 в https://github.com/sgl-project/sglang/pull/18933</li>
+<li>[дифузия] собственик на кода за актуализиране от @ping1jing2 в https://github.com/sgl-project/sglang/pull/18495</li>
+<li>[3/N] Рефактор на квантуване: схеми на ModelSlim MoE от @TamirBaydasov в https://github.com/sgl-project/sglang/pull/17993</li>
+<li>fix(glm-image): T5 конфигурация с един GPU + SP поддръжка за 4D латенти (#18… от @Nickcp39 в https://github.com/sgl-project/sglang/pull/18739</li>
+<li>Коригиране на генериран споделен префикс bench_serving от @Qiaolin-Yu в https://github.com/sgl-project/sglang/pull/18769</li>
+<li>Коригирайте benchmark_sglang_fused_moe_triton.py от @satyamk7054 в https://github.com/sgl-project/sglang/pull/18940</li>
+<li>почистване на регистриране на показателите за предварително попълване, за да коригираме показателите dp-attn от @Ratish1 в https://github.com/sgl-project/sglang/pull/18778</li>
+<li>подвиг: добавете cuda core dump CI warpper от @hnyls2002 в https://github.com/sgl-project/sglang/pull/18909</li>
+<li>Рефакторинг на семплиране: Използвайте по-добра хеш функция за детерминистично вземане на проби и ясно изпращане за пробни пътеки за проби/logprobs/logits от @merrymercy в https://github.com/sgl-project/sglang/pull/18915</li>
+<li>Коригирайте eval тестове, които не улавят грешки при стартиране на сървъра от @alisonshao в https://github.com/sgl-project/sglang/pull/18886</li>
+<li>Изложете параметър за приоритет в Engine.generate() и Engine.async_generate() от @PeaBrane в https://github.com/sgl-project/sglang/pull/18944</li>
+<li>feat: [Qwen3.5] Поддържа блоково FP8 квантуване и адаптиране на модела от @zju-stu-lizheng в https://github.com/sgl-project/sglang/pull/18926</li>
+<li>Възстановяване на „Коригиране на генериран споделен префикс bench_serving“ от @hnyls2002 в https://github.com/sgl-project/sglang/pull/18956</li>
+<li>подвиг: добавете поддръжка на nsa и swa disagg с nixl от @nealvaidya в https://github.com/sgl-project/sglang/pull/18939</li>
+<li>[feat] Добавете параметър return_routed_experts към async_generate за паритет с генериране от @Aphoh в https://github.com/sgl-project/sglang/pull/18508</li>
+<li>[Рефакторинг] Тест за корекция и почистване на hicache код от @DarkSharpness в https://github.com/sgl-project/sglang/pull/18555</li>
+<li>[diffusion] refactor: унифицирайте конструкцията на SamplingParams и подобрете типовете връщане на DiffGenerator от @mickqian в https://github.com/sgl-project/sglang/pull/18928</li>
+<li>Разсъждаващи модели коригират документи от @HaiShaw в https://github.com/sgl-project/sglang/pull/18963</li>
+<li>Премахнете неизползваните източници на разширение PyTorch за бързо преобразуване на Adamard от @BBuf в https://github.com/sgl-project/sglang/pull/18927</li>
+<li>[Мъничка корекция] Супер малка корекция mul_add наивна грешка напред от @BBuf в https://github.com/sgl-project/sglang/pull/18964</li>
+<li>Активирайте fa3 PDL, като го компилирате със съответните флагове от @Qiaolin-Yu в https://github.com/sgl-project/sglang/pull/18756</li>
+<li>[AMD] ROCm7.2: Добавете /sgl-workspace/aiter към PYTHONPATH от @HaiShaw в https://github.com/sgl-project/sglang/pull/18972</li>
+<li>[ГРЕШКА] Рефакторинг на логиката за разрешаване на задачи във функция за сравнение за мултимодално генериране от @zijiexia в https://github.com/sgl-project/sglang/pull/18948</li>
+<li>Добавяне на DP ViT поддръжка за Kimi K2.5 от @yhyang201 в https://github.com/sgl-project/sglang/pull/18689</li>
+<li>[Коригиране] Добавяне на lora tied lm head support (за Qwen2.5, Gemma и т.н. нужда от модели) от @yushengsu-thu в https://github.com/sgl-project/sglang/pull/18634</li>
+<li>[4/N] Квантуващ рефактор: Quark MoE схеми от @TamirBaydasov в https://github.com/sgl-project/sglang/pull/18252</li>
+<li>[Функция] Внедрете update_weights_from_disk за SGLang-D (Diffusion … от @dreamyang-liu в https://github.com/sgl-project/sglang/pull/18306</li>
+<li>[Документ] Добавете <code>flashinfer_deepgemm</code> към <code>--fp8-gemm-backend</code> от @mmangkad в https://github.com/sgl-project/sglang/pull/18982</li>
+<li>Коригирайте нестабилните тестове за отклонение на Qwen3-Next KL, като върнете освобождаването на слота mamba от @alisonshao в https://github.com/sgl-project/sglang/pull/18910</li>
+<li>[AMD] Коригирайте mi35x dsv32 mtp всяка вечер от @bingxche в https://github.com/sgl-project/sglang/pull/18978</li>
+<li>Добавяне на пакетно нулево копие към бекенда на NIXL от @hxieustc в https://github.com/sgl-project/sglang/pull/18850</li>
+<li>[Qwen3.5] Активиране на nvfp4 контролна точка от @hlu1 в https://github.com/sgl-project/sglang/pull/18937</li>
+<li>Коригирайте PCG MoE грешка от @Oasis-Git в https://github.com/sgl-project/sglang/pull/17739</li>
+<li>Извикване на ядрото за актуализиране на селективно състояние на Feat/add от @shaharmor98 в https://github.com/sgl-project/sglang/pull/18070</li>
+<li>[RadixTree][4/N Refactor]: Преместване на available_and_evictable_str към отделни класове на radix кеша от @pansicheng в https://github.com/sgl-project/sglang/pull/17852</li>
+<li>[Дифузия] Рефакторни дифузионни тритонни ядра от @BBuf в https://github.com/sgl-project/sglang/pull/18966</li>
+<li>[Коригиране] Коригиране на ранга, използван в паралелния изпълнител, когато enable_cfg_parallel е невярно от @Prozac614 в https://github.com/sgl-project/sglang/pull/18975</li>
+<li>[Дифузия] [NPU] Активиране на профилиране на NPU от @Makcum888e в https://github.com/sgl-project/sglang/pull/17807</li>
+<li>Преместване на валидирането на заявка за lora към tokenizer_manager от сървър от @satyamk7054 в https://github.com/sgl-project/sglang/pull/18962</li>
+<li>[дифузия] скучна работа: подобряване на използването на паметта на GPU на потребителско ниво от @mickqian в https://github.com/sgl-project/sglang/pull/18997</li>
+<li>[дифузия] CI: активирайте загряването по подразбиране от @mickqian в https://github.com/sgl-project/sglang/pull/19010</li>
+<li>Добавете поддръжка на SDAR модел от @chengshuang18 в https://github.com/sgl-project/sglang/pull/18318</li>
+<li>[спец. v2] Коригиране на факла gc на бъдещи индекси от @hnyls2002 в https://github.com/sgl-project/sglang/pull/18958</li>
+<li>Възстановяване на „Добавяне на поддръжка на SDAR модел“ от @ch-wan в https://github.com/sgl-project/sglang/pull/19032</li>
+<li>Регистрирайте тензори със симетрична памет за qwen от @nvcastet в https://github.com/sgl-project/sglang/pull/18643</li>
+<li>Коригирайте разпределението на KV с дълги подкани, като се върнете към оригиналните API на факела, когато превишите лимита на тензора на Triton от @ch-wan в https://github.com/sgl-project/sglang/pull/18250</li>
+<li>Коригиране на автоматичната настройка на flashinfer само за обвиване run_once() от @ch-wan в https://github.com/sgl-project/sglang/pull/19004</li>
+<li>Поддръжка на почистване на предишни изхвърляния в dumper от @fzyzcjy в https://github.com/sgl-project/sglang/pull/19013</li>
+<li>Подсказвайте на потребителите, когато го изпълнят погрешно с частични рангове в dumper от @fzyzcjy в https://github.com/sgl-project/sglang/pull/19014</li>
+<li>Поддръжка на заловен дъмп изход и контрол на конзолния изход в dumper от @fzyzcjy в https://github.com/sgl-project/sglang/pull/19017</li>
+<li>Поддръжка на етикети за филтриране в dumper от @fzyzcjy в https://github.com/sgl-project/sglang/pull/19018</li>
+<li>Подобряване на конфигурирането и анализирането на env в dumper от @fzyzcjy в https://github.com/sgl-project/sglang/pull/19034</li>
+<li>Поддръжка за нулиране и подобряване на HTTP крайни точки за dumper от @fzyzcjy в https://github.com/sgl-project/sglang/pull/19046</li>
+<li>Поддръжка при използване на SGLang порт в dumper от @fzyzcjy в https://github.com/sgl-project/sglang/pull/19038</li>
+<li>Поддръжка на функция/sdar от @chengshuang18 в https://github.com/sgl-project/sglang/pull/19044</li>
+<li>[Коригиране][Qwen3.5] Предаване на max_mamba_cache_size към мамба пула в пътя за декодиране на дезагрегиране от @YAMY1234 в https://github.com/sgl-project/sglang/pull/19002</li>
+<li>[AMD] Заменете msgpack с msgspec в MORI-IO от @Duyi-Wang в https://github.com/sgl-project/sglang/pull/19007</li>
+<li>коригиране на власинки на main от @ch-wan в https://github.com/sgl-project/sglang/pull/19052</li>
+<li>функция: docker работен процес на корекция от @dougyster в https://github.com/sgl-project/sglang/pull/19025</li>
+<li>Коригиране на мъх на главния от @fzyzcjy в https://github.com/sgl-project/sglang/pull/19054</li>
+<li>Регистриране на [дифузия]: регистрирайте наличните mem, когато всеки етап започва в ниво на отстраняване на грешки от @mickqian в https://github.com/sgl-project/sglang/pull/18998</li>
+<li>[jit ядро] Поддържа per_token_group_quant_8bit jit ядро от @yuan-luo в https://github.com/sgl-project/sglang/pull/18905</li>
+<li>[diffusion] feat: поддръжка на нунчаку за Z-Image-Turbo и flux.1 (int4) от @mickqian в https://github.com/sgl-project/sglang/pull/18959</li>
+<li>Коригирайте NSA FP8 KV кеш пътя за двете-trtllm MHA еднократно от @mmangkad в https://github.com/sgl-project/sglang/pull/18931</li>
+<li>[Поправка] НЕ пропускайте save_kv_cache за dllm от @DarkSharpness в https://github.com/sgl-project/sglang/pull/19020</li>
+<li>[Коригиране] Стартирайте автонастройка на FlashInfer на поток, който не е по подразбиране за съвместимост с NCCL 2.29+ от @nvcastet в https://github.com/sgl-project/sglang/pull/18987</li>
+<li>Коригирайте adjust_num_token_non_padded_for_attn_tp, връщащ CPU тензор от @ch-wan в https://github.com/sgl-project/sglang/pull/19051</li>
+<li>[AMD] поддържа припокриване на две партиди за mori ep от @billishyahao в https://github.com/sgl-project/sglang/pull/17953</li>
+<li>[feat] feat: поддръжка на swa в trtllm_mha от @LuYanFCP в https://github.com/sgl-project/sglang/pull/18970</li>
+<li>Добавете набор от данни с генериран споделен префикс в bench_one_batch от @Qiaolin-Yu в https://github.com/sgl-project/sglang/pull/18986</li>
+<li>[GPT-OSS] поддържа fp8 онлайн квантуване за gpt-oss bf16 от @zminglei в https://github.com/sgl-project/sglang/pull/18988</li>
+<li>Рефакторинг на входните буфери на графиката от @ch-wan в https://github.com/sgl-project/sglang/pull/18991</li>
+<li>[DSv32] Коригиране на съвместимостта на MTP и CP от @vladnosiv в https://github.com/sgl-project/sglang/pull/19062</li>
+<li>Коригиране на грешка в symm mem предварително разпределение по подразбиране от @nvcastet в https://github.com/sgl-project/sglang/pull/19082</li>
+<li>Премахване на грешка dllm и дифузионен документ в basic_useage от @zhaochenyang20 в https://github.com/sgl-project/sglang/pull/19105</li>
+<li>[Quantization] Поддържа config.json quantization_config формат, коригира съвпадението на exclude_modules и коригира зареждането на мащаба на KV кеша за Nemotron от @danielafrimi в https://github.com/sgl-project/sglang/pull/18546</li>
+<li>[diffusion] refactor: намаляване на излишъка и подобряване на етап api от @mickqian в https://github.com/sgl-project/sglang/pull/19060</li>
+<li>[FEAT] Добавете съвместима с Anthropic крайна точка API от @JustinTong0323 в https://github.com/sgl-project/sglang/pull/18630</li>
+<li>[diffusion] feat: поддръжка на предаване на пътя на компонента чрез сървърни аргументи от @mickqian в https://github.com/sgl-project/sglang/pull/19108</li>
+<li>[Характеристика] пренаписване на въже ядро; премахнете зависимостите на flashinfer от @DarkSharpness в https://github.com/sgl-project/sglang/pull/18844</li>
+<li>[Дифузия] Реструктуриране и почистване на въртящо се вграждане на дифузия от @BBuf в https://github.com/sgl-project/sglang/pull/19064</li>
+<li>коригиране на обработката на инструмента в OpenAIServingChat от @JustinTong0323 в https://github.com/sgl-project/sglang/pull/18996</li>
+<li>коригирайте KimiK2Detector regex модели с re.DOTALL от @JustinTong0323 в https://github.com/sgl-project/sglang/pull/19120</li>
+<li>Изгледът [sgl] може да задържи паметта твърде дълго и въведе голяма памет от @bixue2010 в https://github.com/sgl-project/sglang/pull/19109</li>
+<li>[FlashInfer] Превключете FlashInfer allreduce fusion към унифициран API от @mmangkad в https://github.com/sgl-project/sglang/pull/18341</li>
+<li>[Рефакторинг] Бенчмарк фаза 1: извличане на помощни средства и набори от данни от bench_serving от @Ratish1 в https://github.com/sgl-project/sglang/pull/19077</li>
+<li>[Бенчмарк] Премахване на повторно експортиране от bench_serving.py от @hnyls2002 в https://github.com/sgl-project/sglang/pull/19130</li>
+<li>Възстановяване на „[jit kernel] Support per_token_group_quant_8bit jit kernel“ от @hnyls2002 в https://github.com/sgl-project/sglang/pull/19131</li>
+<li>Поправка на dev Docker build OOM на ARM64 cu13 чрез добавяне на docker system subline от @Kangyan-Zhou в https://github.com/sgl-project/sglang/pull/18947</li>
+<li>[Поправка] Бърза корекция за препълване на int32 в send_kvcache_slice на Mooncakes от @YAMY1234 в https://github.com/sgl-project/sglang/pull/19076</li>
+<li>[дифузия] Адаптиране на FP8 linear към sgld функция (Rebase) от @fy1214 в https://github.com/sgl-project/sglang/pull/17023</li>
+<li>[ГРЕШКА] [DLLM] Липсва стойност max_running_requests от @blazingbhavneek в https://github.com/sgl-project/sglang/pull/18740</li>
+<li>Коригиране на спецификация v2+dp внимание в бекенда на nsa от @Qiaolin-Yu в https://github.com/sgl-project/sglang/pull/19134</li>
+<li>[Qwen3-Next] Активирайте fused_qkvzba_split_reshape_cat също за предварително попълване от @YAMY1234 в https://github.com/sgl-project/sglang/pull/18917</li>
+<li>[PD] Променете dtype на метаданните на bootstrap_room от int64 на uint64 от @ShangmingCai в https://github.com/sgl-project/sglang/pull/19141</li>
+<li>Рефакторинг на дъмпера и промяна на on_forward_pass_start API от @fzyzcjy в https://github.com/sgl-project/sglang/pull/19065</li>
+<li>Поддръжка на ненатрапчив дъмпинг в dumper от @fzyzcjy в https://github.com/sgl-project/sglang/pull/19068</li>
+<li>Поддръжка, позволяваща частично ненатрапчиво изхвърляне в dumper от @fzyzcjy в https://github.com/sgl-project/sglang/pull/19069</li>
+<li>Автоматично анотиране на контекста в dumper от @fzyzcjy в https://github.com/sgl-project/sglang/pull/19071</li>
+<li>Извличане на плъгини за рамка в dumper от @fzyzcjy в https://github.com/sgl-project/sglang/pull/19072</li>
+<li>Подобряване на механизма на куката в самосвал от @fzyzcjy в https://github.com/sgl-project/sglang/pull/19073</li>
+<li>Конфигуриране и извикване на dumper в основната SGLang логика от @fzyzcjy в https://github.com/sgl-project/sglang/pull/19093</li>
+<li>Поддръжка на мулти колокация dumper, наречено exp cleanup, argparse config от @fzyzcjy в https://github.com/sgl-project/sglang/pull/19094</li>
+<li>Подобряване на нулиране, състояния, http в dumper от @fzyzcjy в https://github.com/sgl-project/sglang/pull/19095</li>
+<li>Коригиране на неправилно голям изхвърлен файл и обработка на ненатрапчиво нулиране на кука в dumper от @fzyzcjy в https://github.com/sgl-project/sglang/pull/19124</li>
+<li>[DSv32] [GLM5] Подобрете качеството на модела чрез избягване на загуба на точност на FP32 в <code>weights_proj</code> от @zianglih в https://github.com/sgl-project/sglang/pull/19041</li>
+<li>Поддръжка на kwargs и megatron core tensor parsing в dumper от @fzyzcjy в https://github.com/sgl-project/sglang/pull/19138</li>
+<li>[дифузия] скучна работа: незначителни почиствания от @mickqian в https://github.com/sgl-project/sglang/pull/19123</li>
+<li>[дифузия] CI: отпуснете прага за проверка на ефективността от @mickqian в https://github.com/sgl-project/sglang/pull/19154</li>
+<li>Коригирайте повреден файл с показатели JSONL поради едновременни записи от @talorabr в https://github.com/sgl-project/sglang/pull/19011</li>
+<li>[diffusion] refactor: преименувайте квантуван модел сървърен аргумент от @mickqian в https://github.com/sgl-project/sglang/pull/19142</li>
+<li>Възстановяване на „[AMD] поддръжка на припокриване на две партиди за mori ep #17953“ от @Fridge003 в https://github.com/sgl-project/sglang/pull/19161</li>
+<li>fix(diffusion): наложете стриктно валидиране на input_reference за T2V от @Ratish1 в https://github.com/sgl-project/sglang/pull/14825</li>
+<li>Възстановяване на „Рефакторинг на входните буфери на графиката (#18991)“ от @Fridge003 в https://github.com/sgl-project/sglang/pull/19173</li>
+<li>Актуализирайте файла rocm7.2 Docker, за да инсталирате amdsmi за QuickReduce инициализация от @clintg6 в https://github.com/sgl-project/sglang/pull/19091</li>
+<li>Коригирайте bench_one_batch_server чрез преместване на изразите за печат от @Qiaolin-Yu в https://github.com/sgl-project/sglang/pull/19175</li>
+<li>[AMD] Настройка и почистване на ENV флагове от @HaiShaw в https://github.com/sgl-project/sglang/pull/19176</li>
+<li>[Дифузия] Открива персонализиран VAE път на Flux2 от component_paths от @ChangyiYang в https://github.com/sgl-project/sglang/pull/19170</li>
+<li>[ROCm] Използвайте unreg path за персонализирано all-reduce по време на заснемане на CUDA графика от @zyzshishui в https://github.com/sgl-project/sglang/pull/19162</li>
+<li>Реорганизирайте topk логиката, за да изчистите кода и да изложите логически експерти от @ocss884 в https://github.com/sgl-project/sglang/pull/16945</li>
+<li>Използвайте единична mma warp група за кратко q_len във FA, за да оптимизирате производителността на декодиране от @Qiaolin-Yu в https://github.com/sgl-project/sglang/pull/18985</li>
+<li>[NPU] пренасочва sgl-kernel-npu към 2026.02.01.post2 от @iforgetmyname в https://github.com/sgl-project/sglang/pull/19178</li>
+<li>[Рефактор] Разделете rotary_embedding.py в модулен пакет от @BBuf в https://github.com/sgl-project/sglang/pull/19144</li>
+<li>[Diffusion] Съвпада със стила на името на модула rotary_embedding от @BBuf в https://github.com/sgl-project/sglang/pull/19179</li>
+<li>[Отслабване на ядрото] Мигрирайте AWQ marlin repack kernel към JIT от @celve в https://github.com/sgl-project/sglang/pull/18949</li>
+<li>[PD-Disagg] Поддръжка на заявка dp ранг от bootstrap сървър. от @hnyls2002 в https://github.com/sgl-project/sglang/pull/19168</li>
+<li>добавете нов ci потребител от @narutolhy в https://github.com/sgl-project/sglang/pull/19133</li>
+</ul>
+<h2>Нови сътрудници</h2></section>  <p class="upstream-link"> <a href="https://github.com/sgl-project/sglang/releases/tag/v0.5.9" target="_blank" rel="noopener"> Промяна на списъка · Оригинал на GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/sglang/0.5.10"> <span class="k">← Следваща</span> <span class="t">v0.5.10</span> </a> <a href="/releases/sglang/0.5.8"> <span class="k">Предишен →</span> <span class="t">v0.5.8</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Източник</div> <ul class="rail-list"> <li> <a href="https://github.com/sgl-project/sglang/releases/tag/v0.5.9" target="_blank" rel="noopener"> <span>Оригинал на GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/sgl-project/sglang" target="_blank" rel="noopener"> <span>sgl-project/sglang</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">На тази страница</summary> <nav> <a href="#" class>Поддръжка на нов модел</a><a href="#" class>SGLang-дифузия</a><a href="#" class>Изпълнение</a><a href="#" class>Дезагрегиране на предварително попълване-декодиране</a><a href="#" class>Дифузия LLM (dLLM)</a><a href="#" class>Спекулативно декодиране</a><a href="#" class>Зависимости</a><a href="#" class>Хардуер на AMD</a><a href="#" class>NPU/Ascend</a><a href="#" class>CPU Backend</a><a href="#" class>Отслабване на ядрото</a><a href="#" class>Документация</a><a href="#" class>Нови сътрудници</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">История на версиите</summary> <ul class="rail-list"> <li> <a href="/releases/sglang/0.5.23"> <span class="v">v0.5.23</span> <span class="d">26-11-02</span> </a> </li><li> <a href="/releases/sglang/0.5.22"> <span class="v">v0.5.22</span> <span class="d">26-10-19</span> </a> </li><li> <a href="/releases/sglang/0.5.21"> <span class="v">v0.5.21</span> <span class="d">26-10-02</span> </a> </li><li> <a href="/releases/sglang/0.5.20"> <span class="v">v0.5.20</span> <span class="d">26-09-18</span> </a> </li><li> <a href="/releases/sglang/0.5.19"> <span class="v">v0.5.19</span> <span class="d">26-09-05</span> </a> </li><li> <a href="/releases/sglang/0.5.18"> <span class="v">v0.5.18</span> <span class="d">26-08-22</span> </a> </li><li> <a href="/releases/sglang/0.5.17"> <span class="v">v0.5.17</span> <span class="d">26-08-08</span> </a> </li><li> <a href="/releases/sglang/0.5.16"> <span class="v">v0.5.16</span> <span class="d">26-07-25</span> </a> </li> </ul> <a href="/bg/releases/sglang" class="mono rail-all"> Вижте всички 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/bg/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Интелигентни данни за издаване с отворен код, публикувани ежедневно.</p> </div> <div class="footer-col"> <h3>Писта</h3> <ul> <li><a href="/bg/releases">Издания</a></li> <li><a href="/bg/projects">проекти</a></li> <li><a href="/bg/releases.xml">RSS канал</a></li> </ul> </div> <div class="footer-col"> <h3>Архив</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">китайски архив</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Технически бележки</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Мета</h3> <ul> <li><a href="/privacy">Политика за поверителност</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note принадлежат към техните проекти нагоре по веригата.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Търсене на издания"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Търсете издания, проекти, версии..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

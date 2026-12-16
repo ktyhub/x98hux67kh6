@@ -1,0 +1,368 @@
+<!DOCTYPE html><html lang="ms" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>oh-my-pi v18.18.8 Release review — STAGS NextStack</title><meta name="description" content="Fixed concurrent OAuth requests rejected as claude_code_version_too_old failing instead of retrying with the required version (#18651)"><meta name="keywords" content="release note sumber terbuka, penjejak keluaran, pengagregat changelog, perubahan pecah, penjejak penamatan, keluaran Kafka, keluaran Spring Boot, keluaran Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ms/releases/oh-my-pi/18.18.8/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ms/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="oh-my-pi v18.18.8 Release review — STAGS NextStack"><meta property="og:description" content="Fixed concurrent OAuth requests rejected as claude_code_version_too_old failing instead of retrying with the required version (#18651)"><meta property="og:url" content="https://www.stags.cn/ms/releases/oh-my-pi/18.18.8/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ms"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ms","description":"STAGS mengindeks release note daripada projek infrastruktur dan AI — memecahkan perubahan, penamatan dan migrasi — dalam satu suapan yang mengutamakan bahasa Inggeris.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ms/releases/oh-my-pi/18.18.8/#article","headline":"oh-my-pi v18.18.8 Release review","datePublished":"2026-11-11","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/can1357/oh-my-pi"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Langkau ke kandungan</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ms/" class="brand" aria-label="STAGS NextStack — Perisikan keluaran sumber terbuka"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ms/releases">Keluaran</a><a href="/ms/projects">Projek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ms/releases" class="navmenu-item">Keluaran</a><a href="/ms/projects" class="navmenu-item">Projek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Keluaran carian"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Cari</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Bahasa"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">MS</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Bahasa"> <p class="langmenu-head">Bahasa</p> <a class="langmenu-item" href="/releases/oh-my-pi/18.18.8/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/oh-my-pi/oh-my-pi_v18.18.8" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/oh-my-pi/18.18.8/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/oh-my-pi/18.18.8/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/oh-my-pi/18.18.8/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/oh-my-pi/18.18.8/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/oh-my-pi/18.18.8/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/oh-my-pi/18.18.8/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/oh-my-pi/18.18.8/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/oh-my-pi/18.18.8/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/oh-my-pi/18.18.8/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/oh-my-pi/18.18.8/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/oh-my-pi/18.18.8/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/oh-my-pi/18.18.8/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/oh-my-pi/18.18.8/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/oh-my-pi/18.18.8/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/oh-my-pi/18.18.8/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/oh-my-pi/18.18.8/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/oh-my-pi/18.18.8/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/oh-my-pi/18.18.8/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/oh-my-pi/18.18.8/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/oh-my-pi/18.18.8/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/oh-my-pi/18.18.8/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/oh-my-pi/18.18.8/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/oh-my-pi/18.18.8/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/oh-my-pi/18.18.8/" hreflang="ms" lang="ms" aria-current="true" data-on="true"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/oh-my-pi/18.18.8/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/oh-my-pi/18.18.8/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/oh-my-pi/18.18.8/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/oh-my-pi/18.18.8/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/oh-my-pi/18.18.8/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/oh-my-pi/18.18.8/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/oh-my-pi/18.18.8/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/oh-my-pi/18.18.8/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/oh-my-pi/18.18.8/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ms/">Re</a> <span class="sep">/</span> <a href="/ms/releases">Keluaran</a> <span class="sep">/</span> <a href="/ms/releases/oh-my-pi">oh-my-pi</a> </nav> <h1 class="detail-title"> <span class="p">oh-my-pi</span> v18.18.8 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> Kandungan daripada nota keluaran hulu, tanpa diubah. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Hulu</span> <a href="https://github.com/can1357/oh-my-pi" target="_blank" rel="noopener">can1357/oh-my-pi ↗</a>  <span class="sep" aria-hidden="true"></span> <span>1800 perkataan · 9 min baca</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--patch">te</span> <span><span class="k">Diterbitkan</span>Nov 11, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ms/releases/oh-my-pi/18.18.8/">Salin pautan</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Halaman ini diterjemahkan secara automatik. Teks asal bahasa Inggeris ialah rujukan.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Tukar seni bina</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：oh-my-pi v18.18.8" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">oh-my-pi v18.18.8 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI flags, i</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="50.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="214.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Installer</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Bun package in</text>
+<text x="216.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Standalone bin</text>
+<rect x="244.3" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="276.5" cy="70" r="5" fill="var(--live)"/>
+<text x="258.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Ask forms</text>
+<text x="258.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Selected optio</text>
+<text x="278.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="258.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Notes can atta</text>
+<text x="278.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18779</text>
+<rect x="306.5" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="70" r="5" fill="var(--live)"/>
+<text x="320.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">omp --ses</text>
+<text x="320.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Opened session</text>
+<text x="340.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="320.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Restores the g</text>
+<rect x="368.8" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="401.1" cy="70" r="5" fill="var(--live)"/>
+<text x="382.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Browser c</text>
+<text x="382.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Pointed at rem</text>
+<text x="403.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Suggests await</text>
+<text x="403.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18739</text>
+<rect x="431.1" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="445.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Agent Hub</text>
+<text x="445.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Agents showed </text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="445.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Status reflect</text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18790</text>
+<rect x="493.3" y="54" width="50.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="70" r="5" fill="var(--accent)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">omp auth-</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Only chat mode</text>
+<text x="527.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Serves judge, </text>
+<text x="527.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18740</text>
+<rect x="555.6" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="587.9" cy="70" r="5" fill="var(--live)"/>
+<text x="569.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">omp auth-</text>
+<text x="569.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Last responses</text>
+<text x="589.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Responses no l</text>
+<text x="589.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18740</text>
+<rect x="617.9" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="650.1" cy="70" r="5" fill="var(--live)"/>
+<text x="631.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">edit mult</text>
+<text x="631.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Rejected again</text>
+<text x="652.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="631.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Reveals lines </text>
+<text x="652.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18742</text>
+<rect x="680.1" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="70" r="5" fill="var(--live)"/>
+<text x="694.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">bash abor</text>
+<text x="694.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Exiting after </text>
+<text x="714.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="694.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Waits for thos</text>
+<text x="714.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18669</text>
+<rect x="742.4" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="756.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">computer </text>
+<text x="756.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Matched simila</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="756.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Matches exact </text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18744</text>
+<rect x="804.7" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="836.9" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tern nest</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">omp -p inside </text>
+<text x="838.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">No longer pick</text>
+<text x="838.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18773</text>
+<rect x="866.9" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="70" r="5" fill="var(--live)"/>
+<text x="880.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Browser a</text>
+<text x="880.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Patched page w</text>
+<text x="901.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="880.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Reports when a</text>
+<text x="901.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18761</text>
+<rect x="929.2" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="961.5" cy="70" r="5" fill="var(--live)"/>
+<text x="943.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tern role</text>
+<text x="943.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Input roles an</text>
+<text x="963.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="943.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Input roles an</text>
+<text x="963.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18658</text>
+<rect x="991.5" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1023.7" cy="70" r="5" fill="var(--live)"/>
+<text x="1005.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chrome ro</text>
+<text x="1005.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">visible waits </text>
+<text x="1025.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1005.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">visible return</text>
+<text x="1025.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18658</text>
+<rect x="1053.7" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--live)"/>
+<text x="1067.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Browser r</text>
+<text x="1067.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Cross-site fra</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1067.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Automatic chil</text>
+<text x="1088.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18657</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Session orch</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Claude au</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Full resets cl</text>
+<text x="340.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Spends full sa</text>
+<text x="340.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18801</text>
+<rect x="368.8" y="186" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="202" r="5" fill="var(--live)"/>
+<text x="382.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Streaming</text>
+<text x="382.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">edit.streaming</text>
+<text x="527.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Turn recovery </text>
+<text x="527.6" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18790</text>
+<rect x="555.6" y="186" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="202" r="5" fill="var(--live)"/>
+<text x="569.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chat Comp</text>
+<text x="569.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Explicit tool </text>
+<text x="714.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Preserves stri</text>
+<text x="714.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18672</text>
+<rect x="742.4" y="186" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="202" r="5" fill="var(--live)"/>
+<text x="756.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Codex Res</text>
+<text x="756.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Same-model nat</text>
+<text x="901.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="756.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Rewrite reache</text>
+<text x="901.2" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18312</text>
+<rect x="929.2" y="186" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--live)"/>
+<text x="943.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MCP recon</text>
+<text x="943.2" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Extension-deac</text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="943.2" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Deactivated to</text>
+<text x="1088.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18678</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core AI engi</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OAuth con</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">claude_code_ve</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Retries with t</text>
+<text x="387.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18651</text>
+<rect x="415.5" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Catalog r</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">18 reasoning m</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Reasoning flag</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18728</text>
+<rect x="649.0" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Muse Embe</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Absent</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">muse-ember-1.0</text>
+<rect x="882.5" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--live)"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Gemini 4 </text>
+<text x="896.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Shown as $0</text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="896.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Priced on Gemi</text>
+<text x="1088.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18734</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Catalog pric</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Catalog p</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Missing Muse E</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New model entr</text>
+<text x="387.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18734</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">NanoGPT c</text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">&lt;id&gt;:thi</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Reasoning clas</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18728</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Session s</text>
+<text x="663.0" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Model cat</text>
+<text x="896.5" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A maintenance release: mostly fixes across CLI, browser/computer tooling, gateway flows, and catalog data, plus new model pricing entries and a default switch to standalone binary installs; no breaking changes.</text>
+</svg></div> <figcaption>Dilukis oleh Penyelidikan STAGS</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>oh-my-pi v18.18.8</h1>
+<h2>@oh-my-pi/pi-ai</h2>
+<h3>Tetap</h3>
+<ul>
+<li>Permintaan OAuth serentak telah ditolak kerana <code>claude_code_version_too_old</code> gagal dan bukannya mencuba semula dengan versi yang diperlukan (<a href="https://github.com/can1357/oh-my-pi/issues/18651">#18651</a>)</li>
+<li>Permintaan gerbang Penyelesaian Sembang mengekalkan pilihan mod ketat alat eksplisit, jadi alat Codex boleh mengetepikan hujah pilihan apabila pemanggil menetapkan <code>strict: false</code> (<a href="https://github.com/can1357/oh-my-pi/pull/18672">#18672</a> oleh <a href="https://github.com/0xeb">@0xeb</a>).</li>
+</ul>
+<h2>@oh-my-pi/pi-catalog</h2>
+<h3>Ditambah</h3>
+<ul>
+<li>Menambah Muse Ember (<code>muse-ember-1.0</code>) pada Meta Model API dan Muse Code dengan tangga usaha penaakulan <code>minimal</code>–<code>max</code> dan harga konteks panjang &gt;200K</li>
+<li>Menambahkan harga Gemini 4 Carbon pada Gemini API, Vertex AI, Google Antigravity dan Kursor ($2 input / $0.10 dicache / $10 output setiap 1M token hingga 2026-11-30, kemudian $4 / $0.20 / $20), dan bukannya menunjukkan $6ZPH (4Z) sebanyak $6Z (4ZPH175ZZ / $20) <a href="https://github.com/eggpeat">@eggpeat</a>)</li>
+</ul>
+<h3>Tetap</h3>
+<ul>
+<li>Memperbaiki penjanaan semula katalog yang menandakan 18 model penaakulan sebagai bukan penaakulan apabila barisan adik beradik NanoGPT <code>&lt;id&gt;:thinking</code> mempunyai had yang lebih besar (<a href="https://github.com/can1357/oh-my-pi/issues/18673">#18673</a>, <a href="https://github.com/can1357/oh-my-pi/pull/18728">#18728</a>)</li>
+</ul>
+<h2>@oh-my-pi/pi-coding-agent</h2>
+<h3>Berubah</h3>
+<ul>
+<li><code>curl -fsSL https://omp.sh/install | sh</code> dan <code>install.ps1</code> kini memasang binari kendiri secara lalai, walaupun semasa bun ada, jadi pemasangan mendapat kemas kini delta; lulus <code>--source</code>/<code>-Source</code> untuk pemasangan pakej bun</li>
+<li>Borang Tanya boleh melampirkan nota pada pilihan yang dipilih; nota tersebut mengiringi jawapan secara berasingan daripada nilai borang yang diserahkan (<a href="https://github.com/can1357/oh-my-pi/pull/18779">#18779</a> oleh <a href="https://github.com/Shadorain">@Shadorain</a>)</li>
+</ul>
+<h3>Tetap</h3>
+<ul>
+<li>Penebusan automatik Claude kini membelanjakan tetapan semula yang disimpan penuh pada akaun yang disekat oleh had mingguannya apabila tetapan semula itu juga mengosongkan had Fable; tetapan semula sedemikian dianggap sebagai Fable sahaja dan dilangkau sementara penggunaan Fable mempunyai ruang (<a href="https://github.com/can1357/oh-my-pi/pull/18801">#18801</a>)</li>
+<li>Ejen tetap yang ditunjukkan sebagai melahu dalam Hab Ejen semasa masih berjalan selepas pratonton suntingan penstriman yang gagal (<code>edit.streamingAbort</code>) pulih secara automatik giliran (<a href="https://github.com/can1357/oh-my-pi/pull/18790">#18790</a> oleh <a href="https://github.com/H4vC">@H4vC</a>)</li>
+<li>Panggilan penyemak imbas pada tab yang tidak dibuka kini mengatakan untuk membukanya dengan <code>await browser.open({ name })</code> (Python: <code>await browser.open(name=…)</code>) dan url serta apl yang dibuka dengannya, bukannya menuding pada <code>action:&quot;open&quot;</code> yang dialih keluar (<a href="https://github.com/can1357/oh-my-pi/pull/18739">#18739</a> oleh <a href="ZZ">@will-PH77Z</a></li>
+<li>Membetulkan padanan <code>computer.window({ app })</code> dan <code>computer.windows({ app })</code> apl yang dinamakan serupa apabila nama apl yang tepat mempunyai tetingkap terbuka, seperti Google Chrome bersama Google Chrome untuk Ujian (<a href="https://github.com/can1357/oh-my-pi/pull/18744">#18744</a> oleh <a href="https://github.com/will-bogusz">@will-bogusz</a>)</li>
+<li>Dalam Tern, pemilih <code>role/</code> penyemak imbas menyimpan peranan dan nama input di bawah tempat Turki dan Azeri (<a href="https://github.com/can1357/oh-my-pi/pull/18658">#18658</a> oleh <a href="https://github.com/will-bogusz">@will-bogusz</a>)</li>
+<li>Chrome <code>role/RootWebArea</code> menunggu dengan <code>visible</code> mengembalikan dokumen dan bukannya gagal dan <code>hidden</code> menunggu terus menunggu (<a href="https://github.com/can1357/oh-my-pi/pull/18658">#18658</a> oleh <a href="https://github.com/will-bogusz">@will-bogusz</a>)</li>
+<li><code>omp -p</code> atau omp lain bahawa alat bash sesi anda atau sel eval bermula di dalam Tern atau cmux tidak lagi memilih Tern atau cmux daripada anak tetingkap yang diwarisinya, jadi tab penyemak imbasnya berhenti terapung di atas anak tetingkap anda (<a href="https://github.com/can1357/oh-my-pi/pull/18773">#18773</a> oleh <a href="ZPH84Z">@will-bogusz</a></li>
+<li>Sambungan geganti penyemak imbas yang berkongsi tab tidak lagi kehilangan bingkai merentas tapak apabila sambungan lain melumpuhkan lampiran automatik pada halamannya; kanak-kanak automatik tertanggal secara setempat apabila halaman bersenjata terakhir mereka keluar, manakala subpokok bingkai yang dilampirkan secara jelas kekal boleh digunakan selepas menarik diri (<a href="https://github.com/can1357/oh-my-pi/pull/18657">#18657</a> oleh <a href="https://github.com/will-bogusz">@will-bogusz</a>)</li>
+<li>Ejen penyemak imbas kini berkata apabila langkah tidak boleh dilakukan melalui halaman, bukannya menampal halaman dengan skrip dan melaporkan langkah itu sebagai selesai (<a href="https://github.com/can1357/oh-my-pi/pull/18761">#18761</a> oleh <a href="https://github.com/will-bogusz">@will-bogusz</a>)</li>
+<li>Penulisan semula <code>assistant_message</code> sambungan kini mencapai permintaan Respons Codex seterusnya: main semula asli model yang sama digunakan untuk menghantar semula teks asal yang ditangkap manakala transkrip menunjukkan teks yang ditulis semula (<a href="https://github.com/can1357/oh-my-pi/issues/18312">#18312</a>)</li>
+<li>MCP menyambung semula dan menyegarkan senarai alat kini mengekalkan alat yang dinyahaktifkan sambungan tidak aktif sambil mendayakan alatan yang baru ditemui (<a href="https://github.com/can1357/oh-my-pi/issues/18678">#18678</a>).</li>
+<li>Keluar selepas membatalkan perintah <code>bash</code> kini menunggu proses latar depan tahan TERMnya dimatikan (<a href="https://github.com/can1357/oh-my-pi/issues/18669">#18669</a>).</li>
+<li><code>edit</code> menyentuh beberapa fail yang melabuhkan baris yang tidak dibaca dipaparkan kini mendedahkan baris tersebut untuk setiap fail dalam satu penolakan, jadi hantaran semula yang sama digunakan dan bukannya ditolak lagi untuk fail seterusnya (<a href="https://github.com/can1357/oh-my-pi/pull/18742">#18742</a> oleh <a href="https://github.com/MaisonnatM">@MaisonnatM</a>)</li>
+<li><code>omp auth-gateway stdio</code> kini menyediakan model hakim, imej, pertuturan, benam, kedudukan semula dan video: <code>/v1/models</code> menyenaraikannya dan <code>/v1/systemone</code> menjawab <code>typesafe/jev-*</code> atau <code>@judge</code> dan bukannya 404 atau 422 daripada model sembang (<a href="https://github.com/can1357/oh-my-pi/pull/18740">#18740</a>te(ZPH94ZZ)</li>
+<li><code>omp auth-gateway stdio</code> tidak lagi memotong respons terakhirnya pada 128 KiB apabila inputnya tamat sebelum pembaca perlahan membacanya (<a href="https://github.com/can1357/oh-my-pi/pull/18740">#18740</a> oleh <a href="https://github.com/andyhite">@andyhite</a>)</li>
+<li><code>omp --session &lt;id&gt; --restore</code> memulihkan sesi itu, seperti yang dilakukan <code>omp --restore --session &lt;id&gt;</code>, dan bukannya membuka pemilih sesi: <code>--restore</code> kosong menyimpan sesi <code>--session</code> atau <code>--resume</code> yang telah dinamakan (<a href="https://github.com/can1357/oh-my-pi/pull/18685">#18685</a> oleh <a href="Z">@AdamDureyAtWillship</a>ZPH99</li>
+<li>Modul maya Pi legasi kini dibina dalam pemasangan npm yang memastikan pakej Pi yang disertakan bersarang: ia berlabuh pada pakej yang dipasang, jadi importnya diselesaikan melalui graf pergantungan pakej itu sendiri (<a href="https://github.com/can1357/oh-my-pi/issues/15208">#15208</a>, <a href="https://github.com/can1357/oh-my-pi/pull/18733">#18733</a> oleh [@yuzu-oPH1]</li>
+<li>Ejen peringkat pengguna, arahan dan konfigurasi <code>~/.omp/agent</code> lain (termasuk ejen yang disimpan daripada hab ejen) kini mengikuti <code>PI_CODING_AGENT_DIR</code>, memadankan tempat <code>omp agents unpack</code> menulis (<a href="https://github.com/can1357/oh-my-pi/issues/18684">#18684</a>)</li>
+<li>Membetulkan <code>grep</code> dan <code>glob</code> mengendalikan senarai <code>;</code> yang bermula dengan URL dalaman dan termasuk laluan setempat, seperti <code>artifact://1;notes.txt</code>, sebagai satu alamat; setiap sasaran yang disenaraikan kini dicari (<a href="https://github.com/can1357/oh-my-pi/pull/18714">#18714</a> oleh <a href="https://github.com/eggpeat">@eggpeat</a>)</li>
+<li>Tugas terpencil yang mengedit fail yang namanya mengandungi ruang kini mengikat fail tersebut, termasuk dalam repositori git bersarang, bukannya membiarkannya tidak berperingkat atau melakukan fail lain yang berkongsi sebahagian daripada nama (<a href="https://github.com/can1357/oh-my-pi/pull/18715">#18715</a> oleh <a href="https://github.com/eggpeat">@eggpeat</a>)</li>
+<li>Sesi yang dilupuskan atau ditukar kini mengeluarkan setiap cangkerang berterusan yang dimilikinya, termasuk yang disimpan oleh permukaan di bawah namanya sendiri (keadaan <code>/loop</code>), dan bukannya memegang satu cangkerang asli setiap permukaan untuk hayat proses (<a href="https://github.com/can1357/oh-my-pi/pull/18717">#18717</a> oleh <a href="https://github.com/eggpeat">@eggpeat</a>)</li>
+</ul>
+<h2>@oh-my-pi/collab-web</h2>
+<h3>Berubah</h3>
+<ul>
+<li>Kad hasil tanya memaparkan nota yang disimpan di bawah jawapan pilihan yang sepadan (<a href="https://github.com/can1357/oh-my-pi/pull/18779">#18779</a> oleh <a href="https://github.com/Shadorain">@Shadorain</a>)</li>
+</ul>
+<h2>@oh-my-pi/pi-natives</h2>
+<h3>Berubah</h3>
+<ul>
+<li>kekunci macOS, menaip dan menahan kekunci untuk tetingkap kini pergi ke helaian yang dilampirkan padanya yang memegang fokus papan kekunci, seperti helaian Terbuka atau Finder's Go to Folder, semasa macOS menghantarnya, bukannya membuang <code>InvalidTarget</code> dan menamakan helaian itu; begitu juga dengan kunci untuk kawalan helaian itu, yang melaporkan tetingkap di bawahnya sebagai miliknya (<a href="https://github.com/can1357/oh-my-pi/pull/18675">#18675</a> oleh <a href="https://github.com/will-bogusz">@will-bogusz</a>)</li>
+<li>Input komputer tidak lagi gagal dengan <code>InputBusy</code> apabila panggilan sesi omp lain memegang desktop, seperti <code>apps.open</code> menunggu tetingkapnya: ia menunggu sehingga 5 saat untuk panggilan itu selesai, pada macOS, Linux dan Windows (<a href="https://github.com/can1357/oh-my-pi/pull/18746">#18746</a> oleh <a href="ZZPH15">@will-bogusz</a>(ZZPH15)</li>
+</ul>
+<h3>Tetap</h3>
+<ul>
+<li>Memperbaiki ranap sistem apabila menghuraikan Markdown dengan senarai bersarang yang sangat dalam atau petikan sekat, seperti barisan beberapa ratus penanda <code>- </code>, yang menyebabkan pengeditan fail sedemikian membunuh proses (<a href="https://github.com/can1357/oh-my-pi/issues/18707">#18707</a>)</li>
+<li>Memperbaiki <code>git</code> shell terbina pada Windows dengan <code>bash.gitGuard</code> (atau git pintar) apabila gagal setiap arahan yang dibenarkan dengan keluar 127 (<code>…\Git\cmd\git: No such file or directory</code>); ia kini menjalankan <code>git.exe</code> (<a href="https://github.com/can1357/oh-my-pi/issues/18722">#18722</a>)</li>
+<li>Carian elemen komputer menerima nama peranan asli, nama peranan jarak seperti <code>text field</code> dan <code>radiobutton</code> untuk kawalan macOS <code>radio</code> tanpa menukar peranan kebolehaksesan bercetak (<a href="https://github.com/can1357/oh-my-pi/pull/18745">#18745</a> oleh <a href="https://github.com/will-bogusz">@will-bogusz</a>)</li>
+<li>Input latar belakang macOS tetap dan pengambilalihan menolak setiap panggilan, tanpa apa-apa dihantar, manakala Finder berada di hadapan dengan fokusnya pada desktop dan tetingkap Finder terbuka; Finder mendapat kembali status hadapannya dengan fokusnya dibiarkan pada desktop (<a href="https://github.com/can1357/oh-my-pi/pull/18680">#18680</a> oleh <a href="https://github.com/will-bogusz">@will-bogusz</a>)</li>
+</ul>
+<h2>@oh-my-pi/pi-tui</h2>
+<h3>Berubah</h3>
+<ul>
+<li>Minta borang nota sokongan tentang pilihan: <code>n</code> pada baris radio/kotak semak dan <code>Alt+n</code> pada menu terpilih (<code>app.ask.note</code>), dengan nota terpilih ditunjukkan bersama jawapan yang diserahkan dan nota pada pilihan tidak dipilih ditandakan sebagai draf (<a href="https://github.com/can1357/oh-my-pi/pull/18779">#18779</a> oleh [@ZPH12]3(@ZPH12)</li>
+</ul>
+<h3>Tetap</h3>
+<ul>
+<li>Ask form textareas diedit daripada Tern kini mulakan semula tamat masa tidak aktif dan bukannya menyerahkan pertengahan edit</li>
+<li>Membetulkan gambar dalam bentuk <code>ask</code> kekal dicat pada skrin selepas borang ditutup (<a href="https://github.com/can1357/oh-my-pi/pull/18693">#18693</a> oleh <a href="https://github.com/jaredlyon">@jaredlyon</a>)</li>
+<li>Balasan Atribut Peranti terminal tetap (seperti <code>^[[?64;1;2;4;6;17;18;21;22c</code>) bocor ke dalam gesaan shell semasa keluar (<a href="https://github.com/can1357/oh-my-pi/pull/18662">#18662</a> oleh <a href="https://github.com/asuffield">@asuffield</a>)</li>
+</ul>
+<h2>@oh-my-pi/pi-utils</h2>
+<h3>Dialih keluar</h3>
+<ul>
+<li>Dialih keluar <code>getConfigAgentDirName()</code>; gunakan <code>getAgentDir()</code>, yang juga menghormati <code>PI_CODING_AGENT_DIR</code> (<a href="https://github.com/can1357/oh-my-pi/issues/18684">#18684</a>)</li>
+</ul>
+<h2>Apa yang Berubah</h2>
+<ul>
+<li>fix(asli): hantar kekunci macOS untuk tetingkap ke helaian yang difokuskan padanya oleh @will-bogusz dalam https://github.com/can1357/oh-my-pi/pull/18675</li>
+<li>fix(bash): keluarkan cengkerang ruang nama milik sesi oleh @eggpeat dalam https://github.com/can1357/oh-my-pi/pull/18717</li>
+<li>fix(ai,coding-agent): hantarkan assistant_message menulis semula melalui tayangan semula asli Codex oleh @holny dalam https://github.com/can1357/oh-my-pi/pull/18720</li>
+<li>fix(pi-shell): melancarkan git.exe daripada git terbina dalam tingkap oleh @roboomp dalam https://github.com/can1357/oh-my-pi/pull/18726</li>
+<li>betulkan(katalog): hentikan NanoGPT :berfikir adik-beradik daripada membalikkan model penaakulan oleh @yuzu-octopus dalam https://github.com/can1357/oh-my-pi/pull/18728</li>
+<li>fix(coding-agent): selesaikan pakej Pi yang digabungkan daripada graf pergantungan yang dipasang oleh @yuzu-octopus dalam https://github.com/can1357/oh-my-pi/pull/18733</li>
+<li>betulkan(katalog): runtuhkan tahap pemikiran Gemini 4 Carbon dan tambahkan harga oleh @eggpeat dalam https://github.com/can1357/oh-my-pi/pull/18734</li>
+<li>fix(browser): titik panggilan pada tab yang tidak dibuka pada browser.open() oleh @will-bogusz dalam https://github.com/can1357/oh-my-pi/pull/18739</li>
+<li>fix(coding-agent): sediakan model bukan sembang dan respons penuh daripada auth-gateway stdio oleh @andyhite dalam https://github.com/can1357/oh-my-pi/pull/18740</li>
+<li>fix(edit): dedahkan setiap baris ghaib fail dalam satu penolakan baris dilihat oleh @MaisonnatM dalam https://github.com/can1357/oh-my-pi/pull/18742</li>
+<li>fix(coding-agent): lebih suka nama apl yang tepat apabila memilih tetingkap oleh @will-bogusz dalam https://github.com/can1357/oh-my-pi/pull/18744</li>
+<li>fix(asli): terima alias dalam carian peranan komputer oleh @will-bogusz dalam https://github.com/can1357/oh-my-pi/pull/18745</li>
+<li>fix(asli): tunggu kunci input sesi lain sebelum gagal InputBusy oleh @will-bogusz dalam https://github.com/can1357/oh-my-pi/pull/18746</li>
+<li>fix(browser): minta ejen melaporkan langkah yang tidak boleh dilakukan oleh halaman dan bukannya memalsukannya oleh @will-bogusz dalam https://github.com/can1357/oh-my-pi/pull/18761</li>
+<li>docs(lsp): dibetulkan isLinter type-intelligence routing docs oleh @roboomp dalam https://github.com/can1357/oh-my-pi/pull/18765</li>
+<li>betulkan(katalog): tunjukkan promosi kredit Gemini 4 Argon Factory Droid oleh @will-bogusz dalam https://github.com/can1357/oh-my-pi/pull/18767</li>
+<li>betulkan(katalog): tunjukkan harga senarai untuk Factory Droid Fable 5.1, GLM 5.2 Fast and Muse Spark Dibuka oleh @will-bogusz dalam https://github.com/can1357/oh-my-pi/pull/18768</li>
+<li>fix(coding-agent): jauhkan tab penyemak imbas child omp daripada anak tetingkap Tern dan ruang kerja cmux induknya oleh @will-bogusz dalam https://github.com/can1357/oh-my-pi/pull/18773</li>
+<li>fix(ai,agent): tambah logger.warn untuk mengosongkan blok tangkapan oleh @yuzu-octopus dalam https://github.com/can1357/oh-my-pi/pull/18654</li>
+<li>betulkan (penyampai-pelayar): simpan bingkai kanak-kanak kongsi disambungkan apabila satu sambungan mematikan auto-lampirkan oleh @will-bogusz dalam https://github.com/can1357/oh-my-pi/pull/18657</li>
+<li>fix(coding-agent): kekalkan pemilih peranan merentas tempat dan menunggu dokumen oleh @will-bogusz dalam https://github.com/can1357/oh-my-pi/pull/18658</li>
+<li>fix(tui): pintu keluar DA1 drain sentinel pada sesi TSP aktif oleh @asuffield dalam https://github.com/can1357/oh-my-pi/pull/18662</li>
+<li>fix(ai): cuba semula setiap permintaan serentak yang ditolak kerana terlalu lama oleh @yuzu-octopus dalam https://github.com/can1357/oh-my-pi/pull/18667</li>
+<li>fix(coding-agent): tunggu pembersihan bash yang dihentikan sebelum keluar oleh @roboomp dalam https://github.com/can1357/oh-my-pi/pull/18671</li>
+<li>fix(ai): kekalkan mod ketat alat di gerbang Selesai Sembang oleh @0xeb dalam https://github.com/can1357/oh-my-pi/pull/18672</li>
+<li>fix(coding-agent): kekalkan pemilihan mcp merentasi penyegaran oleh @roboomp dalam https://github.com/can1357/oh-my-pi/pull/18679</li>
+<li>fix(asli): pulihkan Finder dengan fokus desktopnya selepas input latar belakang macOS oleh @will-bogusz dalam https://github.com/can1357/oh-my-pi/pull/18680</li>
+<li>fix(cli): a bare --restore mengekalkan sesi --session yang telah dinamakan oleh @AdamDureyAtWillship dalam https://github.com/can1357/oh-my-pi/pull/18685</li>
+<li>fix(coding-agent): menyelesaikan dir konfigurasi pengguna daripada PI_CODING_AGENT_DIR oleh @roboomp dalam https://github.com/can1357/oh-my-pi/pull/18687</li>
+<li>fix(tui): padam gambar borang tanya apabila borang ditutup oleh @jaredlyon dalam https://github.com/can1357/oh-my-pi/pull/18693</li>
+<li>perf(tui): guna semula pembalut masukan langsung TranscriptContainer merentas pembaca setiap bingkai oleh @yuzu-octopus dalam https://github.com/can1357/oh-my-pi/pull/18705</li>
+<li>betulkan(orang asli): terlanggar tree-sitter-md ke 0.5.4 untuk menghentikan kemalangan bersarang dalam oleh @roboomp dalam https://github.com/can1357/oh-my-pi/pull/18710</li>
+<li>fix(grep): belah URL dalaman bercampur dan senarai laluan setempat oleh @eggpeat dalam https://github.com/can1357/oh-my-pi/pull/18714</li>
+<li>betulkan(tugas): kekalkan ruang apabila mengumpul laluan tampalan bersarang oleh @eggpeat dalam https://github.com/can1357/oh-my-pi/pull/18715</li>
+<li>fix(ask): pulihkan nota per-option dalam dialog bentuk HTML oleh @Shadorain dalam https://github.com/can1357/oh-my-pi/pull/18779</li>
+<li>betulkan(sesi): pastikan larian pulih dilaporkan berjalan selepas penyelesaian lewat oleh @H4vC dalam https://github.com/can1357/oh-my-pi/pull/18790</li>
+<li>fix(ai): pulihkan sekatan Claude apabila akaun tidak mempunyai tetingkap 5 jam yang dijalankan oleh @baekjosh dalam https://github.com/can1357/oh-my-pi/pull/18801</li>
+<li>feat(coding-agent): tambahkan alat penerbitan untuk halaman yang dihoskan dan artifak claude.ai oleh @H4vC dalam https://github.com/can1357/oh-my-pi/pull/18806</li>
+</ul>
+<h2>Penyumbang Baharu</h2></section>  <p class="upstream-link"> <a href="https://github.com/can1357/oh-my-pi/releases/tag/v18.18.8" target="_blank" rel="noopener"> Tukar senarai · Asal pada GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/oh-my-pi/18.18.9"> <span class="k">← Se</span> <span class="t">v18.18.9</span> </a> <a href="/releases/oh-my-pi/18.18.7"> <span class="k">Sebelumnya →</span> <span class="t">v18.18.7</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sumber</div> <ul class="rail-list"> <li> <a href="https://github.com/can1357/oh-my-pi/releases/tag/v18.18.8" target="_blank" rel="noopener"> <span>Asal pada GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/can1357/oh-my-pi" target="_blank" rel="noopener"> <span>can1357/oh-my-pi</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Pada halaman ini</summary> <nav> <a href="#" class>@oh-my-pi/pi-ai</a><a href="#" class="lv3">Tetap</a><a href="#" class>@oh-my-pi/pi-catalog</a><a href="#" class="lv3">Ditambah</a><a href="#" class="lv3">Tetap</a><a href="#" class>@oh-my-pi/pi-coding-agent</a><a href="#" class="lv3">Berubah</a><a href="#" class="lv3">Tetap</a><a href="#" class>@oh-my-pi/collab-web</a><a href="#" class="lv3">Berubah</a><a href="#" class>@oh-my-pi/pi-natives</a><a href="#" class="lv3">Berubah</a><a href="#" class="lv3">Tetap</a><a href="#" class>@oh-my-pi/pi-tui</a><a href="#" class="lv3">Berubah</a><a href="#" class="lv3">Tetap</a><a href="#" class>@oh-my-pi/pi-utils</a><a href="#" class="lv3">Dialih keluar</a><a href="#" class>Apa yang Berubah</a><a href="#" class>Penyumbang Baharu</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Sejarah versi</summary> <ul class="rail-list"> <li> <a href="/releases/oh-my-pi/19.1.1"> <span class="v">v19.1.1</span> <span class="d">26-11-23</span> </a> </li><li> <a href="/releases/oh-my-pi/19.1.0"> <span class="v">v19.1.0</span> <span class="d">26-11-21</span> </a> </li><li> <a href="/releases/oh-my-pi/19.0.1"> <span class="v">v19.0.1</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/oh-my-pi/19.0.0"> <span class="v">v19.0.0</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/oh-my-pi/18.22.2"> <span class="v">v18.22.2</span> <span class="d">26-11-18</span> </a> </li><li> <a href="/releases/oh-my-pi/18.22.1"> <span class="v">v18.22.1</span> <span class="d">26-11-17</span> </a> </li><li> <a href="/releases/oh-my-pi/18.22.0"> <span class="v">v18.22.0</span> <span class="d">26-11-16</span> </a> </li><li> <a href="/releases/oh-my-pi/18.21.0"> <span class="v">v18.21.0</span> <span class="d">26-11-16</span> </a> </li> </ul> <a href="/ms/releases/oh-my-pi" class="mono rail-all"> Lihat semua 40 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ms/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Perisikan keluaran sumber terbuka, diterbitkan setiap hari.</p> </div> <div class="footer-col"> <h3>Jejak</h3> <ul> <li><a href="/ms/releases">Keluaran</a></li> <li><a href="/ms/projects">Projek</a></li> <li><a href="/ms/releases.xml">suapan RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arkib</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arkib Cina</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Nota teknikal</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Dasar privasi</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note tergolong dalam projek huluan mereka.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Keluaran carian"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Keluaran carian, projek, versi…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

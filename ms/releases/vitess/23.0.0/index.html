@@ -1,0 +1,748 @@
+<!DOCTYPE html><html lang="ms" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>vitess v23.0.0 Breaking change — STAGS NextStack</title><meta name="description" content="结论先行：vitess v23.0.0 是行为变更，升级前要逐项核对说明。[事实] 从可见条目看：支持下划线和破折号格式。下划线格式已弃用，但仍可用；通过错误指标单独跟踪失败的查询；减少了 PREPARE 语句失败导致的应用程序错误。"><meta name="keywords" content="release note sumber terbuka, penjejak keluaran, pengagregat changelog, perubahan pecah, penjejak penamatan, keluaran Kafka, keluaran Spring Boot, keluaran Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ms/releases/vitess/23.0.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ms/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="vitess v23.0.0 Breaking change — STAGS NextStack"><meta property="og:description" content="结论先行：vitess v23.0.0 是行为变更，升级前要逐项核对说明。[事实] 从可见条目看：支持下划线和破折号格式。下划线格式已弃用，但仍可用；通过错误指标单独跟踪失败的查询；减少了 PREPARE 语句失败导致的应用程序错误。"><meta property="og:url" content="https://www.stags.cn/ms/releases/vitess/23.0.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ms"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ms","description":"STAGS mengindeks release note daripada projek infrastruktur dan AI — memecahkan perubahan, penamatan dan migrasi — dalam satu suapan yang mengutamakan bahasa Inggeris.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ms/releases/vitess/23.0.0/#article","headline":"vitess v23.0.0 Breaking change","datePublished":"2025-11-04","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/vitessio/vitess"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Langkau ke kandungan</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ms/" class="brand" aria-label="STAGS NextStack — Perisikan keluaran sumber terbuka"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ms/releases">Keluaran</a><a href="/ms/projects">Projek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ms/releases" class="navmenu-item">Keluaran</a><a href="/ms/projects" class="navmenu-item">Projek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Keluaran carian"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Cari</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Bahasa"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">MS</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Bahasa"> <p class="langmenu-head">Bahasa</p> <a class="langmenu-item" href="/releases/vitess/23.0.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/vitess/vitess_v23.0.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/vitess/23.0.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/vitess/23.0.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/vitess/23.0.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/vitess/23.0.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/vitess/23.0.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/vitess/23.0.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/vitess/23.0.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/vitess/23.0.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/vitess/23.0.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/vitess/23.0.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/vitess/23.0.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/vitess/23.0.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/vitess/23.0.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/vitess/23.0.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/vitess/23.0.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/vitess/23.0.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/vitess/23.0.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/vitess/23.0.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/vitess/23.0.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/vitess/23.0.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/vitess/23.0.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/vitess/23.0.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/vitess/23.0.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/vitess/23.0.0/" hreflang="ms" lang="ms" aria-current="true" data-on="true"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/vitess/23.0.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/vitess/23.0.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/vitess/23.0.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/vitess/23.0.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/vitess/23.0.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/vitess/23.0.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/vitess/23.0.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/vitess/23.0.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/vitess/23.0.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ms/">Re</a> <span class="sep">/</span> <a href="/ms/releases">Keluaran</a> <span class="sep">/</span> <a href="/ms/releases/vitess">vitess</a> </nav> <h1 class="detail-title"> <span class="p">vitess</span> v23.0.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> Kandungan daripada nota keluaran hulu, tanpa diubah. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Hulu</span> <a href="https://github.com/vitessio/vitess" target="_blank" rel="noopener">vitessio/vitess ↗</a>  <span class="sep" aria-hidden="true"></span> <span>4248 perkataan · 20 min baca</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--major">jurusan</span> <span><span class="k">Diterbitkan</span>Nov 4, 2025</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ms/releases/vitess/23.0.0/">Salin pautan</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Halaman ini diterjemahkan secara automatik. Teks asal bahasa Inggeris ialah rujukan.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Tukar seni bina</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：vitess v23.0.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">vitess v23.0.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI flags, m</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="221.5" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="385.5" cy="70" r="5" fill="var(--amber)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Deprecate</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">QueriesProcess</text>
+<text x="387.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">Removed; use Q</text>
+<rect x="415.5" y="54" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="429.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Deprecate</text>
+<text x="429.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Existing CLI f</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Flag naming co</text>
+<rect x="649.0" y="54" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">New CLI f</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New flags for </text>
+<rect x="882.5" y="54" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--live)"/>
+<text x="896.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Consul au</text>
+<text x="896.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">--consul-auth-</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="896.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Requires 1 or </text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Orchestratio</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">VTOrc Eme</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">ERS-based reco</text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Dynamic contro</text>
+<rect x="415.5" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--accent)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">VTOrc rec</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Recovery stats</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Recovery stats</text>
+<rect x="649.0" y="186" width="221.5" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="852.5" cy="202" r="5" fill="var(--amber)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">VTOrc agg</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Aggregated dis</text>
+<text x="854.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">Removed</text>
+<rect x="882.5" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--accent)"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">VTOrc /ap</text>
+<text x="896.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Active HTTP AP</text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="896.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Deprecated</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ExecuteFe</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Accepted multi</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Explicitly rej</text>
+<text x="387.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18183</text>
+<rect x="415.5" y="318" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vttablet </text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">google-gRPC er</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Errors wrapped</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18565</text>
+<rect x="649.0" y="318" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GTID APIs</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Old BinlogEven</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Changed signat</text>
+<text x="854.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18196</text>
+<rect x="882.5" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--live)"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Multi-que</text>
+<text x="896.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New multi-quer</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage engi</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MySQL def</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Older MySQL de</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">MySQL 8.4 defa</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Managed M</text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Previous defau</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Defaults to ca</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MySQL tim</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Timezone not p</text>
+<text x="854.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">MySQL timezone</text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">key.Gener</text>
+<text x="896.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Old signature</text>
+<text x="1088.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="896.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Changed signat</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A major v23.0.0 upgrade with breaking API/metric removals, new MySQL 8.4 default and multi-query/throttler capabilities; requires dashboard, automation and code migrations before upgrading.</text>
+</svg></div> <figcaption>Dilukis oleh Penyelidikan STAGS</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body"><h1>vitess v23.0.0</h1>
+<h1>Keluaran Vitess v23.0.0</h1>
+<h2>Ringkasan</h2>
+<h3>Jadual Kandungan</h3>
+<ul>
+<li><strong>[Perubahan Utama](#perubahan utama)</strong>
+<ul>
+<li><strong><a href="#breaking-changes">Breaking Changes</a></strong></li>
+<li><strong><a href="#flag-naming-convention-migration">Penghijrahan Konvensyen Penamaan Bendera</a></strong></li>
+<li><strong><a href="#new-default-versions">Versi lalai baharu</a></strong>
+<ul>
+<li>[Naik taraf kepada MySQL 8.4](#naik taraf-ke-mysql-8-4)</li>
+</ul>
+</li>
+<li><strong>[Sokongan Baharu](#sokongan baharu)</strong>
+<ul>
+<li>[Pelaksanaan Berbilang Pertanyaan](#pelaksanaan-pertanyaan berbilang)</li>
+<li><a href="#transaction-timeout-session-variable">Pembolehubah Sesi Tamat Masa Transaksi</a></li>
+<li><a href="#query-throttler">Eksperimen: Query Throttler</a></li>
+<li>[Sokongan Vindexes Carian Berbilang](#sokongan-pencarian-vindexes berbilang)</li>
+<li><a href="#reference-tables-in-materialize-workflows">Jadual Rujukan dalam Aliran Kerja Materialize</a></li>
+<li>[Penyiapan Khusus Shard DDL Dalam Talian](#dalam talian-ddl-shard-penyiapan-khusus)</li>
+<li><a href="#with-recursive-ctes">WITH RECURSIVE CTEs</a></li>
+<li><a href="#create-table-select-support">CREATE TABLE ... SELECT Support</a></li>
+</ul>
+</li>
+<li><strong><a href="#pemberhentian">Pemberhentian</a></strong>
+<ul>
+<li><a href="#deprecated-metrics">Metrik</a></li>
+<li><a href="#bendera-cli-ditamatkan">Bendera CLI</a></li>
+</ul>
+</li>
+<li><strong><a href="#pemadaman">Pemadaman</a></strong>
+<ul>
+<li><a href="#deleted-metrics">Metrik</a></li>
+</ul>
+</li>
+<li><strong><a href="#metrik-baharu">Metrik Baharu</a></strong>
+<ul>
+<li><a href="#new-vtgate-metrics">VTGate</a></li>
+<li><a href="#new-vttablet-metrics">VTTablet</a></li>
+<li><a href="#new-vtorc-metrics">VTOrc</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>[Perubahan Kecil](#perubahan kecil)</strong>
+<ul>
+<li><strong>[Bendera CLI Baharu](#bendera-cli baharu)</strong>
+<ul>
+<li><a href="#new-vreplication-flags">VReplikasi/Materialize</a></li>
+<li><a href="#new-observability-flags">Kebolehcerap</a></li>
+<li><a href="#new-vtorc-flags">VTOrc</a></li>
+<li><a href="#new-backup-flags">Sandaran/Pulihkan</a></li>
+<li><a href="#new-cli-tool-flags">CLI Tools</a></li>
+<li><a href="#new-vtadmin-flags">VTAdmin</a></li>
+<li><a href="#new-vtgate-flags-bahagian">VTGate</a></li>
+</ul>
+</li>
+<li><strong>[Metrik Diubah Suai](#metrik-diubah suai)</strong></li>
+<li><strong><a href="#parser-sql-enhancements">Parser/SQL Enhancements</a></strong></li>
+<li><strong><a href="#pembangunan-perancangan-pertanyaan">Penambahbaikan Perancangan Pertanyaan</a></strong></li>
+<li><strong><a href="#perubahan-kecil-topo">Topologi</a></strong>
+<ul>
+<li><a href="#consul-auth-static-file-check-creds"><code>--consul-auth-static-file</code> memerlukan 1 atau lebih bukti kelayakan</a></li>
+</ul>
+</li>
+<li><strong><a href="#minor-changes-vtorc">VTOrc</a></strong>
+<ul>
+<li><a href="#aggregated-discovery-metrics-api-removed">Agregat Discovery Metrics HTTP API dialih keluar</a></li>
+<li><a href="#vtorc-dynamic-ers-disabled">Kawalan dinamik pemulihan berasaskan <code>EmergencyReparentShard</code></a></li>
+<li><a href="#recoveries-stats-keyspace-shard">Statistik pemulihan untuk memasukkan ruang kekunci/serihan</a></li>
+<li><a href="#replikasi-analisis-api-penamatan">penamatan <code>/api/replication-analysis</code> HTTP API</a></li>
+</ul>
+</li>
+<li><strong><a href="#minor-changes-vttablet">VTTablet</a></strong>
+<ul>
+<li><a href="#api-perubahan">API Perubahan</a></li>
+<li><a href="#flags-vttablet">Bendera CLI</a></li>
+<li><a href="#mysql-caching-sha2-password">Konfigurasi MySQL terurus secara lalai kepada caching-sha2-password</a></li>
+<li><a href="#mysql-zon-env">MySQL penyebaran persekitaran zon waktu</a></li>
+<li><a href="#grpctmclient-err-changes">gRPC <code>tabletmanager</code> client ralat berubah</a></li>
+</ul>
+</li>
+<li><strong><a href="#docker">Docker</a></strong></li>
+</ul>
+</li>
+</ul>
+<h2><a id="major-changes"/>Perubahan Utama</a></h2>
+<h3><a id="breaking-changes"/>Memecahkan Perubahan</a></h3>
+<h4><a id="deleted-metrics-breaking"/>Metrik VTGate Dipadamkan</a></h4>
+<p>Empat metrik VTGate yang ditamatkan telah dialih keluar sepenuhnya dalam v23.0.0. Metrik ini telah ditamatkan dalam v22.0.0:
+| Nama Metrik | Komponen | Ditamatkan Dalam |
+|---------------------------|-----------|----------------|
+| <code>QueriesProcessed</code> | vtgate | v22.0.0 |
+| <code>QueriesRouted</code> | vtgate | v22.0.0 |
+| <code>QueriesProcessedByTable</code> | vtgate | v22.0.0 |
+| <code>QueriesRoutedByTable</code> | vtgate | v22.0.0 |
+<strong>Impak</strong>: Sebarang papan pemuka pemantauan atau sistem amaran menggunakan metrik ini mesti dikemas kini untuk menggunakan metrik gantian yang diperkenalkan dalam v22.0.0:</p>
+<ul>
+<li>Gunakan <code>QueryExecutions</code> dan bukannya <code>QueriesProcessed</code></li>
+<li>Gunakan <code>QueryRoutes</code> dan bukannya <code>QueriesRouted</code></li>
+<li>Gunakan <code>QueryExecutionsByTable</code> dan bukannya <code>QueriesProcessedByTable</code> dan <code>QueriesRoutedByTable</code>
+Lihat <a href="https://github.com/vitessio/vitess/blob/main/changelog/22.0/22.0.0/release_notes.md#new-vtgate-metrics">v22.0.0 release notes</a> untuk mendapatkan butiran tentang metrik baharu.</li>
+</ul>
+<h4><a id="executefetchasdba-multistatement"/>ExecuteFetchAsDba Tidak Lagi Menerima SQL Berbilang Pernyataan</a></h4>
+<p>Kaedah RPC <code>ExecuteFetchAsDba</code> dalam TabletManager kini secara eksplisit menolak pertanyaan SQL yang mengandungi berbilang pernyataan (setakat <a href="https://github.com/vitessio/vitess/pull/18183">PR #18183</a>).
+<strong>Impak</strong>: Kod atau automasi yang sebelum ini menghantar berbilang pernyataan SQL yang dipisahkan koma bertitik kepada <code>ExecuteFetchAsDba</code> kini akan menerima ralat. Setiap pernyataan SQL mesti dihantar dalam panggilan RPC yang berasingan.
+<strong>Migrasi</strong>: Pisahkan SQL berbilang pernyataan kepada panggilan RPC individu:</p>
+<pre><code class="language-go">// Before (no longer works):
+ExecuteFetchAsDba(&quot;CREATE TABLE t1 (id INT); CREATE TABLE t2 (id INT);&quot;)
+
+// After (required in v23+):
+ExecuteFetchAsDba(&quot;CREATE TABLE t1 (id INT);&quot;)
+ExecuteFetchAsDba(&quot;CREATE TABLE t2 (id INT);&quot;)
+</code></pre>
+<h4><a id="grpc-error-codes"/>Perubahan Kod Ralat Pengurus Tablet gRPC</a></h4>
+<p><code>vttablet</code> gRPC <code>tabletmanager</code> client kini mengembalikan ralat yang dibalut oleh pakej <code>go/vt/vterrors</code> dalaman (<a href="https://github.com/vitessio/vitess/pull/18565">PR #18565</a>).
+<strong>Impak</strong>: Automasi luaran yang bergantung pada kod ralat google-gRPC mesti dikemas kini untuk menggunakan <code>vterrors.Code(err)</code> untuk memeriksa kod ralat, yang mengembalikan <code>vtrpcpb.Code</code> yang ditakrifkan dalam <a href="https://github.com/vitessio/vitess/blob/main/proto/vtrpc.proto#L60">proto/vtrpc.proto</a>.
+<strong>Penghijrahan</strong>:</p>
+<pre><code class="language-go">// Before:
+if status.Code(err) == codes.NotFound { ... }
+
+// After:
+if vterrors.Code(err) == vtrpcpb.Code_NOT_FOUND { ... }
+</code></pre>
+<h4><a id="gtid-api-changes"/>Perubahan Tandatangan GTID API</a></h4>
+<p>Beberapa tandatangan API berkaitan GTID ditukar dalam <a href="https://github.com/vitessio/vitess/pull/18196">PR #18196</a> sebagai sebahagian daripada pengoptimuman prestasi GTID:
+<strong>Diubah</strong>: Tandatangan kaedah <code>BinlogEvent.GTID()</code>
+<strong>Kesan</strong>: Kod terus menggunakan penghuraian GTID APIs mungkin memerlukan kemas kini. Kebanyakan pengguna tidak terjejas kerana ini adalah API dalaman.</p>
+<h4><a id="generateshardranges-api"/>GenerateShardRanges API Signature Change</a></h4>
+<h2>Tandatangan fungsi <code>key.GenerateShardRanges()</code> ditukar dalam <a href="https://github.com/vitessio/vitess/pull/18633">PR #18633</a> untuk menambah parameter <code>hexChars int</code> baharu yang mengawal lebar heks nama serpihan yang dijana.
+<strong>Impak</strong>: Kod panggilan <code>GenerateShardRanges()</code> secara langsung mesti dikemas kini untuk lulus parameter baharu.
+Perintah vtctldclient yang sepadan memperoleh bendera <code>--chars</code> baharu untuk mengawal tingkah laku ini.</h2>
+<h3><a id="flag-naming-convention-migration"/>Migrasi Konvensyen Penamaan Bendera</a></h3>
+<p>Vitess v23.0.0 termasuk penyeragaman utama konvensyen penamaan bendera CLI merentas semua binari. <strong>989 bendera</strong> telah dipindahkan daripada tatatanda garis bawah (<code>flag_name</code>) kepada tatatanda sempang (<code>flag-name</code>) dalam <a href="https://github.com/vitessio/vitess/pull/18280">PR #18280</a> dan PR yang berkaitan.</p>
+<h4>Keserasian Ke Belakang</h4>
+<ul>
+<li><strong>v23.0.0 dan v24.0.0</strong>: Kedua-dua format garis bawah dan sempang disokong. Format garis bawah <strong>ditamatkan</strong> tetapi berfungsi.</li>
+<li><strong>v25.0.0</strong>: Format garis bawah akan <strong>dialih keluar</strong>. Hanya format sempang akan diterima.</li>
+</ul>
+<h4>Normalisasi Automatik</h4>
+<p>Normalisasi bendera berlaku secara automatik pada tahap <code>pflag</code> (<a href="https://github.com/vitessio/vitess/pull/18642">PR #18642</a>), jadi kedua-dua format diterima tanpa memerlukan perubahan kod dalam v23/v24.</p>
+<h4>Contoh Nama Bendera</h4>
+<p>Bendera biasa terjejas (senarai penuh 989 bendera tersedia dalam PR #18280):
+<strong>Bendera sandaran</strong>:</p>
+<ul>
+<li><code>--azblob_backup_account_name</code> → <code>--azblob-backup-account-name</code></li>
+<li><code>--s3_backup_storage_bucket</code> → <code>--s3-backup-storage-bucket</code></li>
+<li><code>--xtrabackup_root_path</code> → <code>--xtrabackup-root-path</code>
+<strong>Bendera replikasi</strong>:</li>
+<li><code>--heartbeat_enable</code> → <code>--heartbeat-enable</code></li>
+<li><code>--replication_connect_retry</code> → <code>--replication-connect-retry</code>
+<strong>Bendera gRPC</strong> (<a href="https://github.com/vitessio/vitess/pull/18009">PR #18009</a>):</li>
+<li>Semua bendera berkaitan gRPC diseragamkan (30+ bendera)</li>
+</ul>
+<h4>Tindakan Diperlukan</h4>
+<h2>Pengguna harus mengemas kini fail konfigurasi, skrip dan automasi untuk menggunakan nama bendera berasaskan sempang sebelum menaik taraf kepada v25.0.0. Penghijrahan adalah serasi ke belakang dalam v23 dan v24, membenarkan kemas kini beransur-ansur.</h2>
+<h3><a id="new-default-versions"/>Versi lalai baharu</a></h3>
+<h4><a id="upgrade-to-mysql-8-4"/>Naik taraf kepada MySQL 8.4</a></h4>
+<p>Versi MySQL utama lalai yang digunakan oleh imej <code>vitess/lite:latest</code> kami adalah daripada <code>8.0.40</code> kepada <code>8.4.6</code>.
+Perubahan ini telah digabungkan dalam <a href="https://github.com/vitessio/vitess/pull/18569">#18569</a>.
+VTGate juga mengiklankan versi MySQL <code>8.4.6</code> secara lalai dan bukannya <code>8.0.40</code>. Jika bukan itu yang anda jalankan, anda boleh menetapkan bendera <code>mysql_server_version</code> untuk mengiklankan versi yang diingini.</p>
+<blockquote>
+<p>⚠️ Menaik taraf kepada keluaran ini dengan vitess-operator:</p>
+<p>Jika anda menggunakan <code>vitess-operator</code>, memandangkan kami sedang menimpa versi MySQL daripada <code>8.0.40</code> kepada <code>8.4.6</code>, anda perlu menaik taraf secara manual:</p>
+<ol>
+<li>Tambahkan <code>innodb_fast_shutdown=0</code> pada cnf tambahan anda dalam fail YAML anda.</li>
+<li>Gunakan fail ini.</li>
+<li>Tunggu sehingga semua buah menjadi sihat.</li>
+<li>Kemudian tukar fail YAML anda untuk menggunakan Imej Docker baharu (<code>vitess/lite:v23.0.0</code>).</li>
+<li>Alih keluar <code>innodb_fast_shutdown=0</code> daripada cnf tambahan anda dalam fail YAML anda.</li>
+<li>Gunakan fail ini.</li>
+</ol>
+<p>Ini hanya diperlukan sekali apabila beralih dari <code>8.0.x</code> terkini ke <code>8.4.x</code>. Sebaik sahaja anda menggunakan <code>8.4.x</code>, anda boleh menaik taraf dan menurunkan taraf antara versi <code>8.4.x</code> tanpa perlu menjalankan <code>innodb_fast_shutdown=0</code>.</p>
+</blockquote>
+<hr />
+<h3><a id="new-support"/>Sokongan Baharu</a></h3>
+<h4><a id="multi-query-execution"/>Pelaksanaan Berbilang Pertanyaan</a></h4>
+<p>Vitess v23.0.0 memperkenalkan sokongan asli untuk melaksanakan berbilang pertanyaan dalam satu panggilan RPC melalui <code>ExecuteMulti</code> dan <code>StreamExecuteMulti</code> API baharu (<a href="https://github.com/vitessio/vitess/pull/18059">PR #18059</a>).
+Ciri ini menyediakan pelaksanaan pertanyaan kelompok yang lebih cekap tanpa memerlukan pemisahan pertanyaan manual atau berbilang perjalanan pergi dan balik.
+<strong>Contoh Penggunaan</strong>:</p>
+<pre><code class="language-go">queries := []string{
+    &quot;SELECT * FROM users WHERE id = 1&quot;,
+    &quot;SELECT * FROM orders WHERE user_id = 1&quot;,
+    &quot;SELECT * FROM payments WHERE user_id = 1&quot;,
+}
+results, err := vtgateConn.ExecuteMulti(ctx, queries)
+</code></pre>
+<p><strong>Konfigurasi</strong>: Dayakan dengan bendera <code>--mysql-server-multi-query-protocol</code> pada VTGate.</p>
+<h4><a id="transaction-timeout-session-variable"/>Pembolehubah Sesi Tamat Masa Transaksi</a></h4>
+<p>Pembolehubah sesi <code>transaction_timeout</code> baharu telah ditambahkan (<a href="https://github.com/vitessio/vitess/pull/18560">PR #18560</a>), membenarkan kawalan setiap sesi ke atas tempoh tamat masa transaksi.
+<strong>Penggunaan</strong>:</p>
+<pre><code class="language-sql">-- Set transaction timeout to 30 seconds for this session
+SET transaction_timeout = 30;
+
+-- Begin a transaction that will automatically rollback if not committed within 30s
+BEGIN;
+-- ... perform operations ...
+COMMIT;
+</code></pre>
+<p>Ini menyediakan kawalan tamat masa yang lebih terperinci berbanding tetapan pelayan global, berguna untuk:</p>
+<ul>
+<li>Operasi kelompok jangka panjang yang memerlukan tamat masa lanjutan</li>
+<li>Sesi interaktif yang sepatutnya gagal dengan cepat</li>
+<li>Keperluan tamat masa yang berbeza bagi setiap beban kerja aplikasi</li>
+</ul>
+<h4><a id="query-throttler"/>Percubaan: Query Throttler</a></h4>
+<p>Vitess v23.0.0 memperkenalkan rangka kerja Pendikit Pertanyaan percubaan baharu untuk mengehadkan kadar pertanyaan masuk (<a href="https://github.com/vitessio/vitess/issues/18412">RFC issue #18412</a>, <a href="https://github.com/vitessio/vitess/pull/18449">PR #18449</a>, <a href="https://github.com/vitessio/vitess/pull/18657">PR #18657</a>). Kerja pada pendikit baharu ini sedang dijalankan dengan potensi untuk memecahkan perubahan pada masa hadapan.
+Maklum balas tentang ciri percubaan ini dihargai dalam isu GitHub atau saluran <code>#feat-handling-overload</code> bagi <a href="https://vitess.io/slack">Vitess Community Slack</a>.
+<strong>Ciri</strong>:</p>
+<ul>
+<li>Konfigurasi berasaskan fail untuk peraturan pendikit</li>
+<li>Mod larian kering untuk menguji pendikitan tanpa penguatkuasaan</li>
+<li>Muat semula peraturan dinamik
+<strong>Tatarajah</strong>:</li>
+<li><code>--query-throttler-config-refresh-interval</code> - Kekerapan untuk memuatkan semula konfigurasi pendikit
+<strong>Mod Larian Kering</strong>: Uji peraturan pendikit tanpa benar-benar menyekat pertanyaan, berguna untuk mengesahkan konfigurasi sebelum penguatkuasaan.</li>
+</ul>
+<h4><a id="multiple-lookup-vindexes-support"/>Sokongan Vindexes Carian Berbilang</a></h4>
+<p>Mencipta berbilang vindex carian dalam satu aliran kerja kini disokong melalui bendera <code>--params-file</code> (<a href="https://github.com/vitessio/vitess/pull/17566">PR #17566</a>).
+<strong>Penggunaan</strong>:</p>
+<pre><code class="language-bash"># Create multiple lookup vindexes from JSON configuration
+vtctldclient LookupVindexCreate \
+  --workflow my_lookup_workflow \
+  --params-file /path/to/params.json \
+  commerce
+</code></pre>
+<p><strong>params.json contoh</strong>:</p>
+<pre><code class="language-json">{
+  &quot;vindexes&quot;: [
+    {
+      &quot;name&quot;: &quot;user_email_lookup&quot;,
+      &quot;type&quot;: &quot;consistent_lookup_unique&quot;,
+      &quot;table_owner&quot;: &quot;users&quot;,
+      &quot;table_owner_columns&quot;: [&quot;email&quot;]
+    },
+    {
+      &quot;name&quot;: &quot;user_name_lookup&quot;,
+      &quot;type&quot;: &quot;consistent_lookup&quot;,
+      &quot;table_owner&quot;: &quot;users&quot;,
+      &quot;table_owner_columns&quot;: [&quot;name&quot;]
+    }
+  ]
+}
+</code></pre>
+<p>Ini meningkatkan kecekapan aliran kerja dengan ketara apabila menyediakan berbilang vindex, mengurangkan bilangan operasi berasingan yang diperlukan.</p>
+<h4><a id="reference-tables-in-materialize-workflows"/>Jadual Rujukan dalam Materialize Workflows</a></h4>
+<p>Jadual rujukan kini boleh ditambahkan pada aliran kerja terwujud sedia ada menggunakan sub-perintah <code>Materialize ... update</code> baharu (<a href="https://github.com/vitessio/vitess/pull/17804">PR #17804</a>).
+<strong>Penggunaan</strong>:</p>
+<pre><code class="language-bash"># Add reference tables to an existing workflow
+vtctldclient Materialize --workflow my_workflow update \
+  --add-reference-tables ref_table1,ref_table2 \
+  --target-keyspace my_keyspace
+</code></pre>
+<p><strong>Kes Penggunaan</strong>: Tambahkan jadual rujukan secara berperingkat untuk menjalankan aliran kerja yang terwujud tanpa mencipta semula keseluruhan aliran kerja, meningkatkan fleksibiliti operasi.</p>
+<h4><a id="online-ddl-shard-specific-completion"/>Penyiapan Khusus Shard DDL Dalam Talian</a></h4>
+<p>Penghijrahan DDL dalam talian kini boleh diselesaikan secara per-shard menggunakan sintaks <code>COMPLETE VITESS_SHARDS</code> baharu (<a href="https://github.com/vitessio/vitess/pull/18331">PR #18331</a>).
+<strong>Penggunaan</strong>:</p>
+<pre><code class="language-sql">-- Complete migration on specific shards only
+ALTER VITESS_MIGRATION '9e8a9249_3976_11ed_9442_0a43f95f28a3'
+  COMPLETE VITESS_SHARDS '-80,80-';
+
+-- Complete migration on all remaining shards
+ALTER VITESS_MIGRATION '9e8a9249_3976_11ed_9442_0a43f95f28a3'
+  COMPLETE;
+</code></pre>
+<p><strong>Faedah</strong>:</p>
+<ul>
+<li>Pelancaran perubahan skema secara beransur-ansur merentas serpihan</li>
+<li>Keupayaan untuk mengesahkan perubahan pada subset serpihan sebelum pelancaran penuh</li>
+<li>Kawalan yang lebih baik ke atas masa dan kesan penghijrahan</li>
+</ul>
+<h4><a id="with-recursive-ctes"/>WITH RECURSIVE CTEs</a></h4>
+<p>Vitess kini menyokong ungkapan jadual biasa <code>WITH RECURSIVE</code> (<a href="https://github.com/vitessio/vitess/pull/18590">PR #18590</a>), mendayakan pertanyaan rekursif untuk data hierarki.
+<strong>Contoh</strong>:</p>
+<pre><code class="language-sql">-- Find all employees in a management hierarchy
+WITH RECURSIVE employee_hierarchy AS (
+    SELECT id, name, manager_id, 1 as level
+    FROM employees
+    WHERE manager_id IS NULL
+
+    UNION ALL
+
+    SELECT e.id, e.name, e.manager_id, eh.level + 1
+    FROM employees e
+    INNER JOIN employee_hierarchy eh ON e.manager_id = eh.id
+)
+SELECT * FROM employee_hierarchy ORDER BY level, name;
+</code></pre>
+<p>Ini ialah peningkatan keserasian SQL utama untuk aplikasi dengan struktur data hierarki atau seperti graf.</p>
+<h4><a id="create-table-select-support"/>BUAT JADUAL ... PILIH Sokongan</a></h4>
+<p>Penghurai SQL kini menyokong pernyataan <code>CREATE TABLE ... SELECT</code> (<a href="https://github.com/vitessio/vitess/pull/18443">PR #18443</a>), meningkatkan keserasian MySQL.
+<strong>Contoh</strong>:</p>
+<pre><code class="language-sql">-- Create a table from a query result
+CREATE TABLE recent_orders
+SELECT * FROM orders
+WHERE order_date &gt; DATE_SUB(NOW(), INTERVAL 30 DAY);
+</code></pre>
+<hr />
+<h3><a id="deprecations"/>Deprecations</a></h3>
+<h4><a id="deprecated-metrics"/>Metrik</a></h4>
+<p>| Komponen |        Nama Metrik | Nota |                     Penamatan PR |
+|:----------:|:-----------------------:|:-------------------------------------:|:---------------------------------------:|
+| <code>vtorc</code> | <code>DiscoverInstanceTimings</code> | Digantikan oleh <code>DiscoveryInstanceTimings</code> | <a href="https://github.com/vitessio/vitess/pull/18406">#18406</a> |</p>
+<h4><a id="deprecated-cli-flags"/>CLI Flags</a></h4>
+<p>Sebagai sebahagian daripada <a href="#flag-naming-convention-migration">Migrasi Konvensyen Penamaan Bendera</a>, <strong>989 bendera CLI</strong> merentas semua perduaan Vitess telah ditamatkan dalam format garis bawahnya. Format sempang hendaklah digunakan pada masa hadapan.
+<strong>Garis Masa Penamatan</strong>:</p>
+<ul>
+<li><strong>v23.0.0 dan v24.0.0</strong>: Format garis bawah tidak digunakan tetapi berfungsi</li>
+<li><strong>v25.0.0</strong>: Format garis bawah akan dialih keluar
+<strong>Tindakan Diperlukan</strong>: Berpindah ke nama bendera berasaskan sempang sebelum v25.0.0. Lihat <a href="#flag-naming-convention-migration">Migrasi Konvensyen Penamaan Bendera</a> untuk mendapatkan butiran.</li>
+</ul>
+<hr />
+<h3><a id="deletions"/>Pemadaman</a></h3>
+<h4><a id="deleted-metrics"/>Metrik</a></h4>
+<h2>| Komponen |        Nama Metrik | Telah Dihentikan Dalam |                     Penamatan PR |
+|:-----------------------:|:--------------------------------------:|:-----------------:|:------------------------------------------------------:|
+| <code>vtgate</code> |    <code>QueriesProcessed</code> |     <code>v22.0.0</code> | <a href="https://github.com/vitessio/vitess/pull/17727">#17727</a> |
+| <code>vtgate</code> |      <code>QueriesRouted</code> |     <code>v22.0.0</code> | <a href="https://github.com/vitessio/vitess/pull/17727">#17727</a> |
+| <code>vtgate</code> | <code>QueriesProcessedByTable</code> |     <code>v22.0.0</code> | <a href="https://github.com/vitessio/vitess/pull/17727">#17727</a> |
+| <code>vtgate</code> |  <code>QueriesRoutedByTable</code> |     <code>v22.0.0</code> | <a href="https://github.com/vitessio/vitess/pull/17727">#17727</a> |
+Lihat <a href="#deleted-metrics-breaking">Perubahan Memecahkan</a> untuk panduan penghijrahan.</h2>
+<h3><a id="new-metrics"/>Metrik Baharu</h3>
+<h4><a id="new-vtgate-metrics"/>VTGate</h4>
+<p>|          Nama |   Dimensi |                                     Penerangan |                           PR |
+|:--------------------------------:|:----------------:|:--------------------------------------------------------------------------------:|:-----------------------------------------------------:|
+| <code>TransactionsProcessed</code> | <code>Shard</code>, <code>Type</code> | Mengira transaksi yang diproses di VTGate oleh pengedaran shard dan jenis transaksi. | <a href="https://github.com/vitessio/vitess/pull/18171">#18171</a> |
+| <code>OptimizedQueryExecutions</code> | T/T | Pertanyaan penjejakan balas yang menggunakan laluan pelaksanaan pengoptimuman tertunda.            | <a href="https://github.com/vitessio/vitess/pull/18067">#18067</a> |
+<strong>Jenis Transaksi dalam <code>TransactionsProcessed</code></strong>:</p>
+<ul>
+<li><code>Single</code> - Transaksi serpihan tunggal</li>
+<li><code>Multi</code> - Transaksi berbilang serpihan</li>
+<li><code>TwoPC</code> - Transaksi komit dua fasa
+<strong>Kes Penggunaan</strong>: Metrik <code>TransactionsProcessed</code> membantu mengenal pasti corak transaksi dan pengedaran serpihan, berguna untuk:</li>
+<li>Memantau jenis transaksi merentas penggunaan anda</li>
+<li>Mengenal pasti pertanyaan yang boleh dioptimumkan kepada serpihan tunggal</li>
+<li>Menjejaki penggunaan komit dua fasa dan potensi kesesakan</li>
+</ul>
+<h4><a id="new-vttablet-metrics"/>VTTablet</h4>
+<p>|          Nama |   Dimensi |                                     Penerangan |                           PR |
+|:--------------------------------:|:---------------------------------:|:------------------------------------------------------------------------------------:|:----------------------------------------------------:|
+| <code>OnlineDDLStaleMigrationMinutes</code> | T/T | Minit sejak penghijrahan belum selesai/sedia tertua diserahkan.                      | <a href="https://github.com/vitessio/vitess/pull/18417">#18417</a> |
+| <code>vttablet_tablet_server_state</code> | <code>type</code>, <code>keyspace</code>, <code>shard</code> | Dipertingkatkan dengan dimensi tambahan untuk pemerhatian yang lebih baik.                        | <a href="https://github.com/vitessio/vitess/pull/18451">#18451</a> |
+<strong>Kes Penggunaan untuk <code>OnlineDDLStaleMigrationMinutes</code></strong>: Makluman tentang migrasi DDL Dalam Talian yang terhenti yang tidak berkembang untuk tempoh yang panjang, membantu mengenal pasti migrasi yang mungkin memerlukan campur tangan.</p>
+<h4><a id="new-vtorc-metrics"/>VTOrc</h4>
+<h2>|          Nama |   Dimensi |                   Penerangan |                           PR |
+|:------------------------------------------------:|:------------------------------------------------:|:----------------------------------------------------------------:|:----------------------------------------------------:|
+| <code>SkippedRecoveries</code> | <code>RecoveryName</code>, <code>Keyspace</code>, <code>Shard</code>, <code>Reason</code> | Kiraan pemulihan yang dilangkau dengan penjejakan sebab.    | <a href="https://github.com/vitessio/vitess/pull/18644">#18644</a> |
+| <code>EmergencyReparentShardDisabled</code> | <code>Keyspace</code>, <code>Shard</code> | Tolok yang menunjukkan jika ERS dilumpuhkan setiap ruang kekunci/serihan. | <a href="https://github.com/vitessio/vitess/pull/17985">#17985</a> |
+<strong>Kes Penggunaan untuk <code>EmergencyReparentShardDisabled</code></strong>: Cipta makluman untuk memastikan pemulihan berasaskan EmergencyReparentShard tidak dilumpuhkan untuk tempoh yang tidak diingini, mengekalkan postur ketersediaan tinggi.
+<strong><code>SkippedRecoveries</code> Reasons</strong>: Dimensi <code>Reason</code> menjejaki sebab pemulihan dilangkau (mis., &quot;ERSDisabled&quot;, &quot;ReplicationLagHigh&quot;, &quot;NotEnoughReplicas&quot;), memberikan cerapan yang boleh diambil tindakan untuk penyelesaian masalah operasi.</h2>
+<h2><a id="minor-changes"/>Perubahan Kecil</a></h2>
+<h3><a id="new-cli-flags"/>Bendera CLI Baharu</a></h3>
+<h4><a id="new-vreplication-flags"/>Veplication/Materialize</a></h4>
+<p>| Benderakan | Komponen | Penerangan | PR |
+|:-----|:----------|:------------|:---|
+| <code>--params-file</code> | vtctldclient | Fail JSON yang mengandungi parameter vindex carian untuk mencipta berbilang vindex carian dalam satu aliran kerja. Saling eksklusif dengan <code>--type</code>, <code>--table-owner</code> dan <code>--table-owner-columns</code>. | <a href="https://github.com/vitessio/vitess/pull/17566">#17566</a> |
+| <code>--add-reference-tables</code> | vtctldclient | Senarai jadual rujukan yang dipisahkan koma untuk ditambahkan pada aliran kerja wujud sedia ada menggunakan sub-perintah <code>update</code>. | <a href="https://github.com/vitessio/vitess/pull/17804">#17804</a> |</p>
+<h4><a id="new-observability-flags"/>Kebolehcerap</a></h4>
+<p>| Benderakan | Komponen | Penerangan | PR |
+|:-----|:----------|:------------|:---|
+| <code>--skip-user-metrics</code> | vttablet | Jika didayakan, gantikan label nama pengguna dalam metrik berasaskan pengguna dengan &quot;UserLabelDisabled&quot; untuk mengelakkan letupan kardinaliti metrik dalam persekitaran yang mempunyai ramai pengguna unik. | <a href="https://github.com/vitessio/vitess/pull/18085">#18085</a> |
+| <code>--querylog-emit-on-any-condition-met</code> | vtgate, vttablet, vtcombo | Mengubah pelepasan log pertanyaan untuk dipancarkan apabila SEBARANG syarat pengelogan dipenuhi (ambang baris, ambang masa, teg penapis atau ralat) dan bukannya memerlukan SEMUA syarat. Lalai: palsu. | <a href="https://github.com/vitessio/vitess/pull/18546">#18546</a> |
+| <code>--querylog-time-threshold</code> | vtgate, vttablet | Ambang tempoh untuk pengelogan pertanyaan. Pertanyaan yang melebihi tempoh ini akan direkodkan. Berfungsi dengan <code>--querylog-emit-on-any-condition-met</code>. | <a href="https://github.com/vitessio/vitess/pull/18520">#18520</a> |
+| <code>--grpc-enable-orca-metrics</code> | vtgate, vttablet | Dayakan pelaporan metrik hujung belakang ORCA (Open Request Cost Agregation) melalui gRPC untuk keputusan pengimbangan beban. Lalai: palsu. | <a href="https://github.com/vitessio/vitess/pull/18282">#18282</a> |
+| <code>--datadog-trace-debug-mode</code> | Semua komponen | Menjadikan mod nyahpepijat jejak Datadog boleh dikonfigurasikan dan bukannya sentiasa hidup. Lalai: palsu. | <a href="https://github.com/vitessio/vitess/pull/18347">#18347</a> |</p>
+<h4><a id="new-vtorc-flags"/>VTOrc</a></h4>
+<p>| Benderakan | Komponen | Penerangan | PR |
+|:-----|:----------|:------------|:---|
+| <code>--allow-recovery</code> | vtorc | Bendera Boolean untuk melumpuhkan semua operasi pemulihan VTOrc dari permulaan. Apabila palsu, VTOrc berjalan dalam mod pemantauan sahaja. Lalai: benar. | <a href="https://github.com/vitessio/vitess/pull/18005">#18005</a> |
+<strong>Kes Penggunaan</strong>: Bendera <code>--allow-recovery=false</code> berguna untuk:</p>
+<ul>
+<li>Menguji prestasi kapasiti/penemuan VTOrc sebelum pelancaran, contohnya: berhijrah ke VTOrc daripada penyelesaian lain.</li>
+<li>Tingkap penyelenggaraan di mana failover automatik harus dihalang</li>
+<li>Menyahpepijat tingkah laku VTOrc tanpa mencetuskan pemulihan</li>
+<li>Menjalankan VTOrc dalam mod pemerhatian sahaja</li>
+</ul>
+<h4><a id="new-backup-flags"/>Sandaran/Pulihkan</a></h4>
+<p>| Benderakan | Komponen | Penerangan | PR |
+|:-----|:----------|:------------|:---|
+| <code>--xtrabackup-should-drain</code> | vttablet | Menjadikan tingkah laku ShouldDrainForBackup boleh dikonfigurasikan untuk enjin xtrabackup. Apabila benar, tablet mengalirkan trafik sebelum sandaran. Lalai: benar. | <a href="https://github.com/vitessio/vitess/pull/18431">#18431</a> |</p>
+<h4><a id="new-cli-tool-flags"/>Alat CLI</a></h4>
+<p>| Benderakan | Komponen | Penerangan | PR |
+|:-----|:----------|:------------|:---|
+| <code>--chars</code> | vtctldclient | Menentukan lebar hex (bilangan aksara hex) untuk digunakan semasa menjana julat serpihan dengan arahan <code>GenerateShardRanges</code>. Membenarkan kawalan halus ke atas penamaan serpihan. | <a href="https://github.com/vitessio/vitess/pull/18633">#18633</a> |
+<strong>Contoh</strong>:</p>
+<pre><code class="language-bash"># Generate shard ranges with 4 hex characters
+vtctldclient GenerateShardRanges --shards 16 --chars 4
+# Output: -1000,1000-2000,2000-3000,...,f000-
+</code></pre>
+<h4><a id="new-vtadmin-flags"/>VTAdmin</a></h4>
+<p>Lima bendera berkaitan TLS baharu telah ditambahkan untuk sambungan vtctld selamat (<a href="https://github.com/vitessio/vitess/pull/18556">PR #18556</a>):
+| Benderakan | Penerangan |
+|:-----|:------------|
+| <code>--vtctld-grpc-ca</code> | Fail sijil CA untuk vtctld gRPC TLS |
+| <code>--vtctld-grpc-cert</code> | Fail sijil Client untuk vtctld gRPC TLS |
+| <code>--vtctld-grpc-key</code> | Fail kunci Client untuk vtctld gRPC TLS |
+| <code>--vtctld-grpc-server-name</code> | Nama pelayan untuk vtctld gRPC TLS pengesahan |
+| <code>--vtctld-grpc-crl</code> | Senarai pembatalan sijil untuk vtctld gRPC TLS |
+Bendera ini mendayakan pengesahan mTLS (TLS bersama) antara VTAdmin dan vtctld untuk keselamatan yang dipertingkatkan.</p>
+<h4><a id="new-vtgate-flags-section"/>VTGate</a></h4>
+<h2>| Benderakan | Komponen | Penerangan | PR |
+|:-----|:----------|:------------|:---|
+| <code>--vtgate-grpc-fail-fast</code> | vtgate | Dayakan mod cepat gagal gRPC untuk respons ralat yang lebih pantas apabila hujung belakang tidak tersedia. Lalai: palsu. | <a href="https://github.com/vitessio/vitess/pull/18551">#18551</a> |</h2>
+<h3><a id="modified-metrics"/>Metrik Diubah Suai</a></h3>
+<h4>Metrik Pemulihan VTOrc Dipertingkatkan dengan Label Ruang Kunci/Shard</h4>
+<p>Metrik pemulihan VTOrc berikut kini termasuk label <code>Keyspace</code> dan <code>Shard</code> sebagai tambahan kepada label <code>RecoveryType</code> sedia ada (<a href="https://github.com/vitessio/vitess/pull/18304">PR #18304</a>):</p>
+<ol>
+<li><code>FailedRecoveries</code></li>
+<li><code>PendingRecoveries</code></li>
+<li><code>RecoveriesCount</code></li>
+<li><code>SuccessfulRecoveries</code>
+<strong>Impak</strong>: Memantau pertanyaan dan papan pemuka menggunakan metrik ini mungkin memerlukan kemas kini untuk mengambil kira dimensi label tambahan.
+<strong>Faedah</strong>:</li>
+</ol>
+<ul>
+<li>Kebolehmerhatian yang lebih terperinci di mana ruang kekunci/serpihan mengalami masalah pemulihan</li>
+<li>Keupayaan untuk memberi amaran tentang corak pemulihan setiap ruang kekunci/serpihan</li>
+<li>Penyelesaian masalah yang lebih baik bagi isu khusus kelompok
+<strong>Contoh Pertanyaan PromQL</strong>:</li>
+</ul>
+<pre><code class="language-promql"># Before (v22): Recovery count by type only
+sum(rate(RecoveriesCount[5m])) by (RecoveryType)
+
+# After (v23): Recovery count by type, keyspace, and shard
+sum(rate(RecoveriesCount[5m])) by (RecoveryType, Keyspace, Shard)
+</code></pre>
+<h4>VTGate QueryExecutionsByTable Behavior Change</h4>
+<p>Metrik <code>QueryExecutionsByTable</code> kini hanya mengira pelaksanaan pertanyaan yang berjaya (<a href="https://github.com/vitessio/vitess/pull/18584">PR #18584</a>). Sebelum ini, ia mengira semua percubaan pertanyaan tanpa mengira kejayaan/kegagalan.
+<strong>Kesan</strong>:</p>
+<ul>
+<li>Nilai metrik mungkin berkurangan jika beban kerja anda mengalami kegagalan pertanyaan yang ketara</li>
+<li>Perwakilan yang lebih tepat bagi volum pertanyaan yang berjaya</li>
+<li>Pertanyaan yang gagal dijejaki secara berasingan melalui metrik ralat</li>
+</ul>
+<hr />
+<h3><a id="parser-sql-enhancements"/>Parser/SQL Enhancements</a></h3>
+<p>Vitess v23.0.0 termasuk penambahbaikan penghurai SQL yang ketara untuk keserasian MySQL yang lebih baik:</p>
+<h4>Sokongan Sintaks SQL Baharu</h4>
+<p>| Ciri | Penerangan | PR |
+|:--------|:------------|:---|
+| <code>CREATE TABLE ... SELECT</code> | Sokongan penuh untuk mencipta jadual daripada hasil pertanyaan SELECT | <a href="https://github.com/vitessio/vitess/pull/18443">#18443</a> |
+| <code>WITH RECURSIVE</code> | Ungkapan jadual biasa rekursif untuk pertanyaan hierarki | <a href="https://github.com/vitessio/vitess/pull/18590">#18590</a> |
+| <code>SET NAMES binary</code> | Sokongan untuk spesifikasi set aksara binari | <a href="https://github.com/vitessio/vitess/pull/18582">#18582</a> |
+| <code>ALTER VITESS_MIGRATION ... POSTPONE COMPLETE</code> | Sintaks untuk menangguhkan penyiapan migrasi DDL dalam talian | <a href="https://github.com/vitessio/vitess/pull/18118">#18118</a> |
+| <code>VALUE</code> kata kunci dalam INSERT/REPLACE | Sokongan untuk <code>VALUE</code> (tunggal) sebagai tambahan kepada <code>VALUES</code> | <a href="https://github.com/vitessio/vitess/pull/18116">#18116</a> |</p>
+<h4>CIPTA PROSEDUR Penambahbaikan</h4>
+<p>Penghuraian pernyataan <code>CREATE PROCEDURE</code> dipertingkatkan (<a href="https://github.com/vitessio/vitess/pull/18142">PR #18142</a>, <a href="https://github.com/vitessio/vitess/pull/18279">PR #18279</a>):</p>
+<ul>
+<li>Pengendalian klausa <code>DEFINER</code> yang lebih baik dengan pelbagai format</li>
+<li>Perbezaan antara blok <code>BEGIN...END</code> dan pernyataan <code>START TRANSACTION</code></li>
+<li>Sokongan untuk pernyataan <code>SET</code> dalam badan prosedur</li>
+<li>Pengendalian koma bertitik yang lebih baik dalam definisi prosedur</li>
+</ul>
+<h4>Pembaikan Keutamaan Operator</h4>
+<ul>
+<li>Keutamaan pengendali <code>MEMBER OF</code> tetap dengan <code>AND</code> (<a href="https://github.com/vitessio/vitess/pull/18237">PR #18237</a>)</li>
+<li>Memastikan penilaian pertanyaan yang betul apabila menggabungkan operasi JSON dengan logik boolean</li>
+</ul>
+<hr />
+<h3><a id="query-planning-improvements"/>Penambahbaikan Perancangan Pertanyaan</a></h3>
+<h4>Fungsi Tetingkap dalam Pertanyaan Single-Shard</h4>
+<p>Fungsi tetingkap kini boleh diturunkan kepada pertanyaan serpihan tunggal (<a href="https://github.com/vitessio/vitess/pull/18103">PR #18103</a>), meningkatkan prestasi untuk beban kerja analitik.
+<strong>Sebelum v23</strong>: Fungsi tetingkap sentiasa dilaksanakan pada tahap VTGate, walaupun untuk pertanyaan serpihan tunggal.
+<strong>Selepas v23</strong>: Fungsi tetingkap ditolak ke bawah apabila pertanyaan menyasarkan satu serpihan, mengurangkan pemindahan data dan meningkatkan prestasi.
+<strong>Contoh</strong>:</p>
+<pre><code class="language-sql">-- This query now executes entirely on the target shard
+SELECT
+    user_id,
+    order_date,
+    amount,
+    SUM(amount) OVER (PARTITION BY user_id ORDER BY order_date) as running_total
+FROM orders
+WHERE user_id = 12345;  -- Single-shard query
+</code></pre>
+<h4>Penambahbaikan Penggabungan Pertanyaan UNION</h4>
+<p>Pengoptimuman pertanyaan UNION telah dipertingkatkan dengan ketara (<a href="https://github.com/vitessio/vitess/pull/18289">PR #18289</a>, <a href="https://github.com/vitessio/vitess/pull/18393">PR #18393</a>):
+<strong>Penggabungan UNION Lanjutan</strong>: Pertanyaan UNION dengan opcode <code>Equal</code> dan <code>IN</code> kini boleh digabungkan dengan lebih agresif, menjana SQL yang lebih ringkas.
+<strong>Penghapusan Jadual Terbitan</strong>: Pembalut jadual terbitan yang tidak perlu dielakkan untuk pertanyaan UNION, menghasilkan SQL yang lebih bersih dan cekap.
+<strong>Contoh</strong>:</p>
+<pre><code class="language-sql">-- Query:
+SELECT * FROM t1 WHERE id = 1
+UNION
+SELECT * FROM t1 WHERE id = 2;
+
+-- Before v23: Wrapped in derived table
+SELECT * FROM (
+    SELECT * FROM t1 WHERE id = 1
+    UNION
+    SELECT * FROM t1 WHERE id = 2
+) AS dt;
+
+-- After v23: Direct UNION (simpler, more efficient)
+SELECT * FROM t1 WHERE id = 1
+UNION
+SELECT * FROM t1 WHERE id = 2;
+</code></pre>
+<h4>Transaksi Baca Sahaja Berbilang Shard dalam Mod TUNGGAL</h4>
+<p>Urus niaga baca sahaja kini boleh menjangkau berbilang serpihan apabila menggunakan mod transaksi <code>SINGLE</code> (<a href="https://github.com/vitessio/vitess/pull/18173">PR #18173</a>).
+<strong>Sebelum v23</strong>: Mod SINGLE mengehadkan semua urus niaga kepada serpihan tunggal, malah yang baca sahaja.
+<strong>Selepas v23</strong>: Transaksi baca sahaja boleh mengakses berbilang serpihan dalam mod TUNGGAL, meningkatkan fleksibiliti tanpa mengorbankan jaminan konsistensi.
+<strong>Impak</strong>: Aplikasi yang menggunakan mod transaksi SINGLE kini boleh melakukan pertanyaan bacaan berbilang serpihan dalam transaksi tanpa perlu menaik taraf kepada mod MULTI atau TWOPC.</p>
+<h4>Pengoptimuman Tertunda untuk Penyata Disediakan</h4>
+<p>Penyata yang disediakan kini menyokong pengoptimuman tertunda (<a href="https://github.com/vitessio/vitess/pull/18126">PR #18126</a>), membolehkan penyediaan berjaya walaupun penjanaan rancangan memerlukan nilai masa jalan.
+<strong>Faedah</strong>:</p>
+<ul>
+<li>Kenyataan yang lebih disediakan berjaya pada masa penyediaan</li>
+<li>Sokongan yang lebih baik untuk pertanyaan dengan pengoptimuman bergantung kepada parameter</li>
+<li>Mengurangkan ralat aplikasi daripada penyata PREPARE yang gagal
+<strong>Kelakuan</strong>: Apabila pernyataan yang disediakan tidak dapat dioptimumkan sepenuhnya pada masa penyediaan, pengoptimuman ditunda kepada masa pelaksanaan apabila nilai pembolehubah ikatan tersedia.</li>
+</ul>
+<h4>Penimbalan Pertanyaan untuk DDL SEGERA</h4>
+<p>Penimbalan pertanyaan telah dilaksanakan untuk operasi DDL <code>INSTANT</code> (<a href="https://github.com/vitessio/vitess/pull/17945">PR #17945</a>), mengurangkan kegagalan pertanyaan semasa perubahan skema.
+<strong>Ciri</strong>:</p>
+<ul>
+<li>Penimbalan automatik pertanyaan semasa pelaksanaan DDL SEGERA</li>
+<li>Penamatan paksa transaksi menyekat</li>
+<li>Telus kepada aplikasi
+<strong>Impak</strong>: Aplikasi mengalami kurang ralat pertanyaan semasa perubahan skema, meningkatkan ketersediaan semasa operasi DDL.</li>
+</ul>
+<hr />
+<h3><a id="minor-changes-topo"/>Topologi</a></h3>
+<h4><a id="consul-auth-static-file-check-creds"/><code>--consul-auth-static-file</code> memerlukan 1 atau lebih bukti kelayakan</a></h4>
+<h2>Bendera <code>--consul-auth-static-file</code> yang digunakan dalam beberapa komponen kini memerlukan 1 atau lebih bukti kelayakan boleh dimuatkan daripada fail json yang disediakan (<a href="https://github.com/vitessio/vitess/pull/18152">PR #18152</a>).
+<strong>Impak</strong>: Konfigurasi dengan fail kelayakan kosong atau tidak sah kini akan gagal pada permulaan dan bukannya meneruskan secara senyap tanpa pengesahan.</h2>
+<h3><a id="minor-changes-vtorc"/>VTOrc</a></h3>
+<h4><a id="aggregated-discovery-metrics-api-removed"/>Metrik Penemuan Teragregat HTTP API dialih keluar</a></h4>
+<p>Titik akhir <code>/api/aggregated-discovery-metrics</code> HTTP API tanpa dokumen VTOrc telah dialih keluar (<a href="https://github.com/vitessio/vitess/pull/18672">PR #18672</a>). Senarai VTORc API yang didokumenkan boleh didapati <a href="https://vitess.io/docs/current/reference/vtorc/ui_api_metrics/#apis">di sini</a>.
+Kami mengesyorkan menggunakan metrik VTOrc standard untuk mengumpulkan metrik yang sama. Jika anda mendapati bahawa metrik tiada dalam metrik standard, sila buka isu atau PR untuk menangani perkara ini.</p>
+<h4><a id="vtorc-dynamic-ers-disabled"/>Kawalan dinamik pemulihan berasaskan <code>EmergencyReparentShard</code></a></h4>
+<p><strong>Nota: melumpuhkan pemulihan berasaskan <code>EmergencyReparentShard</code> memperkenalkan risiko ketersediaan; sila gunakan dengan sangat berhati-hati! Jika anda sering bergantung pada fungsi ini, contohnya dalam automasi, ini mungkin tanda-tanda anti-corak. Jika ya, sila buka isu untuk membincangkan menyokong kes penggunaan anda secara asli dalam VTORc.</strong>
+<code>vtctldclient</code> RPC <code>SetVtorcEmergencyReparent</code> baharu telah diperkenalkan (<a href="https://github.com/vitessio/vitess/pull/17985">PR #17985</a>) untuk membolehkan pemulihan VTORc yang melibatkan tindakan <code>EmergencyReparentShard</code> dilumpuhkan pada asas setiap ruang kekunci dan/atau setiap serpihan. Sebelum versi ini, melumpuhkan pemulihan berasaskan EmergencyReparentShard hanya boleh dilakukan secara global/per-VTOrc-contoh. VTORc kini akan mempertimbangkan tetapan ruang kekunci/tahap serpihan ini yang dimuat semula dari topo pada setiap pemulihan. Keadaan dilumpuhkan ditentukan dengan terlebih dahulu menyemak sama ada ruang kekunci, dan kemudian keadaan serpihan. Mengalih keluar penggantian peringkat ruang kekunci tidak mengalih keluar penggantian per-shard.
+Untuk memberikan kebolehmerhatian ruang kekunci/pecahan dengan pemulihan VTOrc berasaskan EmergencyReparentShard dilumpuhkan, metrik <code>EmergencyReparentShardDisabled</code> telah ditambahkan. Label metrik ini boleh digunakan untuk membuat makluman untuk memastikan pemulihan berasaskan EmergencyReparentShard tidak dilumpuhkan untuk tempoh masa yang tidak diingini.
+<strong>Contoh</strong>:</p>
+<pre><code class="language-bash"># Disable ERS recoveries for a keyspace
+vtctldclient SetVtorcEmergencyReparent --keyspace commerce --enabled=false
+
+# Disable ERS recoveries for a specific shard
+vtctldclient SetVtorcEmergencyReparent --keyspace commerce --shard 80- --enabled=false
+
+# Re-enable ERS recoveries
+vtctldclient SetVtorcEmergencyReparent --keyspace commerce --enabled=true
+</code></pre>
+<h4><a id="recoveries-stats-keyspace-shard"/>Statistik pemulihan untuk memasukkan ruang kekunci/shard</a></h4>
+<p>Statistik berkaitan pemulihan berikut kini termasuk label untuk ruang kekunci dan serpihan (<a href="https://github.com/vitessio/vitess/pull/18304">PR #18304</a>):</p>
+<ol>
+<li><code>FailedRecoveries</code></li>
+<li><code>PendingRecoveries</code></li>
+<li><code>RecoveriesCount</code></li>
+<li><code>SuccessfulRecoveries</code>
+Sebelum keluaran ini, hanya &quot;jenis&quot; pemulihan telah disertakan dalam label. Lihat <a href="#modified-metrics">Modified Metrics</a> untuk mendapatkan butiran lanjut.</li>
+</ol>
+<h4><a id="replication-analysis-api-deprecation"/><code>/api/replication-analysis</code> HTTP API penamatan</a></h4>
+<h2>Titik akhir <code>/api/replication-analysis</code> HTTP API kini ditamatkan dan digantikan dengan <code>/api/detection-analysis</code> (<a href="https://github.com/vitessio/vitess/pull/18615">PR #18615</a>), yang pada masa ini mengembalikan format respons yang sama.
+<strong>Garis masa</strong>: Titik akhir <code>/api/replication-analysis</code> akan dialih keluar dalam versi akan datang. Pengguna harus berhijrah ke <code>/api/detection-analysis</code>.</h2>
+<h3><a id="minor-changes-vttablet"/>VTTablet</a></h3>
+<h4><a id="api-changes"/>Perubahan API</a></h4>
+<ul>
+<li><strong>Ditambah</strong> Kaedah <code>RestartReplication</code> pada antara muka <code>TabletManagerClient</code> (<a href="https://github.com/vitessio/vitess/pull/18628">PR #18628</a>). RPC baharu ini membenarkan menghentikan dan memulakan semula replikasi MySQL dengan konfigurasi separa segerak dalam satu panggilan, memberikan alternatif yang mudah untuk memisahkan panggilan <code>StopReplication</code> dan <code>StartReplication</code>.</li>
+<li><strong>Ditambah</strong> RPC <code>GetMaxValueForSequences</code> dan <code>UpdateSequenceTables</code> gRPC (<a href="https://github.com/vitessio/vitess/pull/18172">PR #18172</a>) untuk pengurusan jujukan VReplikasi semasa operasi <code>SwitchWrites</code>.</li>
+</ul>
+<h4><a id="flags-vttablet"/>CLI Flags</a></h4>
+<ul>
+<li>Bendera <code>--skip-user-metrics</code> jika didayakan, menggantikan label nama pengguna dengan &quot;UserLabelDisabled&quot; untuk mengelakkan letupan metrik dalam persekitaran dengan ramai pengguna unik (<a href="https://github.com/vitessio/vitess/pull/18085">PR #18085</a>).
+Lihat [Bendera CLI Baharu](#bendera-cli baharu) untuk senarai lengkap bendera baharu.</li>
+</ul>
+<h4><a id="mysql-caching-sha2-password"/>Konfigurasi MySQL terurus lalai kepada caching-sha2-password</a></h4>
+<p>Pemalam pengesahan lalai untuk MySQL 8.0.26 dan kemudiannya kini <code>caching_sha2_password</code> bukannya <code>mysql_native_password</code> (<a href="https://github.com/vitessio/vitess/pull/18010">PR #18010</a>). Perubahan ini dibuat kerana <code>mysql_native_password</code> ditamatkan dan dialih keluar dalam versi MySQL akan datang. <code>mysql_native_password</code> masih didayakan untuk keserasian ke belakang.
+Perubahan ini memberi kesan khusus kepada pengguna replikasi. Jika anda mempunyai pengguna yang dikonfigurasikan dengan kata laluan eksplisit, adalah disyorkan untuk memastikan untuk menaik taraf pengguna ini selepas menaik taraf kepada v23 dengan pernyataan seperti berikut:</p>
+<pre><code class="language-sql">ALTER USER 'vt_repl'@'%' IDENTIFIED WITH caching_sha2_password BY 'your-existing-password';
+</code></pre>
+<p>Dalam versi Vitess akan datang, pemalam pengesahan <code>mysql_native_password</code> akan dilumpuhkan untuk kejadian MySQL terurus.</p>
+<h4><a id="mysql-timezone-env"/>MySQL penyebaran persekitaran zon waktu</a></h4>
+<p>Memperbaiki pepijat yang pembolehubah persekitaran seperti <code>TZ</code> tidak disebarkan daripada mysqlctl kepada proses mysqld (<a href="https://github.com/vitessio/vitess/pull/18561">PR #18561</a>).
+Akibatnya, tetapan zon waktu daripada persekitaran sebelum ini diabaikan. Kini mysqld mewarisi pembolehubah persekitaran dengan betul.
+⚠️ <strong>Kesan Penerapan</strong>: Penerapan yang bergantung pada gelagat lama dan secara eksplisit menetapkan zon waktu bukan UTC mungkin melihat perubahan dalam cara nilai DATETIME ditafsirkan. Untuk mengekalkan keserasian, tetapkan <code>TZ=UTC</code> secara eksplisit dalam pod MySQL.</p>
+<h4><a id="grpctmclient-err-changes"/>gRPC <code>tabletmanager</code> client perubahan ralat</a></h4>
+<h2><code>vttablet</code> gRPC <code>tabletmanager</code> client kini mengembalikan ralat yang dibalut oleh pakej dalaman <code>go/vt/vterrors</code> (<a href="https://github.com/vitessio/vitess/pull/18565">PR #18565</a>). Automasi luaran yang bergantung pada kod ralat google-gRPC kini harus menggunakan <code>vterrors.Code(err)</code> untuk memeriksa kod ralat, yang mengembalikan <code>vtrpcpb.Code</code> yang ditakrifkan dalam <a href="https://github.com/vitessio/vitess/blob/main/proto/vtrpc.proto#L60">protobuf <code>proto/vtrpc.proto</code></a>.
+Lihat <a href="#grpc-error-codes">Breaking Changes</a> untuk panduan penghijrahan.</h2>
+<h3><a id="docker"/>Docker</a></h3>
+<h2><a href="https://www.debian.org/releases/">Bullseye pergi EOL 1 tahun lalu</a>, jadi bermula dari v23, kami tidak lagi akan membina atau menerbitkan imej berdasarkan debian:bullseye (<a href="https://github.com/vitessio/vitess/pull/18609">PR #18609</a>).
+Binaan akan diteruskan untuk Debian Bookworm, dan menambah Debian Trixie yang dikeluarkan baru-baru ini. v23 secara eksplisit tidak menukar teg Debian lalai kepada Trixie.</h2>
+<h2>Maklumat Tambahan</h2>
+<h2>Keseluruhan changelog untuk keluaran ini boleh didapati <a href="https://github.com/vitessio/vitess/blob/main/changelog/23.0/23.0.0/changelog.md">di sini</a>.
+Keluaran ini termasuk 246 Permintaan Tarik yang digabungkan.
+Terima kasih kepada semua penyumbang kami: @Arshdeep54, @BenjaminLockhart, @GrahamCampbell, @GuptaManan100, @HenryCaiHaiying, @app/dependabot, @app/vitess-bot, @arthurschreiber, @bantyK, @beingnoble03, @canoriz, @cor, @chaplimsukuk @davidpiegza, @dbussink, @deepthi, @demmer, @derekperkins, @frouioui, @harshit-gangal, @jdoupe, @jeefy, @leejones, @mattlord, @maxenglander, @mdlayher, @mhamza15, @morgo, @mounickvanruthi, @fenickvanruthi, @hitronic @rvrangel, @shlomi-noach, @siddharth16396, @stankevich, @stutibiyani, @systay, @timvaillancourt, @twthorn, @vitess-bot, @wukuai, @yoheimuta</h2>
+<blockquote>
+<p><strong>Sumber</strong> <a href="https://github.com/vitessio/vitess">vitessio/vitess</a> · <code>v23.0.0</code> · 2025-11-04 · <a href="https://github.com/vitessio/vitess/releases/tag/v23.0.0">keluaran huluan</a></p>
+</blockquote>
+<ul>
+<li>Verbatim bercermin untuk pengindeksan. Semua hak milik projek huluan.*</li>
+</ul></section>  <p class="upstream-link"> <a href="https://github.com/vitessio/vitess/releases/tag/v23.0.0" target="_blank" rel="noopener"> Tukar senarai · Asal pada GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/vitess/21.0.6"> <span class="k">← Se</span> <span class="t">v21.0.6</span> </a> <a href="/releases/vitess/22.0.1"> <span class="k">Sebelumnya →</span> <span class="t">v22.0.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sumber</div> <ul class="rail-list"> <li> <a href="https://github.com/vitessio/vitess/releases/tag/v23.0.0" target="_blank" rel="noopener"> <span>Asal pada GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/vitessio/vitess" target="_blank" rel="noopener"> <span>vitessio/vitess</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Pada halaman ini</summary> <nav> <a href="#" class>Ringkasan</a><a href="#" class="lv3">Jadual Kandungan</a><a href="#" class>&lt;a id=&quot;major-changes&quot;/&gt;Perubahan Utama&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;breaking-changes&quot;/&gt;Memecahkan Perubahan&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;flag-naming-convention-migration&quot;/&gt;Migrasi Konvensyen Penamaan Bendera&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;new-default-versions&quot;/&gt;Versi lalai baharu&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;new-support&quot;/&gt;Sokongan Baharu&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;deprecations&quot;/&gt;Deprecations&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;deletions&quot;/&gt;Pemadaman&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;new-metrics&quot;/&gt;Metrik Baharu</a><a href="#" class>&lt;a id=&quot;minor-changes&quot;/&gt;Perubahan Kecil&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;new-cli-flags&quot;/&gt;Bendera CLI Baharu&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;modified-metrics&quot;/&gt;Metrik Diubah Suai&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;parser-sql-enhancements&quot;/&gt;Parser/SQL Enhancements&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;query-planning-improvements&quot;/&gt;Penambahbaikan Perancangan Pertanyaan&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;minor-changes-topo&quot;/&gt;Topologi&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;minor-changes-vtorc&quot;/&gt;VTOrc&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;minor-changes-vttablet&quot;/&gt;VTTablet&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;docker&quot;/&gt;Docker&lt;/a&gt;</a><a href="#" class>Maklumat Tambahan</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Sejarah versi</summary> <ul class="rail-list"> <li> <a href="/releases/vitess/24.0.5"> <span class="v">v24.0.5</span> <span class="d">26-10-13</span> </a> </li><li> <a href="/releases/vitess/23.0.8"> <span class="v">v23.0.8</span> <span class="d">26-10-13</span> </a> </li><li> <a href="/releases/vitess/24.0.4"> <span class="v">v24.0.4</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/vitess/23.0.7"> <span class="v">v23.0.7</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/vitess/24.0.3"> <span class="v">v24.0.3</span> <span class="d">26-09-03</span> </a> </li><li> <a href="/releases/vitess/23.0.6"> <span class="v">v23.0.6</span> <span class="d">26-09-03</span> </a> </li><li> <a href="/releases/vitess/24.0.2"> <span class="v">v24.0.2</span> <span class="d">26-06-24</span> </a> </li><li> <a href="/releases/vitess/23.0.5"> <span class="v">v23.0.5</span> <span class="d">26-06-24</span> </a> </li> </ul> <a href="/ms/releases/vitess" class="mono rail-all"> Lihat semua 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ms/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Perisikan keluaran sumber terbuka, diterbitkan setiap hari.</p> </div> <div class="footer-col"> <h3>Jejak</h3> <ul> <li><a href="/ms/releases">Keluaran</a></li> <li><a href="/ms/projects">Projek</a></li> <li><a href="/ms/releases.xml">suapan RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arkib</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arkib Cina</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Nota teknikal</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Dasar privasi</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note tergolong dalam projek huluan mereka.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Keluaran carian"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Keluaran carian, projek, versi…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

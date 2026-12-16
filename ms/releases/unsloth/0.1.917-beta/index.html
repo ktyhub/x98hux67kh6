@@ -1,0 +1,774 @@
+<!DOCTYPE html><html lang="ms" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>unsloth v0.1.917-beta Performance — STAGS NextStack</title><meta name="description" content="Qwen3.8-27B is here with Dynamic v3.1 GGUFs, ready to run locally with Unsloth."><meta name="keywords" content="release note sumber terbuka, penjejak keluaran, pengagregat changelog, perubahan pecah, penjejak penamatan, keluaran Kafka, keluaran Spring Boot, keluaran Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ms/releases/unsloth/0.1.917-beta/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ms/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="unsloth v0.1.917-beta Performance — STAGS NextStack"><meta property="og:description" content="Qwen3.8-27B is here with Dynamic v3.1 GGUFs, ready to run locally with Unsloth."><meta property="og:url" content="https://www.stags.cn/ms/releases/unsloth/0.1.917-beta/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ms"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ms","description":"STAGS mengindeks release note daripada projek infrastruktur dan AI — memecahkan perubahan, penamatan dan migrasi — dalam satu suapan yang mengutamakan bahasa Inggeris.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ms/releases/unsloth/0.1.917-beta/#article","headline":"unsloth v0.1.917-beta Performance","datePublished":"2026-11-11","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/unslothai/unsloth"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Langkau ke kandungan</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ms/" class="brand" aria-label="STAGS NextStack — Perisikan keluaran sumber terbuka"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ms/releases">Keluaran</a><a href="/ms/projects">Projek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ms/releases" class="navmenu-item">Keluaran</a><a href="/ms/projects" class="navmenu-item">Projek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Keluaran carian"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Cari</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Bahasa"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">MS</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Bahasa"> <p class="langmenu-head">Bahasa</p> <a class="langmenu-item" href="/releases/unsloth/0.1.917-beta/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/unsloth/unsloth_0.1.917-beta" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/unsloth/0.1.917-beta/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/unsloth/0.1.917-beta/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/unsloth/0.1.917-beta/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/unsloth/0.1.917-beta/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/unsloth/0.1.917-beta/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/unsloth/0.1.917-beta/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/unsloth/0.1.917-beta/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/unsloth/0.1.917-beta/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/unsloth/0.1.917-beta/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/unsloth/0.1.917-beta/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/unsloth/0.1.917-beta/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/unsloth/0.1.917-beta/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/unsloth/0.1.917-beta/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/unsloth/0.1.917-beta/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/unsloth/0.1.917-beta/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/unsloth/0.1.917-beta/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/unsloth/0.1.917-beta/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/unsloth/0.1.917-beta/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/unsloth/0.1.917-beta/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/unsloth/0.1.917-beta/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/unsloth/0.1.917-beta/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/unsloth/0.1.917-beta/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/unsloth/0.1.917-beta/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/unsloth/0.1.917-beta/" hreflang="ms" lang="ms" aria-current="true" data-on="true"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/unsloth/0.1.917-beta/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/unsloth/0.1.917-beta/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/unsloth/0.1.917-beta/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/unsloth/0.1.917-beta/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/unsloth/0.1.917-beta/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/unsloth/0.1.917-beta/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/unsloth/0.1.917-beta/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/unsloth/0.1.917-beta/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/unsloth/0.1.917-beta/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ms/">Re</a> <span class="sep">/</span> <a href="/ms/releases">Keluaran</a> <span class="sep">/</span> <a href="/ms/releases/unsloth">unsloth</a> </nav> <h1 class="detail-title"> <span class="p">unsloth</span> v0.1.917-beta </h1> <div class="byline" role="group" aria-label="文章信息">  <span class="by-author"> <span>STAGS 研究组</span> </span> <span class="by-role">Editorial</span>  <span class="sep" aria-hidden="true"></span> <span>8503 perkataan · 39 min baca</span>  <span class="by-mode mode-analysis">Analisis STAGS</span> </div> <div class="detail-meta"> <span class="chip chip--pre">pra-keluaran</span> <span><span class="k">Diterbitkan</span>Nov 11, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ms/releases/unsloth/0.1.917-beta/">Salin pautan</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Halaman ini diterjemahkan secara automatik. Teks asal bahasa Inggeris ialah rujukan.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">ANALISIS STAGS</p> <div class="verdict-hd"> <h2 id="verdict-h">Keputusan naik taraf</h2> <span class="verdict-level level-upgrade">Naik taraf yang disyorkan</span> </div>    <div class="verdict-row verdict-evidence"> <span class="verdict-k">Bukti</span> <span class="verdict-links"> <a href="https://github.com/unslothai/unsloth/pull/16920" target="_blank" rel="noopener">Bukti 1 ↗</a> </span> </div> <p class="verdict-neutral">1 bukti</p> </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Tukar seni bina</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：unsloth v0.1.917-beta" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">unsloth v0.1.917-beta · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Visible UI, </text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="285.4" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Code bloc</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Single static </text>
+<text x="287.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Independently </text>
+<rect x="315.4" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="418.9" cy="70" r="5" fill="var(--live)"/>
+<text x="329.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">HTML and </text>
+<text x="329.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not available</text>
+<text x="420.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="329.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Export chats d</text>
+<rect x="448.9" y="54" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="552.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="462.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Read alou</text>
+<text x="462.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Waited for ent</text>
+<text x="554.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="462.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Starts after t</text>
+<rect x="582.3" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="70" r="5" fill="var(--live)"/>
+<text x="596.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Account-s</text>
+<text x="596.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Local only</text>
+<text x="687.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Chat preferenc</text>
+<rect x="715.7" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="819.1" cy="70" r="5" fill="var(--live)"/>
+<text x="729.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Glass ren</text>
+<text x="729.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Laggy typing/s</text>
+<text x="821.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="729.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Reduced lag vi</text>
+<text x="821.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16921</text>
+<rect x="849.1" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="952.6" cy="70" r="5" fill="var(--live)"/>
+<text x="863.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Qwen3.8-2</text>
+<text x="863.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not available</text>
+<text x="954.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="863.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New model GGUF</text>
+<rect x="982.6" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--live)"/>
+<text x="996.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Unsloth M</text>
+<text x="996.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not available</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="996.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Preset lets co</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Chat flows, </text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Streaming</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Degrades as co</text>
+<text x="309.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">No degradation</text>
+<rect x="337.7" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="351.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Image gen</text>
+<text x="351.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">One generation</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Queue upcoming</text>
+<rect x="493.3" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Coding ag</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not supported</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Run Claude Cod</text>
+<rect x="649.0" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Cosmos3-N</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not supported</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Continue video</text>
+<rect x="804.7" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="202" r="5" fill="var(--live)"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Long chat</text>
+<text x="818.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Slow on Linux</text>
+<text x="932.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Mounted parked</text>
+<text x="932.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16924</text>
+<rect x="960.3" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--accent)"/>
+<text x="974.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Studio CI</text>
+<text x="974.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Limited covera</text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="974.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Measures every</text>
+<text x="1088.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16931</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FLUX.2/FL</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Higher VRAM us</text>
+<text x="257.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">36-43% less VR</text>
+<rect x="285.8" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="359.6" cy="334" r="5" fill="var(--live)"/>
+<text x="299.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">INT8/FP8 </text>
+<text x="299.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Failed on olde</text>
+<text x="361.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="299.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Loads on older</text>
+<rect x="389.6" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--accent)"/>
+<text x="403.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">model.gen</text>
+<text x="403.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Baseline speed</text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="403.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">2-8x faster by</text>
+<rect x="493.3" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="567.1" cy="334" r="5" fill="var(--accent)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Ulysses c</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Limited model </text>
+<text x="569.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Supports Kimi-</text>
+<rect x="597.1" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="334" r="5" fill="var(--live)"/>
+<text x="611.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MLX promp</text>
+<text x="611.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Empty response</text>
+<text x="672.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Proper context</text>
+<text x="672.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16821</text>
+<rect x="700.9" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="714.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Studio GG</text>
+<text x="714.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Broken on torc</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Keeps stock Q8</text>
+<text x="776.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16911</text>
+<rect x="804.7" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="334" r="5" fill="var(--live)"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LoRA/LoKR</text>
+<text x="818.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not supported</text>
+<text x="880.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Merged into Co</text>
+<text x="880.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16874</text>
+<rect x="908.4" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="982.2" cy="334" r="5" fill="var(--live)"/>
+<text x="922.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Vision tr</text>
+<text x="922.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not supported</text>
+<text x="984.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="922.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Correctly supp</text>
+<rect x="1012.2" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="1026.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Compile w</text>
+<text x="1026.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Cold compile o</text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="1026.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Warm compile w</text>
+<text x="1088.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16918</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage, mem</text>
+<rect x="182.0" y="450" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="285.4" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Streamed </text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Mapping held a</text>
+<text x="287.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Released once </text>
+<text x="287.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16914</text>
+<rect x="315.4" y="450" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="418.9" cy="466" r="5" fill="var(--live)"/>
+<text x="329.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Image loa</text>
+<text x="329.4" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Heap not retur</text>
+<text x="420.9" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="329.4" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Heap freed by </text>
+<text x="420.9" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16934</text>
+<rect x="448.9" y="450" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="466" r="5" fill="var(--live)"/>
+<text x="462.9" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">RAG sprea</text>
+<text x="462.9" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Escaped text n</text>
+<text x="554.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="462.9" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Decodes escape</text>
+<text x="554.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16712</text>
+<rect x="582.3" y="450" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="466" r="5" fill="var(--live)"/>
+<text x="596.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">S3 datase</text>
+<text x="596.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Colliding name</text>
+<text x="687.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Files with col</text>
+<text x="687.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16830</text>
+<rect x="715.7" y="450" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="819.1" cy="466" r="5" fill="var(--accent)"/>
+<text x="729.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">install.s</text>
+<text x="729.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Older unsloth </text>
+<text x="821.1" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="729.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">unsloth&gt;=20</text>
+<text x="821.1" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16920</text>
+<rect x="849.1" y="450" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="952.6" cy="466" r="5" fill="var(--live)"/>
+<text x="863.1" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MLX repo </text>
+<text x="863.1" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Incomplete det</text>
+<text x="954.6" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="863.1" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Classified by </text>
+<text x="954.6" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16883</text>
+<rect x="982.6" y="450" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="466" r="5" fill="var(--live)"/>
+<text x="996.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Diffusion</text>
+<text x="996.6" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Second child p</text>
+<text x="1088.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="996.6" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Reuses early q</text>
+<text x="1088.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16910</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A broad quality-and-capability upgrade: new Qwen3.8-27B GGUFs and coding-agent/image-queue features on top of major UI, VRAM and training performance fixes, with only minor risk from dependency pin bumps.</text>
+</svg></div> <figcaption>Dilukis oleh Penyelidikan STAGS</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>tidak longgar v0.1.917-beta</h1>
+<p>Qwen3.8-27B hadir dengan Dynamic v3.1 GGUF, sedia untuk dijalankan secara tempatan dengan Unsloth. Keluaran ini juga membawa peningkatan prestasi utama, pemaparan Kaca yang lebih lancar, blok kod yang diubah suai dan UI Berfikir, eksport sembang HTML/PDF dan penjanaan imej baharu dan ciri ejen pengekodan.</p>
+<h2>Sorotan</h2>
+<ul>
+<li><strong>Qwen3.8-27B baharu</strong> v3.1 GGUF Dinamik.</li>
+<li><strong>Sembang lebih pantas:</strong> Peningkatan prestasi utama pada penstriman, penatalan, menu dan dialog, terutamanya dalam perbualan yang panjang.</li>
+<li><strong>Kaca Licin:</strong> Ketinggalan dikurangkan semasa menaip, menatal dan menjana.</li>
+<li><strong>Blok kod dan Pemikiran yang diubahsuai:</strong> Menatal secara bebas, panel boleh dikembangkan dengan penyerlahan sintaks yang dipertingkatkan.</li>
+<li><strong>Eksport HTML dan PDF:</strong> Eksport sembang terus daripada menu sembang.</li>
+<li><strong>Baris gilir imej:</strong> Baris gilir generasi imej akan datang sementara satu lagi sedang dipaparkan.</li>
+<li><strong>Kod Claude dan Codex pada MLX:</strong> Jalankan ejen pengekodan dengan model MLX melalui <code>unsloth start</code>.</li>
+</ul>
+<h2>Sembang &amp; UI</h2>
+<ul>
+<li>Prestasi penstriman tidak lagi merosot apabila perbualan berkembang.</li>
+<li>Penatalan yang lebih lancar dengan imej latar belakang, dengan atau tanpa Kaca.</li>
+<li>Menu, dialog dan pemuatan anak tetingkap penyemak imbas yang lebih pantas.</li>
+<li>Baca dengan kuat bermula selepas ayat pertama dan bukannya menunggu keseluruhan jawapan.</li>
+<li>Pilihan sembang, format masa dan semakan ejaan kini disegerakkan dengan akaun anda.</li>
+</ul>
+<h2>Imej &amp; Video</h2>
+<ul>
+<li>FLUX.2 dan FLUX.3 menggunakan <strong>36–43% kurang VRAM</strong> semasa penyahkodan imej pada kelajuan yang sama.</li>
+<li>Barisan penjanaan imej daripada halaman Imej atau API.</li>
+<li>Model imej INT8 dan FP8 kini dimuatkan pada GPU NVIDIA yang lebih lama, termasuk T4.</li>
+<li>Output imej hitam tetap dengan FLUX.3.</li>
+<li>LTX-2.5 FP8 kini berjalan pada GPU 24 GB.</li>
+<li>Cosmos3-Nano boleh meneruskan video clips dari bingkai pertama atau terakhir mereka.</li>
+</ul>
+<h2>Ejen Pengekodan &amp; API</h2>
+<ul>
+<li>Jalankan Claude Code dan Codex dengan model MLX pada Mac menggunakan <code>unsloth start</code>.</li>
+<li>Pratetap Unsloth MCP baharu membolehkan ejen pengekodan mengakses alatan Unsloth.</li>
+<li>Model Claude API tanpa had token yang jelas tidak lagi berhenti pada 1,024 token.</li>
+<li>Model MLX kini mengembalikan ralat panjang konteks yang betul dan bukannya respons kosong.</li>
+</ul>
+<h2>Latihan</h2>
+<ul>
+<li><code>model.generate()</code> kini <strong>2–8x lebih pantas pada GPU T4</strong> secara lalai merentas model FastModel.</li>
+<li>Lajur video kini disokong dengan betul semasa melatih model penglihatan.</li>
+<li>Keselarian konteks Ulysses kini menyokong model teks Kimi-Linear, DeepSeek, MiniMax dan Gemma 4.</li>
+</ul>
+<h2>Apa yang Berubah</h2>
+<ul>
+<li>Bump install.sh / install.ps1 pin ke unsloth&gt;=2026.11.3 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16920</li>
+<li>Studio GGUF: simpan stok Q8_0 ke hadapan pada obor di bawah 2.7 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16911</li>
+<li>Studio: gabungkan penyesuai LoRA dan LoKR ke dalam pemberat terkuantiti ComfyUI oleh @oobabooga dalam https://github.com/unslothai/unsloth/pull/16874</li>
+<li>Studio: pulihkan pagar kod luar skrin WebKitGTK secara berkelompok dan pada sebarang keluaran penunjuk oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16919</li>
+<li>Studio: panaskan pekerja penyusun dan kunci Triton / induktor semasa beban yang disusun sebaris oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16918</li>
+<li>Studio: pra-benih pengkhususan apungan bagi paparan pertama yang disusun oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16917</li>
+<li>Penyebaran studio: gunakan semula hasil kuar kuantiti awal dan bukannya melahirkan anak kedua oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16910</li>
+<li>Studio: pastikan Kaca pantas pada WebKit dengan memberikan lapisan permukaan kaca sendiri oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16921</li>
+<li>Studio: lepaskan pemetaan safetensor pengekod yang distrim sebaik sahaja pemberatnya disematkan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16914</li>
+<li>Studio: muatkan sejarah sembang yang panjang dengan lebih pantas di Linux dengan memasang sejarah yang diletakkan dalam langkah yang lebih besar oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16924</li>
+<li>Studio: nyahkod teks hamparan yang terlepas semasa pengindeksan RAG oleh @DimitriChrysafis dalam https://github.com/unslothai/unsloth/pull/16712</li>
+<li>Studio: menolak gesaan MLX lebih lama daripada konteks yang disampaikan oleh @Lyxot dalam https://github.com/unslothai/unsloth/pull/16821</li>
+<li>Studio: kekalkan Unicode merentasi rentetan XLS yang berterusan oleh @DimitriChrysafis dalam https://github.com/unslothai/unsloth/pull/16713</li>
+<li>Studio: kelaskan repo MLX mengikut nama atau tag model-kad di mana-mana oleh @Lyxot dalam https://github.com/unslothai/unsloth/pull/16883</li>
+<li>Studio: kaburkan dialog Tetapan kaca pada lapisannya sendiri supaya menatal ia kekal murah oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16942</li>
+<li>Studio CI: gerbang sembang panjang mengukur setiap kawasan interaktif di bawah setiap mod penampilan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16931</li>
+<li>Studio: pastikan Glass murah pada apl Linux dengan melepaskan kabur langsungnya kecuali bar sisi oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16957</li>
+<li>Studio: hentikan menu, bar sisi dan anak tetingkap penyemak imbas daripada menggayakan semula keseluruhan sembang oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16938</li>
+<li>Studio: hentikan WebKit mengubah gaya keseluruhan halaman apabila dialog, menu dan anak tetingkap penyemak imbas dibuka atau ditutup oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16961</li>
+<li>Studio CI: ketatkan elaun gerbang sembang panjang selepas :has() ditulis semula oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16978</li>
+<li>Studio: simpan fail set data S3 dengan nama bertembung oleh @DimitriChrysafis dalam https://github.com/unslothai/unsloth/pull/16830</li>
+<li>Studio CI: gerbang sembang panjang mengukur kunci dialog sekali lagi sebelum gagal oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16985</li>
+<li>Studio: hentikan dialog buka dan tutup daripada mengimbas semula sembang panjang untuk setiap pintasan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16983</li>
+<li>Studio: langkau reka letak mesej jauh supaya anak tetingkap penyemak imbas dibuka dengan pantas pada sembang panjang oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16986</li>
+<li>Penyebaran studio: kembalikan timbunan beban imej yang telah dibebaskan ke OS oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16934</li>
+<li>Imbas garis dasar: semak semula tujuh tapak zoo unsloth 2026.11.3 yang dialihkan oleh @danielhanchen di https://github.com/unslothai/unsloth/pull/16922</li>
+<li>CI: jalankan kerja Playwright WebKit pada ubuntu-24.04 manakala ubuntu-terbaru ialah 26.04 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16987</li>
+<li>Studio: menghantar pengkhususan apungan terbina dalam supaya pemasangan yang baru dikompilasi pertama sekali dijejaki oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16939</li>
+<li>Penyebaran studio: lebih cepat mengembalikan paparan pertama dan clip pertama (gunakan semula pengurangan yang ditala, kunci kompilasi video hangat) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16981</li>
+<li>Imej sebaris: berikan imej kotak pasir yang perlahan memuatkan keanggunan terhad dan katakan sebab ia tamat masa oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16923</li>
+<li>Ujian laluan resapan: sematkan hos penyusun untuk ujian yang menjangkakan fp8 diterima oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16993</li>
+<li>Studio sd.cpp: kegagalan pemaparan imej membawa output sd-server sendiri oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16815</li>
+<li>Studio: tunjukkan pemikiran panjang dalam kotak berhad yang menatal sendiri dan bukannya Kembangkan pemikiran oleh @shimmyshimmer dalam https://github.com/unslothai/unsloth/pull/16876</li>
+<li>Studio: pastikan lilitan padat boleh dicari apabila pembenam arkib gagal oleh @debojyoti-dev dalam https://github.com/unslothai/unsloth/pull/16718</li>
+<li>Studio: pilihan masa nyata untuk statistik kelajuan dan konteks, lalai Chat yang lebih pendek oleh @shimmyshimmer dalam https://github.com/unslothai/unsloth/pull/16888</li>
+<li>Studio RAG: benamkan dokumen satu pengambilan bersama dan bukannya satu panggilan setiap dokumen oleh @debojyoti-dev dalam https://github.com/unslothai/unsloth/pull/16727</li>
+<li>Imej studio: dipaparkan pada kad NVIDIA apabila obor tidak memacu GPU oleh @debojyoti-dev dalam https://github.com/unslothai/unsloth/pull/16853</li>
+<li>Studio CI: gerbang sembang panjang Siling kaca kembali ke 10x (kawasan) dan 18x (Tatal tetapan) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17003</li>
+<li>Studio: kuantiti sisa int8 yang dihoskan pada GPU pada muatan yang dipunggah oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17002</li>
+<li>Studio: mulakan penulisan cache memuatkan video pertama selepas pemaparan pertamanya oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17001</li>
+<li>Studio: biarkan unsloth mula melekat pada model Ollama yang dimuatkan oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16944</li>
+<li>Studio: tunjukkan DeepSeek Harness seperti yang dipasang pada Windows oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16954</li>
+<li>Studio: hentikan sembang OpenAI gagal pada balasan awal yang dihantar sebagai bahagian oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16945</li>
+<li>Studio: simpan mesej dari tetingkap lain apabila memadam dalam satu tetingkap basi oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16926</li>
+<li>Studio: saizkan audio.cpp TTS dan model muzik popular daripada puncak terukur pada setiap hujung belakang masa jalan oleh @oobabooga dalam https://github.com/unslothai/unsloth/pull/16984</li>
+<li>Studio: sekat lebih banyak ejaan hos metadata untuk Python yang diluluskan oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16937</li>
+<li>Studio: tawarkan ChatGPT Reconnect untuk token muat semula yang digunakan semula atau dibatalkan oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16946</li>
+<li>Studio: Tab Ejen mengatakan klaude permulaan yang tidak sopan memerlukan model GGUF oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16952</li>
+<li>Studio: hentikan Eksport semua sembang daripada menyimpan sandaran kosong atau lapuk oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16930</li>
+<li>Studio CI: jaga pintu pagar sembang panjang Siling kaca terhadap bunyi pelari oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17012</li>
+<li>Studio: mulakan secara automatik pelayan dari pemasangan yang sama seperti permulaan unsloth oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16948</li>
+<li>Studio: tunjukkan ralat apabila log masuk ChatGPT dinafikan oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16950</li>
+<li>Studio: blok kod sembang cap pada ketinggian boleh tatal dan pastikan ia berwarna semasa menatal oleh @shimmyshimmer dalam https://github.com/unslothai/unsloth/pull/16865</li>
+<li>Studio: berhenti memotong jawapan Claude pada 1,024 token tanpa had oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16953</li>
+<li>Studio: simpan Codex AGENTS.md, kemahiran dan peraturan dalam codex permulaan yang tidak senonoh oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16947</li>
+<li>CI: kunci cache penyemak imbas Playwright pada keluaran OS, dan alihkan tugas WebKit kembali ke ubuntu-latest oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17009</li>
+<li>Studio: muat semula GGUF yang tidak dimuatkan dengan tetapan pelancaran asalnya oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16927</li>
+<li>Studio: simpan rentetan pertanyaan URL asas pada permintaan sambungan oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16951</li>
+<li>Studio: kunci peraturan kunci penunjuk modal mematikan atribut yang tidak pernah berada di atas benang oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17006</li>
+<li>Studio: simpan kerja penalaan halus detik yang sama dalam susunan penyerahan sepanjang dimulakan semula oleh @oobabooga dalam https://github.com/unslothai/unsloth/pull/16835</li>
+<li>Studio: terima permintaan dimampatkan zstd daripada TypeSafe SDK oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16929</li>
+<li>Studio: simpan pelayan MCP Hermes dalam permulaan hermes yang tidak lancar oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16949</li>
+<li>Studio: laporkan memori hos pekerja pengekod LTX-2.5 pada macOS dan Windows juga oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17014</li>
+<li>Studio: pilih LoRA mana yang hendak ditambahkan daripada senarai yang boleh dicari dan bukannya cycling melaluinya oleh @oobabooga dalam https://github.com/unslothai/unsloth/pull/16964</li>
+<li>Jalankan Kod Claude dan Codex pada model MLX oleh @Lyxot dalam https://github.com/unslothai/unsloth/pull/16811</li>
+<li>Studio: sembunyikan senarai hab Model di bawah halaman model terbuka oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17021</li>
+<li>Ujian: biarkan kerosakan pemasangan dan ujian pembayang pasang semula dijalankan pada Windows oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17022</li>
+<li>Studio: pastikan ikon carian tajam di bawah tema Kaca pada halaman bukan sembang oleh @debojyoti-dev dalam https://github.com/unslothai/unsloth/pull/16989</li>
+<li>Studio: simpan potongan dalam gelung pertama untuk pusingan alat kemudian dalam sembang tanpa utas yang disimpan oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16936</li>
+<li>Unsloth Studio: simpan tab yang dilog masuk pada asal HTTP biasa apabila dua dimuat semula serentak oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/16755</li>
+<li>Studio: kekalkan sembang, format masa dan tetapan semakan ejaan setiap akaun oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16958</li>
+<li>Unsloth Studio: dialog seni bina baharu yang lebih pendek, satu butang Kemas kini, kod tersuai di bawah Lain oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/16966</li>
+<li>Studio: menolak kotak pasir menyambung ke alamat metadata awan pada masa jalan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17024</li>
+<li>Unsloth Studio: balasan lisan LFM3 dan baca dengan kuat pada bahagian belakang transformer oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/16972</li>
+<li>Studio: tukar terang dan gelap tanpa memulakan peralihan pada setiap elemen di bawah Kurangkan gerakan oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/16977</li>
+<li>Unsloth Studio: baca dengan kuat mula bercakap selepas ayat pertama dan bukannya selepas keseluruhan balasan oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/16955</li>
+<li>Unsloth Studio: AMD: langkau penukaran Triton LFM3 dan alihkan perhatian pada kad ROCm Triton tidak boleh bina oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/16974</li>
+<li>fix(studio): sembuhkan panggilan alat dalam format model sendiri pada laluan dalam proses oleh @Lyxot dalam https://github.com/unslothai/unsloth/pull/16824</li>
+<li>Unsloth Studio (AMD): cuba semula ranap gerbang pelayan llama yang tidak disematkan pada kad binaan mempunyai kernel oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/16513</li>
+<li>Penyekat Block Swap: offload_layers tidak pernah terlibat pada Qwen3.8-Flash-Next, jadual n-gram yang disimpan CPU menjadikan peta kelihatan seperti dua peranti oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/15633</li>
+<li>Studio: memori-petakan beban yang besar pada GPU bersepadu dan baca jadual cariannya daripada cakera oleh @oobabooga dalam https://github.com/unslothai/unsloth/pull/16857</li>
+<li>Studio: jawab semakan ketersediaan pintasan daripada permukaan berdaftar, bukan keseluruhan dokumen oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17005</li>
+<li>Unsloth Studio: Penolakan pagar Cosmos3 menamakan repo nvidia/Cosmos-1.0-Guardrail berpagar oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/16742</li>
+<li>Studio: strim pengekodan teks LTX-2.5 pada kad di bawah belanjawan VRAM, tiada pengekod sejurus disalin semula oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17000</li>
+<li>Unsloth Studio: tunjukkan sebab penjanaan video gagal dan bukannya &quot;Penjanaan video gagal.&quot; oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/16744</li>
+<li>Ujian: kemas kini dua ujian kontrak yang #16953 dan #16927 dibiarkan merah pada utama oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17040</li>
+<li>Unsloth Studio: kereta api dan eksport LFM3-Audio-2B (LoRA, digabungkan 16-bit, GGUF) oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/16973</li>
+<li>Penyebaran studio: berlumba jubin GEMM int8 gerbang tidak tersenarai yang dipegang di bawah beban (kelas RTX 3090: Qwen-Image-2.1 -10%, MiniMax-H3 -9%) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17026</li>
+<li>Studio: namakan modul pagar Cosmos secara terang-terangan supaya lint pemuat berisiko diteruskan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17041</li>
+<li>Ujian: benarkan ujian RAG benam semula dan alias pembenam dijalankan pada macOS dan Windows oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17037</li>
+<li>Unsloth Studio / Desktop: halaman Imej Bandingkan grid, untuk pemanggil API (grid X/Y yang diberikan pelayan, tiada perubahan UI) oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/15169</li>
+<li>Studio: Monitor langsung dengan CPU, memori dan baris per-GPU, bahagian Unsloth mengikut model dan kadar muat semula oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/15630</li>
+<li>Studio int8 GEMM: kekalkan GPU sm8x pada cuBLAS di bawah Triton 3.8+, di mana setiap jubin yang dihantar tumpah oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17036</li>
+<li>Studio: auto berjalan dikompilasi int8 W8A8 untuk keluarga Qwen-Image di RDNA oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17013</li>
+<li>Studio int8 GEMM: baca dan tulis cache perlumbaan jubin sebagai UTF-8 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17044</li>
+<li>Tolak lapisan latihan fp8 di bawah tensor selari dan bukannya latihan secara senyap dalam 16 bit oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16881</li>
+<li>Konteks selari: Perhatian Mistral, Granit dan Cohere yang pantas Unsloth dan DPO / GRPO pada Qwen3 pantas oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16893</li>
+<li>Ujian studio: habiskan kerja tertunda sebelum lekapan penyegaran auth memulihkan tetingkap oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17055</li>
+<li>TP x FSDP2 jimat: seorang penulis apabila hanya tp-mesh DTensors kekal oleh @lonexreb dalam https://github.com/unslothai/unsloth/pull/15257</li>
+<li>Tensor parallel sharded loading: benarkan init_lora_weights = &quot;ortogon&quot; oleh @lonexreb dalam https://github.com/unslothai/unsloth/pull/15218</li>
+<li>ORPO / CPO / DPO / KTO chunked head: kembali di bawah cangkuk modul global obor oleh @lonexreb dalam https://github.com/unslothai/unsloth/pull/15259</li>
+<li>Penyebaran studio: menyahkod VAE imej kepada satu segmen pengagih boleh dikembangkan (SDXL memegang 1.15 GiB kurang VRAM) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17045</li>
+<li>Pemuatan serpihan FSDP2: benarkan LoRA init ortogon oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17038</li>
+<li>PPO / RLOO bercantum log-prob: jatuh kembali di bawah cangkuk modul global obor oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17043</li>
+<li>Konteks selari: Ulysses untuk Kimi-Linear (KDA + MLA), dan betulkan pagar Kimi-Linear MoE ke belakang oleh @MegaGimen dalam https://github.com/unslothai/unsloth/pull/15880</li>
+<li>GRPO: menjaringkan kepala keluaran yang disambungkan melalui hadapan sendiri oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17050</li>
+<li>Ujian: langkau separuh terkumpul ujian lapisan kod fp8 pada Windows tanpa MSVC oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17073</li>
+<li>Penyebaran studio: Selari CFG automatik tidak lagi menolak kad terbiar atas konteks CUDAnya sendiri oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17057</li>
+<li>Konteks selari: daftarkan cp hibrid Qwen3.5 x sel FSDP2 asli, tambah ujian liputan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17039</li>
+<li>Studio: denoisers int8 asli yang dimuatkan mengeluarkan fail safetensors mereka setelah disematkan (LTX-2.5 memegang ~23 GiB kurang pemetaan hos) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17065</li>
+<li>Ujian studio: jauhkan dua andaian hos Linux daripada kaki Windows dan macOS oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17107</li>
+<li>Ujian studio: langkau ujian pra-kuantiti tanpa torchao dan sematkan bacaan memori Mac oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17117</li>
+<li>Studio MiniMax-H3: jalankan denoisers int8 / fp8 di mana masa jalan torchao tidak (Ampere fp8, ROCm, MPS) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17064</li>
+<li>Studio: luaskan pemberat fp8 / int8 yang disimpan tanpa apungan penuh32 sementara oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17068</li>
+<li>Studio: pastikan lapisan nvfp4 / mxfp8 padat apabila tiada masa jalan asli menjalankannya oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17067</li>
+<li>Studio sd.cpp: luluskan kiraan teras Windows kepada MiniMax-H3 apabila sd.cpp akan membahagikannya separuh oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17089</li>
+<li>Studio: AUTO W8A8 pada ROCm RDNA mengekalkan bf16 apabila pelan int8 masih dibongkar oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17104</li>
+<li>Konteks selari: Ulysses untuk MiniMax (M1 Lightning hybrid, M2) oleh @MegaGimen dalam https://github.com/unslothai/unsloth/pull/15881</li>
+<li>Studio sd.cpp: pilih laluan Q8_0 BF16 cuBLAS daripada GGUF penyebaran, bukan rakannya (1.57x pada A100) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17098</li>
+<li>Backend CI: cuba semula pemasangan roda ruff-unsloth pada aset keluaran 504 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17130</li>
+<li>Ujian studio: pastikan pusat pemeriksaan palsu berbilang GB jarang pada Windows oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17119</li>
+<li>Ujian penyebaran studio: rancang semasa Linux melakukan apa sahaja yang boleh dihimpun oleh hos oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17135</li>
+<li>Ujian studio: import pembantu ujian baharu peringkat atas apabila adik-beradik mengimport modul seperti itu oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17139</li>
+<li>Studio: jalankan fp8 satu fail pada torchao di bawah pemuatan kumpulan dan simpan jadual langkah masa Qwen-Image-2.1 dalam fp32 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17127</li>
+<li>Studio: baca metadata GPU daripada pemacu CUDA API, bukan torch.cuda.get_device_properties oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17120</li>
+<li>Video studio: ketulan aliran dikodkan kili dan bukannya memegang clip mentah kedua oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17066</li>
+<li>Studio MiniMax-H3: gunakan semula output perapi apabila hanya benih rujukan / kerangka utama yang menyebabkan perubahan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17094</li>
+<li>Desktop studio: tetingkap penyemak imbas terapung stabil pada seret, ubah saiz dan terapung oleh @shimmyshimmer dalam https://github.com/unslothai/unsloth/pull/17027</li>
+<li>Studio: kekalkan kekuatan lora_adapter_metadata fail LoRA yang ditulis semula oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17088</li>
+<li>Unsloth Studio: latih VLM berkemampuan video pada video set data dan bukannya menjatuhkannya oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/16965</li>
+<li>GRPO PrefixGrouper: terlibat hanya apabila model hadapan menggunakan prefix_seg_info oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17058</li>
+<li>Studio: langkau gabungan QKV apabila unjuran disimpan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17132</li>
+<li>Studio: pemberat torchao yang distrim tidak lagi ranap selepas kompilasi (Tidak boleh menukar t1 ... weakref) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17141</li>
+<li>Kawalan negatif DDP KPM: terima kecerunan kedudukan terbiar yang hilang, mana-mana pangkat yang gagal dahulu oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17151</li>
+<li>Studio Qwen-Image-2.1: gunakan semula laten VAE imej keadaan yang tidak berubah merentasi paparan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17092</li>
+<li>Studio: tiada jalur di belakang Back to Hub atas imej latar belakang oleh @shimmyshimmer dalam https://github.com/unslothai/unsloth/pull/17152</li>
+<li>Studio: simpan jadual langkah masa fp32 dan RoPE dalam fp32 pada pemuatan fail tunggal oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17142</li>
+<li>Studio LTX-2.5: satu pajakan denoiser bagi setiap permintaan CFG, muat naik lapisan pengekod strim seterusnya sementara yang ini dijalankan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17123</li>
+<li>Inti SSM Studio: baca binaan obor yang dimuatkan dan bukannya anak import obor bagi setiap muatan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16996</li>
+<li>sembang tidak selamba: menghuraikan Penurunan Penstriman apabila bingkai dilukis, bukan pada setiap bahagian oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16994</li>
+<li>Model cache studio: terus menghuraikan perkara hadapan README setiap fail yang tidak diubah oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17034</li>
+<li>Penukaran Studio VLM: ambil fail imej repo pada kolam, selesaikan baris mengikut urutan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17029</li>
+<li>Penyelidikan Dalam: pastikan inventori lampiran bersih bersih apabila memasukkan sandaran terminal oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16997</li>
+<li>Larian penyebaran studio: kekalkan keputusan lulus penuh bagi setiap himpunan yang tidak berubah untuk penyenaraian larian oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17033</li>
+<li>Studio: muatkan masa jalan sembang semasa digunakan dan bukannya dalam himpunan permulaan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16999</li>
+<li>Studio /v1/embeddings: kira token dalam satu kelompok dan sirikan baris apungan dengan tolist oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17030</li>
+<li>Muat turun studio: langkau carian keperluan GGUF pada tinjauan kemajuan skop oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17028</li>
+<li>Sembang studio: langkau transkrip dibaca apabila tiada mesej merekodkan kesesuaian konteks oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16995</li>
+<li>Output alat studio: longgarkan ANSI dalam larian biasa dan cari ekor tanpa membelah keseluruhan teks oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16998</li>
+<li>Studio llama.cpp: ingat siasatan belanjawan penaakulan positif setiap binari oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17031</li>
+<li>Unsloth Studio / Desktop: baris gilir generasi imej daripada halaman Imej dan API oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/15005</li>
+<li>Unsloth Studio: enggan Cosmos3 pada peresap 0.39 dan 0.40 dan bukannya gagal semasa dimuatkan atau dijana oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/16745</li>
+<li>Studio: setiap himpunan kompilasi model hanya menyimpan artifak sendiri oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17110</li>
+<li>Studio RAG: clip dibenamkan semula ketulan dan pembenaman input API dengan kiraan token berkelompok oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17032</li>
+<li>Studio: lapisan nvfp4 / mxfp8 yang dibungkus mengikut modul dtype yang dihantar oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17131</li>
+<li>Studio: jalankan FLUX.3 dalam float32 pada GPU fp16 sahaja (pemarahan T4 berwarna hitam) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17124</li>
+<li>Studio: RoPE satu kernel yang serupa bit untuk perhatian yang bersemangat FLUX.3 (L4: -12% s/step) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17136</li>
+<li>Ujian Studio CLI: pastikan --secure re-exec tests daripada muat turun cloudflared oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17129</li>
+<li>RoPE: putar Q dan K dalam satu pelancaran setiap arah di bawah obor.compile oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17109</li>
+<li>Studio: biarkan peft 0.19 melampirkan LoRA pada torchao int8 / fp8 pemberat fail tunggal terkuantasi oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17087</li>
+<li>Studio MLX convert: pek kod 3 / 5 / 6-bit daripada susunan Fortran-order atau strided oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17082</li>
+<li>Penyebaran studio: penyahkod VAE boleh dikembangkan mengekalkan ikut serta pengalokasi masa jalan dan memulihkan tetapan tepat oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17076</li>
+<li>Studio GGUF: muatkan IQ1_S / IQ1_M / IQ2_XXS / IQ2_XS / IQ2_S / IQ3_XXS / IQ3_S pada laluan penyebar oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17071</li>
+<li>Studio: gabungkan semula hanya lapisan penyesuai LoRA yang beratnya diubah oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17102</li>
+<li>Studio MiniMax-H3: normalkan video rujukan satu bahagian VAE pada satu masa oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17096</li>
+<li>Studio LTX-2.5: simpan gesaan negatif tetap dalam cache pengekod (segarkan semula entri pada pukulan) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17138</li>
+<li>Resapan studio: FLUX.3 modulasi kepala projek sekali setiap sampel; suntingan asas yang dimuatkan menggunakan semula strim penyaman oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17059</li>
+<li>Studio LTX VAE: simpan hanya jalur jubin terbuka pada kad semasa penyahkod berjubin oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17060</li>
+<li>Pengekod teks studio: kekalkan storan fp8 merentasi lapisan mengikut lapisan ke hadapan dan bukannya menghantar semula oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17103</li>
+<li>Konteks selari: Ulysses untuk DeepSeek (V2 / V3 MLA, pengindeks V3.2, perhatian tenggelam V4) oleh @MegaGimen dalam https://github.com/unslothai/unsloth/pull/15882</li>
+<li>Studio: suis MCP setiap alat pada penghujung Tetapan &gt; Ejen oleh @Etherll dalam https://github.com/unslothai/unsloth/pull/15629</li>
+<li>Penyebaran studio: kekalkan berat int8 satu fail sebagai int8 pada T4 / pra-Ampere NVIDIA dan Intel XPU di bawah muatan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17079</li>
+<li>Studio: perubahan LoRA denoiser sahaja mengekalkan pembenaman teks cache oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17105</li>
+<li>Studio: jalankan int8 / fp8 Triton widen pada GPU operan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17133</li>
+<li>Studio MiniMax-H3: simpan hanya keadaan tersembunyi perapi H3 dibaca (kira-kira 2 GiB kurang pada 4096 token) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17095</li>
+<li>Studio: simpan sandaran hos fius LoRA daripada pin GPU bersepadu dan di dalam rizab RAM hos oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17086</li>
+<li>Video studio: kembali kepada penyahkod VAE berjubin apabila pengalokasi CPU Linux / macOS menolak oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17075</li>
+<li>Studio: generasi imej beratur menunggu di kolam mereka sendiri, bukan pelaksana lalai oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17108</li>
+<li>Studio: menilai linear ROCm W8A8 yang disusun setiap kad, bukan sekali setiap proses oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17078</li>
+<li>Studio: biarkan sembang memanggil alatan MCP Unsloth sendiri oleh @Etherll dalam https://github.com/unslothai/unsloth/pull/15631</li>
+<li>Penyebaran studio: pasangkan cawangan bimbingan Qwen-Image-2.1 setiap blok strim oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17111</li>
+<li>Studio int8: MLP bercantum dan Linear v2 mengkuantifikasi inputnya dengan kernel satu laluan yang disiasat oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17114</li>
+<li>Studio: prefetch memuatkan melangkau sebahagian yang sudah ada dalam cache halaman dan belanjawan penimbal bacanya oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17112</li>
+<li>Proses pasca imej studio: tukar kepada uint8 dalam jalur baris dengan satu salinan float32 setiap satu oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17091</li>
+<li>Penyebaran studio: lancarkan biji VAE dan MOSS Triton pada kad input sendiri oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17099</li>
+<li>Studio NVFP4: cawangan yang dilindungi menyusun sekali daripada jadual penyahkod sejuk dan menerima input fp16 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17081</li>
+<li>Penskala studio: normalisasi jahitan dan selesaikan uint8 di tempat pada hasil hos oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17083</li>
+<li>Studio GGUF: hantar K-quant dan pemberat warisan kepada bf16 dalam penimbal mereka sendiri oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17080</li>
+<li>Studio MiniMax-H3 VAE: jahit jubin penyahkod berkumpulan ke dalam bingkai apabila ia tiba oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17097</li>
+<li>Studio Sol-H3 VAE: tentukan topeng tingkap daripada geometri, bina setiap jadual RoPE sekali setiap penyahkod oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17100</li>
+<li>Studio int8 GEMV: jubin kumpulan berskala luas di dalam memori kongsi, miss berkumpulan tidak lagi menurunkan Linear setiap baris oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17106</li>
+<li>Studio int8 GEMM: suis perlumbaan kad tidak tersenarai bertindak antara muatan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17084</li>
+<li>Studio FLUX.3: kekalkan berat bf16 seperti yang disimpan pada GPU fp16 sahaja dan hitung dalam float32 setiap lapisan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17173</li>
+<li>Simpanan FSDP2: karang penulis merentasi jejaring yang sama, bukan sahaja yang serupa oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17158</li>
+<li>Studio: jalankan INT8 pada T4 dan GPU Turing lain dan bukannya menolaknya oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17167</li>
+<li>Studio Qwen-Image-2.1: pengekodan gesaan tanpa pengekod teks cache K/V yang tidak digunakan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17118</li>
+<li>Studio Wan menggabungkan blok: satu perduaan Triton setiap kernel untuk setiap panjang jujukan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17101</li>
+<li>Studio: denoisers fp8 pada sm_89 tidak lagi tergantung pada pemaparan pertama (main semula graf CUDA di bawah obor &lt; 2.12) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17166</li>
+<li>Konteks selari: Ulysses untuk model teks Gemma 4 oleh @MegaGimen dalam https://github.com/unslothai/unsloth/pull/15883</li>
+<li>Studio: pasang kernel prabina FlashInfer ke dalam enjin vLLM env oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17063</li>
+<li>Studio llama.cpp: memo kiraan token dipaparkan semula pada hari baharu oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17090</li>
+<li>Konteks selari: Ulysses bukti untuk gpt-oss (attention sinks, MoE, aux off) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17183</li>
+<li>Video studio: log pilihan pengekod teks automatik selepas beban mencuba semula pengekod dihoskannya oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17093</li>
+<li>Ujian studio: jadikan ujian onload pembungkus yang dikompilasi menahan reflek lemahnya sendiri (susulan kepada #17141) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17189</li>
+<li>Ujian studio: ujian W8A8 yang disusun dua kad menilai setiap kad pada gerbangnya sendiri (susulan kepada #17078) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17195</li>
+<li>Konteks selari: tampal DPO / GRPO walaupun context_parallel diimport sebelum model oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17185</li>
+<li>Penyebaran studio: muat semula pengekod teks yang dikeluarkan daripada fail pelindungnya sendiri, tiada syot kilat ditulis oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17184</li>
+<li>Studio: tiada jalur pengepala pada kaca macOS atau pada imej latar belakang biasa oleh @shimmyshimmer dalam https://github.com/unslothai/unsloth/pull/17154</li>
+<li>Backend CI: belah serpihan g-r pytest kepada g-l dan m-r oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17187</li>
+<li>Studio: baca pusat pemeriksaan int8 LTX-2.5 yang dihoskan apabila pelan beban sendiri menurunkan denoiser oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17143</li>
+<li>Backend CI: berundur selama kira-kira lima minit sebelum menyerah pada roda ruff-unsloth oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17211</li>
+<li>Studio MiniMax-H3: jalankan strim teks sekali setiap pemaparan, kemaskan urutan pada tempatnya, cari baris perbendaharaan kata perapi yang distrim pada hos oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17203</li>
+<li>Penyebaran studio: baca sokongan float64 XPU daripada peranti (Arc A-siri LTX RoPE) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17070</li>
+<li>Studio MiniMax-H3 Sol VAE: slot Q/K/V tamat tempoh percuma sebelum membina yang seterusnya, paling banyak dua secara langsung oleh @danielhanchen di https://github.com/unslothai/unsloth/pull/17085</li>
+<li>Frontend CI: berundur beberapa minit sebelum menyerah pada muat turun Bun oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17221</li>
+<li>Studio GGUF: nyahkuantiskan bit-identik dengan llama.cpp, dibundarkan sekali kepada dtype pengiraan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17204</li>
+<li>Studio: int8 ConvRot secara lalai untuk FLUX.2 klein dan FLUX.3 klein (LPIPS 0.10 hingga 0.04) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17209</li>
+<li>Penyebaran studio: jubin nyahkod CPU / MPS VAE saiz daripada memori hos percuma (CPU 512 px nyahkod 2.1x lebih pantas) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17186</li>
+<li>Studio: menyahkod FLUX.2 / FLUX.3 VAE dalam jalur baris (36-43% kurang penyahkod VRAM, kelajuan yang sama) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17202</li>
+<li>Studio Qwen-Image-2.1: satu GEMM untuk gerbang + nilai padat dan unjuran Q / K / V oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17214</li>
+<li>RoPE Tersusun: pastikan pelancaran per-tensor apabila hanya Q atau K memerlukan kecerunan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17205</li>
+<li>Studio MiniMax-H3: pastikan keseluruhan denoiser ke hadapan boleh dikompilasi dengan cache teks pemaparan (susulan kepada #17203) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17226</li>
+<li>Studio: simpan graf CUDA segmen pada langkah NVFP4 yang tidak dilindungi oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17216</li>
+<li>Studio: jalankan pengecatan Detailer pada kolam penjanaan imej oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17188</li>
+<li>Studio LTX-2.5: ketepatan pengekod teks automatik memuatkan pengekod int8 ConvRot yang dihoskan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17179</li>
+<li>Studio MiniMax-H3: pastikan tangkapan baca perapi dan penyahkod jubin boleh dikesan di bawah torch.compile (#17095, #17097) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17190</li>
+<li>Cache kompilasi studio: obor 2.7 menyimpan graf yang digunakan semula dalam himpunan yang disimpan (susulan kepada #17110) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17196</li>
+<li>Resapan studio: kekalkan blok denoiser yang distrim untuk fasa denoise, bukan keseluruhan paparan (A100 8 GiB Qwen-Image-2.1 -18%, FLUX.3 -21 hingga -24%) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17207</li>
+<li>Studio FLUX.3 / Qwen-Image-2.1: pengekodan segera mengekalkan hanya keadaan tersembunyi yang mereka baca oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17182</li>
+<li>Graf Studio CUDA: pengawal aliran-K sm_89 fp8 membaca setiap kad belah, bukan sahaja yang utama (susulan kepada #17166) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17194</li>
+<li>Studio: pasangkan kernel FlashInfer 0.7.3 prabina untuk penyebaran NVFP4 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17215</li>
+<li>Studio sd.cpp: sematkan prabina disegerakkan semula dengan huluan master-1050 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17148</li>
+<li>Studio: eksport sembang sebagai HTML dan PDF oleh @shimmyshimmer dalam https://github.com/unslothai/unsloth/pull/17227</li>
+<li>Penyebaran studio: kekalkan Qwen-Image-2.1 CFG berpasangan melalui kompilasi paparan pertamanya oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17177</li>
+<li>Fius Studio LoRA: cas pengawal RAM hos apa yang sebenarnya disimpan oleh sandaran yang disematkan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17191</li>
+<li>Cast manual Studio FLUX.3: simpan penyesuai LoRA pada dtype pengiraan fp32 dan keluar dari lipatan bf16 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17201</li>
+<li>Studio: berikan setiap int8 Linear asli yang diputarkan penampan ConvRot sendiri (FLUX.3 INT8 pada T4 gagal render pertamanya) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17217</li>
+<li>Studio FLUX.3: jalankan perhatian dalam float16 pada GPU fp16 sahaja (T4: -15% setiap imej GGUF, -34% INT8) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17223</li>
+<li>Studio FLUX.3 pada GPU fp16 sahaja: kuantiti INT8 / FP8 yang jelas membaca pusat pemeriksaan bf16 sebagai disimpan dan bukannya meluaskan pengubah kepada float32 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17228</li>
+<li>Studio FLUX.3: harga float32 dikira pada GPU fp16 sahaja daripada jadual pengaktifan yang diukur (x2), jadi denoiser GGUF Q4 kekal bermastautin pada T4 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17219</li>
+<li>Studio FLUX.3: kekalkan modulasi imej rujukan pada satu baris setiap rentang dalam blok bersama oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17181</li>
+<li>Studio Qwen-Image-2.1: mengekod imej keadaan sekali lagi selepas load_state_dict(assign=True) pada VAEnya oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17197</li>
+<li>Pintu aktiviti alat: tunggu setiap kad dibuka sebelum membacanya, bukan tidur tetap oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17234</li>
+<li>Studio: pemberat peringkat tertinggi penyah GGUF yang distrimkan semula menghala ke salinan hos mereka dan bukannya menyalin semula setiap langkah (FLUX.3 Q8_0 T4: -11% setiap imej) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17222</li>
+<li>Studio hos kecil INT8: lapisan bersenjata menyusun sekali (kaunter panggilan yang bersemangat sahaja, susulan kepada #17167) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17193</li>
+<li>RoPE: tiada kompilasi semula setiap panjang jujukan apabila terkumpul ke belakang menyerahkan kecerunan seq-major oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17212</li>
+<li>Studio FLUX.3: berikan perhatian cuDNN pada Q/K/V langkah unjuran dan bukannya salinan bersebelahan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17180</li>
+<li>Penyebaran studio: kekalkan Qwen-Image-2.1 penggunaan semula segera LoRA selepas pembungkus no-K/V dan pembantu utama yang boleh dipanggil sepenuhnya oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17192</li>
+<li>Studio: lepaskan kabur Kaca langsung semasa apa-apa bergerak, pada halaman yang digubah perisian oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17007</li>
+<li>Studio: hentikan bendera ikut autoscroll mengayakan semula keseluruhan utas dalam WebKit oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17035</li>
+<li>Studio: buka Tetapan dan senarai pintasan dengan satu paparan panel dan satu gerakan fokus oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17042</li>
+<li>Studio: tahan kerja blok kod tatal pertengahan pada WebKit, membetulkan regresi tatal #16865 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17149</li>
+<li>Studio: jalankan FP8 pada T4 dan GPU Turing lain sebagai fp8 berat sahaja dan bukannya menolaknya oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17218</li>
+<li>Studio: hentikan Terminal Windows daripada mencipta fail nul melalui Git Bash oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17010</li>
+<li>Studio: simpan tetapan latihan Image LoRA sebagai pratetap oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17019</li>
+<li>Studio RAG: jeda pengindeksan folder terpaut sementara sembang tempatan dijana oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17018</li>
+<li>Studio LTX-2.5: pengangkutan penyaman padat dan penggunaan semula penyambung peringkat dua oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17232</li>
+<li>Studio: muatkan INT8 dan bukannya NVFP4 pada GPU pra-Blackwell oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17229</li>
+<li>Studio: kekalkan pemberat denoiser int8 fail tunggal sebagai int8 pada CPU dan bukannya mengembangkannya kepada float32 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17178</li>
+<li>Studio: gabungkan putaran ConvRot int8 kepada pengeluarnya pada FLUX.2 / FLUX.3 (Kos ConvRot +8.7% kepada +0.5%) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17230</li>
+<li>Penyebaran studio: harga rujukan suntingan Qwen-Image-2.1 yang distrim daripada kiraan tokennya, bukan elaun rata (suntingan A100 8 GiB -15%, mendahului garis dasar) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17233</li>
+<li>Sembang studio: hanya nota diikuti dengan pembalutnya memulakan lampiran oleh @YakshithK dalam https://github.com/unslothai/unsloth/pull/16915</li>
+<li>Studio LTX-2.5: gunakan dua kad CUDA, pengekod teks kereta sisi berharga pada kadnya sendiri oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17077</li>
+<li>Komen padat ditambah sejak pembersihan terakhir: Bahagian hadapan studio dan Tauri oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16109</li>
+<li>Komen padat ditambah sejak pembersihan terakhir: pemasang, skrip dan CI oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16112</li>
+<li>Kemas kini studio: hentikan saiz menyemak pelancar Windows terurus oleh @debojyoti-dev dalam https://github.com/unslothai/unsloth/pull/16901</li>
+<li>Studio MiniMax-H3: simpan pemastautin denoiser bf16 yang dikeluarkan di sebelah perapi yang distrim pada ~100 GB kad oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16877</li>
+<li>Tambahkan konteks suara yang boleh dikonfigurasikan untuk mengurangkan memori Qwen3-ASR oleh @Imagineer99 dalam https://github.com/unslothai/unsloth/pull/15810</li>
+<li>Betulkan kejatuhan fail dalam sembang projek baharu oleh @Imagineer99 dalam https://github.com/unslothai/unsloth/pull/14472</li>
+<li>Video studio: jalankan LTX-2.5 FP8 pada kad 24 GB dengan menstrim fp8 DiT yang dihoskan dan bukannya menolaknya oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17238</li>
+<li>Studio: jeda Kaca kabur melalui pecahan kekunci dan tekan di bawah perisian yang digubah oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17237</li>
+<li>Komen padat ditambah sejak pembersihan terakhir: Bahagian belakang studio oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16110</li>
+<li>Komen padat ditambah sejak pembersihan terakhir: teras, CLI dan ujian oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16111</li>
+<li>[Ciri] Unsloth Studio / Desktop: biarkan mikrofon menghantar audio terus ke mana-mana model input audio oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/16976</li>
+<li>Studio: bakar kertas dinding sembang kabur sekali dan bukannya jalankan semula kabur pada setiap bingkai skrol oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17253</li>
+<li>ujian gloo-tp: pangkat yang tamat tidak gagal dengan pengguguran dalam jurubahasa yang dicabut oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17244</li>
+<li>Pemisahan lapisan Studio ROCm: siasat kad sekunder baca sahaja, pada perhatian dtype oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/14655</li>
+<li>Perhatian Studio ROCm VAE: SDPA matematik dalam bf16/fp16 dtype VAE, bukan fp32 yang disiarkan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17252</li>
+<li>Studio CFG-selari: anggap flip keadaan ketepatan NVFP4 sebagai panggilan sejuk supaya kedua-dua cawangan tidak pernah dihimpun sekaligus oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/14854</li>
+<li>Studio: muatkan berat imej / video / pengekod teks daripada .safetensors dahulu, gunakan semula .pt / .bin yang dicache apabila sha256nya sepadan dengan Hab oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17061</li>
+<li>Ujian studio: stub stt-context apabila sasaran mikrofon memuatkan simpanan tetapan suara oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17293</li>
+<li>Buat draf komposer kongsi ikut serta oleh @Imagineer99 dalam https://github.com/unslothai/unsloth/pull/16548</li>
+<li>Studio: berikan blok per mod FLUX.3 menyusun kumpulan offload mereka sendiri (5 GiB L4 int8: -17.6% setiap imej) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17122</li>
+<li>Studio: sajikan pasangan Wan2.2-A14B int8 yang dihoskan kepada beban yang dipunggah sebagai lapisan W8A8 tanpa obor oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/15240</li>
+<li>Penyebaran studio: perhatian automatik mengekalkan SDPA denyar asli pada kad kelas A100 / L4 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17290</li>
+<li>Ujian studio: sematkan carian cache-prequant H3 di luar talian dan tutupi peraturan berkembar dalam talian oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17309</li>
+<li>Penyebaran studio: bahagikan kumpulan itu kepada dua kad untuk LTX-2, Chroma, Qwen-Image, HunyuanImage dan Krea-2, dan gandingkan bimbingan Cosmos 3 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17278</li>
+<li>Ujian studio: langkau ujian pemuatan kumpulan FLUX.3 di mana peresap tidak dipasang oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17317</li>
+<li>Studio ROCm: gunakan jadual penyelesaian GEMM terpantas yang diukur untuk penyah resapan pada gfx1151 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17299</li>
+<li>Pintu sembang panjang: selesaikan sasaran penuding sebelum tuding trusted atau click oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17274</li>
+<li>Pintu sembang panjang: ukur penstriman balasan ke dalam sembang oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17269</li>
+<li>Gerbang sembang panjang: ukur setiap tetapan penampilan atau senaraikan dengan alasan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17262</li>
+<li>Penyebaran asli studio: jalankan pengekod teks pada kad CUDA kedua apabila satu kad tidak dapat menampung beban oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17276</li>
+<li>Penyebaran studio: jauhkan banci AdaLN yang digabungkan daripada blok FLUX.1 yang disusun (had kompil semula pada paparan pertama) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17310</li>
+<li>Gunakan satu permukaan kaca untuk pelayar Windows berlabuh oleh @Imagineer99 dalam https://github.com/unslothai/unsloth/pull/16754</li>
+<li>Studio: petua alat tajuk berhenti berjalan ke seluruh rangkaian pada setiap gerakan penunjuk oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17304</li>
+<li>Studio: anak tetingkap Tetapan Kaca tatal pada penggubah; Pemantauan API pudar menjeda kekaburannya (penggubahan perisian) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17308</li>
+<li>Studio: pastikan gambar paparan_imej kelihatan apabila kad alatnya diruntuhkan oleh @keyiyu0331 dalam https://github.com/unslothai/unsloth/pull/17174</li>
+<li>Studio: strim balasan tanpa memaparkan semula setiap mesej client setiap token oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17305</li>
+<li>Studio: anak tetingkap penyemak imbas dibuka tanpa kerja utas setiap bingkai pada sembang panjang oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17282</li>
+<li>Pemasangan Windows: simpan typer di bawah 0.29 supaya persediaan studio tidak menahan pydantic_core dibuka oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17319</li>
+<li>Studio ROCm TunableOp: labelkan fail hasil dengan rentetan binaan HIP, bukan bacaan mentah oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17325</li>
+<li>Studio: blok kod sembang warna daripada pekerja semasa menatal dan menstrim oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17160</li>
+<li>Studio: tuding kumpulan utama / fokus-dalam / aktif pada kelas kumpulan (menu dan dialog sembang panjang WebKit) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17323</li>
+<li>Studio: modal membuka hentikan meletakkan semula sembang panjang dalam WebKit oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17284</li>
+<li>Studio: WebKitGTK Glass melepaskan kabur langsung bar sisi dan jubin bijian Frosted (skrol sembang panjang) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17327</li>
+<li>Unsloth Studio: gayakan semula video dengan Cosmos3-Nano-Sim-Transfer pada sd-server oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/16975</li>
+<li>Betulkan bar tajuk kertas dinding Windows dan permukaan kaca Lutsinar oleh @Imagineer99 dalam https://github.com/unslothai/unsloth/pull/16959</li>
+<li>Studio CI: Kaki WebKit untuk gerbang sembang panjang, cat laporan sahaja / semakan panjang CPU, semak semula jurang yang diperbaiki oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17331</li>
+<li>Studio ROCm RDNA int8: Inti Triton W8A8 dan unjuran Qwen-Image-2.1 (gfx1151 INT8 -12% setiap langkah, int8 eksplisit -26% hingga -34%) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17334</li>
+<li>Studio: buka anak tetingkap pelayar tanpa React's Suspense dedahkan penahanan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17335</li>
+<li>Pintu sembang panjang: sekat pertumbuhan CPU / cat dengan panjang sembang, dinilai pada semakan semula halaman baharu oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17336</li>
+<li>Studio: kongsi kuantiti FLUX.3 blok bersama int8 ConvRot di bawah rentang ke hadapan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17337</li>
+<li>Studio: halakan semula hanya pusat pemeriksaan NVFP4 rasmi ke INT8 pada GPU pra-Blackwell oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17343</li>
+<li>Studio FLUX.3: siasat perhatian cuDNN pada setiap kad belah lapisan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17341</li>
+<li>Penyebaran studio: jangan biarkan functools.wraps menyalin penanda pembungkus lutsinar cache segera oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17348</li>
+<li>Studio sd.cpp: hanya pemisahan blok pada binaan yang --auto-muat dijalankan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17346</li>
+<li>Pemisahan lapisan Studio ROCm: gunakan pengawal SDPA biasa hanya apabila pemisahan muat oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17347</li>
+<li>Studio: .pt tembolok yang tidak disahkan tidak lagi menurunkan kembar safetensors format garis dasar oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17342</li>
+<li>Studio sd.cpp: hantar video dan audio rujukan MiniMax-H3 ke pelayan sd pemastautin oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17349</li>
+<li>Studio: permukaan roti bakar kaca untuk masa jalanan, kad kemas kini Studio dan Desktop oleh @shimmyshimmer dalam https://github.com/unslothai/unsloth/pull/17352</li>
+<li>Studio: pulihkan keadaan ROCm TunableOp apabila saluran paip resapan terakhir dipunggah oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17340</li>
+<li>Studio: hitung SDPA separuh matematik ROCm VAE setiap panggilan dan bukannya membalikkan bendera global oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17350</li>
+<li>Studio sd.cpp: cuba semula paparan imej yang pelayan sd menolak untuk VRAM di bawah separuh daripada bajet oleh @oobabooga dalam https://github.com/unslothai/unsloth/pull/17339</li>
+<li>Studio: buka sembang panjang pada mesej terbaharunya di Chromium oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17351</li>
+<li>Studio: buka dan tutup dialog dan menu dalam sembang panjang tanpa susun atur semula utas penuh pada Firefox oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17357</li>
+<li>Studio: muatkan semula GGUF hanya selepas VRAM pelayan llama yang dihentikan ditunjukkan secara percuma oleh @oobabooga dalam https://github.com/unslothai/unsloth/pull/17345</li>
+<li>Studio MiniMax-H3: langkau pin papak denoiser hadapan apabila setiap blok akan dimastautin (-16 GiB puncak hos pada A100 40 GB) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17354</li>
+<li>Studio MiniMax-H3: simpan lapisan perapi pada kad di sebelah denoiser pemastautin, saizkan pin hosnya mengikut pemberatnya oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17355</li>
+<li>Studio MiniMax-H3: letakkan VAE apabila render kembali, jadi permintaan kemudiannya mengekalkan belanjawan kediaman mereka oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17356</li>
+<li>Penyebaran studio: jangan simpan salinan hos yang disematkan bagi pengekod teks Qwen-Image-2.1 pemastautin (hos L4 RAM -8.1 GiB, RSS 25.3 puncak -&gt; 16.6 GiB) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17359</li>
+<li>Studio sd.cpp: hantar penjadual mudah supaya keluarga aliran mendapatkan grid sigma peresap oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17360</li>
+<li>Penyebaran studio: simpan pengepala pusat pemeriksaan yang dihoskan merentas proses, jadi muatan 8 GiB Qwen-Image-2.1 melangkau pengepala FP8nya dibaca (muatan L4 -1.8 s) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17353</li>
+<li>Pintu sembang panjang: Kaki Firefox untuk dialog, menu, anak tetingkap penyemak imbas dan menaip oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17361</li>
+<li>Unsloth Studio: Cosmos3 256p, julat bingkai NVIDIA dan pemilih kadar bingkai setiap model oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/16737</li>
+<li>Nyahkod graf CUDA dihidupkan secara lalai untuk setiap model FastModel (2-8x pada T4, token sama dengan eager) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16587</li>
+<li>Penyebaran studio: harga rujukan pengeditan Qwen-Image-2.1 pada peringkat kumpulan supaya 16 pengeditan GiB berhenti mengaitkan pengubah pemastautin (suntingan pertama L4 -19%, -8.4 RAM hos GiB) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17364</li>
+<li>Studio: guna semula bacaan Windows ROCm Get-Counter untuk tinjauan pendapat paparan seperti amd-smi oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17306</li>
+<li>unsloth CLI: semak pid Studio dengan psutil sebelum melahirkan senarai tugas pada Windows oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17271</li>
+<li>Plot X/Y Imej Studio: mengecilkan sel grid daripada gelung acara oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17265</li>
+<li>Log nyahpepijat studio: senaraikan nama log dan bukannya membina Laluan bagi setiap fail pada setiap tinjauan pendapat oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17302</li>
+<li>Pustaka studio: pemformat Antarabangsa cache untuk tarikh dan saiz setiap baris oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17251</li>
+<li>Penyelidikan studio: jalankan pangkalan pengetahuan setiap langkah dan carian MCP bersama carian webnya oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17287</li>
+<li>Ujian taman putaran H3: baca video.py sebagai UTF-8 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17370</li>
+<li>Unsloth Studio: Sambungan video Cosmos3-Nano (panjangkan clip daripada bingkai terakhir atau pertama) oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/16741</li>
+<li>Studio: pastikan indeks ciri penyemak imbas tidak dimulakan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17280</li>
+<li>Studio: kurangkan kos cat Liquid Glass apabila WebKit melukis pada CPU oleh @oobabooga dalam https://github.com/unslothai/unsloth/pull/16960</li>
+<li>Pembenaman studio: hurai isi GGUF hanya apabila dibaca dan sekali sahaja, dan sirikan muatan pembenam Studio daripada gelung acara oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17286</li>
+<li>Pratonton set data studio: serahkan fail JSON yang bukan JSON Lines kepada pemuat tanpa membacanya sepenuhnya oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17277</li>
+<li>Carian sembang studio: langkau metadata_json apabila membina kelompok indeks carian oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17249</li>
+<li>Varian Studio GGUF: gunakan semula penyenaraian Hab permintaan untuk sandaran MLX oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17279</li>
+<li>Studio: langkau tulisan kertas dinding yang digantikan dan sejarah / penanda halaman tanpa operasi berterusan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17298</li>
+<li>Alat Windows Studio: hentikan carian git trusted pada calon trusted pertama oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17270</li>
+<li>Studio: hafalkan Kandungan-Keselamatan-Dasar pada inputnya oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17246</li>
+<li>Studio: kekalkan tanda keluar dari permulaan dengan mengalihkan nama format eksport ke modul mereka sendiri oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17250</li>
+<li>Resipi Data Studio: simpan fail muat naik benih tidak berstruktur IO daripada gelung acara oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17266</li>
+<li>Unsloth Studio: senaraikan Cosmos3-Nano dalam pemilih Video dan halakannya dari Hab oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/16743</li>
+<li>Pengesanan set data studio: baca hanya lajur yang masih tiada apabila mengisi baris pertama yang jarang oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17248</li>
+<li>Studio: jeda tinjauan pendapat latihan paparan sahaja sementara tab disembunyikan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17294</li>
+<li>Studio: import HfApi pada penggunaan pertama dan bukannya di bahagian belakang bermula oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17273</li>
+<li>perhentian studio yang tidak selamba: kembali sebaik sahaja pelayan keluar dan bukannya pada langkah setengah saat seterusnya oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17283</li>
+<li>Tampal sentence_transformers apabila ia mula-mula diimport dan bukannya mengimportnya dengan unsloth oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17267</li>
+<li>Studio Metal: baca ruang kepala berwayar Apple sekali setiap penempatan GGUF oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17275</li>
+<li>Sembang studio: langkau rantai jalur paparan untuk teks sejarah tanpa penanda alat oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17264</li>
+<li>Studio RAG: padamkan folder bersara atau ketulan skop dalam kelompok dan bukannya satu imbasan indeks setiap dokumen oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17281</li>
+<li>Studio: cache profil penanda templat asli setiap tokenizer dalam renderable_tool_catalog oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17288</li>
+<li>Studio Anima LoRA: tolak kohya memisahkan nama itu tanpa modul berdaftar sebelum menyiasat oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17247</li>
+<li>Ujian pengawal resapan: padankan penempatan yang ditentukur dan kwarg ControlNet secara struktur oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17376</li>
+<li>Studio: selesaikan salinan primitif / slot / konteks Radix bersarang kepada satu versi oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17301</li>
+<li>Studio: simpan nota pembesar suara apabila fail PowerPoint dilampirkan dalam sembang oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17258</li>
+<li>Studio: teruskan mencari di web melepasi hasil Wikipedia tunggal oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17242</li>
+<li>Inventori GPU Windows Studio: jalankan imbasan penyesuai PowerShell hanya apabila rekod AMD atau Intel memerlukannya oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17272</li>
+<li>Pemasang studio: minta teg keluaran llama.cpp / whisper.cpp terkini sekali setiap dijalankan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17289</li>
+<li>Studio: baca sekali setiap pulangan tab dan bukannya pada keterlihatan dan fokus oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17300</li>
+<li>Studio: simpan tetapan Tanya sebelum memuat turun program merentas pelayar oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17240</li>
+<li>Studio: hidupkan Kurangkan gerakan secara lalai oleh @shimmyshimmer dalam https://github.com/unslothai/unsloth/pull/17377</li>
+<li>Langkau beban tokenizer pendua pada transformer 5 apabila ia hanya boleh menyalin tokenizer pantas oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17318</li>
+<li>Studio: simpan Hermes api_key set pengguna dalam unsloth mulakan hermes oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17320</li>
+<li>Studio: latih Phi-4-mini pada templat sembang sendiri oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17312</li>
+<li>Studio MiniMax-H3: jalankan satu denoiser ke hadapan setiap langkah yang diminta (20 langkah berlari 19) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17362</li>
+<li>Lint pengapit slot: terima penanda benarkan pada mana-mana baris tugasan yang dibungkus oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17384</li>
+<li>Betulkan normalisasi kerugian penilaian saluran paip CPU oleh @0xalkinun dalam https://github.com/unslothai/unsloth/pull/17291</li>
+<li>Studio: simpan baris hamparan tersembunyi dalam lampiran sembang oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17314</li>
+<li>Studio: simpan LoRA dan gabungan eksport larian ke folder berasingan oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17260</li>
+<li>Nyahkod graf CUDA untuk cache perhatian linear hibrid Qwen3.5 / Qwen3.6 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17324</li>
+<li>Studio: hentikan model audio belajar untuk menjawab Tiada untuk transkrip kosong oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17257</li>
+<li>Studio: tahan had kadar log masuk pada pautan awam Colab oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17259</li>
+<li>Studio: tamatkan baris latihan teks biasa dengan EOS apabila Format ialah Auto oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17255</li>
+<li>Model keputusan pada MLX: menolak config.json model_file melainkan trusted oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17391</li>
+<li>AsyncGRPO: memerlukan rahsia per-run pada pelayan vLLM tempatan; sahkan keadaan BF16 AdamW yang dimuatkan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17390</li>
+<li>Studio: hadkan badan permintaan pada setiap laluan dan nyahkod badan zstd satu demi satu oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17388</li>
+<li>Studio: jangan mulakan kerja penalaan halus beratur untuk akaun yang dilumpuhkan atau dipadamkan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17392</li>
+<li>Studio: edit_file dan Rewind menulis melalui deskriptor folder sembang terbuka pada POSIX oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17389</li>
+<li>Studio: buka pautan nota kemas kini dalam apl Desktop, layan muat turun .term dan .tcsh sebagai kod oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17394</li>
+<li>Liputan gerbang sembang panjang: ukur gerakan paksa sekarang apabila Gerakan Kurangkan dihidupkan secara lalai oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17395</li>
+<li>Studio: buat carian kata kunci cari perkataan Cina, Jepun dan Korea oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17261</li>
+<li>Video studio: puncak yang disimpan tidak lagi meluaskan paparan pertama proses baharu; percubaan semula pemaparan kehabisan memori distrim (LTX-2.5 16 GiB pulang ke rumah) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17373</li>
+<li>Studio: pengeraskan penyesuai resapan, skala kuantiti, teg LoRA segera, Hab clips, muat naik audio pendek dan gaya semula oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17396</li>
+<li>Penyegerakan tetapan: simpan pilihan draf komposer yang dikongsi dengan akaun oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17399</li>
+<li>Eksport GGUF Notebook: simpan penukar kepada keputusan trust_remote_code_remote_code oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17397</li>
+<li>Bump trufflesecurity/trufflehog in / by @dependabot[bot] in https://github.com/unslothai/unsloth/pull/17243</li>
+<li>Studio: pusat dialog pada keseluruhan piksel supaya teksnya kekal tajam oleh @wasimysaid dalam https://github.com/unslothai/unsloth/pull/17383</li>
+<li>Studio: betulkan kegagalan membenamkan lagu halus pada langkah pertama oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17311</li>
+<li>Studio: buat MLX dan model safetensors memanggil alat paksa oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17241</li>
+<li>Studio: katakan apabila fail ditambah semasa membuat projek gagal diindeks oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17313</li>
+<li>Studio: buka penyemak imbas folder akaun terurus pada pemasangan terpaut sym oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17321</li>
+<li>Studio: alih keluar jalur Kaca Cecair dan cincin ucapan, dan jalur tab penyemak imbas hitam di Linux oleh @wasimysaid dalam https://github.com/unslothai/unsloth/pull/17380</li>
+<li>Studio: simpan setiap bingkai apabila memuat turun video sebagai WebM oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17239</li>
+<li>Sembang penglihatan Studio GGUF: gunakan semula penormalan imej untuk imej sejarah yang dihantar semula oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17263</li>
+<li>Studio: tanya sebelum Python keluar melalui asyncio atau pty oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17254</li>
+<li>Studio: hantar video ke sambungan serasi OpenAI tersuai oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17322</li>
+<li>Studio: pulihkan Glass sebenar pada apl Linux (kabur langsung, isian, kekuatan dan bar tajuk gaya Windows) oleh @wasimysaid dalam https://github.com/unslothai/unsloth/pull/17387</li>
+<li>Studio: kekalkan alatan MCP tertunda apabila alat tersenarai dijalankan semula oleh @oobabooga dalam https://github.com/unslothai/unsloth/pull/17326</li>
+<li>[CS146S Stanford] Pengambilan web studio: kosong &amp; kekal seperti yang ditulis, dan kod yang terlepas kekal dalam blok kodnya oleh @mrityu75 dalam https://github.com/unslothai/unsloth/pull/17200</li>
+<li>Studio: hentikan memuatkan imej yang meletihkan komitmen Windows pada Intel Arc iGPU oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17378</li>
+<li>Ikut serta cache KV boleh tumbuh untuk graf penyahkod generik oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17296</li>
+<li>Eksport GGUF: pastikan remote_code_approved daripada kwarg save_pretrained oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17404</li>
+<li>docker(rocm): jalankan kad gfx103X sebagai gfx1030 apabila obor imej kekurangannya oleh @hMelchisedek dalam https://github.com/unslothai/unsloth/pull/17150</li>
+<li>fix(studio): selaraskan saiz pemilih GGUF cache oleh @Aafimalek dalam https://github.com/unslothai/unsloth/pull/17125</li>
+<li>Alih keluar pembantu peribadi yang tidak dirujuk, pemalar dan blok if False oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16569</li>
+<li>Tambah butang cuba semula untuk memuat turun panel untuk muat turun yang gagal/dibatalkan (CS 146S) oleh @vijkomal dalam https://github.com/unslothai/unsloth/pull/17225</li>
+<li>fix(studio): menyokong alamat LAN jambatan maya yang dipilih secara eksplisit oleh @alanhuang05 dalam https://github.com/unslothai/unsloth/pull/17165</li>
+<li>Penyebaran studio: muatkan pengekod teks int8 yang dihoskan Qwen-Image-2.1 pada kad float16 (T4 Turbo INT8 82.7 -&gt; 31.9 s/imej) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17379</li>
+<li>Studio LTX-2: strimkan penyambung teks di bawah penstriman offload supaya denoise mengekalkan lebih banyak kumpulan transformer kekal (A100 16 GiB -16% setiap clip) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17386</li>
+<li>Studio: tetapkan warna bar skrol dalam rgb supaya Kurangkan gerakan berhenti memulakan semula peralihan pada setiap elemen oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17413</li>
+<li>Studio: tinggalkan ruang untuk berfikir dalam permintaan tajuk sembang sambungan tersuai (#17332) oleh @indrajeetapache dalam https://github.com/unslothai/unsloth/pull/17363</li>
+<li>Pemasang: memerlukan unsloth-zoo&gt;=2026.11.4 untuk memadankan lantai pyproject oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17414</li>
+<li>Pemasang: kosongkan entri cache uv yang rosak sebelum mencuba semula pemasangan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17398</li>
+<li>Studio: lekapkan monitor API di dalam hos yang kekal dipasang, jadi membukanya dalam Glass menghentikan penggayaan semula apl oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17418</li>
+<li>Studio FLUX.3: kekalkan float16 pada GPU fp16 sahaja di belakang skala semula baki (T4 INT8 -24% setiap imej, GGUF Q8_0 -73%) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17385</li>
+<li>Imbas garis dasar: semak semula tujuh tapak zoo unsloth 2026.11.4 yang dialihkan oleh @danielhanchen di https://github.com/unslothai/unsloth/pull/17421</li>
+<li>Studio: simpan lebih banyak pemastautin transformer FLUX.3 klein int8 yang distrim pada belanjawan kecil (L4 6 GiB -4.2% setiap imej, H2D 56.9 -&gt; 43.9 GiB) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17419</li>
+<li>Studio MiniMax-H3: suapkan bahagian SwiGLU terus ke dalam kuantiti pengaktifan int8 unjuran bawah (L4 -0.85% s/step, bit-identical) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17422</li>
+<li>Kemas kini idempotency: biarkan ujian luar talian bertahan daripada bonjolan versi yang belum ada pada PyPI oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17428</li>
+<li>Studio: tanya sebelum menjalankan Python yang disalurkan ke Terminal melalui heredoc oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17256</li>
+<li>Ujian studio: baca video.py sebagai UTF-8 dalam ujian SwiGLU gabungan H3 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17437</li>
+<li>Unsloth Studio: tunjukkan model mana yang telah menyimpan tetapan larian dan tetapkannya daripada menu model oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/12608</li>
+<li>Terminal Studio: berikan pengimbas petikan heredoc sebagai pembantu penggantinya sendiri oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17442</li>
+<li>Studio sd.cpp: sematkan prabina disegerakkan semula dengan huluan master-1056 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17459</li>
+<li>Studio: berhenti Kurangkan gerakan menghidupkan peralihan untuk setiap elemen oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17466</li>
+<li>Studio NVFP4: tala mm_fp4 sekali setiap baldi M dan kekalkan taktik pada cakera oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17467</li>
+<li>Studio: nama medan pintu NVFP4 neutral dan cincang pusat pemeriksaan yang disegarkan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17469</li>
+<li>Studio NVFP4: Skala blok 4over6 pada beban dan dalam pembina prequant oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17468</li>
+<li>Ujian: kosongkan susun atur selari tensor cache sebelum setiap ujian oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17472</li>
+<li>Studio: Teks MiniMax-H3-Imej kepada imej dan suntingan rujukan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17453</li>
+<li>Lenturkan langkah penyahkod perhatian untuk Gemma 4 dan Qwen3.5 / Qwen3.6 di bawah nyahkod graf CUDA oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17329</li>
+<li>Ujian studio: berikan ujian kepada pemilik pelayan llama had menunggu pelari yang dimuatkan boleh jumpa oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17488</li>
+<li>Studio: jauhkan teks sembang daripada pengepala dengan Kaca atau latar belakang oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17429</li>
+<li>Studio: tanya sebelum Python menjalankan perintah shell yang diluluskan oleh rujukan oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17456</li>
+<li>Studio: biarkan MCP run_recipe menetapkan kiraan baris oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17427</li>
+<li>Studio: hentikan hasil web menyesakkan fail yang dilampirkan daripada Deep Research oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17434</li>
+<li>Studio: bungkus teks panjang yang tidak terputus dalam eksport sembang PDF oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17425</li>
+<li>Studio: buat Gemma 4 memanggil alat paksa oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17432</li>
+<li>Studio: jauhkan kata laluan pentadbir yang diutamakan daripada halaman yang disampaikan oleh proksi oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17454</li>
+<li>Studio: berhenti menunjukkan </think> yang sesat selepas model OpenAI memanggil alat oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17455</li>
+<li>Studio: muatkan max_tokens pada tetingkap pada permintaan alat vLLM dan SGLang oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17426</li>
+<li>Studio: kekalkan LoRA dalam Sembang selepas perbandingan Pangkalan vs LoRA oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17433</li>
+<li>Studio: benarkan akaun terurus menggunakan model berpagar dengan token HF mereka sendiri oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17172</li>
+<li>Studio: pastikan alat terbina dalam dihidupkan apabila sembang MLX mempunyai beberapa imej oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17423</li>
+<li>Studio: sembang panjang padat pada sambungan Ollama ke tetingkapnya yang dimuatkan oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17457</li>
+<li>Studio: sambung semula balasan sembang yang sambungannya terputus secara senyap oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17416</li>
+<li>Studio: sentiasa tunjukkan peletakan berat GGUF yang dimuatkan oleh @oobabooga dalam https://github.com/unslothai/unsloth/pull/17449</li>
+<li>Studio MiniMax-H3: ikut serta pengekod teks GGUF 4-bit untuk hos yang tidak boleh mengekalkan pemastautin int8 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17479</li>
+<li>Studio: edit imej melalui titik akhir /images/edits sambungan luaran oleh @oobabooga dalam https://github.com/unslothai/unsloth/pull/17448</li>
+<li>Ujian jana Gemma 3: cari skop bukan fleksibel melalui panggilan, bukan dengan teks tepatnya oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17497</li>
+<li>Studio sd.cpp: sematkan prebuilt dengan aarch64 K-quant GEMM dan macOS Accelerate routing oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17489</li>
+<li>TP / FSDP2 menjimatkan: lulus keputusan antara pangkat sebagai JSON, bukan jeruk oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/15510</li>
+<li>Studio: terima video sembang sehingga 256 MB oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17400</li>
+<li>Konteks selari: eval loss ialah min token jujukan, bukan cp_size digandakan oleh @lonexreb dalam https://github.com/unslothai/unsloth/pull/17049</li>
+<li>Penyiapan GRPO topeng dipotong oleh had konteks pelayan vLLM oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16650</li>
+<li>Saluran paip selari pada bahagian belakang CPU: berat kehilangan tambahan penghala MoE seperti yang dilakukan oleh SFTTrainer TRL oleh @debojyoti-dev dalam https://github.com/unslothai/unsloth/pull/17072</li>
+<li>Ulysses: RoPE dinamik dan tali panjang melihat keseluruhan kedudukan jujukan oleh @lonexreb dalam https://github.com/unslothai/unsloth/pull/17051</li>
+<li>Desktop studio: sediakan UI web di sebalik proksi terbalik yang disenarai dibenarkan (pembetulan #17420) oleh @debojyoti-dev dalam https://github.com/unslothai/unsloth/pull/17435</li>
+<li>RoPE: susun kedudukan stok tanpa cache konteks penuh oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16182</li>
+<li>Studio: kerja kereta api menyasarkan embed_tokens atau lm_head sahaja, bukan kumpulan @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16653</li>
+<li>Multi-LoRA: kekalkan penimbal dH ke belakang dalam fp32 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16647</li>
+<li>Studio: Sembang MLX dengan gambar terus berjalan apabila konteks diisi oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/17424</li>
+<li>Multi-LoRA: menolak lapisan asas bitsandbytes 8-bit oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16648</li>
+<li>Studio: tiada tanda sandaran RAM dalam pemilih model apabila tiada GPU oleh @shimmyshimmer dalam https://github.com/unslothai/unsloth/pull/17516</li>
+<li>Studio: semat MiniMax-H3-Image (Fast FP8) di bahagian atas pemilih imej oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/17502</li>
+</ul>
+<h2>Penyumbang Baharu</h2></section>  <p class="upstream-link"> <a href="https://github.com/unslothai/unsloth/releases/tag/v0.1.917-beta" target="_blank" rel="noopener"> Tukar senarai · Asal pada GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <span></span> <a href="/releases/unsloth/0.1.916-beta"> <span class="k">Sebelumnya →</span> <span class="t">v0.1.916-beta</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sumber</div> <ul class="rail-list"> <li> <a href="https://github.com/unslothai/unsloth/releases/tag/v0.1.917-beta" target="_blank" rel="noopener"> <span>Asal pada GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/unslothai/unsloth" target="_blank" rel="noopener"> <span>unslothai/unsloth</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Pada halaman ini</summary> <nav> <a href="#" class>Sorotan</a><a href="#" class>Sembang &amp; UI</a><a href="#" class>Imej &amp; Video</a><a href="#" class>Ejen Pengekodan &amp; API</a><a href="#" class>Latihan</a><a href="#" class>Apa yang Berubah</a><a href="#" class>Penyumbang Baharu</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Sejarah versi</summary> <ul class="rail-list"> <li> <a href="/releases/unsloth/0.1.917-beta" aria-current="true"> <span class="v">v0.1.917-beta</span> <span class="d">26-11-11</span> </a> </li><li> <a href="/releases/unsloth/0.1.916-beta"> <span class="v">v0.1.916-beta</span> <span class="d">26-11-06</span> </a> </li><li> <a href="/releases/unsloth/0.1.915-beta"> <span class="v">v0.1.915-beta</span> <span class="d">26-11-04</span> </a> </li><li> <a href="/releases/unsloth/0.1.914-beta"> <span class="v">v0.1.914-beta</span> <span class="d">26-11-03</span> </a> </li><li> <a href="/releases/unsloth/0.1.913-beta"> <span class="v">v0.1.913-beta</span> <span class="d">26-10-30</span> </a> </li><li> <a href="/releases/unsloth/0.1.912-beta"> <span class="v">v0.1.912-beta</span> <span class="d">26-10-28</span> </a> </li><li> <a href="/releases/unsloth/0.1.911-beta"> <span class="v">v0.1.911-beta</span> <span class="d">26-10-26</span> </a> </li><li> <a href="/releases/unsloth/0.1.910-beta"> <span class="v">v0.1.910-beta</span> <span class="d">26-10-23</span> </a> </li> </ul> <a href="/ms/releases/unsloth" class="mono rail-all"> Lihat semua 11 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ms/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Perisikan keluaran sumber terbuka, diterbitkan setiap hari.</p> </div> <div class="footer-col"> <h3>Jejak</h3> <ul> <li><a href="/ms/releases">Keluaran</a></li> <li><a href="/ms/projects">Projek</a></li> <li><a href="/ms/releases.xml">suapan RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arkib</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arkib Cina</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Nota teknikal</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Dasar privasi</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note tergolong dalam projek huluan mereka.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Keluaran carian"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Keluaran carian, projek, versi…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

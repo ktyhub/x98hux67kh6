@@ -1,0 +1,575 @@
+<!DOCTYPE html><html lang="bg" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>unsloth v0.1.916-beta Performance — STAGS NextStack</title><meta name="description" content="This release brings large performance fixes across Unsloth: faster typing and search in long chats, faster image/video loads, two-GPU image/video gen."><meta name="keywords" content="release notes с отворен код, инструмент за проследяване на версиите, агрегатор changelog, прекъсващи промени, тракер за оттегляне, версии на Kafka, версии на Spring Boot, версии на Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/bg/releases/unsloth/0.1.916-beta/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/bg/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="unsloth v0.1.916-beta Performance — STAGS NextStack"><meta property="og:description" content="This release brings large performance fixes across Unsloth: faster typing and search in long chats, faster image/video loads, two-GPU image/video gen."><meta property="og:url" content="https://www.stags.cn/bg/releases/unsloth/0.1.916-beta/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="bg"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"bg","description":"STAGS индексира release notes от инфраструктурни и AI проекти — прекъсващи промени, отхвърляне и миграции — в една емисия на английски език.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/bg/releases/unsloth/0.1.916-beta/#article","headline":"unsloth v0.1.916-beta Performance","datePublished":"2026-11-06","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/unslothai/unsloth"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Преминете към съдържанието</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/bg/" class="brand" aria-label="STAGS NextStack — Разузнаване за освобождаване с отворен код"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/bg/releases">Издания</a><a href="/bg/projects">проекти</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/bg/releases" class="navmenu-item">Издания</a><a href="/bg/projects" class="navmenu-item">проекти</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Търсене на издания"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Търсене</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="език"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">BG</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="език"> <p class="langmenu-head">език</p> <a class="langmenu-item" href="/releases/unsloth/0.1.916-beta/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/unsloth/unsloth_0.1.916-beta" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/unsloth/0.1.916-beta/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/unsloth/0.1.916-beta/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/unsloth/0.1.916-beta/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/unsloth/0.1.916-beta/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/unsloth/0.1.916-beta/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/unsloth/0.1.916-beta/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/unsloth/0.1.916-beta/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/unsloth/0.1.916-beta/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/unsloth/0.1.916-beta/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/unsloth/0.1.916-beta/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/unsloth/0.1.916-beta/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/unsloth/0.1.916-beta/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/unsloth/0.1.916-beta/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/unsloth/0.1.916-beta/" hreflang="bg" lang="bg" aria-current="true" data-on="true"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/unsloth/0.1.916-beta/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/unsloth/0.1.916-beta/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/unsloth/0.1.916-beta/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/unsloth/0.1.916-beta/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/unsloth/0.1.916-beta/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/unsloth/0.1.916-beta/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/unsloth/0.1.916-beta/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/unsloth/0.1.916-beta/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/unsloth/0.1.916-beta/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/unsloth/0.1.916-beta/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/unsloth/0.1.916-beta/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/unsloth/0.1.916-beta/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/unsloth/0.1.916-beta/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/unsloth/0.1.916-beta/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/unsloth/0.1.916-beta/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/unsloth/0.1.916-beta/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/unsloth/0.1.916-beta/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/unsloth/0.1.916-beta/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/unsloth/0.1.916-beta/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/bg/">Начало</a> <span class="sep">/</span> <a href="/bg/releases">Издания</a> <span class="sep">/</span> <a href="/bg/releases/unsloth">unsloth</a> </nav> <h1 class="detail-title"> <span class="p">unsloth</span> v0.1.916-beta </h1> <div class="byline" role="group" aria-label="文章信息">  <span class="by-author"> <span>STAGS 研究组</span> </span> <span class="by-role">Редакция</span>  <span class="sep" aria-hidden="true"></span> <span>3272 думи · 15 мин. прочетено</span>  <span class="by-mode mode-analysis">STAGS анализ</span> </div> <div class="detail-meta"> <span class="chip chip--pre">предварително издание</span> <span><span class="k">Публикувано</span>Nov 6, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/bg/releases/unsloth/0.1.916-beta/">Копиране на връзката</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Тази страница е преведена автоматично. Оригиналният английски текст е авторитетният източник.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">АНАЛИЗ STAGS</p> <div class="verdict-hd"> <h2 id="verdict-h">Присъда за надграждане</h2> <span class="verdict-level level-upgrade">Препоръчителен ъпгрейд</span> </div>    <div class="verdict-row verdict-evidence"> <span class="verdict-k">Доказателство</span> <span class="verdict-links"> <a href="https://github.com/unslothai/unsloth/pull/16688" target="_blank" rel="noopener">Доказателство 1 ↗</a> </span> </div> <p class="verdict-neutral">1 доказателства</p> </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Промяна на архитектурата</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：unsloth v0.1.916-beta" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">unsloth v0.1.916-beta · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Visible UI, </text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="268.8" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Glass the</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Blurred backgr</text>
+<text x="270.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Dims backgroun</text>
+<rect x="298.8" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="70" r="5" fill="var(--live)"/>
+<text x="312.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Floating </text>
+<text x="312.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">None</text>
+<text x="387.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="312.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Moveable/resiz</text>
+<rect x="415.5" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="502.2" cy="70" r="5" fill="var(--live)"/>
+<text x="429.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Per-chat </text>
+<text x="429.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Single shared </text>
+<text x="504.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Each chat runs</text>
+<rect x="532.2" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="546.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Settings </text>
+<text x="546.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No download sp</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="546.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Owners can cap</text>
+<rect x="649.0" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="735.8" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Managed a</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Rename lost ch</text>
+<text x="737.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Rename without</text>
+<rect x="765.8" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="70" r="5" fill="var(--live)"/>
+<text x="779.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Compare m</text>
+<text x="779.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">One pane empty</text>
+<text x="854.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="779.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Both panes pop</text>
+<rect x="882.5" y="54" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Desktop i</text>
+<text x="896.5" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="999.2" y="54" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chat back</text>
+<text x="1013.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Chat, sessio</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="214.3" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chat typi</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Lagged on long</text>
+<text x="216.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">No lag with th</text>
+<rect x="244.3" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="276.5" cy="202" r="5" fill="var(--live)"/>
+<text x="258.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chat sear</text>
+<text x="258.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Failed to load</text>
+<text x="278.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="258.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fast search an</text>
+<rect x="306.5" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="202" r="5" fill="var(--live)"/>
+<text x="320.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Voice/aud</text>
+<text x="320.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">First use froz</text>
+<text x="340.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="320.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">No freeze on f</text>
+<rect x="368.8" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="401.1" cy="202" r="5" fill="var(--live)"/>
+<text x="382.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Read alou</text>
+<text x="382.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Waited seconds</text>
+<text x="403.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Immediate look</text>
+<rect x="431.1" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="445.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Windows u</text>
+<text x="445.1" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Silent ~30s ha</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="445.1" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Completes with</text>
+<rect x="493.3" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">First-cha</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Failed on chat</text>
+<text x="527.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fetches defaul</text>
+<rect x="555.6" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="587.9" cy="202" r="5" fill="var(--live)"/>
+<text x="569.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">HTTPS dow</text>
+<text x="569.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Restarted from</text>
+<text x="589.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Resumes after </text>
+<rect x="617.9" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="650.1" cy="202" r="5" fill="var(--live)"/>
+<text x="631.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Blender M</text>
+<text x="631.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Broken</text>
+<text x="652.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="631.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Works again</text>
+<rect x="680.1" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="202" r="5" fill="var(--live)"/>
+<text x="694.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Studio re</text>
+<text x="694.1" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No custom head</text>
+<text x="714.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="694.1" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">OpenAI-compati</text>
+<text x="714.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#15097</text>
+<rect x="742.4" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="756.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Parallel </text>
+<text x="756.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Float8 trainin</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="756.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Float8 trainin</text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16637</text>
+<rect x="804.7" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="836.9" cy="202" r="5" fill="var(--live)"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tensor pa</text>
+<text x="818.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Allowed on blo</text>
+<text x="838.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Refused on blo</text>
+<text x="838.9" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16638</text>
+<rect x="866.9" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="202" r="5" fill="var(--live)"/>
+<text x="880.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Hub datas</text>
+<text x="880.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Slow startup o</text>
+<text x="901.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="880.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Starts up to a</text>
+<rect x="929.2" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="961.5" cy="202" r="5" fill="var(--live)"/>
+<text x="943.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Assistant</text>
+<text x="943.2" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Answers starti</text>
+<text x="963.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="943.2" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Newline-leadin</text>
+<rect x="991.5" y="186" width="50.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1005.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chat sess</text>
+<text x="1005.5" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1053.7" y="186" width="50.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1067.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Compare m</text>
+<text x="1067.7" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="218.7" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Two-GPU i</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Single-GPU exe</text>
+<text x="220.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Split steps/ba</text>
+<rect x="248.7" y="318" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="285.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="262.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Stable Di</text>
+<text x="262.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Slow loads</text>
+<text x="287.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="262.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Up to 40% fast</text>
+<rect x="315.4" y="318" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="352.1" cy="334" r="5" fill="var(--accent)"/>
+<text x="329.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LTX-2.5 v</text>
+<text x="329.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Encoded new pr</text>
+<text x="354.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="329.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Encodes on GPU</text>
+<rect x="382.1" y="318" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="418.9" cy="334" r="5" fill="var(--accent)"/>
+<text x="396.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LoRA repe</text>
+<text x="396.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Slower repeat </text>
+<text x="420.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="396.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Faster when mo</text>
+<rect x="448.9" y="318" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="485.6" cy="334" r="5" fill="var(--accent)"/>
+<text x="462.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AMD RDNA3</text>
+<text x="462.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Slower on Linu</text>
+<text x="487.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="462.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">FLUX and Z-Ima</text>
+<rect x="515.6" y="318" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="334" r="5" fill="var(--live)"/>
+<text x="529.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Unified m</text>
+<text x="529.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Broken for big</text>
+<text x="554.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="529.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Properly works</text>
+<rect x="582.3" y="318" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="596.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Auto cont</text>
+<text x="596.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">GGUF models ra</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">No longer out </text>
+<rect x="649.0" y="318" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Single-fi</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not supported</text>
+<text x="687.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Anima, Chroma,</text>
+<rect x="715.7" y="318" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="752.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="729.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">model.gen</text>
+<text x="729.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Slower default</text>
+<text x="754.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="729.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Faster by defa</text>
+<rect x="782.4" y="318" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="819.1" cy="334" r="5" fill="var(--accent)"/>
+<text x="796.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">RoPE Trit</text>
+<text x="796.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Sequence lengt</text>
+<text x="821.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="796.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Sequence lengt</text>
+<text x="821.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16690</text>
+<rect x="849.1" y="318" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="885.9" cy="334" r="5" fill="var(--accent)"/>
+<text x="863.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Resident </text>
+<text x="863.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">LoRA set re-ap</text>
+<text x="887.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="863.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Unchanged LoRA</text>
+<text x="887.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16675</text>
+<rect x="915.9" y="318" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="952.6" cy="334" r="5" fill="var(--accent)"/>
+<text x="929.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Dynamic V</text>
+<text x="929.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Higher token u</text>
+<text x="954.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="929.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">50% less token</text>
+<rect x="982.6" y="318" width="54.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MCP proto</text>
+<text x="996.6" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1049.3" y="318" width="54.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1063.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OpenAI-co</text>
+<text x="1063.3" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage, cac</text>
+<rect x="182.0" y="450" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chat hist</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Slow search/de</text>
+<text x="340.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Fast search an</text>
+<rect x="368.8" y="450" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="466" r="5" fill="var(--live)"/>
+<text x="382.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Per-chat </text>
+<text x="382.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">None</text>
+<text x="527.6" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Each chat reme</text>
+<rect x="555.6" y="450" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="712.4" cy="466" r="5" fill="var(--accent)"/>
+<text x="569.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">install.s</text>
+<text x="569.6" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unsloth &lt; 2</text>
+<text x="714.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="569.6" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">unsloth&gt;=20</text>
+<text x="714.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16688</text>
+<rect x="742.4" y="450" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="756.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Model dow</text>
+<text x="756.4" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="929.2" y="450" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GGUF mode</text>
+<text x="943.2" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A performance- and media-focused upgrade: major chat/image/video speedups, new per-chat and floating browsers, two-GPU generation, plus robustness fixes across Windows, training, and model loading.</text>
+</svg></div> <figcaption>Начертано от STAGS Research</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>неленивец v0.1.916-beta</h1>
+<p>Тази версия носи големи корекции на производителността в Unsloth: по-бързо писане и търсене в дълги чатове, по-бързо зареждане на изображения/видео, генериране на изображения/видео с два GPU. Той също така добавя отделни браузъри за всеки чат, плаващ прозорец на браузъра.</p>
+<h2>Акценти</h2>
+<ul>
+<li><strong>Големи корекции на производителността</strong> с повече оптимизации на тема Glass идват следващата седмица</li>
+<li><strong>Поправки на тема Glass</strong> без повече замъгляване, по-добро изобразяване, повече опции</li>
+<li><strong>Унифицираното разтоварване на паметта</strong> вече работи правилно за големи модели</li>
+<li><strong>Отделни браузъри за всеки чат</strong> - Няколко чатове вече могат да стартират свой собствен браузър поотделно</li>
+<li><strong>Плаващ браузър</strong>, който можете да премествате и преоразмерявате в чата и оставяте модела да свърши работата си</li>
+<li><strong>Dynamic V3.1 Qwen3.8-Flash</strong> - 50% по-малко използване на токени, 15% по-точно</li>
+<li><strong>Изображение и видео с два GPU</strong> до 2 пъти по-бързо на съответстващи NVIDIA карти</li>
+<li><strong>По-бързо търсене и изтриване на чат</strong> - търсене и изтриване на чатове много по-бързо</li>
+<li><strong>Стабилните дифузионни изображения/видео модели се зареждат</strong> до 40% по-бързо</li>
+<li><strong>LTX-2.5 видео</strong> много по-бързо за нови подкани на графични процесори от 16 до 24 GB</li>
+</ul>
+<h2>Ефективност в чата</h2>
+<ul>
+<li>Въвеждането в дълъг чат вече не забавя, когато е включена тема Glass или фон на чат.</li>
+<li>Търсенето в чат остава бързо при много дълги истории, вместо да не се зарежда.</li>
+<li>Изчистването и изтриването на чатове е много по-бързо при големи истории.</li>
+<li>Първото използване на гласови или аудио функции след стартиране вече не замразява стрийминг отговор за секунди.</li>
+<li>Четете на глас с двигателя <strong>Unsloth model</strong> вече не чака секунди при търсене на модел, преди да говори.</li>
+<li>Стъклените теми върху фоново изображение реагират до 2 пъти по-бързо без GPU изобразяване, както при някои настолни компютри с Linux.</li>
+</ul>
+<h2>Изображения и видео</h2>
+<ul>
+<li>С два съвпадащи неактивни графични процесора NVIDIA, модели като SDXL, Qwen-Image и Wan2.2 5B изпълняват половината от всяка стъпка на втората карта, когато се поберат на една, около 1.5 до 1,8 пъти по-бързо.</li>
+<li>При една и съща настройка FLUX и Lumina 2 разделят партида изображения с равен размер на двете карти.</li>
+<li>SDXL се зарежда до 40% по-бързо, така че първото изображение пристига по-рано.</li>
+<li>На графични процесори от 16 до 24 GB, LTX-2.5 кодира нови подкани на графичния процесор вместо на централния процесор, така че clip с нов промпт се изобразява много по-бързо.</li>
+<li>LTX-2.5 GGUF Q8_0 видео изобразява около 10% по-бързо на NVIDIA графични процесори, с идентични кадри.</li>
+<li>Повтарящите се рендери с една и съща LoRA са по-бързи, когато моделът не е квантован, GGUF или разтоварен.</li>
+<li>Някои модели на изображения, като FLUX и Z-Image, рендират по-бързо на Linux с графични процесори AMD RDNA3 и RDNA4.</li>
+</ul>
+<h2>Ново в Unsloth</h2>
+<ul>
+<li>Плавайте вградения браузър над чата като малък прозорец, който можете да местите и преоразмерявате; всеки чат помни дали плава.</li>
+<li>Заредете модели на изображения Anima, Chroma, MOSS-Image и Krea 2 от контролни точки с един файл, с LoRA и LoKR файлове за всички, с изключение на Chroma.</li>
+<li>Стъклените теми затъмняват фоновото изображение, вместо да го замъгляват, а контролите на други страници съответстват на стъклото на чата.</li>
+<li>Собствениците могат да преименуват управляван акаунт, без да загубят неговите чатове, файлове или настройки.</li>
+<li>Собствениците могат да ограничат скоростта на изтегляне на модела в <strong>Настройки &gt; Общи &gt; Изтегляния</strong>.</li>
+<li>Съвместимите с OpenAI връзки могат да изпращат персонализирани заглавки.</li>
+</ul>
+<h2>Поправки</h2>
+<ul>
+<li>При инсталации само за чат с вече изтеглен не-GGUF модел, първият чат извлича модела по подразбиране, вместо да се провали.</li>
+<li>Моделите GGUF на машини само с процесор вече не разполагат с памет с автоматичен контекст.</li>
+<li>В Windows HTTPS изтеглянията се възобновяват след пауза или прекъсване, вместо да започнат отначало.</li>
+<li>Актуализирането на Unsloth на Windows вече не седи мълчаливо за половин минута в края.</li>
+<li>Свързването на Blender през MCP работи отново.</li>
+<li>Режимът на сравнение вече не оставя един панел празен при първото съобщение.</li>
+</ul>
+<h2>Обучение и библиотека</h2>
+<ul>
+<li>В Python, <code>model.generate()</code> за модели Llama, Qwen2 и Qwen3 е по-бърз по подразбиране на NVIDIA GPU под Linux, до няколко пъти за малки модели.</li>
+<li>Обучението на набор от данни на Hub, разделен на стотици файлове, започва до минута по-рано.</li>
+<li>С <strong>Само завършвания на Асистент</strong> отговорите, които започват с нов ред, вече не остават извън обучението.</li>
+</ul>
+<h2>Изтеглете Unsloth Desktop</h2>
+<p>Unsloth Desktop е <strong>безплатен и с отворен код</strong>. Изтеглете го за:
+&lt;таблица&gt;</p>
+  <tr>
+    <td><b>Платформа</b></td>
+    <td><b>Връзка</b></td>
+  </tr>
+  <tr>
+    <td><b>Windows</b></td>
+    <td><a href='https://github.com/unslothai/unsloth/releases/latest/download/Unsloth-Desktop-Windows.exe'>Изтегляне</a></td>
+  </tr>
+  <tr>
+    <td><b>macOS</b></td>
+    <td><a href='https://github.com/unslothai/unsloth/releases/latest/download/Unsloth-Desktop-MacOS.dmg'>Изтегляне</a></td>
+  </tr>
+  <tr>
+    <td><b>Linux x64 / Ubuntu (deb)</b></td>
+    <td><a href='https://github.com/unslothai/unsloth/releases/latest/download/Unsloth-Desktop-Ubuntu.deb'>Изтегляне</a></td>
+  </tr>
+  <tr>
+    <td><b>Linux ARM64 / Ubuntu 24.04+ (deb)</b></td>
+    <td><a href='https://github.com/unslothai/unsloth/releases/latest/download/Unsloth-Desktop-Ubuntu-ARM64.deb'>Изтегляне</a></td>
+  </tr>
+  <tr>
+    <td><b>Linux x64 (AppImage)</b></td>
+    <td><a href='https://github.com/unslothai/unsloth/releases/latest/download/Unsloth-Desktop-Linux.AppImage'>Изтегляне</a></td>
+  </tr>
+  <tr>
+    <td><b>Windows ARM64</b></td>
+    <td><a href='https://github.com/unslothai/unsloth/releases/latest/download/Unsloth-Desktop-Windows-ARM64.exe'>Изтегляне</a></td>
+  </tr>
+</table>
+## Какво се промени
+* Bump install.sh / install.ps1 пинове към unsloth>=2026.11.2 от @danielhanchen в https://github.com/unslothai/unsloth/pull/16688
+* Пренесете режима на обучение float8 в заявката за паралелни възможности от @danielhanchen в https://github.com/unslothai/unsloth/pull/16637
+* Студио: изпращайте персонализирани заглавки при отдалечени връзки от @Souravrajvi0 в https://github.com/unslothai/unsloth/pull/15097
+* Студио: сгънете непроменен LoRA набор в резидентен шумозаглушител, възстановете го точно преди промяна от @danielhanchen в https://github.com/unslothai/unsloth/pull/16675
+* Отказ на тензорен паралел на блокове, които притежават параметри в регистъра от @danielhanchen в https://github.com/unslothai/unsloth/pull/16638
+* Ядра: пазете дължината на последователността извън специализацията на Triton в ядрата RoPE от @danielhanchen в https://github.com/unslothai/unsloth/pull/16690
+* Студио: запазете текстовия енкодер bf16 на Qwen-Image автоматично, когато картата има място от @danielhanchen в https://github.com/unslothai/unsloth/pull/16678
+* Студио: прочетете SDXL маркерите за v-предсказания до натоварването на теглото и веднъж на ангажимент, пропуснете сондата на UNet схема от @danielhanchen в https://github.com/unslothai/unsloth/pull/16696
+* Студиен видео малък хост: цена на конвертирания енкодер до пропуснатите гласове, хвърлете извънгабаритни DiT от неговите изходни фрагменти от @danielhanchen в https://github.com/unslothai/unsloth/pull/16700
+* Нативни количествени тестове: накарайте peft да вижда torchao като отсъстващо, когато тестът го блокира от @danielhanchen в https://github.com/unslothai/unsloth/pull/16704
+* Студио: декодиране на екраниран текст във визуализации на електронни таблици от @DimitriChrysafis в https://github.com/unslothai/unsloth/pull/16592
+* Студио: запазване на съобщения за отказ в импортирани чатове от @DimitriChrysafis в https://github.com/unslothai/unsloth/pull/16599
+* Регистър на възможностите: откажете тензорен паралел, където tp_native не може да шардите, и добавете семействата zoo MoE от @danielhanchen в https://github.com/unslothai/unsloth/pull/16709
+* README: кажете, че UNSLOTH_LLAMA_CPP_BACKEND избира компилацията на GGUF чат, а не PyTorch от @LeoBorcherding в https://github.com/unslothai/unsloth/pull/14256
+* Студио: посочете оценката на аудио паметта при откази за поставяне от @debojyoti-dev в https://github.com/unslothai/unsloth/pull/16628
+* Декодиране с CUDA графики по подразбиране в обикновен генериране(), с освобождаване на паметта и нетърпелив резерв от @danielhanchen в https://github.com/unslothai/unsloth/pull/16691
+* Студийно разпространение: CFG-паралел за U-Net семейства (SDXL) чрез групово разделяне от @danielhanchen в https://github.com/unslothai/unsloth/pull/16679
+* Студийно разпространение: Автоматични рамена CFG-паралелно на неактивна карта от същия модел от @danielhanchen в https://github.com/unslothai/unsloth/pull/16680
+* Студийна дифузия: CFG-паралел за шумозаглушител с групово разтоварване от @danielhanchen в https://github.com/unslothai/unsloth/pull/16681
+* Разпространение в студио: Автоматична партньорска карта, разделяне на партиди FLUX, огледало в мащаб LoRA, резервно пакетиране на CFG от @danielhanchen в https://github.com/unslothai/unsloth/pull/16682
+* Studio diffusion: Automatic предпочита една карта плюс копие на втора карта пред слой, разделен за FLUX, когато основният държи целия шумоподавител от @danielhanchen в https://github.com/unslothai/unsloth/pull/16687
+* Паралелен тръбопровод: претеглете спомагателните загуби на рутера на MoE за стъпка на натрупване, както прави моделът напред от @danielhanchen в https://github.com/unslothai/unsloth/pull/16708
+* Базово сканиране: прегледайте отново петте сайта за зоологически градини 2026.11.2, преместени от @danielhanchen в https://github.com/unslothai/unsloth/pull/16732
+* Kaggle Studio GPU CI: поискайте откриване на хардуер след влизане от @danielhanchen в https://github.com/unslothai/unsloth/pull/16728
+* Студийно видео: докладвайте за енкодера за плътен текст bf16, когато автоматично хостваният енкодер fp8 не може да бъде извлечен от @danielhanchen в https://github.com/unslothai/unsloth/pull/16724
+* CPU бекенд: почитайте unsloth_tiled_mlp и UNSLOTH_TILED_MLP в FastLanguageModel.from_pretrained от @danielhanchen в https://github.com/unslothai/unsloth/pull/16731
+* Преносими компютри CI: обновете моментната снимка на Colab oracle към времето за изпълнение на графичния процесор torch 2.14.1 от @danielhanchen в https://github.com/unslothai/unsloth/pull/16738
+* CPU бекенд: инсталирайте маршрутизатора за градиентна контролна точка every_n_layers от @danielhanchen в https://github.com/unslothai/unsloth/pull/16730
+* Паралелен контекст: компилираните слоеве следват всеки пакетиран ред под Ulysses от @danielhanchen в https://github.com/unslothai/unsloth/pull/16733
+* Студио: заредете NVFP4 дифузионни контролни точки от .safetensors само от @danielhanchen в https://github.com/unslothai/unsloth/pull/16739
+* Студио: спрете мълчаливо да пускате по-ранни отговори, изпратени като препратки към артикули от @NilayYadav в https://github.com/unslothai/unsloth/pull/16694
+* Студио: запазете въведеното съобщение, когато избирате запазена подкана от @NilayYadav в https://github.com/unslothai/unsloth/pull/16695
+* Студио: показвайте фона на чата в разговори в Windows при 100% мащабиране от @LeoBorcherding в https://github.com/unslothai/unsloth/pull/16702
+* Продължавайте да разсъждавате, когато форматирате чатове с шаблона gemma-4-thinking от @NilayYadav в https://github.com/unslothai/unsloth/pull/16701
+* Студио: изпълнете всеки модел за сравнение със собствената препоръчана извадка от @NilayYadav в https://github.com/unslothai/unsloth/pull/16686
+* Мулти-акаунт Playwright: прекъснато /влизане не трябва да използва повторния опит за блокирано зареждане от @danielhanchen в https://github.com/unslothai/unsloth/pull/16768
+* Студио: отговорете Обновяване и Редактиране в панел за сравнение със собствен модел от @NilayYadav в https://github.com/unslothai/unsloth/pull/16698
+* Контекст паралелен: без прекъсване на графиката в компилирания Ulysses внимание върху опаковани редове от @danielhanchen в https://github.com/unslothai/unsloth/pull/16734
+* Скриване на избледняването при превъртане на центъра на модела в стъклени теми от @Imagineer99 в https://github.com/unslothai/unsloth/pull/16780
+* Студио: стъклената тема затъмнява тапета, вместо да го замъглява, контролите на страницата вземат стъклото на бутона на модела, Намаляването на движението е изключено по подразбиране от @shimmyshimmer в https://github.com/unslothai/unsloth/pull/16751
+* Студио: позволете на одобрено обаждане на Python да достигне до хост извън списъка с разрешени пясъчници от @danielhanchen в https://github.com/unslothai/unsloth/pull/16674
+* Студио: преименувайте управляван акаунт, без да го създавате повторно от @danielhanchen в https://github.com/unslothai/unsloth/pull/16668
+* Bump trufflesecurity/trufflehog в / от @dependabot[bot] в https://github.com/unslothai/unsloth/pull/16778
+* Bump step-security/harden-runner в / от @dependabot[bot] в https://github.com/unslothai/unsloth/pull/16777
+* Bump docker/login-action в / от @dependabot[bot] в https://github.com/unslothai/unsloth/pull/16776
+* Добавете опция за включване BF16 AdamW с актуализации на стохастични параметри от @danielhanchen в https://github.com/unslothai/unsloth/pull/16662
+* Студио: плаващите монитори остават под показалеца и се приземяват без светкавица от @shimmyshimmer в https://github.com/unslothai/unsloth/pull/16781
+* open_login тест: въведе свои собствени типове грешки на Playwright, така че изтекъл мъниче да не може да го разбие от @danielhanchen в https://github.com/unslothai/unsloth/pull/16784
+* GRPO: поддържайте опаковани напред изключени за модели, които смесват токени в опаковани редове от @lonexreb в https://github.com/unslothai/unsloth/pull/16349
+* Студио: търсене на llama-сървър веднъж на Решение API настройки отговор от @danielhanchen в https://github.com/unslothai/unsloth/pull/16617
+* Настолен компютър: дръжте пакета AppImage за зареждане на тава извън Ayatana на хоста от @debojyoti-dev в https://github.com/unslothai/unsloth/pull/16613
+* Studio: пръстов отпечатък, същият манифест обхваща сканирането за миграция към понижаване, прочетено от @danielhanchen в https://github.com/unslothai/unsloth/pull/16556
+* Студио: браузърът в приложението може да плава над чата като малък прозорец с възможност за промяна на размера от @shimmyshimmer в https://github.com/unslothai/unsloth/pull/16775
+* Studio MLX изображения: по-бързо опаковане на битове от GGUF към MLX, байт-идентичен изход от @danielhanchen в https://github.com/unslothai/unsloth/pull/16746
+* Студио: пропуснете NVML теста на паметта, когато CUDA_VISIBLE_DEVICES е празен от @danielhanchen в https://github.com/unslothai/unsloth/pull/16597
+* Studio: избройте GGUF репо веднъж за mmproj, MTP, DSpark и DFlash търсения на едно зареждане от @danielhanchen в https://github.com/unslothai/unsloth/pull/16565
+* Студио: четете съхранените съобщения на всяка нишка веднъж на повторно импортиране на чат от @danielhanchen в https://github.com/unslothai/unsloth/pull/16615
+* Студийно сканиране с дистанционен код: прочетете всяка конфигурация на Hub веднъж на заявка за сканиране от @danielhanchen в https://github.com/unslothai/unsloth/pull/16606
+* Studio RAG: повторно използване на една rag.db връзка на нишка в рамките на пропуск за синхронизиране на свързана папка от @danielhanchen в https://github.com/unslothai/unsloth/pull/16607
+* Studio: диктовката на браузъра в Chrome вече не повтаря последната дума от @NilayYadav в https://github.com/unslothai/unsloth/pull/16685
+* Студио: преценете HSA_OVERRIDE_GFX_VERSION GPU по неговата замяна в състоянието на студен двигател от @danielhanchen в https://github.com/unslothai/unsloth/pull/16670
+* perf(studio): поставете на опашка MLX prompt-cache снимки без изчакване на GPU от @Lyxot в https://github.com/unslothai/unsloth/pull/16683
+* Студио: съхранявайте отменени задания за фина настройка в пагинирани резултати от @Max-Reisinger в https://github.com/unslothai/unsloth/pull/16633
+* Студио: прочете adapter_config.json веднъж за зареждане на работник за извод от @danielhanchen в https://github.com/unslothai/unsloth/pull/16604
+* Studio: заредете Anima, Chroma, MOSS-Image и int4 Krea 2 ComfyUI единични файлове от @oobabooga в https://github.com/unslothai/unsloth/pull/16710
+* Студио: коригирайте две регресии при първо използване от хардуерно откриване на отложено стартиране от @danielhanchen в https://github.com/unslothai/unsloth/pull/16629
+* perf(studio): поточно предаване на MLX VLM SentencePiece токени, както са взети от @Lyxot в https://github.com/unslothai/unsloth/pull/16684
+* Студио: квантувайте Qwen-Image-2.1-Turbo NVFP4 с политиката на слоя Qwen-Image-2.1 от @danielhanchen в https://github.com/unslothai/unsloth/pull/16757
+* Студио: оразмерете повече audio.cpp музикални модели от измерените пикове и покажете оценката на натоварването в инструмента за избор от @oobabooga в https://github.com/unslothai/unsloth/pull/16726
+* Студио: отговорете на първото съобщение за сравнение в двата панела от @NilayYadav в https://github.com/unslothai/unsloth/pull/16693
+* Студио: пригодете автоматичния контекст към системната RAM на машини само с процесор от @NilayYadav в https://github.com/unslothai/unsloth/pull/16689
+* Слят LoRA назад: пропуснете градиентните GEMMs на замразено A или B от @danielhanchen в https://github.com/unslothai/unsloth/pull/16752
+* Студио: повторно използване на идентичен брой подкани на llama-сървър в кръг от инструменти от @danielhanchen в https://github.com/unslothai/unsloth/pull/16756
+* Декодиране: Повторение на CUDA-графика за модели Qwen2 от @danielhanchen в https://github.com/unslothai/unsloth/pull/16753
+* Студийно разпространение: стриймвайте енкодера LTX-2.5, кеширайте и изрежете FLUX.3 подкана кодира от @danielhanchen в https://github.com/unslothai/unsloth/pull/16750
+* Студийно видео: денормализиране на декодирани кадри отрязък по отрязък в експорта на uint8 от @danielhanchen в https://github.com/unslothai/unsloth/pull/16748
+* Избягвайте дублиране на успешни тестове на пясъчника по време на опресняване от @heychaeyin в https://github.com/unslothai/unsloth/pull/16735
+* Студио: преместете MLX към mlx-vlm 0.7.12 и обслужвайте текстови семейства само за mlx-vlm от @Lyxot в https://github.com/unslothai/unsloth/pull/16765
+* Studio diffusion: слят FLUX AdaLN включен по подразбиране на NVIDIA Linux (2.4% на нетърпелива стъпка, fp32 грешка непроменена) от @danielhanchen в https://github.com/unslothai/unsloth/pull/16760
+* Студийно разпространение: TF32 matmuls на нивото на скоростта по подразбиране, не само максимална от @danielhanchen в https://github.com/unslothai/unsloth/pull/16762
+* Студийно видео: MiniMax-H3 int8 видео декодерът е включен по подразбиране (30-33% по-бързо декодиране, LPIPS 0.0004-0.0013) от @danielhanchen в https://github.com/unslothai/unsloth/pull/16764
+* Studio multi-GPU: разделете равномерна партида Lumina 2 на две карти (1.7-2.1x, само fp ред) от @danielhanchen в https://github.com/unslothai/unsloth/pull/16786
+* Студийно видео: поддържайте стриймван LTX-2 denoiser частично резидентен на заявка (21% по-бързо на стъпка) от @danielhanchen в https://github.com/unslothai/unsloth/pull/16787
+* Студийни изображения: закачете паркираното копие на SAM 3 с регистрирана памет на хоста по подразбиране (отпаркирайте 0.36 -> 0.14 s) от @danielhanchen в https://github.com/unslothai/unsloth/pull/16791
+* Дифузионен автоматичен паритет: добавете tf32 към редовете по подразбиране Anima и Chroma от @danielhanchen в https://github.com/unslothai/unsloth/pull/16838
+* Studio: приложете ComfyUI LoRA и LoKR файлове към Anima, Krea 2 и MOSS-Image от @oobabooga в https://github.com/unslothai/unsloth/pull/16711
+* Студийна дифузия: слейте продукта SwiGLU в проекцията надолу върху ненастроени арки sm80+ от @danielhanchen в https://github.com/unslothai/unsloth/pull/16785
+* Studio sd.cpp: --mmap за рендиране на CPU на компилации, чийто --mmap запазва повторното пакетиране на CPU от @danielhanchen в https://github.com/unslothai/unsloth/pull/16758
+* Studio CPU дифузия: една нишка на логически CPU на малки SMT хостове, за sd.cpp и torch (1,03x до 1,26x) от @danielhanchen в https://github.com/unslothai/unsloth/pull/16774
+* Studio: int8 активации на T4 за Qwen-Image-Edit (2,03x на стъпка) от @danielhanchen в https://github.com/unslothai/unsloth/pull/16813
+* Студийно разпространение: компилиран int8 W8A8 линейно на RDNA3 / RDNA4 ROCm (Qwen-Image-2.1 int8 21% по-бързо на стъпка на gfx1151, сега пред bf16) от @danielhanchen в https://github.com/unslothai/unsloth/pull/16825
+* Studio: инсталирайте бекенда Triton AMD на flash-attn на ROCm RDNA3 / RDNA4 (10-15% по-бързи стъпки на разпространение на gfx1151) от @danielhanchen в https://github.com/unslothai/unsloth/pull/16767
+* Студийно видео: декодер Sol-H3-VAE за включване за MiniMax-H3 от @danielhanchen в https://github.com/unslothai/unsloth/pull/16747
+* Студийно видео: декодиране на VAE до момента на CPU хостове, когато се побере в RAM (Wan2.2 VAE декодиране 1.5x) от @danielhanchen в https://github.com/unslothai/unsloth/pull/16766
+* Studio: маркирайте семействата Chroma и Anima в инструмента за избор на семейства от @danielhanchen в https://github.com/unslothai/unsloth/pull/16809
+* Паралелни възможности: следвайте измерените доказателства за състава (опаковани CP, Unsloth checkpoint, tiling, block swap) от @danielhanchen в https://github.com/unslothai/unsloth/pull/16773
+* Студийни тестове: проверете етикетите за избор на семейство в бекенд CI, където семействата са добавени от @danielhanchen в https://github.com/unslothai/unsloth/pull/16856
+* FP8 LoRA тест: очаквайте маршрута на ядрото, когато unsloth_zoo изпусне HF изходни флагове от @danielhanchen в https://github.com/unslothai/unsloth/pull/16855
+* CPU бекенд: контекстният паралелизъм се включва (или отказва) вместо безшумно да изпълнява DDP; Импортиране на CP модули от @danielhanchen в https://github.com/unslothai/unsloth/pull/16802
+* Инсталатор на Studio sd.cpp: повторете преходна грешка при изтегляне, преди да преминете към компилацията на процесора от @danielhanchen в https://github.com/unslothai/unsloth/pull/16788
+* Studio sd.cpp: прочетете свързания CUDA major от DT_NEEDED, така че компилация CUDA 13 да не получава cu12 cuDNN от @danielhanchen в https://github.com/unslothai/unsloth/pull/16789
+* Тест на отметките на Studio: click Следвайте връзката отново, когато click не навигира от @danielhanchen в https://github.com/unslothai/unsloth/pull/16858
+* Студийно обучение за дифузия: без синхронизиране на хост на микро-стъпка, едно декодиране на кеширано изображение, поточно базово натоварване int8 от @danielhanchen в https://github.com/unslothai/unsloth/pull/16763
+* Студио: позволете на плаващия браузър да отиде навсякъде и да плава на чат от @shimmyshimmer в https://github.com/unslothai/unsloth/pull/16859
+* Студиен план за видео памет: пребройте пространството за напред, преди да запазите разтоварването на целия модул от @danielhanchen в https://github.com/unslothai/unsloth/pull/16805
+* Studio MiniMax-H3: цена на уплътняването на плочата спрямо резерва на хоста, така че 16 GiB L4 рендиране да не бъде унищожено от OOM от @danielhanchen в https://github.com/unslothai/unsloth/pull/16849
+* Тест на потребителския интерфейс за чат в студио: плъзнете ръкохватката на монитора отново, когато естественото преоразмеряване спре рано от @danielhanchen в https://github.com/unslothai/unsloth/pull/16861
+* Студийно разпространение: защитавайте първата и последната NVFP4 стъпка по подразбиране на sm_100-class карти (W4A16 auto) от @danielhanchen в https://github.com/unslothai/unsloth/pull/16759
+* Студио: меню с подкана Още за Fork и Bookmark, и без мигане на лентата за превъртане на композитора от @shimmyshimmer в https://github.com/unslothai/unsloth/pull/16866
+* Mac CI: стартирайте пакетите с индикатори за разрешения и заредени модели заедно с пакетите за потребителски интерфейс от @sfjchen в https://github.com/unslothai/unsloth/pull/15703
+* Огледален тест на инсталатора: обвързва скоростта на сондата с партидното време, а не фиксирани 1 KiB/s от @danielhanchen в https://github.com/unslothai/unsloth/pull/16871
+* Паралелен тръбопровод на CPU: стартирайте разкъсаната кръстосана ентропия на последния етап от @danielhanchen в https://github.com/unslothai/unsloth/pull/16846
+* Studio LTX-2.5: освобождава кешираните GPU блокове на сървъра преди кодиране, така че по-късните подкани да спрат кодирането на CPU от @danielhanchen в https://github.com/unslothai/unsloth/pull/16804
+* Студио LTX-2.5: поддържайте поточно обезшумител частично резидентен по заявка от @danielhanchen в https://github.com/unslothai/unsloth/pull/16845
+* Студийно разпространение: измерени активации за Lumina-Image-2.0 (int8 остава резидентен на 16-24 GB карти, ~3% на рендиране) от @danielhanchen в https://github.com/unslothai/unsloth/pull/16808
+* Контекст паралелен: дайте на слоевете на декодера без маска в CP стъпка, така че блоковото компилиране запазва една графика върху опаковани редове от @danielhanchen в https://github.com/unslothai/unsloth/pull/16862
+* Студио: именувайте времето за изпълнение и неговото издание в картата за актуализация на времето за изпълнение от @shimmyshimmer в https://github.com/unslothai/unsloth/pull/16880
+* Студио: изчистете ключа API, когато типът връзка се промени от @NilayYadav в https://github.com/unslothai/unsloth/pull/16842
+* Студио: спрете да четете на глас от изчакване при повторно сканиране на каталог на модели от @oobabooga в https://github.com/unslothai/unsloth/pull/16831
+* Коригирайте бавното въвеждане в дълги чатове в Windows от @Imagineer99 в https://github.com/unslothai/unsloth/pull/16656
+* Паралелен тръбопровод: откажете загубата на aux рутер на MoE за няколко микро-партиди при иницииране на Trainer от @danielhanchen в https://github.com/unslothai/unsloth/pull/16822
+* Паралелен контекст: приемете бързото Qwen3 внимание на Unsloth и компилираното FastModel внимание от @danielhanchen в https://github.com/unslothai/unsloth/pull/16870
+* Студио: CI порта, която се проваля при въвеждане в дълъг чат, става по-бавна, тъй като чатът нараства от @danielhanchen в https://github.com/unslothai/unsloth/pull/16801
+* Студио: не рисувайте нищо за стъкления обектив, когато е изключен (стъкло 1.4 до 2,1 пъти по-бързо без GPU изобразяване) от @oobabooga в https://github.com/unslothai/unsloth/pull/16852
+* Студио: проучете наличността на STT Transformers извън цикъла на събития от @danielhanchen в https://github.com/unslothai/unsloth/pull/16783
+* Студио: закръглете коефициентите за загряване и оценка на MLX като трансформатори от @vineethsaivs в https://github.com/unslothai/unsloth/pull/16827
+* Студио: изградете видео бекенда от цикъла на събитията в /video/status от @danielhanchen в https://github.com/unslothai/unsloth/pull/16792
+* Studio MiniMax-H3: включване на FlashInfer SM120 слети блокови ядра за FP8 и NVFP4 от @danielhanchen в https://github.com/unslothai/unsloth/pull/16875
+* Студио: валидирайте моментна снимка на всеки набор от данни веднъж за атестация за произход от @danielhanchen в https://github.com/unslothai/unsloth/pull/16790
+* Студио: покажете резюмето на мисленето на OpenAI веднъж от @NilayYadav в https://github.com/unslothai/unsloth/pull/16841
+* Студио: поддържайте заданията за фина настройка в ред, когато партида започне преди тях от @NilayYadav в https://github.com/unslothai/unsloth/pull/16832
+* Студио: чете непрочетените планирани отговори на глас, когато се отварят от @oobabooga в https://github.com/unslothai/unsloth/pull/16847
+* Студиен аудио анализ: екранирайте истинския пик във float32 и конволвирайте само кандидат изходите от @danielhanchen в https://github.com/unslothai/unsloth/pull/16794
+* Студио: възобновете поставените на пауза и прекъснати изтегляния на модели в Windows от @NilayYadav в https://github.com/unslothai/unsloth/pull/16828
+* Студио: актуализирайте средата за изпълнение на NPU, втвърдете актуализациите на пиновете и излъскайте потребителския интерфейс на NPU от @oobabooga в https://github.com/unslothai/unsloth/pull/16834
+* get_chat_template: прилага съпоставяне, когато ролевият ключ не е преименуван от @vineethsaivs в https://github.com/unslothai/unsloth/pull/16425
+* Studio: стартирайте fp8 файловете ComfyUI на Chroma във fp8, както прави ComfyUI от @oobabooga в https://github.com/unslothai/unsloth/pull/16872
+* Студио: нека unsloth стартира dsh да инсталира DeepSeek Harness на възел 22 от @NilayYadav в https://github.com/unslothai/unsloth/pull/16844
+* Legacy CLI: accept --dtype None на всеки бекенд, не само MLX от @vineethsaivs в https://github.com/unslothai/unsloth/pull/15775
+* RL patch pass: пропуснете целия модул ast.parse, когато четете източника на обучителен клас на Python < 3.13 от @danielhanchen в https://github.com/unslothai/unsloth/pull/16806
+* Студио: индексирайте FK дъщерни колони, частичен индекс за почистване на лизинг, поддържайте инвентара чист при Deep Research, стартиран от @danielhanchen в https://github.com/unslothai/unsloth/pull/16795
+* TextPreprocessor.add_structure_tokens: оставете оградените кодови блокове сами от @vineethsaivs в https://github.com/unslothai/unsloth/pull/16697
+* Studio RAG: пакетно броене на токени на llama-сървър и кодиране на заявката за автоматично инжектиране веднъж от @danielhanchen в https://github.com/unslothai/unsloth/pull/16812
+* RL източник на клас: анализирайте кода над клас с ast.parse, а не с динамично компилиране() от @danielhanchen в https://github.com/unslothai/unsloth/pull/16896
+* install.ps1: изтрийте ангажираното връщане назад на venv във фонов процес от @danielhanchen в https://github.com/unslothai/unsloth/pull/16796
+* Unsloth Studio: поддържайте търсенето в чат бързо в дълги истории, като не изпращате изображения на инструменти и семена на джаджи към индекса от @LeoBorcherding в https://github.com/unslothai/unsloth/pull/16848
+* Studio: накарайте командата claude mcp add да работи във всеки проект от @NilayYadav в https://github.com/unslothai/unsloth/pull/16839
+* Студио: декодирайте потока на чат Transformers постепенно, вместо повторно декодиране на текущия ред на токен от @danielhanchen в https://github.com/unslothai/unsloth/pull/16800
+* Път на зареждане: прочетете базовата конфигурация на адаптер чрез бележката за сондата, пропуснете отдалечения картограф за неизвестни LoRA бази в Studio от @danielhanchen в https://github.com/unslothai/unsloth/pull/16793
+* Студио GGUF: сливане на Q8_0 dequant и хвърляне в едно ядро (LTX-2.5 Q8_0 denoise -12%, битово идентично) от @danielhanchen в https://github.com/unslothai/unsloth/pull/16884
+* Тест на потребителския интерфейс за чат в студио: изчакайте ограниченията за размера на монитора преди преоразмеряването и ги докладвайте от @danielhanchen в https://github.com/unslothai/unsloth/pull/16885
+* Studio: попитайте, преди Python да изпълни блокирани команди на обвивката чрез __import__ от @NilayYadav в https://github.com/unslothai/unsloth/pull/16840
+* Студио: тествайте дали инструментът за избор запазва раздел за търсене в центъра, когато локален модел кацне от @mrityu75 в https://github.com/unslothai/unsloth/pull/14180
+* Студио: поискайте актуализиране на Codex, когато е твърде стар за unsloth start codex от @NilayYadav в https://github.com/unslothai/unsloth/pull/16843
+* Студио: ограничаване на скоростта на изтегляне на модел от @NilayYadav в https://github.com/unslothai/unsloth/pull/16819
+* Студио: стартирайте Blender MCP на mcp 2 от @danielhanchen в https://github.com/unslothai/unsloth/pull/16895
+* Докладвайте за непълни студийни потоци в CLI от @Max-Reisinger в https://github.com/unslothai/unsloth/pull/16868
+* Студио: направете връзки в свитите бележки за актуализация clickable от @NilayYadav в https://github.com/unslothai/unsloth/pull/16829
+* Проверете набор от данни за лоши редове и примери с прекомерна дължина преди обучение от @NilayYadav в https://github.com/unslothai/unsloth/pull/16818
+* Съпоставете панела Чат с файлове и бутона Добавяне на файлове към стъклената тема от @Imagineer99 в https://github.com/unslothai/unsloth/pull/16761
+* Бекенд тестове: импортирайте подмодула unsloth, който тестът използва, а не пакета stubbable от @danielhanchen в https://github.com/unslothai/unsloth/pull/16898
+* Студио: компилирайте трансформаторните блокове на Anima от @oobabooga в https://github.com/unslothai/unsloth/pull/16873
+* Поддържайте настройките за контролни точки на градиента, работещи на трансформатори 5.23 от @NilayYadav в https://github.com/unslothai/unsloth/pull/16833
+* Разпространение в студио: уреждане на паметта на устройството веднъж на видео план, събуждане на анкети на sd.cpp на сървърния изход от @danielhanchen в https://github.com/unslothai/unsloth/pull/16797
+* Studio Qwen-Image-2.1: слят q/k RMSNorm + RoPE и излъчвана модулация за нетърпеливи рендери на ROCm от @danielhanchen в https://github.com/unslothai/unsloth/pull/16891
+* Studio: пренаредете облачните доставчици в инструмента за избор на връзка от @shimmyshimmer в https://github.com/unslothai/unsloth/pull/16904
+* Използване на браузъра на документи и тестовата среда в README от @Imagineer99 в https://github.com/unslothai/unsloth/pull/16903
+* Студио: по-малко лого на страничната лента в мрежата, заглавката на страничната лента на работния плот се връща към вида си преди #16775 от @shimmyshimmer в https://github.com/unslothai/unsloth/pull/16907
+* Студио: коригирайте размера на текста на лентата с използване на браузъра и реда на бутоните от @shimmyshimmer в https://github.com/unslothai/unsloth/pull/16905
+* Студийно разпространение: припокриване на сондата на количествената схема с импортирането на планера при зареждане на студено изображение от @danielhanchen в https://github.com/unslothai/unsloth/pull/16882
+* Studio LTX-2.5: чете хостваната контролна точка int8 като родни линейни, когато DiT се разтоварва от @danielhanchen в https://github.com/unslothai/unsloth/pull/16886
+* Студио: предварителна проверка на пръстови отпечатъци в пул от нишки, нулево копиране (13 пъти по-бърза проверка при първо зареждане) от @danielhanchen в https://github.com/unslothai/unsloth/pull/16879
+* Студио: запълнете фиксираните арени на балсама H3 веднъж, преди да се регистрирате (33% по-бърз студен щифт) от @danielhanchen в https://github.com/unslothai/unsloth/pull/16887
+* Тестове: отменете размяната напред на PEFT LoRA на натоварването Unsloth след тестовете на бележката на сондата от @danielhanchen в https://github.com/unslothai/unsloth/pull/16908
+* Потребителски интерфейс за чат: оставете плаващия монитор да се установи след възстановяване на прозореца за изглед, преди да го плъзнете от @danielhanchen в https://github.com/unslothai/unsloth/pull/16909
+* fix(studio): запазва Unicode разделителите в S3 JSON Преписи на редове от @Max-Reisinger в https://github.com/unslothai/unsloth/pull/16725
+* Студио: поддържа фината настройка на страниците със задачи завършени, когато партида стартира от @NilayYadav в https://github.com/unslothai/unsloth/pull/16823
+* Студио: изчакайте чакащо изтегляне на модел за вграждане, вместо да проваляте всеки файл с свързана папка от @debojyoti-dev в https://github.com/unslothai/unsloth/pull/16722
+* Студио: Настройка на контура на елемента, очертано светло стъкло, прозрачно стъкло със сила като непрозрачност, показване на стъкло и стъкло на страници без фон от @shimmyshimmer в https://github.com/unslothai/unsloth/pull/16890
+* Намаляване на забавянето при превъртане в дълги чатове чрез ограничаване на рисуването на отговор извън екрана от @Imagineer99 в https://github.com/unslothai/unsloth/pull/16782
+* Студио: спрете диалоговите прозорци и менютата да променят стила на целия чат при отваряне и затваряне от @danielhanchen в https://github.com/unslothai/unsloth/pull/16902
+* Студио: намалете панела за дълъг чат и забавянето при превъртане на Linux от @wasimysaid в https://github.com/unslothai/unsloth/pull/16854
+## Нови сътрудници
+* @DimitriChrysafis направи своя първи принос в https://github.com/unslothai/unsloth/pull/16592
+* @sfjchen направиха първия си принос в https://github.com/unslothai/unsloth/pull/15703
+* @mrityu75 направиха първия си принос в https://github.com/unslothai/unsloth/pull/14180
+**Пълен Changelog**: https://github.com/unslothai/unsloth/compare/v0.1.915-beta...v0.1916-beta
+---
+> **Източник** [unslothai/unsloth](https://github.com/unslothai/unsloth) · `v0.1.916-beta` · 2026-11-06 · [версия нагоре](https://github.com/unslothai/unsloth/releases/tag/v0.1.916-beta)
+*Огледално дословно за индексиране. Всички права принадлежат на проекта нагоре по веригата.*</section>  <p class="upstream-link"> <a href="https://github.com/unslothai/unsloth/releases/tag/v0.1.916-beta" target="_blank" rel="noopener"> Промяна на списъка · Оригинал на GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/unsloth/0.1.917-beta"> <span class="k">← Следваща</span> <span class="t">v0.1.917-beta</span> </a> <a href="/releases/unsloth/0.1.915-beta"> <span class="k">Предишен →</span> <span class="t">v0.1.915-beta</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Източник</div> <ul class="rail-list"> <li> <a href="https://github.com/unslothai/unsloth/releases/tag/v0.1.916-beta" target="_blank" rel="noopener"> <span>Оригинал на GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/unslothai/unsloth" target="_blank" rel="noopener"> <span>unslothai/unsloth</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">На тази страница</summary> <nav> <a href="#" class>Акценти</a><a href="#" class>Ефективност в чата</a><a href="#" class>Изображения и видео</a><a href="#" class>Ново в Unsloth</a><a href="#" class>Поправки</a><a href="#" class>Обучение и библиотека</a><a href="#" class>Изтеглете Unsloth Desktop</a><a href="#" class>Какво се промени</a><a href="#" class>Нови сътрудници</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">История на версиите</summary> <ul class="rail-list"> <li> <a href="/releases/unsloth/0.1.917-beta"> <span class="v">v0.1.917-beta</span> <span class="d">26-11-11</span> </a> </li><li> <a href="/releases/unsloth/0.1.916-beta" aria-current="true"> <span class="v">v0.1.916-beta</span> <span class="d">26-11-06</span> </a> </li><li> <a href="/releases/unsloth/0.1.915-beta"> <span class="v">v0.1.915-beta</span> <span class="d">26-11-04</span> </a> </li><li> <a href="/releases/unsloth/0.1.914-beta"> <span class="v">v0.1.914-beta</span> <span class="d">26-11-03</span> </a> </li><li> <a href="/releases/unsloth/0.1.913-beta"> <span class="v">v0.1.913-beta</span> <span class="d">26-10-30</span> </a> </li><li> <a href="/releases/unsloth/0.1.912-beta"> <span class="v">v0.1.912-beta</span> <span class="d">26-10-28</span> </a> </li><li> <a href="/releases/unsloth/0.1.911-beta"> <span class="v">v0.1.911-beta</span> <span class="d">26-10-26</span> </a> </li><li> <a href="/releases/unsloth/0.1.910-beta"> <span class="v">v0.1.910-beta</span> <span class="d">26-10-23</span> </a> </li> </ul> <a href="/bg/releases/unsloth" class="mono rail-all"> Вижте всички 11 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/bg/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Интелигентни данни за издаване с отворен код, публикувани ежедневно.</p> </div> <div class="footer-col"> <h3>Писта</h3> <ul> <li><a href="/bg/releases">Издания</a></li> <li><a href="/bg/projects">проекти</a></li> <li><a href="/bg/releases.xml">RSS канал</a></li> </ul> </div> <div class="footer-col"> <h3>Архив</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">китайски архив</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Технически бележки</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Мета</h3> <ul> <li><a href="/privacy">Политика за поверителност</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note принадлежат към техните проекти нагоре по веригата.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Търсене на издания"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Търсете издания, проекти, версии..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

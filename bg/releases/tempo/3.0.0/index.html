@@ -1,0 +1,389 @@
+<!DOCTYPE html><html lang="bg" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>tempo v3.0.0 Upgrade call — STAGS NextStack</title><meta name="description" content="Tempo 3.0 is a major release that completes the transition to the new ingest/write architecture, removes deprecated 2.x components, graduates TraceQL metri"><meta name="keywords" content="release notes с отворен код, инструмент за проследяване на версиите, агрегатор changelog, прекъсващи промени, тракер за оттегляне, версии на Kafka, версии на Spring Boot, версии на Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/bg/releases/tempo/3.0.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/bg/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="tempo v3.0.0 Upgrade call — STAGS NextStack"><meta property="og:description" content="Tempo 3.0 is a major release that completes the transition to the new ingest/write architecture, removes deprecated 2.x components, graduates TraceQL metri"><meta property="og:url" content="https://www.stags.cn/bg/releases/tempo/3.0.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="bg"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"bg","description":"STAGS индексира release notes от инфраструктурни и AI проекти — прекъсващи промени, отхвърляне и миграции — в една емисия на английски език.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/bg/releases/tempo/3.0.0/#article","headline":"tempo v3.0.0 Upgrade call","datePublished":"2026-05-28","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/grafana/tempo"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Преминете към съдържанието</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/bg/" class="brand" aria-label="STAGS NextStack — Разузнаване за освобождаване с отворен код"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/bg/releases">Издания</a><a href="/bg/projects">проекти</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/bg/releases" class="navmenu-item">Издания</a><a href="/bg/projects" class="navmenu-item">проекти</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Търсене на издания"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Търсене</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="език"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">BG</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="език"> <p class="langmenu-head">език</p> <a class="langmenu-item" href="/releases/tempo/3.0.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/tempo/tempo_v3.0.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/tempo/3.0.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/tempo/3.0.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/tempo/3.0.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/tempo/3.0.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/tempo/3.0.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/tempo/3.0.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/tempo/3.0.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/tempo/3.0.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/tempo/3.0.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/tempo/3.0.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/tempo/3.0.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/tempo/3.0.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/tempo/3.0.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/tempo/3.0.0/" hreflang="bg" lang="bg" aria-current="true" data-on="true"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/tempo/3.0.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/tempo/3.0.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/tempo/3.0.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/tempo/3.0.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/tempo/3.0.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/tempo/3.0.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/tempo/3.0.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/tempo/3.0.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/tempo/3.0.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/tempo/3.0.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/tempo/3.0.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/tempo/3.0.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/tempo/3.0.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/tempo/3.0.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/tempo/3.0.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/tempo/3.0.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/tempo/3.0.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/tempo/3.0.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/tempo/3.0.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/bg/">Начало</a> <span class="sep">/</span> <a href="/bg/releases">Издания</a> <span class="sep">/</span> <a href="/bg/releases/tempo">tempo</a> </nav> <h1 class="detail-title"> <span class="p">tempo</span> v3.0.0 </h1> <div class="byline" role="group" aria-label="文章信息">  <span class="by-author"> <span>STAGS 研究组</span> </span> <span class="by-role">Редакция</span>  <span class="sep" aria-hidden="true"></span> <span>2785 думи · 13 мин. прочетено</span>  <span class="by-mode mode-analysis">STAGS анализ</span> </div> <div class="detail-meta"> <span class="chip chip--major">майор</span> <span><span class="k">Публикувано</span>May 28, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/bg/releases/tempo/3.0.0/">Копиране на връзката</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Тази страница е преведена автоматично. Оригиналният английски текст е авторитетният източник.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">АНАЛИЗ STAGS</p> <div class="verdict-hd"> <h2 id="verdict-h">Присъда за надграждане</h2> <span class="verdict-level level-upgrade">Препоръчителен ъпгрейд</span> </div>      </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Промяна на архитектурата</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：tempo v3.0.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">tempo v3.0.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI commands</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">tempo-cli</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No config migr</text>
+<text x="309.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">tempo-cli migr</text>
+<text x="309.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6982</text>
+<rect x="337.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="351.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">--header </text>
+<text x="351.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No --header fl</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">--header flag </text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6768</text>
+<rect x="493.3" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">redact co</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No trace redac</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">redact command</text>
+<text x="621.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6832</text>
+<rect x="649.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">automemli</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Manual GOMEMLI</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">automemlimit s</text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6313</text>
+<rect x="804.7" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">tempo-cli</text>
+<text x="818.7" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">trace red</text>
+<text x="974.3" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Deployment c</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">KEDA-base</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No KEDA-based </text>
+<text x="340.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">KEDA-based hor</text>
+<text x="340.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6970</text>
+<rect x="368.8" y="186" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="202" r="5" fill="var(--accent)"/>
+<text x="382.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Single-bi</text>
+<text x="382.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Distributor re</text>
+<text x="527.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Single-binary </text>
+<text x="527.6" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6729</text>
+<rect x="555.6" y="186" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="202" r="5" fill="var(--live)"/>
+<text x="569.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">New alert</text>
+<text x="569.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Fewer alerts a</text>
+<text x="714.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New alerts and</text>
+<text x="714.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6276</text>
+<rect x="742.4" y="186" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="756.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">service g</text>
+<text x="756.4" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="929.2" y="186" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">tracing d</text>
+<text x="943.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engine </text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AST trans</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">All AST transf</text>
+<text x="309.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Individual AST</text>
+<text x="309.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7012</text>
+<rect x="337.7" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--live)"/>
+<text x="351.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Span prof</text>
+<text x="351.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No span profil</text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Span profiling</text>
+<text x="465.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7063</text>
+<rect x="493.3" y="318" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TraceQL M</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">TraceQL Metric</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Support compar</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6474</text>
+<rect x="649.0" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Per-label</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No per-label c</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Per-label limi</text>
+<text x="776.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6414</text>
+<rect x="804.7" y="318" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">authentic</text>
+<text x="818.7" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="318" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">query pro</text>
+<text x="974.3" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage engi</text>
+<rect x="182.0" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">live-stor</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Block reads no</text>
+<text x="309.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Lock-free bloc</text>
+<text x="309.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7132</text>
+<rect x="337.7" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--accent)"/>
+<text x="351.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Reduced l</text>
+<text x="351.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">max_block_dura</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="351.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">max_block_dura</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6974</text>
+<rect x="493.3" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Block bui</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No span dedupl</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Deduplicate sp</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6539</text>
+<rect x="649.0" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vParquet5</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Limited number</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Double the max</text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6282</text>
+<rect x="804.7" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">object st</text>
+<text x="818.7" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">trace ind</text>
+<text x="974.3" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Tempo 3.0 completes the transition to new ingest/write architecture with breaking config changes, upgraded TraceQL metrics GA, span profiling, and migration tooling for 2.x users</text>
+</svg></div> <figcaption>Начертано от STAGS Research</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>темпо v3.0.0</h1>
+<p>Tempo 3.0 е основна версия, която завършва прехода към новата архитектура за приемане/запис, премахва остарелите 2.x компоненти, променя TraceQL показателите до обща наличност и добавя инструменти за миграция за потребителите на Tempo 2.x.
+Тази версия съдържа неработещи промени в конфигурацията и внедряването. Прегледайте ръководството за мигриране, преди да надстроите, особено ако използвате наследени ингестери, наследени замени, v2 блокове, OpenCensus, локални блокове или персонализирани настройки за съхранение на живо/заявка за фронтенд.</p>
+<h2>Акценти</h2>
+<ul>
+<li>Новата архитектура за поглъщане/запис замества наследените ингестери.</li>
+<li>Метриките на TraceQL са общодостъпни; предупреждението за показателите на TraceQL и по-бързият път на четене остават експериментални.</li>
+<li>Подобрения на vParquet5 и по-бързи пътеки за заявки за показатели.</li>
+<li>Разширени контроли за генериране на показатели за управление на кардиналността.</li>
+<li>Поддръжка за редактиране на следи.</li>
+<li>Поддръжка за профилиране на обхвата чрез отелпироскоп.</li>
+<li>Поправки на коректността и видимостта на магазина на живо и блоковия строител.
+Полезни връзки:</li>
+<li>Release notes: https://grafana.com/docs/tempo/latest/release-notes/v3-0/</li>
+<li>Ръководство за миграция: https://grafana.com/docs/tempo/latest/set-up-for-tracing/setup-tempo/migrate-to-3/</li>
+<li>Ръководство за надграждане: https://grafana.com/docs/tempo/latest/set-up-for-tracing/setup-tempo/upgrade/</li>
+<li>Changelog: https://github.com/grafana/tempo/blob/v3.0.0/CHANGELOG.md#v300</li>
+</ul>
+<h2>Характеристики</h2>
+<ul>
+<li>Направете отделни AST трансформации с възможност за пропускане чрез подсказки за конфигурация и заявка от @stoewer в #7012</li>
+<li>Добавете поддръжка за профилиране на обхват чрез отелпироскоп. Активирайте с флаг <code>span_profiling: true</code> или <code>-span-profiling</code> CLI, за да прикачите pprof етикети към OTel span от @simonswine в #7063</li>
+<li>Добавяне на команда <code>tempo-cli migrate config</code> за мигриране на Tempo 2.x конфигурации към 3.0 от @mapno в #6982</li>
+<li>jsonnet: Добавяне на базирана на KEDA хоризонтална поддръжка за автоматично мащабиране на под за внедряване на микроуслуги от @mapno в #6970</li>
+<li>Добавете поддръжка на automemlimit за автоматична конфигурация на GOMEMLIMIT. Активирайте с <code>memory.automemlimit_enabled: true</code> от @oleg-kozlyuk-grafana в #6313</li>
+<li>Поддържайте оператори за сравнение в TraceQL Metrics заявки от @ruslan-mikhailov в #6474</li>
+<li>Генератор на метрики: Добавете филтриране на обхвата към графиките на услугата чрез <code>filter_policies</code> от @javiermolinar в #6453</li>
+<li>Добавяне на нова <code>include_any</code> филтърна политика за spanmetrics филтър от @javiermolinar в #6392</li>
+<li>Добавете <code>span_multiplier_key</code> към отмените. Това позволява на наемателите да посочат ключа на атрибута, използван за стойности на умножителя на обхвата, за да компенсират вземането на проби на базата на глава от @carles-grafana в #6260</li>
+<li>Генератор на метрики: Добавете ограничител на етикет за контрол на кардиналността от @electron0zero в #6414
+<ul>
+<li>Добавя <code>max_cardinality_per_label</code> за замяна на наемател и нови показатели за оценка на търсенето на кардиналност по етикет.</li>
+</ul>
+</li>
+<li>Добавяне на механизъм за разширение за замени за всеки клиент от @stoewer в #6758</li>
+<li>Разширете интерфейса <code>TraceRedactor</code>, за да поддържате скриване на пълни следи чрез <code>ErrTraceHidden</code> от @stoewer в #6811</li>
+<li>Единичен двоичен режим: натискане на локалния дистрибутор директно към магазин на живо и генератор на метрики без Kafka от @javiermolinar в #6729</li>
+<li>Добавяне на експериментален ограничител на източване/дезинфекция на имена на интервали към генератора на показатели, за да се намали кардиналността на показателите чрез групиране на подобни имена на интервали от @Logiraptor в #6098</li>
+</ul>
+<h2>Подобрения</h2>
+<ul>
+<li>Преден интерфейс на заявка: разделяне на поточно търсене и отговори на показатели на по-малки gRPC пакети за по-добра съвместимост по подразбиране с client и коригиране на окончателните актуализации на потока, след като ограниченията на серията показатели бъдат достигнати от @mdisibio в #6607 / #7239</li>
+<li>live-store: четене на блок без заключване чрез <code>atomic.Pointer[blockSnapshot]</code>; изтриването на блок е двуфазно и безопасно от срив от @zhxiaogg в #7132</li>
+<li>Поддръжка на ИЛИ условия за автоматично довършване на името на етикета и стойността на етикета (тагове за търсене v2) от @ie-pham в #6827</li>
+<li>Изложете настройките за повторен опит на MinIO чрез S3 config от @rwhitty в #6561</li>
+<li>Намаляване на размера на WAL на livestore по подразбиране и подравняване на заявките по подразбиране: <code>max_block_duration</code> 1m до 30s, <code>max_block_bytes</code> 100MiB до 50MiB, <code>complete_block_timeout</code> 1h до 20m, показатели <code>query_backend_after</code> 30m до 15m от @zhxiaogg в #6974</li>
+<li>Активиране на естествено излъчване на хистограма за всички promauto-регистрирани хистограми, включително <code>tempo_request_duration_seconds</code>. Както класическите, така и естествените формати се излъчват едновременно; съществуващите скрепери не са засегнати от @zalegrala в #6910</li>
+<li>tempo-cli: Добавяне на флаг <code>--header</code> към заявка за команди api за персонализирани заглавки от @Nouuu в #6768</li>
+<li>tempo-cli: добавете команда <code>redact</code>, за да изпратите задания за редактиране на проследяване към задния планировчик от @zalegrala в #6832</li>
+<li>Създател на блокове: премахване на дублиращи се участъци в рамките на следи по време на създаване на блок и проследяване на премахнати дубликати чрез показател <code>tempo_block_builder_spans_deduped_total</code> от @zhxiaogg в #6539</li>
+<li>Генератор на метрики: Поддържа извличане на умножител на обхвата от W3C tracestate OTel вероятностен праг за вземане на проби чрез <code>enable_tracestate_span_multiplier</code> конфигурационна опция от @csmarchbanks в #6684</li>
+<li>Добавете нови сигнали и записи в runbook от @javiermolinar в #6276</li>
+<li>Удвоете максималния брой специални колони с низове във vParquet5 и актуализирайте tempo-cli, за да определите оптималния брой за данните от @mdisibio в #6282</li>
+<li>TraceQL метрики: експериментален път за по-бързо четене за повечето заявки за показатели, достъпен зад подсказката за заявка <code>spanonly_fetch=true</code>, когато <code>unsafe_query_hints</code> е активиран от @mdisibio в #6359</li>
+<li>TraceQL метрики: добавете нова замяна за всеки наемател, за да се включите или откажете от новия експериментален път за по-бързо четене за повечето заявки за показатели от @mdisibio в #6849</li>
+<li>Лешояд: разширете проверките за съгласуваност на данните, за да включват повече низове, цели числа и петна в обхвати на ресурс/обхват/събитие и извършват по-задълбочени проверки на съдържанието на проследяване от @mdisibio в #6731</li>
+<li>Подобрена видимост на отрязването на атрибути от @javiermolinar в #6400</li>
+<li>Регистрирайте съкратени прекалено големи атрибути от @carles-grafana в #6467</li>
+<li>livestore: направете регистрационната линия <code>trace_too_large</code> прозрение от @carles-grafana в #6371</li>
+<li>Премахнете собственика на дяла на магазина на живо от звънене при изключване, за да предотвратите остарели записи на собственик от @oleg-kozlyuk-grafana в #6409</li>
+<li>Подобрена проверка на готовността на магазина на живо и добавени конфигурационни параметри <code>readiness_target_lag</code> и <code>readiness_max_wait</code>. Магазинът на живо сега, ако е зададен <code>readiness_target_lag</code>, няма да докладва <code>/ready</code>, докато забавянето на Kafka не бъде приведено под посочената стойност от @oleg-kozlyuk-grafana и @ruslan-mikhailov в #6238 и #6405</li>
+<li>Изложете нов показател на хистограма за проследяване на разпределението на заданията по заявка от @javiermolinar в #6343</li>
+<li>Извършете задълбочено валидиране за политики за филтриране в конфигурируеми от потребителя замени API от @electron0zero в #6407</li>
+<li>Позволете <code>span_name_sanitization</code> да бъде зададен чрез конфигурируеми от потребителя замени API от @Logiraptor в #6411</li>
+<li>Добавете параметър <code>fail_on_high_lag</code>, за да позволите на live-store да се провали, ако е изостанал от @ruslan-mikhailov и @carles-grafana в #6363, #6567 и #7066</li>
+<li>Добавяне на поддръжка за ляво допълване на идентификационни номера на проследяване за всеки клиент от @mapno в #6489</li>
+<li>Добавете нов показател за размера на пръстена на генератора: <code>tempo_distributor_metrics_generator_tenant_ring_size</code> от @zalegrala в #5686</li>
+<li>Премахване на изрични извиквания на <code>runtime.GC()</code> в създаването на компактор/блок на vParquet5 и CLI от @oleg-kozlyuk-grafana в #6603</li>
+<li>Намалете разпределенията в пътя на растеж на <code>extendReuseSlice</code> по време на WAL записи и блокирайте създаването от @mapno в #6863</li>
+<li>Внедрена анти-афинитетност за шушулки в същата зона за животновъдство от @zhxiaogg в #6757</li>
+<li>Livestore: пропусна пълната операция на WAL по време на изключване от @zhxiaogg в #6839</li>
+<li>Добавете показател за проследяване на причините за блокиране на магазина за животни от @zhxiaogg в #6922</li>
+<li>Активиране на режим на четене на асинхронен паркет за пътя на завършване на WAL от @zhxiaogg в #6967</li>
+<li>генератор на метрики: добавете <code>leave_consumer_group_on_shutdown</code>, за да изпратите LeaveGroup при изключване за незабавно преназначаване на дял, вместо да чакате изчакване на сесията от @zalegrala в #6575</li>
+</ul>
+<h2>Критични промени</h2>
+<p>Tempo 3.0 включва няколко премахвания и промени по подразбиране, засягащи оператора. Прегледайте ръководството за мигриране, преди да надстроите.</p>
+<ul>
+<li>Наследеният път за запис, базиран на инжестер, е премахнат. Внедряванията трябва да мигрират към архитектурата за приемане/запис 3.0.
+<ul>
+<li>Премахнати ингестери и ингестър модул от @javiermolinar в #6504 / #6959</li>
+<li>Премахна останалата конфигурация на приложението за приемане и <code>ingest.enabled</code> от @javiermolinar в #6667 / #6873</li>
+<li>Премахната конфигурация на livestore за разделителен пръстен от @javiermolinar в #6981</li>
+<li>Премахнати предупреждения за ингестер и компактор от @javiermolinar в #6369</li>
+</ul>
+</li>
+<li>Премахнато v2 блоково кодиране и наследения v2 компактор компонент от @joe-elliott в #6273
+<ul>
+<li>Премахнати v2-специфични CLI команди: <code>list block</code>, <code>list index</code>, <code>view index</code>, <code>gen index</code> и <code>gen bloom</code>.</li>
+</ul>
+</li>
+<li>Централизиран блок и WAL конфигурация: <code>block_builder</code> и <code>live_store</code> сега винаги използват <code>storage.trace.block</code> настройки; полетата за конфигурация на модулен блок са премахнати от @stoewer в #6647</li>
+<li>Скорошните заявки за данни вече гарантират пълни резултати, като се провалят, когато даден екземпляр изостава. По подразбиране <code>query_frontend.query_end_cutoff</code> на <code>30s</code> и <code>live_store.fail_on_high_lag</code> на <code>true</code> от @mapno в #7210 / #7232</li>
+<li>Забранено наследство (плоско, без обхват) заменя по подразбиране. Tempo отказва да стартира, ако бъдат открити наследени отмени. Задайте <code>enable_legacy_overrides: true</code> или <code>-config.enable-legacy-overrides=true</code>, за да се включите отново временно. Наследените замени ще бъдат премахнати в бъдеща версия от @electron0zero в #6741</li>
+<li>Конфигурацията на конфигурирани от потребителя замени <code>metrics_generator.processors</code> вече не се слива с замени по време на изпълнение. <code>metrics_generator.processors</code> вече има предимство пред заменките по време на изпълнение, съвпадайки с всяка друга конфигурация в конфигурируемите от потребителя замени. Настройката на <code>processors: []</code> деактивира всички процесори за клиента от @electron0zero в #7176 / #7185</li>
+<li>Активирано RetryInfo по подразбиране. <code>distributor.retry_after_on_resource_exhausted</code> сега по подразбиране е <code>5s</code> (беше <code>0</code>), така че OTLP clients получават подсказка за повторен опит за грешки ResourceExhausted от @electron0zero в #7088
+<ul>
+<li>Задайте на <code>0</code>, за да деактивирате целия клъстер, или задайте замяната за всеки клиент <code>ingestion.retry_info_enabled: false</code>, за да деактивирате за един клиент.</li>
+</ul>
+</li>
+<li>Премахнат дубликат <code>compaction</code> префикс от CompactorConfig CLI флагове от @electron0zero в #6909
+<ul>
+<li><code>compaction.compaction.block-retention</code> → <code>compaction.block-retention</code></li>
+<li><code>compaction.compaction.max-objects-per-block</code> → <code>compaction.max-objects-per-block</code></li>
+<li><code>compaction.compaction.max-block-bytes</code> → <code>compaction.max-block-bytes</code></li>
+<li><code>compaction.compaction.compaction-window</code> → <code>compaction.compaction-window</code></li>
+</ul>
+</li>
+<li>Премахнат приемник на OpenCensus от @javiermolinar в #6523</li>
+<li>Премахнато наследено знаме <code>mem-ballast-size-mbs</code> CLI от @orkhan-huseyn в #6403</li>
+<li>tempo-cli: Поддържа относително време (<code>now</code>, <code>now-1h</code>) за начални/крайни аргументи и стандартизира RFC3339 във всички команди от @electron0zero в #6458
+<ul>
+<li>Командата <code>query search</code> вече не приема времеви марки без часова зона, например <code>2024-01-01T00:00:00</code>; вместо това използвайте RFC3339, например <code>2024-01-01T00:00:00Z</code>, или относително време.</li>
+</ul>
+</li>
+<li>Консолидирана конфигурация за четене за скорошно прекъсване на данните. <code>query_frontend.search.query_ingesters_until</code> е премахнат в полза само на <code>query_frontend.search.query_backend_after</code> от @mapno в #6507</li>
+<li>Премахната остаряла <code>querier.query_live_store</code> конфигурация. Това поле трябва да бъде премахнато от конфигурациите при надграждане от @javiermolinar в #7048</li>
+<li>Оптимизиран TraceQL AST чрез пренаписване на условията на същия атрибут към техния еквивалент на масив от @stoewer в #6353
+<ul>
+<li>Леко променя семантиката за съвпадение на масива на операторите <code>!=</code> и <code>!~</code> и въвежда по-строги правила за регулярни изразни литерали.</li>
+</ul>
+</li>
+<li>Премахнати са остатъците от span-metrics и lazy-init генератор clients от @javiermolinar в #6618</li>
+<li>Изведена от експлоатация услуга за заявки MetricsGenerator за магазини за животни от @javiermolinar в #6615</li>
+<li>Премахнат процесор за локални блокове за генериране на метрики и свързаните водопроводи за локално съхранение на блокове от @javiermolinar в #6555</li>
+<li><code>SpanMetricsSummary</code> е премахнат и кодът на заявката е опростен от @javiermolinar в #6496 и #6510</li>
+<li>Задайте целта <code>all</code> да бъде 3.0-compatible и премахнете целта <code>scalable-single-binary</code> от @joe-elliott в #6283</li>
+<li>Почистено предприятие jsonnet от @javiermolinar в #6505</li>
+</ul>
+<h2>Промени</h2>
+<ul>
+<li>Спрете публикуването на 32-битови ARM бинарни архиви. Артефактите на изданието продължават да включват двоични файлове amd64 и arm64 от @javiermolinar в #7106</li>
+<li>Надстройте Tempo до Go 1.26.2 от @stoewer в #6443</li>
+<li>Разрешаване на дублиращи се измерения за показатели за обхват и графики на услугата. Това е валиден случай на употреба, ако се използват различни библиотеки с инструменти, с участъци, имащи <code>deployment.environment</code> и други <code>deployment_environment</code>, например от @carles-grafana в #6288</li>
+<li>Актуализиране на максималната продължителност по подразбиране за заявки за TraceQL показатели до един ден от @javiermolinar в #6285</li>
+<li>Задайте проверки на показателите на заявките TraceQL по подразбиране във Vulture от @javiermolinar в #6275</li>
+<li>Направете Tempo еднодвоичен пример, използвайки локалния бекенд от @javiermolinar в #7033</li>
+<li>Увеличете ограниченията за поглъщане от @javiermolinar в #7034</li>
+<li>Примери за неуспешно издание и конфигурация на генерирани операции към <code>grafana/tempo:3.0.0</code> от @javiermolinar в #7291</li>
+<li>TraceQL показатели: променете интервалите на стъпките по подразбиране, за да ги приведете в съответствие с новите vParquet5 времеви колони от @mdisibio в #6413</li>
+<li>Премахнете всички следи от ингестири от таблата за управление от @javiermolinar в #6352</li>
+<li>jsonnet: Добавяне на обем от данни празенДир към блок-билдера StatefulSet от @mapno в #6648</li>
+<li>Добавете бързи проверки към сборника за темпо миксин от @javiermolinar в #6696</li>
+<li>Отказ от metrics-generator no-local-blocks от @javiermolinar в #6707</li>
+<li>Собствен локален помощник за блокове и разделителни пръстени от @javiermolinar в #6808</li>
+<li>Проследяване на невалидно проследяване и изхвърляне на ID от @javiermolinar в #6799</li>
+<li>Отхвърляне на <code>query_frontend.rf1_after</code> и заявка за всички блокове независимо от коефициента на репликация за пътеки без показатели. Опростява миграцията от 2.x към 3.0 от @mapno в #6969</li>
+<li>Промиване на блокове към резервно хранилище от магазина на живо в единичен двоичен режим от @javiermolinar в #6941</li>
+<li>Премахнете остарялата конфигурация от примерите от @javiermolinar в #6980</li>
+<li>tempo-cli: Пренапишете <code>migrate overrides-config</code> и добавете команда <code>migrate overrides-per-tenant</code>, за да помогнете за мигрирането на наследените плоски замени към новия формат с обхват от @electron0zero в #6793</li>
+<li>Отделете livestore от генератора на метрики от @javiermolinar в #6506 и #6535</li>
+<li>Разкриване на OTLP HTTP и gRPC портове за Docker примери от @javiermolinar в #6296</li>
+</ul>
+<h2>Корекции на сигурността</h2>
+<ul>
+<li>Актуализиран <code>golang.org/x/net</code> до v0.55.0 от @renovate-sh-app[bot] в #7267</li>
+<li>Актуализиран <code>golang.org/x/crypto</code> до v0.52.0 от @renovate-sh-app[bot] в #7266</li>
+<li>Актуализиран <code>github.com/apache/thrift</code> до v0.23.0 от @renovate-sh-app[bot] в #7265</li>
+<li>Коригирана грешка при деление с нула в TraceQL изрази от @Proximyst в #6580</li>
+<li>Коригирано увисване на <code>intPow</code> за определени входове от @Proximyst в #6581</li>
+<li>Коригирано препълване на цели числа в параметрите на заявката чрез използване на <code>strconv.ParseUint</code> вместо <code>strconv.Atoi</code>/<code>strconv.ParseInt</code> за целочислени полета без знак от @ricardbejarano в #6612</li>
+</ul>
+<h2>Корекции на грешки</h2>
+<ul>
+<li>Коригирана паника в магазина на живо в наследено базирано на тагове търсене срещу vParquet5 блокове при съвпадение на атрибути, съхранени в целочислени специални колони от @mdisibio в #7135</li>
+<li>Коригирано управление на паника в магазина за животни в <code>iterateBlocks</code> пътеки на блок, така че неправилно формираните паркетни стойности връщат грешка, вместо да сриват процеса от @zhxiaogg в #7134</li>
+<li>Поправено е темпо-лешояд, игнориращ флага <code>-tempo-push-tls</code> в нормален режим на работа от @zachfi в #6976</li>
+<li>livestore: проверка на готовността преди забавяне за SearchRecent и QueryRange заявки от @zhxiaogg в #6911</li>
+<li>Коригирайте дисковия кеш SearchTagValuesV2 на живо, който никога не се попълва на пълни блокове от @mapno в #6858</li>
+<li>Коригирайте резервни колони в <code>block_builder</code> и <code>live_store</code>, за да използвате <code>storage.trace.block.parquet_dedicated_columns</code>, когато не е зададено чрез замени от @stoewer в #6647</li>
+<li>Принуждаване на магазина на живо да се рехидратира от периода за преглед на Kafka, когато липсват локални данни, като например PVC изтриване или нов възел, вместо възобновяване от ангажираната потребителска група, компенсирана от @oleg-kozlyuk-grafana в #6428</li>
+<li>Коригиране на презареждане на <code>span_name_sanitization</code> отмени по време на изпълнение от @electron0zero в #6435</li>
+<li>магазинът на живо почита опциите за конфигурация за блокови и WAL версии от @mdisibio в #6509</li>
+<li>конструкторът на блокове почита конфигурацията на глобалния блок за съхранение за блокови и WAL версии от @Harry-kp в #6532</li>
+<li>Нормализиране на заглавките на разрешените списъци при изграждане на картата на разрешените списъци от @javiermolinar в #6481</li>
+<li>Коригиране на грешка, свързана със специално филтриране на колони от @stoewer в #6586</li>
+<li>Коригиране на метрика за дедупирани обхвати на компактора, използвайки грешен тип, габарит вместо брояч, от @bejaratommy в #6576</li>
+<li>Генератор на метрики: Коригирайте недостатъчното попълване на брояча на активни серии в ограничителя на локалните серии, когато сериите за препълване са изтрити от @carles-grafana в #6568</li>
+<li>Пропускане на ограничител на етикет и дезинфекция за показатели target_info и host_info в metrics-generator от @electron0zero в #6660</li>
+<li>Коригиране на неправилни резултати от търсенето за някои заявки за нови колони с петна от @mdisibio в #6815</li>
+<li>Коригиране на грешка при повторно използване на буфера на vParquet5, при която атрибутите на събитията в специалните колони можеха да се запазят в допълнителни интервали и събития от @mdisibio в #6914</li>
+<li>Поправено условие за състезание, при което флагът <code>remove_owner_on_shutdown</code> беше зададен твърде късно, карайки собственика на дяла да остане на ринга от @oleg-kozlyuk-grafana в #6693</li>
+<li>Връща 400 вместо 500, когато заявките за query_range или query_instant имат неразборими параметри за начало/край от @ruslan-mikhailov в #6694</li>
+<li>Коригирайте показателите за извличане на блок-билдер, за да използвате броячи вместо измервателни уреди от @WinterCabbage в #6578</li>
+<li>Регистрирайте наемател при грешки при натискане на приемника от @javiermolinar в #6780</li>
+<li>Коригирайте условията на състезание в WAL блок от @ruslan-mikhailov в #6773</li>
+<li>Генератор на метрики: Коригирайте пропускането на target_info, когато атрибутите на ресурса имат празни стойности от @carles-grafana в #6774</li>
+<li>генератор на метрики: Източване на стари серии при подмяна на метрика, за да се предотврати изтичане на ограничител и постоянно преливане от @carles-grafana в #6653</li>
+<li>магазин на живо: коригирано неуспешно дерегистриране от пръстени за членство/разделяне по време на изключване от @zhxiaogg в #6848</li>
+<li>Спазвайте анулирането на контекста, когато четете WAL блоков итератор от @zhxiaogg в #6928</li>
+<li>Пълно изключване на lifecycler при грешки от @javiermolinar в #6906</li>
+<li>livestore: поправете едновременни WAL записи от периодични и изключващи флъшове от @zhxiaogg в #6972</li>
+<li>съхраняване на живо: коригирайте условията на състезание за крайната точка на стойностите на таговете от @ruslan-mikhailov в #7000</li>
+<li>съхраняване на живо: правилно изчисление на продължителността на забавяне от @ruslan-mikhailov в #6999</li>
+<li>лешояд: корекция за скорошни следи, когато <code>query_end_cutoff</code> е активиран от @ruslan-mikhailov в #7018</li>
+<li>Коригирайте WAL блокове, произвеждащи на живо, надвишаващи <code>max_block_bytes</code> при изчистване на големи партиди неактивни следи от @ruslan-mikhailov в #6971</li>
+<li>съхраняване на живо: пропускане на ретроспективен преглед, когато дялът е неактивен по време на мащабиране от @zhxiaogg в #7101</li>
+</ul>
+<h2>Нови сътрудници</h2>
+<p>Благодаря на следните сътрудници за първи път:</p></section>  <p class="upstream-link"> <a href="https://github.com/grafana/tempo/releases/tag/v3.0.0" target="_blank" rel="noopener"> Промяна на списъка · Оригинал на GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/tempo/2.10.6"> <span class="k">← Следваща</span> <span class="t">v2.10.6</span> </a> <a href="/releases/tempo/2.9.2"> <span class="k">Предишен →</span> <span class="t">v2.9.2</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Източник</div> <ul class="rail-list"> <li> <a href="https://github.com/grafana/tempo/releases/tag/v3.0.0" target="_blank" rel="noopener"> <span>Оригинал на GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/grafana/tempo" target="_blank" rel="noopener"> <span>grafana/tempo</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">На тази страница</summary> <nav> <a href="#" class>Акценти</a><a href="#" class>Характеристики</a><a href="#" class>Подобрения</a><a href="#" class>Критични промени</a><a href="#" class>Промени</a><a href="#" class>Корекции на сигурността</a><a href="#" class>Корекции на грешки</a><a href="#" class>Нови сътрудници</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">История на версиите</summary> <ul class="rail-list"> <li> <a href="/releases/tempo/3.1.1"> <span class="v">v3.1.1</span> <span class="d">26-10-21</span> </a> </li><li> <a href="/releases/tempo/3.0.5"> <span class="v">v3.0.5</span> <span class="d">26-10-21</span> </a> </li><li> <a href="/releases/tempo/2.10.10"> <span class="v">v2.10.10</span> <span class="d">26-10-21</span> </a> </li><li> <a href="/releases/tempo/2.10.9"> <span class="v">v2.10.9</span> <span class="d">26-10-20</span> </a> </li><li> <a href="/releases/tempo/3.0.4"> <span class="v">v3.0.4</span> <span class="d">26-10-16</span> </a> </li><li> <a href="/releases/tempo/3.1.0"> <span class="v">v3.1.0</span> <span class="d">26-09-29</span> </a> </li><li> <a href="/releases/tempo/3.0.3"> <span class="v">v3.0.3</span> <span class="d">26-08-13</span> </a> </li><li> <a href="/releases/tempo/2.9.5"> <span class="v">v2.9.5</span> <span class="d">26-08-13</span> </a> </li> </ul> <a href="/bg/releases/tempo" class="mono rail-all"> Вижте всички 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/bg/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Интелигентни данни за издаване с отворен код, публикувани ежедневно.</p> </div> <div class="footer-col"> <h3>Писта</h3> <ul> <li><a href="/bg/releases">Издания</a></li> <li><a href="/bg/projects">проекти</a></li> <li><a href="/bg/releases.xml">RSS канал</a></li> </ul> </div> <div class="footer-col"> <h3>Архив</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">китайски архив</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Технически бележки</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Мета</h3> <ul> <li><a href="/privacy">Политика за поверителност</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note принадлежат към техните проекти нагоре по веригата.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Търсене на издания"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Търсете издания, проекти, версии..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

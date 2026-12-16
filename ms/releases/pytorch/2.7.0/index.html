@@ -1,0 +1,1148 @@
+<!DOCTYPE html><html lang="ms" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>pytorch v2.7.0 Release review — STAGS NextStack</title><meta name="description" content="一句话判断：pytorch v2.7.0 是行为变更，升级前要逐项核对说明。[事实] 发布页列出的条目为：将 strict kwarg 添加到 nn.Module.setsubmodule 并修复非点划定字符串的错误；内核编译失败时出现更好的错误"><meta name="keywords" content="release note sumber terbuka, penjejak keluaran, pengagregat changelog, perubahan pecah, penjejak penamatan, keluaran Kafka, keluaran Spring Boot, keluaran Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ms/releases/pytorch/2.7.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ms/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="pytorch v2.7.0 Release review — STAGS NextStack"><meta property="og:description" content="一句话判断：pytorch v2.7.0 是行为变更，升级前要逐项核对说明。[事实] 发布页列出的条目为：将 strict kwarg 添加到 nn.Module.setsubmodule 并修复非点划定字符串的错误；内核编译失败时出现更好的错误"><meta property="og:url" content="https://www.stags.cn/ms/releases/pytorch/2.7.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ms"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ms","description":"STAGS mengindeks release note daripada projek infrastruktur dan AI — memecahkan perubahan, penamatan dan migrasi — dalam satu suapan yang mengutamakan bahasa Inggeris.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ms/releases/pytorch/2.7.0/#article","headline":"pytorch v2.7.0 Release review","datePublished":"2025-04-23","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/pytorch/pytorch"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Langkau ke kandungan</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ms/" class="brand" aria-label="STAGS NextStack — Perisikan keluaran sumber terbuka"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ms/releases">Keluaran</a><a href="/ms/projects">Projek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ms/releases" class="navmenu-item">Keluaran</a><a href="/ms/projects" class="navmenu-item">Projek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Keluaran carian"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Cari</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Bahasa"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">MS</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Bahasa"> <p class="langmenu-head">Bahasa</p> <a class="langmenu-item" href="/releases/pytorch/2.7.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/pytorch/pytorch_v2.7.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/pytorch/2.7.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/pytorch/2.7.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/pytorch/2.7.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/pytorch/2.7.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/pytorch/2.7.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/pytorch/2.7.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/pytorch/2.7.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/pytorch/2.7.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/pytorch/2.7.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/pytorch/2.7.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/pytorch/2.7.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/pytorch/2.7.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/pytorch/2.7.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/pytorch/2.7.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/pytorch/2.7.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/pytorch/2.7.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/pytorch/2.7.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/pytorch/2.7.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/pytorch/2.7.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/pytorch/2.7.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/pytorch/2.7.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/pytorch/2.7.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/pytorch/2.7.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/pytorch/2.7.0/" hreflang="ms" lang="ms" aria-current="true" data-on="true"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/pytorch/2.7.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/pytorch/2.7.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/pytorch/2.7.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/pytorch/2.7.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/pytorch/2.7.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/pytorch/2.7.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/pytorch/2.7.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/pytorch/2.7.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/pytorch/2.7.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ms/">Re</a> <span class="sep">/</span> <a href="/ms/releases">Keluaran</a> <span class="sep">/</span> <a href="/ms/releases/pytorch">pytorch</a> </nav> <h1 class="detail-title"> <span class="p">pytorch</span> v2.7.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> Kandungan daripada nota keluaran hulu, tanpa diubah. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Hulu</span> <a href="https://github.com/pytorch/pytorch" target="_blank" rel="noopener">pytorch/pytorch ↗</a>  <span class="sep" aria-hidden="true"></span> <span>5974 perkataan · 28 min baca</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--minor">bawah umur</span> <span><span class="k">Diterbitkan</span>Apr 23, 2025</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ms/releases/pytorch/2.7.0/">Salin pautan</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Halaman ini diterjemahkan secara automatik. Teks asal bahasa Inggeris ialah rujukan.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Tukar seni bina</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：pytorch v2.7.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">pytorch v2.7.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Public Pytho</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch.onn</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Standalone exp</text>
+<text x="387.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Deprecated wra</text>
+<text x="387.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#137296</text>
+<rect x="415.5" y="54" width="221.5" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--amber)"/>
+<text x="429.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LRSchedul</text>
+<text x="429.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">print_lr() and</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="429.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">Both are remov</text>
+<text x="621.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#147301</text>
+<rect x="649.0" y="54" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tensor.ne</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Always allocat</text>
+<text x="854.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Allocates on t</text>
+<text x="854.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#144958</text>
+<rect x="882.5" y="54" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Public AP</text>
+<text x="896.5" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Build, packa</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="221.5" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--amber)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CI/CD Ana</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Anaconda-based</text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">Anaconda suppo</text>
+<text x="387.5" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#144870</text>
+<rect x="415.5" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--accent)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Linux whe</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">manylinux buil</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">manylinux_2_28</text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#143423</text>
+<rect x="649.0" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="202" r="5" fill="var(--accent)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">C++ exten</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">py_limited_api</text>
+<text x="854.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Builds with -D</text>
+<text x="854.5" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#145764</text>
+<rect x="882.5" y="186" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">NCCL and </text>
+<text x="896.5" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core compile</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Torch Fun</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Torch Function</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Beta torch.com</text>
+<rect x="415.5" y="318" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">libtorch_</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Symbols were e</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Hidden by defa</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#142214</text>
+<rect x="649.0" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Native co</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No native PyTo</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Prototype PyTo</text>
+<rect x="882.5" y="318" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TorchIndu</text>
+<text x="896.5" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Dependencies</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Mega Cach</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No unified Meg</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Beta Mega Cach</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--amber)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Triton de</text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Triton version</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">Triton &gt;= 2</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#143817</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="852.5" cy="466" r="5" fill="var(--amber)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CUDA tool</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">CUDA 12.4 was </text>
+<text x="854.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">CUDA 12.4 is r</text>
+<text x="854.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#148895</text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tensor st</text>
+<text x="896.5" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">PyTorch 2.7 upgrades the compiler and cache stack with beta Torch Function Modes and Mega Cache, but drops older CUDA, Triton, Anaconda, and glibc paths—validate limited-API extensions, ONNX export calls, and scheduler usage before upgrading.</text>
+</svg></div> <figcaption>Dilukis oleh Penyelidikan STAGS</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body"><h1>pytorch v2.7.0</h1>
+<h1>PyTorch 2.7.0 Release Notes</h1>
+<ul>
+<li><a href="#sorotan">Sorotan</a></li>
+<li><a href="#tracked-regressions">Regression Dijejaki</a></li>
+<li>[Perubahan Tidak Serasi Ke Belakang](#perubahan-tidak serasi ke belakang)</li>
+<li><a href="#deprecations">Deprecations</a></li>
+<li><a href="#ciri-baru">Ciri Baharu</a></li>
+<li><a href="#penambahbaikan">Penambahbaikan</a></li>
+<li>[Pembetulan pepijat](#pembetulan pepijat)</li>
+<li><a href="#prestasi">Prestasi</a></li>
+<li><a href="#documentation">Dokumentasi</a></li>
+<li><a href="#pembangun">Pembangun</a></li>
+</ul>
+<h1>Sorotan</h1>
+<jadual>
+  <tr>
+   <td><strong>Beta</strong>
+   </td>
+   <td><strong>Prototaip</strong>
+   </td>
+  </tr>
+  <tr>
+   <td>Sokongan Torch.Compile untuk Mod Fungsi Obor
+   </td>
+   <td>Sokongan NVIDIA Blackwell Architecture
+   </td>
+  </tr>
+  <tr>
+   <td>Mega Cache
+   </td>
+   <td>Konteks Asli PyTorch Selari
+   </td>
+  </tr>
+  <tr>
+   <td>
+   </td>
+   <td>Meningkatkan Pecutan GPU Intel
+   </td>
+  </tr>
+  <tr>
+   <td>
+   </td>
+   <td>FlexAttention LLM <span style="text-decoration:underline;">pemprosesan token pertama</span> pada CPU X86 
+   </td>
+  </tr>
+  <tr>
+   <td>
+   </td>
+   <td>FlexAttention LLM <span style="text-decoration:underline;">pengoptimuman mod throughput</span> pada CPU X86
+   </td>
+  </tr>
+  <tr>
+   <td>
+   </td>
+   <td>Peta Foreach
+   </td>
+  </tr>
+  <tr>
+   <td>
+   </td>
+   <td>Perhatian Fleksibel untuk Inferens
+   </td>
+  </tr>
+  <tr>
+   <td>
+   </td>
+   <td>Sokongan Gabungan Prolog dalam Induktor
+   </td>
+  </tr>
+</table>
+Untuk mendapatkan butiran lanjut tentang ciri yang diserlahkan ini, anda boleh melihat di [siaran blog keluaran](https://pytorch.org/blog/pytorch2-7/).
+Di bawah ialah release note penuh untuk keluaran ini.
+# Regresi Dijejaki
+### NCCL init terkena kegagalan CUDA 'hujah tidak sah' pada pemacu 12.2
+Sesetengah pengguna dengan pemacu 12.2 CUDA (versi 535) melaporkan melihat "ralat pemacu CUDA: hujah tidak sah" semasa permulaan NCCL atau Symmetric Memory. Isu ini sedang dalam siasatan, lihat #150852. Jika anda menggunakan PyTorch daripada sumber, penyelesaian yang diketahui ialah membina semula PyTorch dengan CUDA 12.2 toolkit. Jika tidak, anda boleh cuba menaik taraf pemacu CUDA pada sistem anda.
+# Perubahan Tidak Serasi Ke Belakang
+### Menggugurkan sokongan untuk Triton < 2.2.0. Sokongan yang dialih keluar untuk CUDA 12.4, Anaconda dalam CI/CD.
+- Mengalih keluar sokongan CUDA 12.4 dalam CI/CD memihak kepada 12.8 (#148895, #142856, #144118, #145566, #145844, #148602, #143076, #148717)
+- Mengalih keluar sokongan Anaconda dalam CI/CD (#144870, #145015, #147792)
+- Menggugurkan sokongan untuk Triton < 2.2.0 (versi tanpa ASTSource) (#143817)
+### Sambungan C++ `py_limited_api=True` kini dibina dengan `-DPy_LIMITED_API` (#145764)
+Kami secara rasmi mula menghormati kwarg `py_limited_api=True` dalam 2.6 dan berhenti memautkan `libtorch_python.so` apabila bendera ditentukan, kerana libtorch_python.so tidak menjamin menggunakan API daripada Python terhad API yang stabil. Dalam 2.7, kami pergi lebih jauh dengan menyatakan bendera `-DPy_LIMITED_API` yang akan menguatkuasakan bahawa sambungan boleh dibina dengan API terhad. Hasil daripada penguatkuasaan ini, **sambungan tersuai yang menetapkan `py_limited_api=True` tetapi tidak mematuhi API terhad mungkin gagal dibina**. Untuk contoh, lihat #152243.
+Ini adalah tingkah laku yang lebih baik kerana ia adalah samar untuk menuntut agnostik CPython tanpa menguatkuasakan dengan bendera. Jika anda menghadapi isu ini, sila pastikan sambungan yang anda sedang bina tidak menggunakan sebarang API yang berada di luar Python terhad API, cth., `pybind`.
+### Tukar `torch.Tensor.new_tensor()` menjadi pada peranti Tensor yang diberikan secara lalai (#144958)
+Fungsi ini sentiasa mencipta Tensor baharu pada peranti "cpu" dan kini akan menggunakan peranti yang sama seperti objek Tensor semasa. Tingkah laku ini kini konsisten dengan kaedah `.new_*` yang lain.
+### Gunakan Manylinux 2.28 dan CXX11_ABI=1 untuk binaan roda Linux keluaran masa hadapan. 
+Dengan Migrasi ke manylinux_2_28 (berasaskan AlmaLinux 8), kami tidak lagi boleh menyokong distro OS dengan glibc2_26. Ini termasuk Amazon Linux 2 dan CentOS 7 yang popular. (#143423, #146200, #148028, #148135, #148195, #148129)
+### `torch.onnx.dynamo_export` kini menggunakan laluan logik ExportedProgram (#137296)
+Pengguna yang menggunakan `torch.onnx.dynamo_export` API mungkin melihat beberapa `ExportOptions` menjadi
+tidak disokong kerana suis dalaman untuk menggunakan `torch.onnx.export(..., dynamo=True)`: `diagnostic_options`, `fake_context` dan `onnx_registry` dialih keluar/diabaikan oleh `ExportOptions`. Hanya `dynamic_shapes` dikekalkan.
+Pengguna harus beralih menggunakan pilihan `dynamo=True` pada `torch.onnx.export` sebagai
+`torch.onnx.dynamo_export` kini ditamatkan. Manfaatkan hujah [`dynamic_shapes`](https://pytorch.org/docs/stable/export.html#torch.export.export) dalam `torch.onnx.export` untuk menentukan bentuk dinamik pada model.
+Versi 2.6.0
+```python
+torch.onnx.dynamo_export(model, *args, **kwargs)
+```
+Versi 2.7.0
+```python
+torch.onnx.export(model, args, kwargs=kwargs, dynamo=True)
+```
+### Tamat penamatan `LRScheduler.print_lr()` bersama-sama dengan kwarg `verbose` kepada pembina LRScheduler. (#147301)
+Kedua-dua API telah ditamatkan sejak 2.2. Sila gunakan `LRScheduler.get_last_lr()` untuk mengakses kadar pembelajaran sebaliknya.`print_lr` dan `verbose` mengelirukan, tidak didokumenkan dengan betul dan kurang digunakan, seperti yang diterangkan dalam #99270, jadi kami menafikannya dalam 2.2. Sekarang, kami melengkapkan penamatan dengan mengalih keluarnya sepenuhnya. Untuk mengakses dan mencetak kadar pembelajaran LRScheduler:
+Versi 2.6.0
+```python
+optim = ...
+lrsched = torch.optim.lr_scheduler.ReduceLROnPlateau(optim, verbose=True)
+// lrsched will internally call print_lr() and print the learning rate      
+```
+Versi 2.7.0
+```python
+optim = ...
+lrsched = torch.optim.lr_scheduler.ReduceLROnPlateau(optim)
+print(lrsched.get_last_lr())
+```
+Simbol ### libtorch_python.so kini tidak kelihatan secara lalai pada semua platform kecuali Apple (#142214)
+Sebelum ini, simbol dalam libtorch_python.so telah didedahkan dengan keterlihatan lalai. Kami telah beralih kepada lebih sengaja tentang perkara yang kami dedahkan sebagai simbol awam untuk python API kami dalam C++. Selepas #142214, simbol awam akan ditandakan secara eksplisit manakala yang lain akan disembunyikan. Sesetengah sambungan menggunakan simbol peribadi akan melihat kegagalan pemaut dengan perubahan ini.
+### Sila gunakan `torch.export.export` dan bukannya `capture_pre_autograd_graph` untuk mengeksport model untuk kuantiti eksport pytorch 2 (#139505)
+`capture_pre_autograd_graph` ialah API sementara dalam `torch.export`. Memandangkan kini kami mempunyai API jangka panjang yang lebih baik: `export` tersedia, kami boleh menghentikannya.
+Versi 2.6.0
+```python
+from torch._export import capture_pre_autograd_graph
+from torch.ao.quantization.quantize_pt2e import prepare_pt2e
+from torch.ao.quantization.quantizer.xnnpack_quantizer import (
+    XNNPACKQuantizer,
+    get_symmetric_quantization_config,
+)
+quantizer = XNNPACKQuantizer().set_global(
+    get_symmetric_quantization_config()
+)
+m = capture_pre_autograd_graph(m, *example_inputs)
+m = prepare_pt2e(m, quantizer)
+```
+Versi 2.7.0
+```python
+from torch.export import export
+from torch.ao.quantization.quantize_pt2e import prepare_pt2e
+# please get xnnpack quantizer from executorch (https://github.com/pytorch/executorch/)
+from executorch.backends.xnnpack.quantizer.xnnpack_quantizer import (
+    XNNPACKQuantizer,
+    get_symmetric_quantization_config,
+)
+quantizer = XNNPACKQuantizer().set_global(
+    get_symmetric_quantization_config()
+)
+m = export(m, *example_inputs)
+m = prepare_pt2e(m, quantizer)
+```
+### Antara muka baharu untuk `torch.fx.passes.graph_transform_observer.GraphTransformObserver` untuk mendayakan penjejakan asal Tahap Nod (#144277)
+Kami kini menjejaki pemetaan antara nod dalam graf pra-grad dan pasca-grad. Lihat isu untuk contoh bahagian hadapan untuk menggambarkan transformasi. Untuk mengemas kini subkelas `GraphTransformObserver` anda, bukannya menggantikan `on_node_creation` dan `on_node_erase`, terdapat fungsi baharu `get_node_creation_hook`, `get_node_erase_hook`, `get_node_replace_hook` dan `get_deepcopy_hook`. Ini didaftarkan pada ahli `GraphModule` `GraphTransformObserver` semasa masuk dan keluar dari blok `with`
+Versi 2.6.0
+```python
+class MyPrintObserver(GraphTransformObserver):
+    def on_node_creation(self, node: torch.fx.Node):
+        print(node)
+```
+Versi 2.7.0
+```python
+class MyPrintObserver(GraphTransformObserver):
+    def get_node_creation_hook(self):
+        def hook(node: torch.fx.Node):
+            print(node)
+        return hook
+```
+### `torch.ao.quantization.pt2e.graph_utils.get_control_flow_submodules` tidak lagi terbuka (#141612)
+Kami merancang untuk menjadikan semua fungsi di bawah `torch.ao.quantization.pt2e.graph_utils` peribadi. Kemas kini ini menandakan `get_control_flow_submodules` sebagai API peribadi. Jika anda perlu atau ingin terus menggunakan `get_control_flow_submodules`, sila buat panggilan peribadi dengan menggunakan `_get_control_flow_submodules`.
+**Contoh:**
+Versi 2.6:
+```python
+>>> from torch.ao.quantization.pt2e.graph_utils import get_control_flow_submodules
+  ```
+Versi 2.7:
+```python
+>>> from torch.ao.quantization.pt2e.graph_utils import get_control_flow_submodules
+ImportError: cannot import name 'get_control_flow_submodules' from 'torch.ao.quantization.pt2e.graph_utils'
+>>> from torch.ao.quantization.pt2e.graph_utils import _get_control_flow_submodules  # Note: Use _get_control_flow_submodules for private access
+```
+# Penamatan
+### `torch.onnx.dynamo_export` ditamatkan (#146425, #146639, #146923)
+Pengguna harus menggunakan pilihan `dynamo=True` pada `torch.onnx.export`.
+Versi 2.6.0
+```python
+torch.onnx.dynamo_export(model, *args, **kwargs)
+```
+Versi 2.7.0
+```python
+torch.onnx.export(model, args, kwargs=kwargs, dynamo=True)
+```
+### `XNNPACKQuantizer` ditamatkan dalam PyTorch dan dialihkan ke ExecuTorch, sila gunakannya daripada `executorch.backends.xnnpack.quantizer.xnnpack_quantizer` dan bukannya `torch.ao.quantization.quantizer.xnnpack_quantizer`. (#144940)
+`XNNPACKQuantizer` ialah pengkuantiti untuk xnnpack yang telah ditambahkan ke dalam pytorch/pytorch untuk pembangunan awal. Walau bagaimanapun, kerana ia tidak berkaitan dengan aliran kerja pengkuantitian teras kami, sebaliknya kami telah mengalihkannya ke ExecuTorch. Sila gunakannya daripada `executorch.backends.xnnpack.quantizer.xnnpack_quantizer` dan bukannya `torch.ao.quantization.quantizer.xnnpack_quantizer`.
+Versi 2.6.0
+```python
+from torch._export import capture_pre_autograd_graph
+from torch.ao.quantization.quantize_pt2e import prepare_pt2e
+from torch.ao.quantization.quantizer.xnnpack_quantizer import (
+    XNNPACKQuantizer,
+    get_symmetric_quantization_config,
+)
+quantizer = XNNPACKQuantizer().set_global(
+    get_symmetric_quantization_config()
+)
+m = capture_pre_autograd_graph(m, *example_inputs)
+m = prepare_pt2e(m, quantizer)
+```
+Versi 2.7.0
+```python
+# we also updated the export call
+from torch.export import export
+from torch.ao.quantization.quantize_pt2e import prepare_pt2e
+# please get xnnpack quantizer from executorch (https://github.com/pytorch/executorch/)
+from executorch.backends.xnnpack.quantizer.xnnpack_quantizer import (
+    XNNPACKQuantizer,
+    get_symmetric_quantization_config,
+)
+quantizer = XNNPACKQuantizer().set_global(
+    get_symmetric_quantization_config()
+)
+m = export(m, *example_inputs)
+m = prepare_pt2e(m, quantizer)
+```
+# Ciri baharu
+## Kejuruteraan Lepasan
+- Menambah sokongan untuk CUDA 12.8 dalam CI/CD (#145567, #145789, #145792, #145765, #146019, #146378, #146957, #147037, #146260, #146260, #147480, #146265, #14748)
+- Menambahkan sokongan Python 3.13 dan 3.13t dalam CI/CD (#144698, #143078, #144697, #143074, #141806, #146614)
+- Menambah sokongan aarch64 untuk pakej pytorch-triton (#148768, #148705)
+- Menambah sokongan Windows XPU CI/CD (#148755, #147637, #148313, #143185, #148319, #144316, #144644, #144034, #145255)
+- Menambah sokongan untuk ROCm MI300 CI/CD (#143673, #145504, #146675, #147904, #145398, #145621, #145829, #145790, #144594)
+- Menambah sokongan untuk [PEP585](https://peps.python.org/pep-0585/), Jenis Pembayang Generik Dalam Koleksi Standard (#145707, #145177, #145708, #145342, #145101)
+- Menambah Windows Arm64 Nightly Builds (#139760)
+## Python Bahagian Hadapan
+- Memperkenalkan ruang nama `torch.utils.serialization.config` baharu untuk semua konfigurasi berkaitan siri (#143324)
+- Tambahkan `torch.serialization.config.save.use_pinned_memory_for_d2h` untuk mempercepatkan `torch.save` apabila melewati peranti gpu (#143342)
+- Tambahkan `torch.utils.serialization.config.load.calculate_storage_offsets` untuk mengurangkan bacaan rawak dan meningkatkan prestasi dengan ketara untuk storan dengan prestasi akses rawak yang buruk (#143880)
+- Tambahkan sokongan untuk pengendali `__torch_function__` pada argumen dtype, serupa dengan objek subkelas (#145085)
+## Sambungan C++
+- Sokong sambungan libtorch-agnostik dengan ABI obor yang stabil (#148892, #148832, #148124, #149208, #149052)
+## Diedarkan
+#### Konteks Selari
+- Kami menyediakan Konteks Selari API (#131351) untuk pengguna menyelaraskan `torch.nn.functional.scaled_dot_product_attention` ke atas dimensi jujukan. Kami laksanakan
+  Ring Attention (#131351) dan pendekatan berasaskan AllGather (#132820) di mana pengumpulan semua dikeluarkan sebelum SDPA tempatan yang pertama
+  dan SDPA tempatan yang seterusnya perlu menunggu sehingga pengumpulan semua selesai, dan menawarkan pengguna API (#142093) untuk memilih pendekatan yang diingini. Pelaksanaannya
+  kini menyokong tiga kernel SDPA: `SDPBackend.FLASH_ATTENTION`, `SDPBackend.EFFICIENT_ATTENTION` dan `SDPBackend.CUDNN_ATTENTION` (#148537). Kami juga
+  mengesahkan bahawa pelaksanaan Context Parallel kami serasi dengan paralelisma lain dan `torch.compile`.
+#### c10d
+- Dilaksanakan ncclCommInitRankScalable (bercantum #136789) (#144794)
+#### Pusat Pemeriksaan Teragih (DCP)
+- Pelan simpan cache: untuk mengurangkan overhed daripada langkah perancangan (#147116, #147343)
+- Bina pembaca/penulis storan untuk menulis pusat pemeriksaan dalam format HF (#148089)
+## CUDA
+- Sokongan Blackwell ditambah merentas kernel asli, perpustakaan matematik CUDA dan `torch.compile` (#145270)
+- Jadikan `torch.cuda.gds` APIs awam (#147120)
+## MPS
+- Prototaip torch.compile untuk Logam (#143893)
+- Menyediakan pengarangan isirong Logam melalui Python (#148972)
+## ROCm
+- Perhatian Cekap Memori CK (sokongan berat sebelah perhatian) (#147778)
+- Bahagian Belakang Perhatian Denyar CK (#143695)
+- Sokongan Windows yang dipertingkatkan untuk PyTorch pada ROCm (#148563, #144098)
+- Sokongan untuk gfx1102 arch (Navi33) dalam binaan roda (#147761)
+- hipblaslt rowwise f8 gemm (#144432)
+## XPU
+- Tambahkan sokongan AOT Inductor untuk Intel GPU (#140269, #140664, #149175)
+- Sokong `torch.compile` pada Platform Windows untuk XPU (#147637, #144316, #149511)
+- Sokong SYCL dengan `torch.utils.cpp_extension` APIs (#132945)
+- Tingkatkan prestasi GPU Intel pada Kuantiti Latihan Pasca Eksport PyTorch 2 (#136753, #135465,#135337, #135189)
+- Dayakan windows Kineto profiler(#148319)
+- Dayakan sokongan TF32 untuk XPU berdasarkan hujung belakang oneDNN (#137570)
+## obor.susun
+#### Dinamo
+- Menyokong pengesanan `contextlib.contextmanager` dalam Dynamo (#136033)
+- `nonstrict_trace` escape hatch untuk menggunakan penjejakan tidak ketat pada kod yang sukar untuk disusun (#146367)
+- Kompilasi tertunda untuk bentuk dinamik (#147983)
+- Sokongan penjana pengesanan (#141055)
+- Senarai putih fail sumber untuk menggunakan bentuk dinamik (#147979)
+- Menyokong pengesanan subkelas `list` (#146819)
+#### Induktor
+- Dayakan bukan kuasa-2 `head_dim` untuk FlexAttention (#133495).
+- Tambah pilihan penalaan parameter kernel FlexAttention: `num_warps` dan `num_stages` (#139639).
+- Menyokong vektorisasi untuk skor dan topeng dalam FlexAttention CPU (#143638).
+- `ConfigFuzzer`: alat penyahpepijatan baharu yang direka bentuk untuk mengaburkan konfigurasi penyusunan Torch. Memandangkan fungsi ujian, ia akan mengenal pasti gabungan konfigurasi yang membuang ralat semasa penyusunan dan pelaksanaan (#139736) (#145565).
+- Menyokong gabungan ops mengikut arah ke dalam Prolog Templat. `TORCHINDUCTOR_PROLOGUE_FUSION` mendayakan ciri ini (#147008).
+- Tambahkan tahap instantiasi untuk menjana konfigurasi dalam bahagian belakang CUTLASS. Tetapkan `TORCHINDUCTOR_CUTLASS_INSTANTIATION_LEVEL`. Rujuk config.py untuk mendapatkan maklumat (#146230).
+- Tambahkan konfigurasi L2 Swizzle untuk bahagian belakang CUTLASS: `cuda.cutlass_max_profiling_swizzle_options` (#146088).
+- Pancarkan CMakeLists.txt apabila `package_cpp_only` ditentukan dalam AOTI (#143352).
+- Satu graf Dynamo kini boleh memetakan kepada berbilang graf induktor dengan fungsi `graph_partition` yang berbeza. Tetapkan `graph_partition` dalam konfigurasi induktor untuk mendayakan (#147038).
+## Profiler
+- Tambahkan nama lebihan pada profiler (#143114)
+- Dayakan pemprofilan pada semua urutan melalui `experimentalConfig` (#143659)
+## Kuantiti
+- Membolehkan kernel daripada KleidAI menjalankan model yang dikuantasikan supaya pemberat berada dalam int4 (dengan pengkuantitian simetri sama ada menggunakan saluran-bijak atau kumpulan-kumpulan, dengan saiz kumpulan ialah gandaan 32), manakala pada masa jalan pengaktifan dikuantasikan secara dinamik daripada fp32 ke int8 dan pemberat dibalikkan daripada int4 ke int8dilaksanakan supaya int4 ke int8 dilaksanakan. Pengkuantitian dinamik pengaktifan dan pendaraban matriks ini dilakukan di dalam fungsi `torch.ops.aten._dyn_quant_matmul_4bit`, manakala pemberat, berskala dan berat sebelah pilihan dibungkus dalam `torch.ops.aten._dyn_quant_pack_4bit_weight`. Untuk menggunakannya pada model anda, anda boleh mengukurnya menggunakan contoh berikut yang memanfaatkan `torchao`:
+```python
+from torchao.dtypes import PlainLayout
+from torchao.experimental.packed_linear_int8_dynamic_activation_intx_weight_layout import (
+    PackedLinearInt8DynamicActivationIntxWeightLayout,
+)
+from torchao.experimental.quant_api import (
+    int8_dynamic_activation_intx_weight,
+)
+from torchao.quantization.granularity import (
+    PerGroup,
+    PerRow,
+)
+from torchao.quantization.quant_api import quantize_
+from torchao.quantization.quant_primitives import MappingType
+my_model = Model()
+quantize_(
+    my_model,
+    int8_dynamic_activation_intx_weight(
+        weight_dtype=torch.int4,
+        granularity=PerGroup(32), # PerRow() is also supported
+        has_weight_zeros=True, # Should be True
+        weight_mapping_type=MappingType.SYMMETRIC_NO_CLIPPING_ERR # MappingType.SYMMETRIC can also be used but increases error
+        layout=PackedLinearInt8DynamicActivationIntxWeightLayout(target="aten"),
+    ),
+)
+```
+## ONNX
+#### `torch.onnx.verification.verify_onnx_program` (#148396, #148706, #148730, #148707)
+Pengesahan baharu API `torch.onnx.verification.verify_onnx_program` kini boleh digunakan untuk mengesahkan ketepatan berangka model ONNX yang dieksport. Pengguna boleh menggunakan pilihan `compare_intermediates` untuk mengenal pasti mana-mana operator yang menyebabkan percanggahan berangka dalam tensor perantaraan. Anda boleh menggunakan alat seperti [model-explorer](https://github.com/justinchuby/model-explorer-onnx) untuk memvisualisasikan hasil pengesahan.
+- Sokong nama paksi tersuai melalui `dynamic_shapes` (#146321)
+- `torch.onnx.export(dynamo=True)` kini mengoptimumkan model output secara lalai (#146187)
+# Penambahbaikan
+## Kejuruteraan Lepasan
+- Menambah ujian Penanda Aras TorchCache (#147641, #147688, #147782, #147780, #147781, #147783, #147546)
+- Naik taraf CD kepada 6.3 untuk ROCm (#142152, #142151, #143613)
+- Tambahkan cufile pada senarai kebergantungan untuk binaan CUDA 12.x dan dayakan penggunaan secara lalai (#145748, #148465, #148137)
+- Tambahkan sokongan untuk gfx1102 dan gfx12 pada binaan roda ROCm dan libtorch (#147761, #148562)
+## Python Bahagian Hadapan
+- Tambahkan sokongan untuk skalar CPU dalam `torch.addcmul` (#143264)
+- Tetapkan bendera `-DPy_LIMITED_API` untuk `py_limited_api=True` cpp_extensions (#145764)
+- Tambahkan sokongan untuk bersiri untuk uintx/intx dalam weights_only (#147500)
+- Tambahkan amaran pada `torch.jit.load` (#143403)
+- Jadikan penjajaran rekod/storan dalam `torch.save` boleh dikonfigurasikan (#147788)
+- Sokong pernyataan `with` pada obor. Aliran (#140138)
+## Autograd
+- Benarkan `torch.autograd.graph.GradientEdge` sebagai `torch.autograd.backward` keluaran #144744
+- Laksanakan kecerunan untuk `residuals` daripada `torch.linalg.lstsq` #148526
+- Tambahkan kernel deterministik untuk `reflection_pad2d_backward` (#136241)
+- Tingkatkan pelaksanaan CUDA asli pas mundur softmax (#145866)
+- Perbaik plot sempadan Pareto untuk AutoAC (#148678)
+## Pemuat data
+- Pemuat data mengagihkan tugas kepada pekerja apabila ia tersedia apabila `in_order` ialah `False` (#142324)
+- Kemas kini memori pin APIs yang berkaitan untuk tidak lulus hujah `device`. `device` dan `pin_memory_device` tidak digalakkan dan akan ditamatkan pada masa hadapan. (#131858)
+## Algebra Linear
+- Tingkatkan pengesahan hujah malap untuk input kosong untuk `torch.cum{min,max}`. (#143920)
+- Buang ralat dengan betul semasa cuba mengisih nombor kompleks. (#144113)
+## Tensor Bersarang (NJT)
+- Sokong NJT `chunk()` ke belakang pada kelompok malap (#144584)
+- Sokong baki fungsi kilang `*_like` untuk NJT (#144889)
+- Tingkatkan `matmul` dengan NJT melalui sokongan dan komposisi ke belakang dengan tensor padat (#144587, #146405)
+## obor.nn
+- Tambahkan `strict` kwarg pada `nn.Module.set_submodule` dan betulkan pepijat untuk rentetan bukan titik (#143455)
+- Tingkatkan semakan dimensi input untuk `reflection_pad1d`, `reflection_pad2d` dan `reflection_pad3d` (#141670)
+## obor.optimum
+- Refactor AdamW kepada subkelas Adam (#143710, #144972)
+- Tambahkan sokongan untuk LR dan weight_decay yang boleh dibezakan dalam SGD, Adam(W) (#143510, #143679, #143726)
+## Bina Frontend
+- Buat PyTorch dengan OpenMP dipasang HomeBrew (#145870)
+- Dayakan onednn dalam pytorch untuk seni bina ppc64le (#143743)
+- Dayakan binaan untuk keluarga GPU Blackwell (#145436)
+- Betulkan OOM semasa membina RasberryPi dengan memecah fail yang dijana kod (#144364)
+## Bahagian Hadapan C++
+- Perkenalkan API `isAcceleratorExcluded` baharu (#144959)
+## Diedarkan
+#### c10d
+- Dipermudahkan `abort` dan `shutdown` dengan menambahkan kedua-duanya pada objek `Backend` dan `ProcessGroup` (#148798)
+- Menggunakan `new_group` dan bukannya `split_group` pada peranti bukan CUDA (#141469)
+- Mengalih keluar `call_guard` dalam pybind object init c10d (#143598)
+- Mendayakan laluan penggabungan pada XPU dan hantar ke penghalang tensor XPU jika bahagian belakang XCCL ditentukan. (#143735)
+- Pengiraan rujukan Python PyWork yang dipelihara apabila digunakan dalam kolektif berfungsi (#146376)
+- Mendayakan soft fail bind apabila stor ejen aktif di dalam TCPStore (#147465)
+- Menjadikan `getDefaultBackend` lebih tahan terhadap kesalahan (#148596)
+#### DistributedDataParallel (DDP)
+- Menambah pilihan `init_sync` untuk mengawal kolektif semasa permulaan (#142824)
+- Pengurangan python dipisahkan daripada mod kompilasi (#147123)
+#### FullyShardedDataParallel2 (FSDP2)
+- Apit `reduce_dtype` dalam lazy init (#143297)
+- Mendayakan FSDP2 pada peranti XPU (#143737)
+- Menjadikan keadaan pasca ke belakang lebih teguh (#144781)
+- Mendayakan peranti MTIA dalam kod perpustakaan FSDP2 (#145842)
+- Mengelakkan menetapkan semula pembilang versi all_gather_output dalam inference_mode (#146709)
+- Disokong mengabaikan parameter dalam FSDP2 (#146631)
+- Mendayakan ujian FSDP pada peranti XPU (#147518)
+- Mendayakan FSDP2 pada peranti HPU (#148667)
+#### DTensor
+- Menambahkan `aten.amin/amax` pada `linear_reduction_strategy` (#143747)
+- Menambahkan `src_data_rank` pada `distribute_tensor` API (#143883)
+- Menambah strategi untuk `_scaled_mm` (#143760)
+- Menambahkan sokongan operasi `aten.view.dtype` (#144404)
+- Mendayakan sharding prop untuk mengendalikan pengiraan mesh silang (#147869)
+- Menambahkan sokongan op CuDNN SDPA pada DTensor (#148537)
+- `shard_dim_alltoall` Dioptimumkan untuk menggunakan `alltoall_single` (#148868)
+- `_shard_tensor` ditamatkan untuk menggunakan `src_data_rank=None` (#144171)
+- Menambah strategi ops mengikut arah untuk `aten.minimum` (#145816)
+#### TensorParallel
+- Kwarg `src_data_rank` disebarkan dalam TP API (#144005)
+#### Anjal Obor
+- Menambah logik bunuh untuk proses semasa apabila membunuh pekerja (#141060)
+- Menjadikan `etcd_rendezvous` boleh diimport secara terbuka (#145396)
+- Mendedahkan hujah keepalive pertemuan (#145228)
+#### Kerja paip
+- Menambah utiliti `generate_stage_to_rank_mapping` (#146193)
+- Mengalih keluar `stage_index_to_group_rank` daripada jadual (#146217)
+## CPU
+#### Am
+- Laksanakan operasi gabungan untuk apungan, berganda, int dalam bahagian belakang VEC ATen untuk SVE (#146479)
+- Tingkatkan submodul oneDNN kepada v3.7.1 (#148293)
+#### x86
+- Tambahkan sokongan untuk int8 `brgemm` (#143384)
+## CUDA
+- Perhalusi keutamaan Strim CUDA (#143849)
+- Dedahkan sifat peranti `sharedMemPerMultiprocessor` kepada python (#143119)
+- Dedahkan baki sharedMem `cudaDeviceProps` kepada python (#143226)
+- Tambah semak julat untuk embedding_bag pada input `index >= 0` peranti cuda (#140791)
+- Betulkan amaran linter (#147386)
+- Tukar tingkah laku menyematkan memori supaya ia tidak memulakan konteks cuda jika ia belum ada (#145752, #149033)
+- Tambahkan kernel cutlass untuk mm skala baris pada SM 10.0 (blackwell) (#148421)
+- Tambahkan `get_stream_from_external` API untuk bahagian belakang CUDA (#143799)
+- Kemas kini submodul cuDNN-frontend kepada 1.10.0, digunakan oleh convolution cuDNN dan penyepaduan SDPA (#145780)
+## MPS
+- Menambahkan sokongan pada MPS untuk pengendali: `angle`, `entr`, `spherical_bessel_j0`, `xlog1py`, ` sinc`, `round.decimals`, `linalg.det`, ` cholesky.ex`, ZZPH173ZPH1, ` bilineard2d_aa`, ZZPH17ZPH17, ZZPH17 `cholesky`, `fused_rms_norm`, `lu_unpack`, `lu_factor_ex`, `slogdet` dan `logdet` (#143449, #147948, #146818, #147687, #146536, #146536, #146536, #146536, #146536, #146536, #146536, #149, #147, #145526, #146531, #146465, #145701, #145301, #146681, #144651, #145341, #146771, #147914)
+- Memanjangkan sokongan jenis data untuk `angle` dan `atan2` untuk jenis panjang, `torch.special.sinc` kepada kompleks, `torch.mm` / `torch.bmm` kepada jenis kamiran (#149017, #146648, #145809, #147526)
+- Sokong `torch.accelerator.synchronize()` pada MPS (#143171)
+- Tambah pemeriksaan ralat semasa menghantar kernel (#146458)
+- Untuk MPSInductor
+  * Betulkan penjanaan indeks untuk transpose (#143973)
+  * Betulkan seruan kernel berbilang rangevar (#144050)
+  * Ralat yang lebih baik apabila kernel gagal dikompilasi (#144649)
+  * Betulkan pengurangan prod dan jumlah yang besar (#148975)
+  * Menambah sokongan kepada MPSInductor untuk pengendali: `gamma`, `zeta`, `sinc`, `spherical_bessel_j0`, `entr` (#145341, #146465, #146539, #147650, #148128)
+## ROCm
+- Betulkan TunableOp UT: Penampan Berputar (#143172)
+- Dayakan *_load_dwordx4 ISA untuk BFloat16 dan Half. (#141397)
+- Betulkan keadaan untuk penalaan tensor kecil (#144087)
+## XPU
+- Dayakan FP64 GEMM (#140677)
+- Dayakan sokongan CSR Jarang (#144722)
+- Tingkatkan pelaksanaan Strim XPU(#141123,#141119,#142347)
+- Dayakan XPU untuk Induktor MM Triton Kernel Penanda Aras (#148237)
+- Selaraskan susun atur keluaran XPU `convolution_backward` antara tensor palsu dan tensor keluaran sebenar (#146880)
+- Tingkatkan pengendalian dan pelaporan ralat dalam fail CMake (#149353)
+- Perhalusi mesej ralat `torch.xpu.get_device_properties` API (#144379)
+- Dayakan sokongan `nested_layer_norm` untuk XPU (#148593)
+- Umumkan daftar masuk `is_big_gpu()` Induktor (#143491)
+- Benarkan peranti XPU dalam fungsi kilang tensor mampat yang jarang (#147306)
+## Profiler
+- Tambahkan bendera pilihan pada pemprofil untuk menogol korelasi luaran (#143314)
+- Tambahkan delimeter dalam vizualizer memori untuk menunjukkan tempat addr peruntukan bermula (#147461)
+- Tambahkan entri terakhir pada nilai terpotong dalam Kineto args (#148576)
+- Tambahkan aktiviti pemprofil untuk peranti HPU (#148182)
+- Tambahkan ketersediaan HPU pada profiler (#149115)
+## obor.susun
+#### Dinamo
+- Sokongan pengesanan yang lebih baik untuk subkelas `dict` yang ditentukan pengguna (#143548)
+- Mesej pemisah graf yang dipertingkatkan untuk beberapa tapak pemisah graf biasa (#146525)
+- Pengesanan pengecualian dipertingkatkan (#146492)
+- Alih keluar beberapa modul terbina dan pihak ketiga daripada fail langkau `trace_rules.py` (#145856)
+- Alih keluar beberapa pembolehubah khusus untuk kelas pihak ketiga tertentu (cth. `transformers` `ModelOutput`) (#143567)
+- Autograd tersusun menggugurkan keperluan anotasi untuk fungsi autograd tersuai (#146229, #146720)
+#### AOTDispatcher
+* Betulkan kes tepi masa kompilasi kuadratik semasa latihan apabila anda mempunyai rantaian pengiraan selari yang panjang (#145082)
+* mengendalikan penyusunan mutasi pada tangen dalam autograd tersuai.Fungsi (#141131)
+* mengendalikan penyusunan mutasi input penimbal dalam bentuk `buffer.copy_(int)` (#141161)
+* Betulkan pengendalian pengendali tersuai boleh ubah dalam kompilasi apabila digunakan dengan `torch.inference_mode` (#147925)
+#### Bentuk Dinamik
+* Pengendalian symint tanpa sokongan yang lebih baik untuk `topk` (#147017)
+* sokongan bentuk dinamik untuk `interpolate(antialias=True)` ke belakang (#141198)
+* Pengendalian symint tidak bersandar yang lebih baik dalam pembahagi (#143877)
+* Sokong input bentuk dinamik ke `nonzer_static` (#146006)
+* Tingkatkan pengelogan dalam rangka kerja bentuk simbolik (penjejakan asal, mesej ralat) (#143378, #146625, #146583, #146532, #145354, #146858, #146939, #146955, #147241, #147241, #147241 #147836, #146298)
+* Permudahkan dan percepatkan `_compute_symbolic_stride()` (#138844)
+* Tambahkan kwarg maks kepada `torch._check` (#144471)
+* Gunakan petunjuk pada simbol bukan expr apabila mewujudkan perantara tensor yang tidak disandarkan dalam pembahagi (#144097)
+* Tambahkan konfigurasi `backed_size_oblivious` (#148696)
+* Tambah mod ketat `mark_unbacked` (#147333, #147342)
+#### Penguraian, FakeTensor dan meta tensor
+Beberapa penguraian operator menerima penambahbaikan/pembetulan pepijat:
+* `torch._refs.tensor` (#143461)
+* `torch._refs.mean` (#147188)
+* `linspace` (#147997)
+* `addmv` (#143792)
+Pelaksanaan meta tensor baharu untuk beberapa pengendali pytorch:
+* `nonzero` (#144727)
+* `silu`, `sigmoid`, `_softmax`, `embedding` (#147862)
+Pelaksanaan tensor palsu baharu untuk beberapa pengendali pytorch:
+* `unique_consecutive` (#145649)
+Beberapa penambahbaikan FakeTensor umum
+* paksa `UntypedStorage.from_buffer(buf)` untuk mengembalikan storan meta di bawah FakeTensorMode (#146642)
+* sokong `meta_tensor.to(device='cpu')` di bawah `fake_mode` (#146729)
+#### Induktor
+- Tambah sokongan pemprofilan untuk kernel CPU FlexAttention berkod (#145894).
+- Penambahbaikan FlexAttention lain: (#147765) (#147435) (#147010) (#146657) (#145059) (#144938) (#143299) (#142281) (#147918) (#14885).
+- Tambah sokongan Induktor untuk RSPLIT koperasi bukan kuasa-2 (#145689).
+- Alih keluar kebergantungan masa jalan pada pembungkusan (#149125) 
+- Tambahkan sokongan Cutlass untuk pilihan param masa jalan, bermula dengan `swizzle` (#147223).
+- Jadikan bahagian belakang cpp Induktor enable_floating_point_contract_flag mengambil rentetan. Sebelum ini, satu-satunya pilihan ialah "hidup" atau "mati". Kini nilai `INDUCTOR_CPP_ENABLE_FLOATING_POINT_CONTRACT_FLAG` akan dihantar kepada `ffp-contract` (#143450).
+- Tambahkan pengurangan matematik FP16/BF16 upcasting kepada FP32 dalam Triton (#141052).
+- Sokongan untuk lebih banyak jenis kumpulan async_compile. Tetapkan pembolehubah `TORCHINDUCTOR_WORKER_START` kepada salah satu daripada "subproses", "garpu" atau "bertelur" (#144491).
+- Buat penanda aras baharu untuk menggantikan `do_bench` Triton (#133058).
+- Sokongan inplace-padding untuk cpp-wrapper (#145325).
+- Pembolehubah persekitaran baharu untuk `emulate_precision_casts`: `TORCHINDUCTOR_EMULATE_PRECISION_CASTS` (#145948).
+- Pembolehubah persekitaran baharu untuk menapis kernel cutlass: `TORCHINDUCTOR_CUTLASS_ALLOWLIST` dan `TORCHINDUCTOR_CUTLASS_DENYLIST` (#148161).
+- Tambah pilihan untuk melumpuhkan penegasan skalar masa jalan: `TORCHINDUCTOR_SCALAR_ASSERTS` (#146462).
+- Tambahkan konfigurasi induktor baharu pada pembahagi dua pengkompil: `layout_optimization` dan `comprehensive_padding` (#148450).
+- Tambahkan pilihan untuk melangkau mengoptimumkan kod pembalut yang dijana. Tetapkan `AOT_INDUCTOR_COMPILE_WRAPPER_WITH_O0=1` (#144866).
+- Sokong kekangan bentuk dinamik dalam Eksport (#146044).
+- Kendalikan MLIR scf.yield dengan lebih tepat dalam kod Triton pengguna (#147762).
+- Sokong Triton 3.3: tambah arg `global_scratch`, betulkan cpp_wrapper (#148051, #149973).
+- Mengalih keluar penegasan penjajaran masa jalan yang tidak perlu, membenarkan kes penggunaan AOTI yang lebih fleksibel (#143236).
+- Sokong `_int_mm` dalam AOTI (#144571).
+- Sokong AOTI + CUDAGgraf apabila membuat panggilan daripada Python (#148601).
+- Pas pasca grad baharu untuk mengalih keluar `torch.ops.aten._assert_tensor_metadata.default` untuk AOTI (#145028).
+- Sokong TorchBind asas dalam `aot_compile` dan `aoti_compile_and_package` (#148506).
+- Tambahkan pengelogan tlparse peringkat atas untuk AOTI (#147760)
+- Menambahkan tanda aras papan pemuka Induktor (#144427, #145791, #145654, #145655, #146449, #145683, #141371, #143223)
+- Tambahkan shim AOTI untuk `_weight_int4pack_mm_cpu_tensor` (#149031)
+## obor.fx
+- Betulkan penulis semula subgraf untuk menyokong corak yang dipadankan tanpa pengguna (#143842)
+- Tingkatkan mesej ralat untuk memasukkan keseluruhan GraphModule (#146197, #148090)
+- Benarkan penggantian ShapeProp (#148784)
+## obor.eksport
+#### bersiri
+- Tambahkan sokongan float8 dalam skema bersiri (#143343)
+- Benarkan penggantian protokol jeruk untuk bersiri (#142253)
+- Tambahkan sokongan bersiri untuk input SymInt dalam subgraf op tertib lebih tinggi (#142284)
+- Satukan skema pesirilan keluaran tunggal dan berbilang output untuk subgraf op tertib lebih tinggi (#143227)
+- Tambahkan pengelogan `"+export"` ke proses penyahsiran (#145283)
+- Segerakkan jenis bekas model ke skema bersiri (#145959)
+- Sirikan nama medan bernamatuple pytree dalam spesifikasi input (#145956)
+- Gantikan `builtins.getattr` dengan operasi tertib tinggi boleh bersiri untuk subkelas tensor (#145772)
+#### bentuk dinamik
+- Menyokong operasi hirisan dengan indeks SymInt dalam eksport tidak ketat (#143217)
+- Eksport dengan bentuk dinamik automatik (`Dim.AUTO`) untuk TorchScript -> Export Converter (#138273)
+- Menyokong separa menentukan dimensi dalam `ShapesCollection` (#147534)
+#### draf eksport
+- Laporkan kekerapan ralat bergantung kepada data dalam eksport draf (#145030)
+- Laporkan LOC untuk ralat bergantung data dalam eksport draf (#145443)
+- Tambahkan tlparse untuk draf eksport (#145810)
+- Nyahduplikat `expression_created` log masuk draf eksport (#146859)
+- Alih keluar `report` sebagai output pulangan untuk draf eksport, dilampirkan sebagai `ep._report` (#147558)
+#### pelbagai
+- Jangan reput ops triton tersuai semasa mengeksport (#144284)
+- Mengendalikan mutasi input/penampan untuk eksport graf bersama (#144806)
+- Benarkan ops anjakan bit `builtin` dalam pengesah (#145802)
+- Perkenalkan operasi tertib lebih tinggi `aoti_call_delegate` untuk kebolehjalanan mod bersemangat (#145630)
+- Sertakan penimbal subkelas tensor dalam peraturan parametrisasi (#145991)
+- Dedahkan metadata bernamatuple pytree kepada `FlatArgsAdapter` (#146107)
+- Laksanakan pelari model OSS sahaja (#146440)
+- Kecualikan operasi ATen teras `upsample_bilinear2d.vec`, `nearest2d.vec` daripada jadual penguraian lalai (#147153)
+- Tingkatkan mesej ralat untuk jenis input yang tidak disokong (#147532)
+- Sokongan awal untuk kaedah mengeksport (#147573)
+## Kuantiti
+- Tambahkan pilihan `keep_original_weights` dalam `_lower_to_native_backend` (#141049)
+- Mengendalikan tensor meta dalam kuantiti FX (#144726)
+- Tambahkan sokongan fp8 pada index_cuda (#144747)
+- Tambahkan `torch.float8_e8m0fnu` dtype pada PyTorch (#147466)
+- Tingkatkan prestasi operasi linear dan penambahan terkuantiti 8 bit pada AArch64 dengan memanfaatkan operasi daripada Perpustakaan Arm Compute (#148585)
+- Membolehkan operasi linear int8 menggunakan mkl-dnn apabila pengaktifan, pemberat dan pengumpulan semuanya ditandatangani integer 8-bit (#139887)
+## ONNX
+- Sokongan bentuk dinamik dipertingkatkan (#144801)
+- Tukar `dynamic_axes` kepada `dynamic_shapes` secara automatik dengan `torch.export.Dim.AUTO` (#143158)
+- Betulkan pepijat untuk mengeksport `torch.cdist` ke onnx dan menyokong 'compute_mode' (#144213)
+- Alih keluar `LegacyDynamoStrategy` (#145442)
+- Tetapkan peringkat tindanan amaran supaya ia muncul di tapak panggilan `torch.onnx` (#147165)
+- Ambil jenis yang hilang dalam penamaan semula `dynamic_shapes` (#147407)
+- Kemas kini program eksport yang disimpan dalam laporan penyahpepijatan jika pengeksportan melepasi `run_decomposition()` (#148617)
+- Gunakan `torch export` untuk mendapatkan `dynamic_shapes` bagi strategi penukaran JIT (#148627)
+- Gunakan `torch.export.Dim.AUTO` dalam `dynamo_export` (#144356)
+- Menyokong perbandingan kompleks apabila `verify=True` (#148619)
+## JIT
+- Semak jenis berehat untuk dict kosong (#147167)
+## Tensor malas
+- Perkenalkan pembersihan cache APIs untuk pelaksana graf malas (#144489)
+## obor.pakej
+- Tambahkan sokongan untuk tensor UntypedStorage (#143930)
+# Pembetulan pepijat
+## Python Bahagian Hadapan
+- Betulkan promosi jenis `torch.lerp` (#141117)
+- Betulkan kebocoran memori pada `torch.Tensor` apabila kedua-dua slot dan python gc digunakan (#143203)
+- Betulkan sokongan `torch.bfloat16` untuk `__cuda_array_interface__`. (#143042)
+- Betulkan pepijat penghantar yang jarang berlaku untuk operasi inplace yang akan menjadikan `torch.Tensor` yang dikembalikan tidak betul. (#145530)
+- Berhenti menggunakan MKL untuk penjanaan rawak pada CPU (#146174)
+- Gerakkan pengesanan pemecut untuk menggunakan masa binaan (#146098)
+- Betulkan `torch.load` di bawah `FakeTensorMode` untuk mencipta `FakeTensor` dengan peranti yang betul (untuk Tensor biasa) (#147786)
+- Betulkan `torch.acos`, `torch.asin`, `torch.atan`, `torch.exp`, `torch.sigmoid`, `torch.div`, untuk jenis data `torch.complex` pada CPU (#134838, #140358, #140391, #49, #140391, #49, #140397, #4
+## Autograd
+- Betulkan `torch.autograd.graph.allow_mutation_on_saved_tensors` untuk inplace foreach ops #145520
+- Betulkan syarat sempadan untuk `hardswish` ke belakang (#143899)
+- Gunakan jenis data apungan untuk Separuh jumlah dalam pelaksanaan sandaran `batchnorm` ke belakang pada CPU (#147353)
+- Betulkan kiraan tembakan cangkuk pek AC `torch.compile` + ddp + bukan masuk semula (#144271)
+## Algebra Linear
+- Betulkan pengiraan kawasan kerja dalam `eigh` (#146456)
+## Tensor Bersarang (NJT)
+- Betulkan NJT `min` / `max` ke belakang() untuk pengurangan tidak lusuh (#144583)
+- Betulkan NJT `frexp()` untuk mengendalikan kedua-dua output (#144585)
+- Betulkan NJT `fill.Scalar` untuk input bersebelahan (#144586)
+- Betulkan mod inferens untuk ops tersirat komposit tanpa kernel khusus bersarang (#146633)
+- Betulkan pembilang kegagalan untuk SDPA dan ujian (#147032)
+## obor.nn
+- Betulkan fungsi meta yang rosak untuk perhatian fleksibel ke belakang (#146563)
+## Bina Frontend
+- Betulkan `#pragma diagnostic pop` yang tidak seimbang dalam VecLib (#148354)
+- Betulkan keserasian operasi atom untuk ARMv8-A (Raspberry Pi 4) dengan melaraskan bendera kompilasi (#148070)
+- Jadikan PyTorch boleh dibina oleh CMake-4.x (#150203)
+## Bahagian Hadapan C++
+- Betulkan Apple Clang ICE apabila membina dengan -march=armv8.6a (#142879)
+- Betulkan regresi induktor pada aarch64 neoverse-v1 dengan gcc10.2 dengan melumpuhkan vektorisasi pokok (#148489)
+## Diedarkan
+#### Pusat Pemeriksaan Diedarkan (DCP)
+- betulkan dcp gather_object/scatter_object_list (#147675)
+#### Diedarkan (c10d)
+- `CudaEventCache` tetap untuk rujukan berjuntai (#144496)
+- Jadikan input `all-reduce` bersebelahan dalam `distributed.nn.all_reduce` (#144267)
+- Dialih keluar pengkhususan `Alltoallv` untuk PyTorch generik `all_to_all` (#145045)
+- Menambahkan bekas pemegang apabila rakan sebaya jauh menutup sambungan untuk TCPStore (#145757)
+- Membetulkan kebocoran memori semasa penutupan (#145507)
+- Memperbaiki isu di mana kolektif berfungsi tidak memaksa langkah fx pada input apabila disusun (#146467)
+- Sokongan peruntukan tensor berkaitan dengan versi NCCL (#146842)
+- API diubah suai untuk mendapatkan rentetan peranti daripada peranti dengan `torch.device` (#146290)
+- `dist.init_process_group` tetap pada tingkap (#148266)
+- Kebolehcapaian tetap `isend` dan `irecv` (#148462)
+#### DistributedStateDict (DSD)
+- Sarung `strict=False` tetap untuk DDP (#143038)
+- Isu tetap apabila terdapat PG tanpa parameter (#147730)
+- Memperbaiki ketidakpadanan parameter kongsi untuk state_dict pengoptimum apabila FQN merata digunakan (#148825)
+#### FullyShardedDataParallel2 (FSDP2)
+- Pembetulan berakar untuk tensor FP8 (#143248)
+- Menambah penyelesaian untuk membetulkan `buffer_dtype` tanpa parameter akar (#143989)
+- Disokong tersuai semua mengurangkan cangkuk merentasi unit FSDP (#147114)
+- Membetulkan pepijat dalam modul dibalut FSDP dengan hujah sifar (#147771)
+#### DTensor
+- `torch.distributed._functional_collectives.AsyncCollectiveTensor` tetap untuk `aten.to`. (#134661)
+- Penyegerakan keadaan DTensor RNG tertunda sehingga panggilan op rawak pertama atau panggilan manual_seed untuk menyokong init OffsetBasedRNGTracker yang lebih fleksibel (#147025)
+- Perpecahan `_scaled_dot_product_flash_attention` tetap (#148125)
+- Kos agihan redis tetap untuk `all-reduce` (#148761)
+#### Kerja paip
+- Dibetulkan backward_one_chunk apabila output model ialah paparan (#142237)
+- Ralat lontar dengan ZB dan susun (#143599)
+- Pepijat penyegerakan aliran FSDP+PP (#144535)
+- Skala grad PP tetap (#144352)
+- Tidak membenarkan num_microbatches > num_stages untuk jadual satu peringkat (#144702)
+- Bentuk_inferens tetap untuk jadual-V (#147000)
+## CPU
+#### Am
+- Gunakan pelaksanaan sleef untuk bahagian belakang CPP `asinh` codegen (#142360)
+#### x86
+- Mengekang bentuk tensor lain untuk gabungan `Conv/Linear` + siaran `add` (#141759)
+## CUDA
+- Biarkan `PYTORCH_NO_CUDA_MEMORY_CACHING` mempunyai kesan hanya apabila nilai ialah 1 (#145905)
+- Betulkan keadaan perlumbaan dalam permulaan cuda (#143238)
+- Selesaikan beberapa isu pengindeksan 64-bit, ambil kira bilangan utas dalam imbasan `complex128` (#143401)
+- Betulkan corak perolehan (ketepatan berkenaan dengan model memori) dalam topk (#144945)
+- Pembetulan pengindeksan `Int64` untuk `UpSampleNearest3D` (#144865)
+- Betulkan pencetakan bilangan GPU apabila penegasan tertentu dinaikkan (#146838)
+- Kemas kini bilangan utas dalam `avg_pool2d` ke belakang untuk SM 10.0 untuk mengelakkan ranap masa jalan (#145669)
+- Hanya gunakan `f8f8bf16` berskala matmul mengikut baris ke SM 9.0 (mendahului #148421 penambahan kernel) (#145728)
+- Betulkan pengindeksan 64-bit untuk `Upsample2D` (#141923)
+- Betulkan carian laluan dalam `_preload_cuda_deps` (#149808)
+- Bantu menyokong Blackwell: Betulkan sempadan pelancaran ke belakang sekali lagi untuk `sm100`, `sm120` (#150640)
+## MPS
+- Penyelesaian untuk `gather_out` dalam bahagian belakang MPS (#135543)
+- Betulkan fmin/fmax untuk hujah skalar (#143934)
+- Betulkan ranap sistem apabila mm digunakan dengan djenis bercampur (#143948)
+- Betulkan ranap `torch.add(x,y, alpha=2)` (#143949)
+- Betulkan ranap `nllnd_loss_backward` dengan jenis d yang berbeza (#144170)
+- Pastikan MPSStream boleh digunakan daripada C++ (#144559)
+- Jadikan MPSProfiler boleh digunakan daripada C++ (#144560)
+- Betulkan regresi dalam ops bitwise bersebelahan (#146085)
+- Betulkan faktor lu untuk tensor besar dengan bs\>1 (#146753)
+- Pastikan input 4d dalam `_scaled_dot_product_attention_math_mps` (#146623)
+- Betulkan `cholesky_ex` untuk input kosong (#147159)
+- Betulkan perhatian untuk \>4d tensor (#147545)
+- Betulkan ralat ruang letak kosong untuk kehilangan l1 lancar (#148133)
+- Betulkan sqrt dan lain-lain untuk `torch.chalf` (#148285)
+- Betulkan logik `unary_kernel_strided` (#148512)
+- Betulkan skalar kepada anjakan bit tensor (#148686)
+- Betulkan pensampelan multinomial untuk tensor tidak bersebelahan (#141515)
+- Betulkan segi tiga untuk \>tensor 3D (#144545)
+- Betulkan pelepasan auto yang hilang dalam `lstm_mps` menyebabkan memori bocor (#145503)
+- Betulkan autoeleasepool yang hilang di sekeliling runUniqueGraph untuk mengelakkan kebocoran (#145512)
+- Pepijat rng penyelesaian untuk tensor 5D (#147667)
+- Betulkan Wreorder-init-list (#148839)
+- Betulkan rentetan format yang tidak sah dalam panggilan libfmt (#148855)
+- Betulkan ketepatan `c10::metal::log_gamma` pada M4 (#145740)
+- Betulkan faktor lu untuk tensor tidak bersebelahan (#146279)
+- Betulkan perhatian ranap `enable_gqa` pada MPS (#149147)
+- Betulkan titik/mm untuk conj_tensors (#150157)
+- Betulkan `tril` op tidak mengendalikan inf dengan betul (#149866)
+- Dalam MPSInductor:
+  * Betulkan pengurangan `min`/`max` pada malap besar (#149004)
+  * Betulkan tandatangan argmin/maks (#149020)
+  * Betulkan `masked`/`where` untuk nilai inf (#144500)
+  * Alihkan threadfence ke sebelum pertama kali dibaca daripada memori yang dikongsi, bukan selepas (#149437)
+## ROCm
+- TunableOp menggunakan fungsi getenv selamat benang (#142274)
+- betulkan masalah konfigurasi torch.layer_norm tidak sah apabila input adalah tensor besar (#144007)
+- [Inductor][CK] hackfix untuk segfault dalam operasi `addmm` (#144519)
+- Betulkan konfigurasi `torch.layer_norm` tidak sah apabila input adalah tensor besar (#144007)
+- Betulkan ralat lebihan integer `isnan` pada MicroSoft STL (#146605)
+- Pembetulan dan penambahbaikan pada penukaran bendera CUDA->HIP untuk sambungan CPP (#149245)
+## XPU
+- Betulkan output log_sum_exmp dummy SDPA agar sepadan dengan fungsi meta (#148652)
+- Betulkan kebocoran memori dalam deconv ke belakang (#144385)
+- Tambahkan sokongan XPU pada `torch.utils._content_store` untuk mempercepatkan pencincangan tensor XPU untuk siri tensor (#147785)
+- Mendayakan XPU dalam `OffsetBasedRNGTracker` untuk membongkar `torch.distributed` (#148360)
+- `torch.backends.mkldnn.flags()` CM tidak sepatutnya memberi amaran (#150358)
+## Profiler
+- Sembunyikan Kineto `step()` untuk penjejakan atas permintaan berulang di sebalik pembolehubah persekitaran (#144494)
+- Dayakan CUPTI pada Windows (#141454)
+- Betulkan ralat tetapan peranti pada hujung belakang lain dalam `torch.profiler` (#144237)
+- Betulkan kegagalan penegasan dalam pemprofil PyTorch (#143940)
+## obor.susun
+- Jangan bergantung pada numpy semasa import `torch._functorch` (#149683)
+#### Dinamo
+- Kawal keadaan autocast global (#143592)
+- Betulkan beberapa ranap dalaman yang melibatkan nama yang tidak ditentukan (#144784)
+- Pelbagai pembetulan ketidaktepatan senyap untuk Autograd Tersusun (#144707)
+- Betulkan pemecahan graf dalam FlexAttention apabila menggunakan Compiled Autograd (#144533)
+#### Induktor
+- Betulkan pepijat di mana kamus pilihan pada panggilan `torch.compile` diabaikan (#145131).
+- Induktor kini menyokong `nanj` dalam CPU pembalut cpp (#144064).
+- Betulkan pepijat dalam penurunan `fractional_max_pool` dalam Induktor (#144395).
+- FlexAttention: Selesaikan beberapa lagi isu bentuk simbolik (#142816).
+- Betulkan pepijat dalam `associative_scan` (#143048).
+- Betulkan penurunan Put Indeks dengan input diri dan nilai yang sama (#139366).
+- Betulkan pepijat dalam `torch.polygamma(n)` apabila n == 0 (#144058).
+- Betulkan pepijat dalam integer `avg_pool` yang menyebabkan 0 pembundaran (#144059).
+- Tukar `avg_pool` dengan `uint` untuk dipadankan dengan bersemangat (#144313).
+- Betulkan pepijat dalam max-autotune pada GPU yang lebih kecil (<68 SM) (#145133).
+- Betulkan pepijat dalam penguraian `torch.logit` (#145576).
+- Betulkan pepijat dalam langkah apabila menurunkan op tersuai (#148367).
+- Kemas kini sokongan triton untuk mengambil kira perubahan dalam AttrsDescriptor (#145051) (#145348) (#145575) (#145583) (#145515).
+- Betulkan pepijat yang `benchmark_harness` tidak dijana, tetapi dipanggil dalam beberapa kes (#145532).
+- Pastikan tidak menggunakan pembalut cpp semasa menetapkan anotasi latihan nvtx (#145538).
+- Betulkan pepijat yang mana ciri `SVE256` dijalankan pada sistem `SVE128` (#146207).
+- Betulkan isu akses memori tidak sejajar dalam `mm_template` (#146293).
+- Betulkan maklumat nyahpepijat perantaraan dengan `cpp_wrapper` (#145527).
+- Betulkan pepijat apabila induktor telah mengkodekan bentuk yang salah untuk ditimba apabila ia digabungkan sebagai epilog (#148769).
+- Betulkan pepijat dalam codegen satu laluan AOTI apabila max-autotune dihidupkan (#143098).
+- Betulkan kebocoran memori dalam pakej `AOTIModelPackageLoaderPybind::boxed_run` (#146100).
+- Betulkan isu hujah `None` dan `equal_to_1` dalam kernel Triton yang dijana oleh AOTI (#148102)
+- Betulkan keserasian ke belakang untuk lalai pembina `AOTIModelPackageLoader()` (#149082)
+- Betulkan laluan fail tingkap pecah ruang kosong (#149388)
+- Betulkan ralat pemaut tingkap induktor (#150256)
+## obor.fx
+- Betulkan `get_source_partitions` apabila pemberat diikat (#142446)
+- Cegah DCE nod rng ATen (#144319)
+- Betulkan perbandingan jenis yang salah (#145449)
+- Betulkan DCE nod setitem (#145714)
+- Betulkan pytree.register_constant supaya boleh digunakan dalam eksport (#147533)
+- Betulkan kes tepi dalam pembahagi dua pengesahan terjemahan (#145414)
+## obor.eksport
+#### bersiri
+- Tulis semula format skema eksport untuk diarkibkan tanpa kerosakan BC (#142511)
+- Mensiri semua medan kelas data, termasuk ahli nilai lalai, dalam skema eksport (#142286)
+- Betulkan SymBool bersiri secara salah sebagai bools (#144295)
+- Betulkan kebolehulangan bersiri untuk nod dengan argumen lalai (#144686)
+- Betulkan output graf bool penyahserikatan (#144791)
+- Betulkan penyahserikatan untuk pengendali `and_` (#145506)
+- Sirikan secara eksplisit `unbacked_bindings` (#144894)
+- Relakskan pernyataan bersiri kepada amaran untuk kekunci `unbacked_bindings` (#145777)
+- Elakkan sentiasa mencetak GraphModule dalam pengelogan nyah/siri (#145857)
+- Pembilang simbol tidak disandarkan Bump ShapeEnv untuk `unbacked_bindings` dalam penyahserikatan (#145882)
+- Betulkan siri untuk istilah bersarang dalam `nn_module_stack` (#145901)
+- Betulkan kesilapan taip dalam siri SymFloat (#146112)
+- Betulkan penyahserikatan untuk medan `.requires_grad` (#146351)
+- Sokong operasi `math.trunc` untuk penyiaran (#146715)
+- Sirikan `math.inf` dan `NaN` sebagai rentetan (#146490)
+- Longgarkan siri input SymInt untuk Induktor (#147237)
+#### draf eksport
+- Betulkan semakan padat dalam memori untuk inferens kernel palsu, untuk draf eksport (#145653)
+- Betulkan pepijat `lazy_trace_handler` dalam pengelogan eksport draf (#146106)
+- Hanya kosongkan simbol tidak disandarkan yang belum selesai untuk kernel palsu yang ditimpa untuk draf eksport (#147427)
+- Abaikan apabila sandaran tensor sebenar gagal dalam eksport draf (#147779)
+#### pelbagai
+- Betulkan semakan kekangan bentuk dinamik apabila pengesanan semula tidak ketat (#143442)
+- Betulkan sarung sudut `._modules` untuk metadata `nn_module_stack` dalam mod ketat (#142823)
+- Betulkan pesanan nama pemegang tempat untuk kwarg dalam mod tidak ketat (#144278)
+- Lanjutkan sokongan untuk ops teragih (`all_reduce`, `all_gather`, `all_gather_into_tensor`, `all_to_all_single`, `reduce_scatter_tensor`) dalam mod tidak ketat (#147133, #147417)
+- Betulkan ralat dengan penyusunan semula submodul tidak rata (#146181)
+- Jadikan medan `stack_trace` pilihan dalam pas `insert_custom_op_guards` (#146438)
+- Bezakan `ScriptModules` dan `ScriptObjects` untuk TorchBind (#147399)
+- Pulihkan mutasi input yang hilang dengan `export_tracepoint` (#148709)
+- Symintify `transpose_` (#149057)
+## ONNX
+- Sokong subgraf dengan 1+ output (#145860)
+- Padamkan `rename_dynamic_shapes_with_model_inputs` (#146002)
+- Mengendalikan bilangan output dalam pembina (#147164)
+- Betulkan tiada sokongan jenis yang terlepas dalam kes rentetan `dynamic_shapes` (#148025)
+# Prestasi
+## Kejuruteraan Lepasan
+- Tambahkan ujian perf pada H100 (#146868, #147947)
+## Bahagian Hadapan Jarang
+- Alih keluar tensor `clone` yang tidak diperlukan di seluruh pangkalan kod (#148159)
+## Diedarkan
+#### Pusat Pemeriksaan Teragih (DCP)
+- Memperkenalkan pusat pemeriksaan async berasaskan proses (#147039)
+#### c10d
+- Menukar `ALLOC_BUFFER_SIZE` daripada 4000 kepada 4096 menjadi kuasa 2 untuk TCPStore (#145759)
+- Prestasi pelepasan tensor IPC yang dipertingkatkan dengan melepaskan IpcMutex apabila memadamkan objek `ExpandableSegments` dan pemusnah GIL dalam WorkNCCL (#148805)
+## CPU
+#### Am
+- Permudahkan vec128 bfloat16/separuh `fmadds` (#144486)
+- Selarikan `sort` (#142391)
+#### x86
+- Tetapkan `prop_kind` kepada `forward_inference` apabila grad tidak diperlukan untuk `mkldnn_convolution_pointwise` (#142855)
+- Menyokong operasi pengurangan untuk `add` dan `max` (#144065)
+- gunakan titik sifar untuk memutuskan topeng `conv` src zp (#149473)
+## CUDA
+- Biarkan `PYTORCH_NO_CUDA_MEMORY_CACHING` mempunyai kesan hanya apabila nilai ialah 1 (#145905)
+- Betulkan keadaan perlumbaan dalam permulaan cuda (#143238)
+- Selesaikan beberapa isu pengindeksan 64-bit, ambil kira bilangan utas dalam imbasan `complex128` (#143401)
+- Betulkan corak perolehan (ketepatan berkenaan dengan model memori) dalam topk (#144945)
+- Pembetulan pengindeksan `Int64` untuk `UpSampleNearest3D` (#144865)
+- Betulkan pencetakan bilangan GPU apabila penegasan tertentu dinaikkan (#146838)
+- Kemas kini bilangan utas dalam `avg_pool2d` ke belakang untuk SM 10.0 untuk mengelakkan ranap masa jalan (#145669)
+- Hanya gunakan `f8f8bf16` berskala matmul mengikut baris ke SM 9.0 (mendahului #148421 penambahan kernel) (#145728)
+- Betulkan pengindeksan 64-bit untuk `Upsample2D` (#141923)
+## MPS
+- Matmul berkelompok integer yang lebih pantas (#147877)
+- Laksanakan linear1d sebagai shader (#148154)
+- Kernel unari logam untuk sqrt (#148272)
+- Operasi unari yang lebih pantas untuk tensor berjalur (#148350)
+- Perkenalkan langkah pertama op (#148468)
+- Dilaksanakan `masked_fill_scalar` sebagai shader (#147369)
+- Laksanakan `bilineard2d` sebagai shader (#145581)
+- Optimumkan Cholesky (#145722)
+- Interpolasi kelajuan (#148277)
+## ROCm
+- Tingkatkan pengindeksan ke belakang apabila langkah bukan satu (#147630)
+- Penambahbaikan untuk kernel mengikut elemen bervektor (#143269)
+- Langkau cache L1 untuk penimbal sekali guna dalam tl.load (#143115)
+- Tingkatkan prestasi pengurangan jumlah untuk bentuk 3D (#143137)
+- Dayakan `_load_dwordx4` ISA untuk BFloat16 dan Separuh (#141397)
+- Tingkatkan pengiraan jumlah pengurangan untuk kiraan CU rendah (#141378)
+- Tarik jumlah tensor 3d apabila tidak menggunakan dimensi terpantas (#146170)
+- Optimumkan langkah satu mengindeks kernel ke belakang (#146420)
+- Gunakan IPT=8 untuk isihan radix blok (#147657)
+- Tingkatkan prestasi pengurangan jumlah untuk bentuk 3D (#143137)
+- tukar lalai blas lib pilihan (#150212)
+## XPU
+- Optimumkan Prestasi Inferens SDPA untuk XPU (#147614, #147612)
+- Tingkatkan penciptaan memori titik sifar (#148640)
+- Elakkan salinan yang tidak diperlukan apabila tensor destinasi Matmul tidak bersebelahan atau input disiarkan (#144759, #143784)
+## obor.susun
+#### Dinamo
+- Laksanakan pengawal bentuk dinamik dalam C++ (#139899)
+- Akses terus Python bingkai tempatan dalam pemeriksaan pengawal (#140063)
+- Lain-lain. Pembaikan masa pengesanan dinamo (#143066)
+#### Induktor
+- Sokongan untuk sokongan Arm Neon dan SVE untuk FP32 Gemm Wrapper (#144327).
+- Inti GEMM baharu: `persistent_tma` (#142101).
+- Dayakan Templat GEMM Berkumpulan CPP (#143796).
+- Sokongan penalaan automatik untuk i8 x i8 -> kernel i32 GEMM pada AMX ISA (#143187).
+- Tambah templat GEMM baharu untuk CPU AVX512: `_weight_int4pack_mm_for_cpu` (#146756).
+- Fius `SmoothQuant` int8 corak linear (#142036).
+- Tambahkan corak torchao da8w8 dengan pengaktifan dan pemberat terkuantiti simetri (#142110).
+- Menyokong dimensi pengurangan jubin: Daripada mempunyai dimensi pengurangan tunggal yang dipanggil "r", kami kini boleh menyokong pengurangan 2D dengan dimensi "r0_" dan "r1_". Pengurangan 2D menjana dua gelung bersarang, dengan kemajuan penunjuk blok yang berbeza dalam setiap badan gelung (#137243).
+- Konfigurasi baharu untuk melangkau cache L1 untuk penimbal sekali guna dalam triton codegen (#143115).
+- Laksanakan `max_pool2d_with_indices` sebagai pengurangan untuk saiz tetingkap besar (#147876).
+- Optimumkan heuristik gabungan gelung luar dalam bahagian belakang CPU Induktor (#147523).
+- Menyokong pengurangan selari untuk GroupNorm dalam bahagian belakang CPU Induktor (#144020).
+- Tambah sokongan untuk softmax dalam talian. Softmax dalam talian menggunakan pengurangan tersuai untuk mengira maks dan jumlah pada masa yang sama dengan mengakses data dalam satu laluan (#127011).
+- Tambah parameter penalaan matmul khusus ROCm (#148437).
+## obor.fx
+- Pengoptimuman mikro dalam `Graph.nodes.__iter__` (#144631)
+- Pengoptimuman mikro dalam `map_aggregate(immutable_dict)` (#147691)
+- Alihkan cek rand DCE untuk mengimport masa (#145118)
+## Kuantiti
+- Dayakan laluan statik/dinamik qlinear pantas untuk AArch64 melalui ACL secara terus (#148585)
+- Tingkatkan prestasi kernel 4 bit KleidiAI (#146476)
+- Tambahkan pelaksanaan NEON untuk beg benam terkuantiti 8 bit pada AArch64 untuk meningkatkan prestasi sebanyak ~5.5x pada teras Neoverse V1 (#147322)
+# Dokumentasi
+## Python Bahagian Hadapan
+- Betulkan perihalan `input` dalam `torch.addbmm()` (#146664)
+- betulkan rujukan dokumen numpy (#147697)
+- Tambahkan dokumentasi promosi jenis `torch.cat` (#141339)
+- Tambah butiran `torch.topk` indeks kestabilan apabila nilai pendua (#143736)
+- Tambahkan lebihan pada dokumentasi `torch.diagonal` (#144214)
+- alih keluar amaran yang salah daripada dokumentasi `torch.{min,max}` (#146725)
+- Kemas kini penerangan addbmm, addmm, addmv dan baddbmm (#146689)
+- Betulkan hujah pilihan `torch.max` `dim`, perihalan `keepdim` (#147177)
+- Kemas kini dokumentasi `torch.bucketize` (#148400)
+- Betulkan dokumen yang mengesyorkan perintah op tensor yang tidak cekap (#144270)
+## Autograd
+- Sekat amaran vmap daripada `torch.autograd.gradcheck` #144287
+## Tensor Bersarang (NJT)
+- Kemas kini dokumen tensor bersarang OSS untuk memfokus pada NJT (#145402)
+## obor.nn
+- Tambahkan penjelasan untuk jenis sasaran dalam dokumen `CrossEntropyLoss` (#145444)
+## obor.optimum
+- Jelaskan apa yang kami maksudkan dengan pereputan berat yang dipisahkan dalam *AdamWs (#144101, #144984)
+- Perihalan algoritma AMSGrad yang diperbetulkan (#142351)
+## Bina Frontend
+- Mengalih keluar rujukan dokumen kepada PRE_CXX11_ABI. (#149756)
+## Diedarkan
+#### FullyShardedDataParallel2 (FSDP2)
+- Kesetaraan yang diserlahkan bagi `set_requires_gradient_sync` dan `no_sync` (#148715)
+#### Diedarkan (c10d)
+- Dokumen dikemas kini untuk `wait()` (#143305)
+- Menambah ulasan pada penghujung Makro untuk kebolehbacaan yang lebih baik (#144789)
+#### DTensor
+- Menambah beberapa dokumentasi untuk `from_group` API dan menambah ujian 2D (#146364)
+- Dedahkan `__create_chunk_list__` dalam dokumen (#144100)
+#### DistributedStateDict (DSD)
+- Mengemas kini dokumen untuk menyebut pengehadan `set_optimizer_state_dict` (#148918)
+## Anjal Obor
+- Diganti salah .. nota:: seruan (#142868)
+- Membetulkan rentetan dokumen untuk `record` (#146968)
+#### Kerja paip
+- Tutorial dan dokumentasi yang dikemas kini (#143045)
+## CUDA
+- Dokumen yang betul untuk clock_rate ke MHz, pembetulan #147098 (#147393)
+## XPU
+- Tingkatkan keperluan perkakasan dan nota "Bermula pada GPU Intel"(#147802, #148168, #150397)
+- Perbaik sambungan SYCL, binaan sumber dan dokumentasi Induktor AOT (#147988, #143476, #149299)
+- Kemas kini Dokumen untuk Pemprofilan Intel XPU (#134515)
+- Kemas kini CMAKE_PREFIX_PATH untuk tetingkap XPU README (#148863)
+## obor.susun
+#### Dinamo
+- Alih keluar cadangan untuk menggunakan `suppress_errors` pada ralat pengkompil (#146553)
+- Dokumen Dynamo yang dijana secara automatik (#146736)
+#### Induktor
+- Rapikan dokumen untuk `emulate_precision_casts` (#145579).
+- Pembetulan kecil untuk mengeksport dan dokumen AOTI (#144513).
+- Kemas kini tutorial AOTI (#143390).
+- `inductor.config.descriptive_names = False` bukan lagi pilihan yang dicadangkan (#145523).
+## obor.fx
+- Perbaik pengelogan untuk pembahagi (#143771)
+- Kemas kini penaipan literal untuk senarai node obor/fx/graf (#144650)
+- Perbaik menaip untuk torch/fx/_pytree.py dan torch/utils/_pytree.py (#145173)
+- Betulkan kesilapan kecil dalam docstring replace_pattern (#147611)
+## obor.eksport
+- [Eksport Model Pengaturcaraan](https://pytorch.org/docs/main/export.programming_model.html): #143546
+- Kemas kini dokumen bentuk dinamik untuk `dims()` dan penghurai pembetulan yang dicadangkan: #142510
+- Bersihkan docstring untuk `torch.export.load()`: #141490
+## Kuantiti
+- Tambahkan pautan torchao docs ke perpustakaan PyTorch (#145412)
+## ONNX
+- Kemas kini kod contoh penggunaan memori ONNX Exporter berasaskan TorchDynamo. (#144139)
+- Mesej penamatan susulan (#147005)
+- Dedahkan utiliti pengesahan (#148603)
+# Pemaju
+## Python Bahagian Hadapan
+- Kumpulkan pakej dengan importlib dalam collect_env (#144616)
+- menambahkan pembayang `__add__` dan `__mul__` pada `torch.Size` (#144322)
+## Diedarkan
+#### FullyShardedDataParallel2 (FSDP2)
+- Mendayakan penaipan `fully_shard` supaya nilai pulangan boleh dirantai dengan penaipan didayakan (#147489)
+#### Diedarkan (c10d)
+- Memperbaik mekanisme pembuangan untuk perakam penerbangan (#143446)
+- Menambahkan tangkapan jejak log didayakan atau tidak dalam perakam penerbangan (#143865)
+- Menambah siram fail dalam dumper berasaskan fail perakam penerbangan (#145458)
+- Ralat c10 ditangkap dan mesej log di dalam benang pemantauan (#145413)
+- Menambah API untuk mendapatkan status/kod ralat pada tahap PG (#144498)
+- Mengalihkan param rekod untuk init ke tempat yang betul (#148571)
+- Mendayakan penjanaan ujian untuk berbilang peranti pemecut (#139749)
+#### TensorParallel
+- Amaran tambahan apabila modul diedarkan dua kali (#147006)
+#### Kerja paip
+- Pengelogan nyahpepijat inferens bentuk (#144929)
+## MPS
+- Sokongan termasuk dalam objek logam (#145087)
+- Pengurus konteks untuk menangkap arahan Metal untuk penyahpepijatan/profil (#144561)
+## XPU
+- Kurangkan saiz binari pakej Windows XPU (#148313)
+- Tambahkan binaan Python 3.13 untuk XPU (#146614)
+- Jadikan binaan XPU Triton menyokong manylinux 2.28 (#148195)
+- Betulkan binaan XPU di dalam venv (#150300)
+## Penanda aras
+- Alih keluar penanda aras ONNX lama daripada penanda aras operator (#146325)
+- Tambahkan pilihan untuk menulis output penanda aras operator pada JSON (#142809)
+- Tingkatkan penghuraian hasil penanda aras pengendali (#144297)
+- Tambahkan lebih banyak operator {`add_`, `addcmul`, `arange`, `baddbmm`, `bmm`, `clamp`, `div`, `div_`, `gelu`, ZZPH456ZPH, ZZPH456ZPH7, ZZPH456ZPH7 `sub_`, `topk`, `where`} kepada penanda aras pengendali (#145625)
+- Tambahkan cachebench pada penanda aras operator untuk caching PT2 (#147537)
+## obor.susun
+#### Dinamo
+- Pemisahan graf dalaman baharu API yang menguatkuasakan mesej ralat yang lebih baik (#146525)
+- Gantikan panggilan dalaman kepada `torch._dynamo.optimize()` dengan `torch.compile()` (#142451)
+#### Induktor
+- Sokongan untuk eksport untuk membuka/membalut subkelas AOT, menyelesaikan isu UX dalam torchao di mana pengguna perlu membuka subkelas mereka secara manual sebelum memanggil eksport (#141941).
+- Log autotala kini akan dipaparkan dalam `TORCH_LOG` di bawah nama "autotala" (#147222).
+- Gantikan `set` dengan `OrderedSet`: hanya gunakan OrderedSet dalam pangkalan kod Induktor (#138466).
+- Kini MPS dianggap sebagai `GPU_TYPE` (#143634).
+- Asingkan gabungan pasca operasi unari dan penurunan untuk `qlinear` (#143903).
+- Kelas baharu untuk membantu analisis memori kernel dalam heuristik (#142026).
+- Alihkan ir_pre_fusion.txt dan ir_post_fusion.txt daripada `TORCH_COMPILE_DEBUG` ke TORCH_LOGS. Contohnya, `TORCH_LOGS="+ir_pre_fusion"` (#147248).
+- Laksanakan `deepcopy` untuk AOTICompiledModel (#145423)
+## obor.fx
+- Turun taraf beberapa log (#147538, #145075)
+- Refactor pelaksanaan koleksi tidak berubah (#144640)
+- Jadikan `fx.node.map_arg()` dan `.map_aggregate()` generik (#146248)
+---
+> **Sumber** [pytorch/pytorch](https://github.com/pytorch/pytorch) · `v2.7.0` · 2025-04-23 · [keluaran huluan](https://github.com/pytorch/pytorch/releases/tag/v2.7.0)
+* Verbatim bercermin untuk pengindeksan. Semua hak milik projek huluan.*</section>  <p class="upstream-link"> <a href="https://github.com/pytorch/pytorch/releases/tag/v2.7.0" target="_blank" rel="noopener"> Tukar senarai · Asal pada GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/pytorch/2.7.1"> <span class="k">← Se</span> <span class="t">v2.7.1</span> </a> <a href="/releases/pytorch/2.6.0"> <span class="k">Sebelumnya →</span> <span class="t">v2.6.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sumber</div> <ul class="rail-list"> <li> <a href="https://github.com/pytorch/pytorch/releases/tag/v2.7.0" target="_blank" rel="noopener"> <span>Asal pada GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/pytorch/pytorch" target="_blank" rel="noopener"> <span>pytorch/pytorch</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Pada halaman ini</summary> <nav> <a href="#" class="lv3">NCCL init terkena kegagalan CUDA &#39;hujah tidak sah&#39; pada pemacu 12.2</a><a href="#" class="lv3">Menggugurkan sokongan untuk Triton &lt; 2.2.0. Sokongan yang dialih keluar untuk CUDA 12.4, Anaconda dalam CI/CD.</a><a href="#" class="lv3">Sambungan C++ pylimitedapi=True kini dibina dengan -DPyLIMITEDAPI (#145764)</a><a href="#" class="lv3">Tukar torch.Tensor.newtensor() menjadi pada peranti Tensor yang diberikan secara lalai (#144958)</a><a href="#" class="lv3">Gunakan Manylinux 2.28 dan CXX11ABI=1 untuk binaan roda Linux keluaran masa hadapan.</a><a href="#" class="lv3">torch.onnx.dynamoexport kini menggunakan laluan logik ExportedProgram (#137296)</a><a href="#" class="lv3">Tamat penamatan LRScheduler.printlr() bersama-sama dengan kwarg verbose kepada pembina LRScheduler. (#147301)</a><a href="#" class="lv3">Sila gunakan torch.export.export dan bukannya capturepreautogradgraph untuk mengeksport model untuk kuantiti eksport pytorch 2 (#139505)</a><a href="#" class="lv3">Antara muka baharu untuk torch.fx.passes.graphtransformobserver.GraphTransformObserver untuk mendayakan penjejakan asal Tahap Nod (#144277)</a><a href="#" class="lv3">torch.ao.quantization.pt2e.graphutils.getcontrolflowsubmodules tidak lagi terbuka (#141612)</a><a href="#" class="lv3">torch.onnx.dynamoexport ditamatkan (#146425, #146639, #146923)</a><a href="#" class="lv3">XNNPACKQuantizer ditamatkan dalam PyTorch dan dialihkan ke ExecuTorch, sila gunakannya daripada executorch.backends.xnnpack.quantizer.xnnpackquantizer dan bukannya torch.ao.quantization.quantizer.xnnpackquantizer. (#144940)</a><a href="#" class>Kejuruteraan Lepasan</a><a href="#" class>Python Bahagian Hadapan</a><a href="#" class>Sambungan C++</a><a href="#" class>Diedarkan</a><a href="#" class>CUDA</a><a href="#" class>MPS</a><a href="#" class>ROCm</a><a href="#" class>XPU</a><a href="#" class>obor.susun</a><a href="#" class>Profiler</a><a href="#" class>Kuantiti</a><a href="#" class>ONNX</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Sejarah versi</summary> <ul class="rail-list"> <li> <a href="/releases/pytorch/2.15.0"> <span class="v">v2.15.0</span> <span class="d">26-10-28</span> </a> </li><li> <a href="/releases/pytorch/2.14.1"> <span class="v">v2.14.1</span> <span class="d">26-09-30</span> </a> </li><li> <a href="/releases/pytorch/2.14.0"> <span class="v">v2.14.0</span> <span class="d">26-09-02</span> </a> </li><li> <a href="/releases/pytorch/2.13.0"> <span class="v">v2.13.0</span> <span class="d">26-07-08</span> </a> </li><li> <a href="/releases/pytorch/2.12.1"> <span class="v">v2.12.1</span> <span class="d">26-06-18</span> </a> </li><li> <a href="/releases/pytorch/2.12.0"> <span class="v">v2.12.0</span> <span class="d">26-05-13</span> </a> </li><li> <a href="/releases/pytorch/2.11.0"> <span class="v">v2.11.0</span> <span class="d">26-03-23</span> </a> </li><li> <a href="/releases/pytorch/2.10.0"> <span class="v">v2.10.0</span> <span class="d">26-01-21</span> </a> </li> </ul> <a href="/ms/releases/pytorch" class="mono rail-all"> Lihat semua 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ms/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Perisikan keluaran sumber terbuka, diterbitkan setiap hari.</p> </div> <div class="footer-col"> <h3>Jejak</h3> <ul> <li><a href="/ms/releases">Keluaran</a></li> <li><a href="/ms/projects">Projek</a></li> <li><a href="/ms/releases.xml">suapan RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arkib</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arkib Cina</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Nota teknikal</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Dasar privasi</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note tergolong dalam projek huluan mereka.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Keluaran carian"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Keluaran carian, projek, versi…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

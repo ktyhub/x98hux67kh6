@@ -1,0 +1,629 @@
+<!DOCTYPE html><html lang="ms" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ragflow v0.27.2 Performance — STAGS NextStack</title><meta name="description" content="Agentic RAG: Refactored the Agentic RAG retrieval framework, significantly improving reasoning speed and benchmark performance."><meta name="keywords" content="release note sumber terbuka, penjejak keluaran, pengagregat changelog, perubahan pecah, penjejak penamatan, keluaran Kafka, keluaran Spring Boot, keluaran Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ms/releases/ragflow/0.27.2/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ms/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="ragflow v0.27.2 Performance — STAGS NextStack"><meta property="og:description" content="Agentic RAG: Refactored the Agentic RAG retrieval framework, significantly improving reasoning speed and benchmark performance."><meta property="og:url" content="https://www.stags.cn/ms/releases/ragflow/0.27.2/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ms"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ms","description":"STAGS mengindeks release note daripada projek infrastruktur dan AI — memecahkan perubahan, penamatan dan migrasi — dalam satu suapan yang mengutamakan bahasa Inggeris.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ms/releases/ragflow/0.27.2/#article","headline":"ragflow v0.27.2 Performance","datePublished":"2026-09-10","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/infiniflow/ragflow"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Langkau ke kandungan</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ms/" class="brand" aria-label="STAGS NextStack — Perisikan keluaran sumber terbuka"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ms/releases">Keluaran</a><a href="/ms/projects">Projek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ms/releases" class="navmenu-item">Keluaran</a><a href="/ms/projects" class="navmenu-item">Projek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Keluaran carian"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Cari</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Bahasa"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">MS</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Bahasa"> <p class="langmenu-head">Bahasa</p> <a class="langmenu-item" href="/releases/ragflow/0.27.2/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/ragflow/ragflow_v0.27.2" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/ragflow/0.27.2/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/ragflow/0.27.2/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/ragflow/0.27.2/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/ragflow/0.27.2/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/ragflow/0.27.2/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/ragflow/0.27.2/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/ragflow/0.27.2/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/ragflow/0.27.2/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/ragflow/0.27.2/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/ragflow/0.27.2/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/ragflow/0.27.2/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/ragflow/0.27.2/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/ragflow/0.27.2/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/ragflow/0.27.2/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/ragflow/0.27.2/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/ragflow/0.27.2/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/ragflow/0.27.2/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/ragflow/0.27.2/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/ragflow/0.27.2/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/ragflow/0.27.2/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/ragflow/0.27.2/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/ragflow/0.27.2/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/ragflow/0.27.2/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/ragflow/0.27.2/" hreflang="ms" lang="ms" aria-current="true" data-on="true"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/ragflow/0.27.2/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/ragflow/0.27.2/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/ragflow/0.27.2/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/ragflow/0.27.2/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/ragflow/0.27.2/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/ragflow/0.27.2/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/ragflow/0.27.2/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/ragflow/0.27.2/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/ragflow/0.27.2/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ms/">Re</a> <span class="sep">/</span> <a href="/ms/releases">Keluaran</a> <span class="sep">/</span> <a href="/ms/releases/ragflow">ragflow</a> </nav> <h1 class="detail-title"> <span class="p">ragflow</span> v0.27.2 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> Kandungan daripada nota keluaran hulu, tanpa diubah. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Hulu</span> <a href="https://github.com/infiniflow/ragflow" target="_blank" rel="noopener">infiniflow/ragflow ↗</a>  <span class="sep" aria-hidden="true"></span> <span>4913 perkataan · 23 min baca</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--patch">te</span> <span><span class="k">Diterbitkan</span>Sep 10, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ms/releases/ragflow/0.27.2/">Salin pautan</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Halaman ini diterjemahkan secara automatik. Teks asal bahasa Inggeris ialah rujukan.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Tukar seni bina</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：ragflow v0.27.2" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">ragflow v0.27.2 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">UI surfaces,</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Localizat</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Partial Turkis</text>
+<text x="309.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Completed Turk</text>
+<text x="309.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19009</text>
+<rect x="337.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="351.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Knowledge</text>
+<text x="351.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Node counts hi</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Shows total an</text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19142, #19095, #19114, #19320</text>
+<rect x="493.3" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Retrieval</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No match highl</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Search match h</text>
+<text x="621.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18981, #18974</text>
+<rect x="649.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">RERANK_TO</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">(absent)</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New configurat</text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19404</text>
+<rect x="804.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Document </text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No EPUB previe</text>
+<text x="932.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">EPUB preview; </text>
+<text x="932.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19242, #18853</text>
+<rect x="960.3" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Sidebar &</text>
+<text x="974.3" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Business flo</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="268.8" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Agentic R</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Legacy Agentic</text>
+<text x="270.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Refactored fra</text>
+<text x="270.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19046, #19112, #19172, #19209, #19424, #19459</text>
+<rect x="298.8" y="186" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--live)"/>
+<text x="312.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Knowledge</text>
+<text x="312.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No runtime set</text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="312.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Runtime settin</text>
+<text x="387.5" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19254, #19156</text>
+<rect x="415.5" y="186" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="502.2" cy="202" r="5" fill="var(--live)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Agent &am</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No MCP task de</text>
+<text x="504.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Deadlines enfo</text>
+<text x="504.2" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18869, #18964, #18967</text>
+<rect x="532.2" y="186" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="546.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chat visi</text>
+<text x="546.2" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Uploaded chat </text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="546.2" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Images passed </text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18884</text>
+<rect x="649.0" y="186" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="735.8" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Ingestion</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No sitemap sou</text>
+<text x="737.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Sitemap data s</text>
+<text x="737.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19344, #16901, #18961</text>
+<rect x="765.8" y="186" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="202" r="5" fill="var(--live)"/>
+<text x="779.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Pipeline </text>
+<text x="779.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Component outp</text>
+<text x="854.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="779.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Component outp</text>
+<rect x="882.5" y="186" width="104.8" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="969.2" cy="202" r="5" fill="var(--amber)"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Discord b</text>
+<text x="896.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">discord_svr.py</text>
+<text x="971.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="896.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">Deleted (unuse</text>
+<text x="971.2" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#17682</text>
+<rect x="999.2" y="186" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Deploymen</text>
+<text x="1013.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Parsing engi</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OCR/docum</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No MonkeyOCRv2</text>
+<text x="340.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">MonkeyOCRv2 pa</text>
+<text x="340.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18887, #19011</text>
+<rect x="368.8" y="318" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="334" r="5" fill="var(--live)"/>
+<text x="382.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Model pro</text>
+<text x="382.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No Hubris/llmm</text>
+<text x="527.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Hubris and llm</text>
+<text x="527.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19341, #19030, #16993, #17013, #18627</text>
+<rect x="555.6" y="318" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="334" r="5" fill="var(--live)"/>
+<text x="569.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Agent sea</text>
+<text x="569.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No Sofya tool;</text>
+<text x="714.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Sofya search t</text>
+<text x="714.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19323, #18963</text>
+<rect x="742.4" y="318" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="899.2" cy="334" r="5" fill="var(--accent)"/>
+<text x="756.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">HTTP fram</text>
+<text x="756.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">starlette &lt;</text>
+<text x="901.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="756.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">starlette 1.3.</text>
+<text x="901.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18947</text>
+<rect x="929.2" y="318" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Authentic</text>
+<text x="943.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage sche</text>
+<rect x="182.0" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">chatchann</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Missing chatch</text>
+<text x="309.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Table migrated</text>
+<text x="309.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18944</text>
+<rect x="337.7" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--live)"/>
+<text x="351.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Text deco</text>
+<text x="351.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Non-UTF-8 enco</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Non-UTF-8 enco</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19222, #19253</text>
+<rect x="493.3" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Infinity </text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">field_map keye</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">field_map keye</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18318</text>
+<rect x="649.0" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--live)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">File &amp</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Missing-parent</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Robust parent </text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18930, #17105, #18867</text>
+<rect x="804.7" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="466" r="5" fill="var(--live)"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Parse sta</text>
+<text x="818.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Python and Go </text>
+<text x="932.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Parse status a</text>
+<text x="932.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18841, #18877</text>
+<rect x="960.3" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Vector/ca</text>
+<text x="974.3" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A broad quality release: Agentic RAG refactoring and new parsers/connectors lead, backed by many small correctness and security fixes.</text>
+</svg></div> <figcaption>Dilukis oleh Penyelidikan STAGS</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>ragflow v0.27.2</h1>
+<h2>Ciri baharu</h2>
+<ul>
+<li>Agentic RAG: Memfaktorkan semula rangka kerja pengambilan RAG Agentik, meningkatkan kelajuan penaakulan dan prestasi penanda aras dengan ketara. (<a href="https://github.com/infiniflow/ragflow/pull/19046">#19046</a>, <a href="https://github.com/infiniflow/ragflow/pull/19112">#19112</a>, <a href="https://github.com/infiniflow/ragflow/pull/19172">#19172</a>, <a href="https://github.com/infiniflow/ragflow/pull/19209">#19209</a>, <a href="https://github.com/infiniflow/ragflow/pull/19424">#19424</a>, <a href="https://github.com/infiniflow/ragflow/pull/19459">#19459</a></li>
+<li>Tetapan masa jalan kompilasi pengetahuan (<a href="https://github.com/infiniflow/ragflow/pull/19254">#19254</a>)</li>
+<li>Menguatkuasakan had kadar pada saluran paip penyusunan pengetahuan (<a href="https://github.com/infiniflow/ragflow/pull/19156">#19156</a>)</li>
+<li>Graf pengetahuan menunjukkan jumlah dan kiraan nod semasa (<a href="https://github.com/infiniflow/ragflow/pull/19142">#19142</a>,<a href="https://github.com/infiniflow/ragflow/pull/19095">#19095</a>, <a href="https://github.com/infiniflow/ragflow/pull/19114">#19114</a>)</li>
+<li>Carian graf menyerlahkan nod apabila menekan Enter pada nama entiti (<a href="https://github.com/infiniflow/ragflow/pull/19320">#19320</a>)</li>
+<li>Sumber data Peta Laman baharu untuk pengingesan web berasaskan sitemap.xml (<a href="https://github.com/infiniflow/ragflow/pull/19344">#19344</a>)</li>
+<li>Penyambung WebDAV menyokong sijil CA tersuai (<a href="https://github.com/infiniflow/ragflow/pull/16901">#16901</a>)</li>
+<li>Sokongan penghuraian MonkeyOCRv2 (<a href="https://github.com/infiniflow/ragflow/pull/18887">#18887</a>)</li>
+<li>Sokongan penggunaan PaddleOCR-VL yang dihoskan sendiri (<a href="https://github.com/infiniflow/ragflow/pull/19011">#19011</a>)</li>
+<li>Alat carian Sofya baharu untuk ejen (<a href="https://github.com/infiniflow/ragflow/pull/19323">#19323</a>)</li>
+<li>Pratonton dokumen EPUB (<a href="https://github.com/infiniflow/ragflow/pull/19242">#19242</a>)</li>
+<li>Sumber petikan Excel terletak dalam pratonton dokumen (<a href="https://github.com/infiniflow/ragflow/pull/18853">#18853</a>)</li>
+</ul>
+<h2>Sokongan Model</h2>
+<ul>
+<li>Pembekal model Hubris baharu (<a href="https://github.com/infiniflow/ragflow/pull/19341">#19341</a>)</li>
+<li>Pembekal model llmman baharu (<a href="https://github.com/infiniflow/ragflow/pull/19030">#19030</a>)</li>
+</ul>
+<h2>Penambahbaikan</h2>
+<ul>
+<li>Konfigurasi RERANK_TOKEN_LIMIT_MODE baharu (<a href="https://github.com/infiniflow/ragflow/pull/19404">#19404</a>)</li>
+<li>Serlahkan dalam ujian perolehan dan carian (<a href="https://github.com/infiniflow/ragflow/pull/18981">#18981</a>)</li>
+<li>Ambang kesamaan dipaparkan sebagai peratusan (<a href="https://github.com/infiniflow/ragflow/pull/18974">#18974</a>)</li>
+</ul>
+<h2>UI/UX</h2>
+<ul>
+<li>Tempatan Turki lengkap (<a href="https://github.com/infiniflow/ragflow/pull/19009">#19009</a>)</li>
+<li>Sorotan padanan carian dalam jadual tetapan Pasukan (<a href="https://github.com/infiniflow/ragflow/pull/15985">#15985</a>)</li>
+</ul>
+<h2>Pembetulan pepijat</h2>
+<ul>
+<li>Imej tetap yang dimuat naik dalam sembang diabaikan oleh model penglihatan (<a href="https://github.com/infiniflow/ragflow/pull/18884">#18884</a>)</li>
+<li>Pengekodan bukan UTF-8 dalam pratonton CSV/TXT dan penyahkodan dokumen telah diperbaiki (<a href="https://github.com/infiniflow/ragflow/pull/19222">#19222</a>, <a href="https://github.com/infiniflow/ragflow/pull/19253">#19253</a>)</li>
+</ul>
+<h2>Apa yang Berubah</h2>
+<ul>
+<li>fix(agentic_rag): sertakan gesaan sistem yang dikonfigurasikan dalam RAGTools.sys_prompt() oleh @chakshu-dhannawat dalam https://github.com/infiniflow/ragflow/pull/18927</li>
+<li>fix(web): jadikan sidebar i18n reaktif dan perhalusi UI kad/ikon templat oleh @yooxdb dalam https://github.com/infiniflow/ragflow/pull/16646</li>
+<li>betulkan(set data): selaraskan susunan kaedah penghurai dengan python oleh @6ba3i dalam https://github.com/infiniflow/ragflow/pull/18877</li>
+<li>feat(webdav): sokong sijil CA tersuai oleh @taek105 dalam https://github.com/infiniflow/ragflow/pull/16901</li>
+<li>Betulkan pengendalian titik akhir pembenaman Azure oleh @zcxGGmu dalam https://github.com/infiniflow/ragflow/pull/16993</li>
+<li>betulkan: pindahkan saluran sembang meja yang hilang oleh @myf-bee dalam https://github.com/infiniflow/ragflow/pull/18944</li>
+<li>Python &amp;&amp; Go: betulkan status parse oleh @JinHai-CN dalam https://github.com/infiniflow/ragflow/pull/18841</li>
+<li>fix(ollama): kekalkan URL asas API asli dalam OllamaCV oleh @iwasaki1112 dalam https://github.com/infiniflow/ragflow/pull/17013</li>
+<li>betulkan(fail): hentikan is_parent_folder_exist menaikkan pada ibu bapa yang hilang oleh @marmar9615-cloud dalam https://github.com/infiniflow/ragflow/pull/18930</li>
+<li>fix(agen): kuatkuasakan tarikh akhir tugas MCP dalam pekerja oleh @Lem0nTea2002 dalam https://github.com/infiniflow/ragflow/pull/18869</li>
+<li>betulkan: tingkatkan starlette kepada 1.3.1 (CVE-2026-54283) oleh @anupamme dalam https://github.com/infiniflow/ragflow/pull/18947</li>
+<li>refactor: padamkan skrip bot discord_svr.py yang tidak digunakan oleh @noron12234 dalam https://github.com/infiniflow/ragflow/pull/17682</li>
+<li>Refactor: jadikan semua url di dalam petua alat sebagai pautan oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/18943</li>
+<li>Py: tambahkan kemas kini_masa dalam senarai pilih apabila log penyegerakan data senarai oleh @JinHai-CN dalam https://github.com/infiniflow/ragflow/pull/18867</li>
+<li>betulkan: sertakan nama fail dalam muat turun fail Pengepala Pelupusan Kandungan oleh @huang-aoqin dalam https://github.com/infiniflow/ragflow/pull/17105</li>
+<li>fix(embed): drop_params: True telah ditolak oleh Together AI dan penyedia ketat lain oleh @Harsh23Kashyap dalam https://github.com/infiniflow/ragflow/pull/18627</li>
+<li>fix(rag): key Infinity field_map mengikut nama lajur asal, bukan pinyin oleh @Taranum01 dalam https://github.com/infiniflow/ragflow/pull/18318</li>
+<li>feat(go-syncer): tambah penyambung Zendesk oleh @mkaaad dalam https://github.com/infiniflow/ragflow/pull/18961</li>
+<li>Betulkan: Alih keluar medan respons kosong daripada pengendali dapatkan semula. oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/18963</li>
+<li>fix(agent): tolak parameter DSL integer pecahan oleh @6ba3i dalam https://github.com/infiniflow/ragflow/pull/18964</li>
+<li>Betulkan: kemas kini url petua alat untuk membetulkan pautan oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/18966</li>
+<li>betulkan: Perkenalkan argparse untuk menyelesaikan nilai parameter berkod keras dalam fail ujian SDK oleh @Ricardo-shuo-liu dalam https://github.com/infiniflow/ragflow/pull/16763</li>
+<li>Betulkan petua alat LLM set data oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/18971</li>
+<li>fix(web): sekat menyimpan ejen apabila nod Parser yang diedit tidak sah oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/18967</li>
+<li>betulkan(pengingesan): bawa keluaran komponen dalam log operasi saluran paip DSL oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/18774</li>
+<li>feat(web): paparkan ambang persamaan sebagai peratusan oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/18974</li>
+<li>betulkan(agen): biarkan kawasan teks berubah global mengubah saiz secara menegak oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/18972</li>
+<li>fix(web): hentikan pemegang ubah saiz nod nota daripada meliputi kawasan teksnya oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/18969</li>
+<li>betulkan(aliran data): menyahkod fail HTML bukan UTF-8 sebelum menghuraikan dalam saluran paip Go oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/18801</li>
+<li>fix(parser): lepaskan entri TOC PDF gabungan dan bungkus apabila remove_toc didayakan oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/18793</li>
+<li>Betulkan: Pada halaman konfigurasi set data versi Go, tiada mesej ralat muncul semasa menyimpan jika medan mandatori dibiarkan kosong. oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/18970</li>
+<li>Betulkan url petua alat yang salah oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/18975</li>
+<li>fix(admin): hentikan penciptaan superuser senyap pada probe auth dan keraskan bootstrap oleh @simpleqt dalam https://github.com/infiniflow/ragflow/pull/18702</li>
+<li>docs(deepdoc): arahkan contoh binaan pada laluan sebenar Dockerfile oleh @marmar9615-cloud dalam https://github.com/infiniflow/ragflow/pull/18820</li>
+<li>Betulkan: Untuk set data dengan format dokumen, docx atau markdown, togol &quot;alih keluar direktori asal&quot; gagal disimpan dengan jayanya. oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/18976</li>
+<li>betulkan (ingestor, nats): pulihkan penggunaan, gagal dengan pantas pada permulaan NATS dan keraskan perdamaian (penyekat P0) oleh @jay77721 dalam https://github.com/infiniflow/ragflow/pull/18942</li>
+<li>Betulkan(sembang): susun semula medan borang Kedudukan Semula dan Silang Bahasa dalam ChatPromptEngine oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/18978</li>
+<li>Betulkan: alih keluar model qwen tts yang telah ditamatkan oleh @Lynn-Inf dalam https://github.com/infiniflow/ragflow/pull/18977</li>
+<li>prestasi(model): tambahkan 13 model sembang Volcengine Ark oleh @chyroc dalam https://github.com/infiniflow/ragflow/pull/18973</li>
+<li>fix(agent): jadikan entri kosong yang ditambahkan pengguna gagal disimpan oleh @6ba3i dalam https://github.com/infiniflow/ragflow/pull/18979</li>
+<li>Ciri: tambahkan sorotan untuk ujian perolehan semula dan carian oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/18981</li>
+<li>dokumen：baiki beberapa pepijat dokumen oleh @Yannnnnnny dalam https://github.com/infiniflow/ragflow/pull/18984</li>
+<li>Betulkan: hantar id kb ke amaran ralat sisipan halaman wiki oleh @muhzuhaib dalam https://github.com/infiniflow/ragflow/pull/18985</li>
+<li>Perhalusi carian ejen oleh @yingfeng dalam https://github.com/infiniflow/ragflow/pull/18798</li>
+<li>Carian agen refactor oleh @yingfeng dalam https://github.com/infiniflow/ragflow/pull/19000</li>
+<li>feat(parser): kiraan rune sifar alloc, penyahkod bmp/tiff dan ujian get OCR bersih (#18794) oleh @avikumart dalam https://github.com/infiniflow/ragflow/pull/18829</li>
+<li>feat(dataflow): cap debug-run chunk preview and surface run limits in tooltip by @xugangqiang in https://github.com/infiniflow/ragflow/pull/18881</li>
+<li>fix(agent): kekalkan jejak webhook sebagai objek JSON oleh @T1mn dalam https://github.com/infiniflow/ragflow/pull/18883</li>
+<li>prestasi: cari sumber petikan Excel dalam pratonton dokumen oleh @huang-aoqin dalam https://github.com/infiniflow/ragflow/pull/18853</li>
+<li>fix(agentic_rag): kembalikan hasil pengiraan alat oleh @yzl0ng dalam https://github.com/infiniflow/ragflow/pull/19012</li>
+<li>Refactor: kemas kini petua alat ambang persamaan daripada 0.2 kepada 20 oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19033</li>
+<li>Kembalikan &quot;Refactor: kemas kini petua alat ambang persamaan daripada 0.2 kepada 20&quot; oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19034</li>
+<li>Refactor: kemas kini petua alat ambang persamaan daripada 0.2 kepada 20 oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19036</li>
+<li>fix(agentic_rag): normalkan jawapan struktur oleh @yzl0ng dalam https://github.com/infiniflow/ragflow/pull/19025</li>
+<li>Betulkan: Hadkan kotak input untuk teg automatik untuk hanya menerima integer oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/19038</li>
+<li>Carian agen refactor oleh @yingfeng dalam https://github.com/infiniflow/ragflow/pull/19040</li>
+<li>Betulkan llm.py oleh @qinling0210 dalam https://github.com/infiniflow/ragflow/pull/19037</li>
+<li>Ciri: menyokong penggunaan PaddleOCR-VL yang dihoskan sendiri oleh @maxiaolong03 dalam https://github.com/infiniflow/ragflow/pull/19011</li>
+<li>fix(parser): jadikan pilihan PDF &quot;alih keluar TOC&quot; dan &quot;alih keluar pengepala/pengaki&quot; berfungsi tanpa inferens DeepDoc oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/18602</li>
+<li>feat(deepdoc): dalam proses bahagian belakang ONNX Runtime DeepDoc terpaut statik oleh @xugangqiang dalam https://github.com/infiniflow/ragflow/pull/18731</li>
+<li>feat(go-syncer): tambahkan penyambung OneDrive dengan lazy fetch dan sambung semula oleh @mkaaad dalam https://github.com/infiniflow/ragflow/pull/18968</li>
+<li>fix(agent): benarkan pemadaman tepi dalam lelaran pada kanvas oleh @huang-aoqin dalam https://github.com/infiniflow/ragflow/pull/16925</li>
+<li>fix(web): memberi amaran tentang kandungan komponen Mesej kosong pada ejen simpan oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/18993</li>
+<li>fix(rag/nlp): sertakan question_tks apabila menyusun semula dengan model rerank oleh @immuhammadfurqan dalam https://github.com/infiniflow/ragflow/pull/18473</li>
+<li>betulkan(api): kembalikan kiraan status parsing di peringkat atas setiap set data (#17595) oleh @Anai-Guo dalam https://github.com/infiniflow/ragflow/pull/17611</li>
+<li>Betulkan: lulus Qwen3 enable_thinking melalui chat_template_kwargs oleh @FJH886 dalam https://github.com/infiniflow/ragflow/pull/17592</li>
+<li>betulkan(biasa): redaksi bukti kelayakan OAuth / API daripada log ralat ConnectorRunner oleh @Harsh23Kashyap dalam https://github.com/infiniflow/ragflow/pull/17588</li>
+<li>fix(rag): kecualikan bahagian limpahan daripada belanjawan token kb_prompt oleh @Harsh23Kashyap dalam https://github.com/infiniflow/ragflow/pull/16377</li>
+<li>fix(chat): kekalkan sembang alasan apabila LLM kekurangan alat panggilan oleh @georgelichen dalam https://github.com/infiniflow/ragflow/pull/18983</li>
+<li>Tambah fail go build , kecilkan saiz imej, kemas kini entrypoint-go.sh oleh @myf-bee dalam https://github.com/infiniflow/ragflow/pull/19041</li>
+<li>betulkan(agen): bersihkan nama helaian keluaran Excel oleh @uczltw6 dalam https://github.com/infiniflow/ragflow/pull/18505</li>
+<li>fix(migration): menghuraikan --config benderakan dokumen baris penggunaan oleh @marmar9615-cloud dalam https://github.com/infiniflow/ragflow/pull/18817</li>
+<li>feat(go-syncer): tambahkan penyambung Airtable dengan lazy fetch dan sambung semula oleh @mkaaad dalam https://github.com/infiniflow/ragflow/pull/19032</li>
+<li>fix(web): ketepatan NumberInput lalai kepada 2 oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/19051</li>
+<li>betulkan(docker): biarkan pelancar bahagian belakang mencuba semula gelung sebenarnya dijalankan oleh @marmar9615-cloud dalam https://github.com/infiniflow/ragflow/pull/18926</li>
+<li>betulkan: benarkan token khas dalam pengiraan token oleh @buua436 dalam https://github.com/infiniflow/ragflow/pull/19052</li>
+<li>Betulkan: KnowledgebaseService.dfs_update ranap pada yang disimpan Tiada nilai parser_config oleh @BaptisteJosh dalam https://github.com/infiniflow/ragflow/pull/15964</li>
+<li>dokumen: tambahkan dokumen carian oleh @Yannnnnnny dalam https://github.com/infiniflow/ragflow/pull/19057</li>
+<li>Betulkan: saluran paip dengan kompilasi + transfomer (extrator) tidak berfungsi oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19045</li>
+<li>fix(agent): memberi amaran pada menjimatkan masa apabila nod Ejen tidak mempunyai model yang dipilih oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/18996</li>
+<li>fix(dify): cari indeks pemilik dataset, bukan pemanggil oleh @marmar9615-cloud dalam https://github.com/infiniflow/ragflow/pull/18987</li>
+<li>fix(rag): kembalikan vektor 1-D daripada BaiduYiyan encode_queries oleh @Harsh23Kashyap dalam https://github.com/infiniflow/ragflow/pull/16398</li>
+<li>feat(web): lengkapkan tempat Turki dan betulkan ruang letak yang rosak oleh @bakiburakogun dalam https://github.com/infiniflow/ragflow/pull/19009</li>
+<li>Betulkan: Clicking butang simpan pada versi Go halaman konfigurasi set data secara automatik mengesan medan tempat ralat berlaku. oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/19061</li>
+<li>betulkan(sdk): tolak penapis ID set data yang bercanggah oleh @WOLIKIMCHENG dalam https://github.com/infiniflow/ragflow/pull/19047</li>
+<li>betulkan(memori): pulihkan peraturan sebelah Python dalam Go TYPE_INSTRUCTIONS oleh @anneheartrecord dalam https://github.com/infiniflow/ragflow/pull/19002</li>
+<li>Pulihkan gaya senarai Markdown yang kelihatan dalam sembang oleh @georgelichen dalam https://github.com/infiniflow/ragflow/pull/19010</li>
+<li>fix(serenedb): simpan penapis ketul available_int=0 oleh @marmar9615-cloud dalam https://github.com/infiniflow/ragflow/pull/18928</li>
+<li>betulkan(pertemuan): berhenti meneruskan mula/akhir ke _retrieve_all_slim_docs oleh @Anai-Guo dalam https://github.com/infiniflow/ragflow/pull/18995</li>
+<li>betulkan: dapatkan semula dengan tetapan yang dikonfigurasikan pembantu oleh @martincivan dalam https://github.com/infiniflow/ragflow/pull/19016</li>
+<li>feat(go-syncer): tambahkan penyambung Asana dengan resume dan cantas oleh @mkaaad dalam https://github.com/infiniflow/ragflow/pull/19049</li>
+<li>fix(web): memendekkan salinan keadaan kosong untuk tab wiki oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/19062</li>
+<li>betulkan(sembang): imej yang dimuat naik dalam UI sembang diabaikan oleh model penglihatan (gelung agentik / lepaskan lampiran Go) oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/18884</li>
+<li>fix(web): port terikat dan rekod maks dalam bentuk Laksanakan SQL oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/19072</li>
+<li>Prestasi: Senaraikan semua konfigurasi penghuraian jenis fail untuk operator penghurai. oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/19050</li>
+<li>dokumen: padamkan dokumen berlebihan oleh @Yannnnnnny dalam https://github.com/infiniflow/ragflow/pull/19078</li>
+<li>betulkan: sentiasa gunakan laluan hierarki penuh untuk pengecam lampiran/halaman Confluence oleh @OSHA-B dalam https://github.com/infiniflow/ragflow/pull/16711</li>
+<li>betulkan: bandingkan set data dengan menyelesaikan nama model pembenaman oleh @yiheng-kkk dalam https://github.com/infiniflow/ragflow/pull/19069</li>
+<li>fix(test): berikan stub dialog rag_agent tetapan pengambilan semula yang kini dibaca oleh @marmar9615-cloud dalam https://github.com/infiniflow/ragflow/pull/19081</li>
+<li>Pergi: refactor oleh @JinHai-CN dalam https://github.com/infiniflow/ragflow/pull/19084</li>
+<li>fix(search): hormati bendera yang dipadamkan dokumen cache supaya dokumen yang dipadam kekal dipangkas oleh @marmar9615-cloud dalam https://github.com/infiniflow/ragflow/pull/19070</li>
+<li>betulkan(agen): elakkan surih webhook serentak ditulis ganti oleh @T1mn dalam https://github.com/infiniflow/ragflow/pull/19026</li>
+<li>feat(agent): dedahkan Lelaran max_concurrency pada kanvas oleh @huang-aoqin dalam https://github.com/infiniflow/ragflow/pull/19066</li>
+<li>feat(go-syncer): tambahkan penyambung SeaFile oleh @mkaaad dalam https://github.com/infiniflow/ragflow/pull/19073</li>
+<li>fix(agent): elakkan hujah gabungan StringTransform yang dikongsi oleh @alaningtrump dalam https://github.com/infiniflow/ragflow/pull/19023</li>
+<li>Betulkan jangan hantar tatasusunan alatan kosong oleh @martincivan dalam https://github.com/infiniflow/ragflow/pull/19015</li>
+<li>fix(go): menghuraikan PPTX satu ketul setiap slaid oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/18254</li>
+<li>betulkan(pengingesan): jadikan penjadualan tugas NATS selamat ranap oleh @jay77721 dalam https://github.com/infiniflow/ragflow/pull/19074</li>
+<li>Carian agen refactor oleh @yingfeng dalam https://github.com/infiniflow/ragflow/pull/19046</li>
+<li>fix(go-syncer): sentiasa gunakan laluan hierarki penuh untuk Confluence iden… oleh @mkaaad dalam https://github.com/infiniflow/ragflow/pull/19085</li>
+<li>fix(web): kembali ke lalai belakang untuk menyahset parameter LLM carian oleh @LuckTerence dalam https://github.com/infiniflow/ragflow/pull/19079</li>
+<li>refactor: tambah context_length untuk list_models dan refactor content_length oleh @Haruko386 dalam https://github.com/infiniflow/ragflow/pull/19075</li>
+<li>CI : fix ci step ragflow_native_backend memerlukan syarat berikut oleh @myf-bee dalam https://github.com/infiniflow/ragflow/pull/19086</li>
+<li>Betulkan 2 imej berterusan, imej pertama hilang oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19083</li>
+<li>Refactor: tambahkan jumlah/dipulangkan entiti/hubungan oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19095</li>
+<li>fix(nats): gunakan DiscardNew untuk semua aliran baris gilir kerja JetStream oleh @jay77721 dalam https://github.com/infiniflow/ragflow/pull/19099</li>
+<li>betulkan(agen): memuktamadkan jejak webhook yang terganggu oleh @T1mn dalam https://github.com/infiniflow/ragflow/pull/19089</li>
+<li>fix(memory): letakkan berat kata kunci dalam slot teks ungkapan gabungan oleh @marmar9615-cloud dalam https://github.com/infiniflow/ragflow/pull/18989</li>
+<li>fix(agent): tolak hanya entri pembatas yang benar-benar kosong pada kanvas, simpan oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/19048</li>
+<li>fix(web): hormati status terminal jejak webhook oleh @T1mn dalam https://github.com/infiniflow/ragflow/pull/19087</li>
+<li>feat(go-syncer): tambahkan penyambung BigQuery oleh @mkaaad dalam https://github.com/infiniflow/ragflow/pull/19106</li>
+<li>Betulkan: Sambungan pangkalan data ujian gagal dan ralat berulang. oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/19102</li>
+<li>Betulkan: Benarkan pemadaman teg yang dipilih dalam borang operator pengekstrak. oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/19097</li>
+<li>fix(agent): halang alat pendua pada satu nod Agen semasa penciptaan oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/19053</li>
+<li>Pergi: tambah konteks, bahagian5 oleh @JinHai-CN dalam https://github.com/infiniflow/ragflow/pull/19108</li>
+<li>betulkan (pratonton dokumen): simpan tab helaian xlsx pada satu baris, lepaskan pengambilan pendua oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/19105</li>
+<li>fix(memory): gunakan NumberInput yang dikongsi untuk medan suhu oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/19109</li>
+<li>Betulkan: semak sambungan minerU.net oleh @Lynn-Inf dalam https://github.com/infiniflow/ragflow/pull/19115</li>
+<li>betulkan ralat apabila mengembalikan ralat tiada set data ditemui dalam pembungkus 500 oleh @6ba3i dalam https://github.com/infiniflow/ragflow/pull/19059</li>
+<li>fix(agentic_rag): pembetulan pemangkasan pengambilan semula jadual + pengawal gelung sesi tindakan oleh @Caobaining1 dalam https://github.com/infiniflow/ragflow/pull/19112</li>
+<li>Betulkan: Gunakan konfigurasi saluran paip lalai apabila menghuraikan dokumen melalui HTTP API- #13297 oleh @JinHai-CN dalam https://github.com/infiniflow/ragflow/pull/19116</li>
+<li>dokumen: kemas kini dokumen glosari oleh @Yannnnnnny dalam https://github.com/infiniflow/ragflow/pull/19077</li>
+<li>betulkan(agen): menyebarkan ralat strim tertunda melalui Mesej oleh @Lem0nTea2002 dalam https://github.com/infiniflow/ragflow/pull/18796</li>
+<li>bina: bump office_oxide ke v0.1.9 dan pdf_oxide ke v0.3.73 oleh @xugangqiang dalam https://github.com/infiniflow/ragflow/pull/19124</li>
+<li>bina(deps): bump nanoid dari 3.3.11 ke 3.3.18 dalam /web oleh @dependabot[bot] dalam https://github.com/infiniflow/ragflow/pull/19128</li>
+<li>betulkan(deepdoc): keraskan pengawal binaan ORT, kontrak ujian OCR oleh @xugangqiang dalam https://github.com/infiniflow/ragflow/pull/19082</li>
+<li>Betulkan(parser): tingkatkan kesetiaan penghuraian .doc warisan melalui IR berstruktur oleh @xugangqiang dalam https://github.com/infiniflow/ragflow/pull/18192</li>
+<li>build(deps): bump google.golang.org/grpc daripada 1.82.1 ke 1.83.1 oleh @dependabot[bot] dalam https://github.com/infiniflow/ragflow/pull/19127</li>
+<li>fix(utils): bulatkan pecahan minimum_should_match dan bukannya dipotong oleh @RahilOp dalam https://github.com/infiniflow/ragflow/pull/19031</li>
+<li>betulkan (docker): lumpuhkan lekapan nginx macOS basi oleh @dynnfa dalam https://github.com/infiniflow/ragflow/pull/19126</li>
+<li>betulkan(ujian): jangkakan pelupusan lampiran kosong yang dipancarkan oleh laluan muat turun oleh @marmar9615-cloud dalam https://github.com/infiniflow/ragflow/pull/19132</li>
+<li>ujian(chunker): pin semasa applyChildrenDelimText gelagat (#17876 liputan separa) oleh @Taranum01 dalam https://github.com/infiniflow/ragflow/pull/18315</li>
+<li>fix(rag/app/table): simpan sel jadual yang penukaran jenis lajur tidak dapat diwakili oleh @OmarFaig dalam https://github.com/infiniflow/ragflow/pull/18460</li>
+<li>betulkan(fail): Betulkan folder pautan sentiasa gunakan 'tambah' dan gunakan hasil API untuk memuat semula set data yang dipautkan oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/19134</li>
+<li>betulkan(integrasi): daftarkan bahagian belakang DeepDoc dalam proses + dakwaan bongkah/knn basi yang betul oleh @xugangqiang dalam https://github.com/infiniflow/ragflow/pull/19107</li>
+<li>Refactor: tambah jumlah/dipulangkan entiti/hubungan 2 oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19114</li>
+<li>betulkan(teg): hentikan balasan LLM bukan objek daripada menggagalkan keseluruhan kumpulan oleh @marmar9615-cloud dalam https://github.com/infiniflow/ragflow/pull/18991</li>
+<li>Prestasi: Memaparkan jumlah bilangan nod dan bilangan semasa nod dalam ArtifactForceGraph. oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/19142</li>
+<li>betulkan(agen): pulihkan butang muat turun mesej apabila jenis fail output dipilih oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/18955</li>
+<li>build(deps): bump nltk dari 3.10.0 ke 3.10.3 oleh @dependabot[bot] dalam https://github.com/infiniflow/ragflow/pull/19129</li>
+<li>fix(mcp): cache metadata terikat dan halang caching penomboran separa oleh @6ba3i dalam https://github.com/infiniflow/ragflow/pull/19138</li>
+<li>feat(ingestor): tingkatkan max_concurrent_workers lalai daripada 1 kepada 2 oleh @jay77721 dalam https://github.com/infiniflow/ragflow/pull/19133</li>
+<li>betulkan(pengingesan): kekalkan input larian pada resume dan tanggalkan konteks untuk pembersihan terminal oleh @jay77721 dalam https://github.com/infiniflow/ragflow/pull/19088</li>
+<li>fix(agent): tolak baris mesej kosong apabila menyimpan kanvas oleh @6ba3i dalam https://github.com/infiniflow/ragflow/pull/19149</li>
+<li>Betulkan: pautan ke set data sedia ada bersihkan ketulan dokumen oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19143</li>
+<li>Betulkan: sembunyikan mesej yang terlupa secara lalai. oleh @Lynn-Inf dalam https://github.com/infiniflow/ragflow/pull/19144</li>
+<li>fix(parser): sebarkan pembatalan sementara menunggu vision figure futures oleh @iwasaki1112 dalam https://github.com/infiniflow/ragflow/pull/17014</li>
+<li>ujian(deepdoc): tambah 1.pdf colspan ujian ulangan hujung ke hujung oleh @xugangqiang dalam https://github.com/infiniflow/ragflow/pull/19139</li>
+<li>refactor(go-syncer): laluankan ralat akses GetConnector melalui pembantu oleh @mkaaad dalam https://github.com/infiniflow/ragflow/pull/19146</li>
+<li>Betulkan NameError dalam audio chunker apabila sambungan fail tiada atau tidak disokong oleh @blueOf dalam https://github.com/infiniflow/ragflow/pull/19007</li>
+<li>chore(deepdoc): sumber data ujian asli daripada infiniflow/ragflow-testdata oleh @xugangqiang dalam https://github.com/infiniflow/ragflow/pull/19136</li>
+<li>feat(nats): tambah pembantu NatsKVStore kongsi untuk ruang nama cache oleh @xugangqiang dalam https://github.com/infiniflow/ragflow/pull/19148</li>
+<li>betulkan: selaraskan asal perubahan wiki oleh @buua436 dalam https://github.com/infiniflow/ragflow/pull/19140</li>
+<li>fix(mcp): baca total_datasets supaya fetch-all early-exit berfungsi oleh @xu-jia-ming dalam https://github.com/infiniflow/ragflow/pull/19020</li>
+<li>Betulkan: hadkan kemas kini penyewa kepada penyewa pengguna semasa sendiri oleh @Lynn-Inf dalam https://github.com/infiniflow/ragflow/pull/19155</li>
+<li>Refactor: padamkan kod yang tidak digunakan oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19164</li>
+<li>Betulkan: semak dataset_id/memory_id yang diperlukan pada save by @Lynn-Inf dalam https://github.com/infiniflow/ragflow/pull/19125</li>
+<li>Betulkan: Alih keluar mod daripada operator pengkompil. oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/19150</li>
+<li>fix(dify): kembalikan metadata dokumen tersuai yang telah diambil oleh pengendali oleh @marmar9615-cloud dalam https://github.com/infiniflow/ragflow/pull/19123</li>
+<li>dokumen: kemas kini dokumentasi untuk diselaraskan dengan pelaksanaan Python API semasa oleh @Yannnnnnny dalam https://github.com/infiniflow/ragflow/pull/19163</li>
+<li>fix(deepdoc): naikkan TextDetector limit_side_len lalai daripada 960 kepada 2048 (#18509) oleh @Harsh23Kashyap dalam https://github.com/infiniflow/ragflow/pull/18888</li>
+<li>refactor(pptx): mudahkan buildPPTXJSONSections + lepaskan perkataan Python-compat (Susulan 1+2 daripada #19076) oleh @Harsh23Kashyap dalam https://github.com/infiniflow/ragflow/pull/19098</li>
+<li>fix(parser): lebih suka IR berstruktur berbanding paparan lebih rata untuk .doc oleh @xugangqiang dalam https://github.com/infiniflow/ragflow/pull/19147</li>
+<li>dokumen(contoh): tambahkan contoh kitaran hayat dokumen API oleh @6ba3i dalam https://github.com/infiniflow/ragflow/pull/19153</li>
+<li>Betulkan: hapuskan graphrag raptor dalam parser_config dalam REST API oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19161</li>
+<li>build(deps-dev): bump senarai penyemak imbas dari 4.28.1 ke 4.28.8 dalam /web oleh @dependabot[bot] dalam https://github.com/infiniflow/ragflow/pull/19170</li>
+<li>fix(fail): klasifikasikan kegagalan kebenaran keturunan sebagai ralat data oleh @6ba3i dalam https://github.com/infiniflow/ragflow/pull/19157</li>
+<li>fix(web): biarkan textarea perihalan boleh diedit menatal apabila diapit oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/19167</li>
+<li>Betulkan: Tetapkan model kedudukan semula untuk halaman carian sebagai medan yang diperlukan. oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/19154</li>
+<li>Betulkan: Pilihan pilih-semua dalam senarai fail set data dan pengurusan fail kini hanya digunakan pada halaman semasa; menukar halaman akan mengosongkan pilihan sebelumnya. oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/19158</li>
+<li>Betulkan: batalkan pengguna apabila menukar kata laluan atau tetapkan pengguna sebagai tidak aktif oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19186</li>
+<li>bina(deps): bump pypdf dari 6.15.0 ke 6.16.1 oleh @dependabot[bot] dalam https://github.com/infiniflow/ragflow/pull/19171</li>
+<li>Berhenti membahagikan dokumen resume kepada tugas menghurai setiap halaman oleh @devYRPauli dalam https://github.com/infiniflow/ragflow/pull/18713</li>
+<li>Laraskan alat navigasi untuk carian ejen oleh @yingfeng dalam https://github.com/infiniflow/ragflow/pull/19172</li>
+<li>fix(parser): hentikan ujian tarikh .msg bergantung pada zon waktu hos oleh @devYRPauli dalam https://github.com/infiniflow/ragflow/pull/19182</li>
+<li>fix(searchbots): kuatkuasakan kebenaran KB sebelum diambil semula oleh @6ba3i dalam https://github.com/infiniflow/ragflow/pull/19165</li>
+<li>bina(deps): bump qs dari 6.14.0 ke 6.16.0 dalam /web oleh @dependabot[bot] dalam https://github.com/infiniflow/ragflow/pull/19192</li>
+<li>build(deps): bump fast-uri dari 3.1.5 ke 3.1.7 dalam /web oleh @dependabot[bot] dalam https://github.com/infiniflow/ragflow/pull/19191</li>
+<li>Refactor: buang graphrag dan raptor semasa penciptaan tugas oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19194</li>
+<li>Betulkan: Bahagian belakang API tidak mengembalikan templat pelan tindakan lalai daripada wiki. oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/19131</li>
+<li>build(deps): bump misstune dari 3.3.0 ke 3.3.3 oleh @dependabot[bot] dalam https://github.com/infiniflow/ragflow/pull/19193</li>
+<li>Memerlukan dua sel tepat untuk pasangan CSV QA oleh @devYRPauli dalam https://github.com/infiniflow/ragflow/pull/19008</li>
+<li>fix(py-go-connector): menguatkuasakan kebenaran kb dalam membina semula oleh @mkaaad dalam https://github.com/infiniflow/ragflow/pull/19190</li>
+<li>prestasi(pengingesan): status tugasan dokumen baris gilir permukaan oleh @jay77721 dalam https://github.com/infiniflow/ragflow/pull/19137</li>
+<li>betulkan(keselamatan): jana pengecam UUIDv4 rawak oleh @6ba3i dalam https://github.com/infiniflow/ragflow/pull/19159</li>
+<li>refactor(pengingesan): menyatukan pelaksanaan tugas memori dengan pajakan degupan jantung oleh @jay77721 dalam https://github.com/infiniflow/ragflow/pull/19189</li>
+<li>betulkan(pdf): buat _table_transformer_job menghormati TABLE_AUTO_ROTATE secara lalai oleh @helloxjade dalam https://github.com/infiniflow/ragflow/pull/16079</li>
+<li>betulkan(storan): buat pemadaman baldi berfungsi pada bahagian belakang AWS_S3 oleh @Huang-404-Q dalam https://github.com/infiniflow/ragflow/pull/19162</li>
+<li>Betulkan contoh URI ubah hala OAuth oleh @zz80900 dalam https://github.com/infiniflow/ragflow/pull/15683</li>
+<li>dokumen: tambahkan panduan persediaan macOS vm.max_map_count oleh @helloxjade dalam https://github.com/infiniflow/ragflow/pull/19177</li>
+<li>Refactor: pergi templat lalai tidak lagi _0 oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19204</li>
+<li>Fasa penstriman penyelesaian/jawapan akhir tidak terganggu oleh belanjawan penyelidikan oleh @Caobaining1 dalam https://github.com/infiniflow/ragflow/pull/19209</li>
+<li>Dev: launch_backend_service.sh untuk menyokong --debug oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19215</li>
+<li>Betulkan: Sembunyikan Entri Kemahiran oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/19205</li>
+<li>Betulkan: Pasang hanya oxlint dan oxfmt untuk memastikan CI menyemak fail web. oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/19197</li>
+<li>refactor(parser): runtuhkan docElementText ke dalam docxElementText oleh @xugangqiang dalam https://github.com/infiniflow/ragflow/pull/19135</li>
+<li>betulkan(storan): mengendalikan pemadaman baldi S3 versi oleh @6ba3i dalam https://github.com/infiniflow/ragflow/pull/19199</li>
+<li>fix(rag): unify parser_config delimiter lalai pada pemalar tunggal oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/19058</li>
+<li>fix(dataset): gagal ditutup pada kebenaran yang tidak diketahui oleh @6ba3i dalam https://github.com/infiniflow/ragflow/pull/19213</li>
+<li>[Go] Betulkan ralat laporan pembenaman suis oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19201</li>
+<li>fix(dynamic-form): benarkan nilai bukan rentetan dalam medan Tersegmen (#15106) oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/19212</li>
+<li>betulkan(storan): skop dikonfigurasikan penyingkiran S3 baldi tunggal dengan betul oleh @6ba3i dalam https://github.com/infiniflow/ragflow/pull/19217</li>
+<li>prestasi: tambah llmman sebagai pembekal model oleh @ericcurtin dalam https://github.com/infiniflow/ragflow/pull/19030</li>
+<li>Betulkan: Data penapis tidak dikemas kini selepas memadamkan item ejen. oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/19220</li>
+<li>betulkan(pratonton): kendalikan pengekodan bukan UTF-8 dalam pratonton CSV/TXT oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/19222</li>
+<li>betulkan: normalkan penanda aliran penaakulan oleh @buua436 dalam https://github.com/infiniflow/ragflow/pull/19216</li>
+<li>refactor deepdoc backend register oleh @xugangqiang dalam https://github.com/infiniflow/ragflow/pull/19224</li>
+<li>refactor(go): gabungkan messagefit ke dalam internal/tokenizer oleh @jay77721 dalam https://github.com/infiniflow/ragflow/pull/19225</li>
+<li>fix(agent): terima user_id nod param pada alat Retrieval agent oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/19090</li>
+<li>Dokumen: kemas kini pengindeks oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19227</li>
+<li>fix(model_meta): temui model penyusunan semula TEI oleh @dawNotPoi dalam https://github.com/infiniflow/ragflow/pull/19210</li>
+<li>fix(agent): perkhidmatan dokumen wayar supaya aliran data berfungsi dan bukannya 500ing oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/19094</li>
+<li>prestasi: sesuaikan kompilasi pengetahuan bersamaan oleh @buua436 dalam https://github.com/infiniflow/ragflow/pull/19156</li>
+<li>betulkan(pengingesan): laluan xlsx QA JSON item jadual untuk extractQATable oleh @leilei3167 dalam https://github.com/infiniflow/ragflow/pull/19198</li>
+<li>betulkan ujian unit ci tidak ditemui dalam pakej yang dipasang 'wordnet' oleh @myf-bee dalam https://github.com/infiniflow/ragflow/pull/19251</li>
+<li>fix(parser): menyokong penyahkodan bukan UTF-8 merentas penghurai teks, csv dan epub oleh @jay77721 dalam https://github.com/infiniflow/ragflow/pull/19243</li>
+<li>Betulkan kandungan_ltks yang hilang apabila penarafan semula oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19230</li>
+<li>betulkan(chunker): selaraskan pembatas lalai TokenChunker kanvas dengan penghurai Umum oleh @xugangqiang dalam https://github.com/infiniflow/ragflow/pull/19226</li>
+<li>tugas(deps): bergantung pada cermin org infiniflow/onnxruntime_go oleh @xugangqiang dalam https://github.com/infiniflow/ragflow/pull/19169</li>
+<li>ujian(web): tutup decodeBlobText merentas kelima-lima cawangan penyahkod oleh @Harsh23Kashyap dalam https://github.com/infiniflow/ragflow/pull/19240</li>
+<li>fix(parser): menyahkod teks dokumen bukan UTF-8 oleh @6ba3i dalam https://github.com/infiniflow/ragflow/pull/19253</li>
+<li>fix(token_utils): bina pengekod tiktoken pada penggunaan pertama, bukan di import oleh @marmar9615-cloud dalam https://github.com/infiniflow/ragflow/pull/18986</li>
+<li>Betulkan: muat naik imej ke model dalam sembang oleh @Lynn-Inf dalam https://github.com/infiniflow/ragflow/pull/19257</li>
+<li>betulkan(pengingesan-log): normalkan penapis status set data oleh @6ba3i dalam https://github.com/infiniflow/ragflow/pull/19261</li>
+<li>fix(inges): tunjukkan saluran data pada entri log parse yang gagal oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/19231</li>
+<li>fix(web): bersihkan nama lembaran kerja yang merosakkan pratonton excel oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/19260</li>
+<li>Betulkan: semak medan yang diperlukan apabila menggunakan templat oleh @Lynn-Inf dalam https://github.com/infiniflow/ragflow/pull/19228</li>
+<li>Betulkan: Selepas mengosongkan data daripada halaman selain daripada halaman pertama, data dalam penapis dan kotak carian juga harus dikosongkan. oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/19255</li>
+<li>feat(preview): tambahkan pratonton dokumen EPUB dengan pengekodan normalisasi oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/19242</li>
+<li>prestasi: konfigurasikan tetapan masa jalan kompilasi pengetahuan oleh @buua436 dalam https://github.com/infiniflow/ragflow/pull/19254</li>
+<li>betulkan: kecualikan dokumen kosong daripada perubahan struktur oleh @buua436 dalam https://github.com/infiniflow/ragflow/pull/19246</li>
+<li>fix(web): lalai Textarea mengubah saiz kepada menegak oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/19263</li>
+<li>Betulkan: gunakan dia.llm_id overrides oleh @Lynn-Inf dalam https://github.com/infiniflow/ragflow/pull/19214</li>
+<li>Betulkan: respons model terikat dibaca oleh @Lynn-Inf dalam https://github.com/infiniflow/ragflow/pull/19211</li>
+<li>betulkan(ejen): tunggu pembersihan pengangkutan MCP sebelum menghentikan gelung acara oleh @Lem0nTea2002 dalam https://github.com/infiniflow/ragflow/pull/19093</li>
+<li>betulkan(set data): surface Go status pengingesan DIGITALKAN dan muliakan keadaan jalankan terminal oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/19249</li>
+<li>fix(parser): pulihkan nama helaian XLSX yang tidak sah oleh @jay77721 dalam https://github.com/infiniflow/ragflow/pull/19264</li>
+<li>CI: tambah Dockerfile_go build dan ujian api oleh @myf-bee dalam https://github.com/infiniflow/ragflow/pull/19232</li>
+<li>fix(web): jadikan tr locale capitalisasi konsisten untuk label dikembangkan oleh @bakiburakogun dalam https://github.com/infiniflow/ragflow/pull/19273</li>
+<li>feat(task_executor): tambah MAX_TASKS_PER_WORKER untuk mengitar semula pekerja lama oleh @HamsterPark di https://github.com/infiniflow/ragflow/pull/14501</li>
+<li>betulkan(tugas): muat semula konfigurasi model pembenaman basi oleh @ump45nose dalam https://github.com/infiniflow/ragflow/pull/18089</li>
+<li>fix(parser): mengendalikan blok carta MinerU dan bukannya menjatuhkannya secara senyap oleh @yaoper dalam https://github.com/infiniflow/ragflow/pull/19096</li>
+<li>betulkan(chunker): elakkan over-carry berantai kedudukan PDF kepala bertindih oleh @xugangqiang dalam https://github.com/infiniflow/ragflow/pull/19068</li>
+<li>Perf: pautan onnxruntime tanpa --whole-archive untuk memotong saiz binari oleh @xugangqiang dalam https://github.com/infiniflow/ragflow/pull/19277</li>
+<li>docs(api): gunakan medan kemas kini memori menamakan laluan yang dibaca oleh @marmar9615-cloud dalam https://github.com/infiniflow/ragflow/pull/19279</li>
+<li>fix(api): kembalikan tuple ralat penuh apabila kedua-dua id dan id diberikan pada dokumen senarai oleh @marmar9615-cloud dalam https://github.com/infiniflow/ragflow/pull/19280</li>
+<li>betulkan(cli): lulus nombor carian sebagai had fail oleh @helloxjade dalam https://github.com/infiniflow/ragflow/pull/19285</li>
+<li>Betulkan: Padam ikon yang telah diletakkan dalam direktori aset iconfont.js. oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/19300</li>
+<li>tugas: alih keluar laporan penjajaran DeepDoc Go oleh @xugangqiang dalam https://github.com/infiniflow/ragflow/pull/19311</li>
+<li>fix(web): tidak membenarkan muat naik folder dalam ketulan mencipta modal oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/19309</li>
+<li>Pergi: refactor oleh @JinHai-CN dalam https://github.com/infiniflow/ragflow/pull/19312</li>
+<li>Refactor: kemas kini set data API tidak sepatutnya mempunyai ext oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19272</li>
+<li>dokumen: jelaskan penamatan user_default_llm oleh @liwu96 dalam https://github.com/infiniflow/ragflow/pull/19321</li>
+<li>Betulkan: Click untuk mencipta ejen; jika nama sudah wujud, ralat akan dipaparkan dalam medan input nama. oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/19324</li>
+<li>fix(agent): tahan nod yang hulunya berjalan dalam kelompok yang sama oleh @ebarkhordar dalam https://github.com/infiniflow/ragflow/pull/19282</li>
+<li>betulkan (memori): memulihkan Infinity FIFO pengusiran dan pertanyaan penyelenggaraan oleh @AnnaSuSu dalam https://github.com/infiniflow/ragflow/pull/19290</li>
+<li>betulkan(storan): hormati rantau client dalam Python ciptaan baldi S3 oleh @AnnaSuSu dalam https://github.com/infiniflow/ragflow/pull/19291</li>
+<li>fix(web): muatkan imej contoh kaedah chunk dari repo jauh oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/19328</li>
+<li>feat(llm): ke hadapan pengguna OpenAI untuk membenamkan dan menghuraikan permintaan oleh @ondery dalam https://github.com/infiniflow/ragflow/pull/19065</li>
+<li>fix(mcp): mengikat cache dokumen-metadata seperti cache dataset oleh @xu-jia-ming dalam https://github.com/infiniflow/ragflow/pull/19022</li>
+<li>fix(exesql): sirikan lajur DATE/TIME untuk kanvas SSE JSON oleh @leilei3167 dalam https://github.com/infiniflow/ragflow/pull/19266</li>
+<li>fix(mcp): tamatkan sesi HTTP Go Streamable oleh @Lem0nTea2002 dalam https://github.com/infiniflow/ragflow/pull/19151</li>
+<li>dokumen: kemas kini rujukan API untuk memadankan pelaksanaan oleh @Yannnnnnny dalam https://github.com/infiniflow/ragflow/pull/19334</li>
+<li>feat(parser): tambah sokongan MonkeyOCRv2-Parsing oleh @zenosai dalam https://github.com/infiniflow/ragflow/pull/18887</li>
+<li>betulkan(web): sekat bahagian simpan dan tunjukkan ralat apabila teg tidak dipilih oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/19337</li>
+<li>betulkan: laporkan ralat tamat masa peta wiki oleh @buua436 dalam https://github.com/infiniflow/ragflow/pull/19329</li>
+<li>Betulkan: Selepas mengosongkan data dalam senarai ejen, data penapis yang sepadan juga mesti dikosongkan. oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/19336</li>
+<li>fix(excel): lepaskan label &quot;Tiada&quot; untuk sel pengepala hamparan kosong oleh @marmar9615-cloud dalam https://github.com/infiniflow/ragflow/pull/19175</li>
+<li>bina: gunakan laluan senarai dinamik yang stabil untuk eksport OrtGetApiBase oleh @xugangqiang dalam https://github.com/infiniflow/ragflow/pull/19302</li>
+<li>fix(api): benarkan bahasa tetapan pada penciptaan set data (#15703) oleh @manan-tech dalam https://github.com/infiniflow/ragflow/pull/16242</li>
+<li>fix(agent/tools): jalankan carian berita DuckDuckGo apabila saluran adalah berita oleh @marmar9615-cloud dalam https://github.com/infiniflow/ragflow/pull/19176</li>
+<li>Betulkan baki kain buruk/apl chunkers menganggap muat naik kosong sebagai binari yang hilang oleh @JessYanCoding dalam https://github.com/infiniflow/ragflow/pull/19256</li>
+<li>test(rag/nlp): tutup cawangan BOM dan LookupError decode_text oleh @Harsh23Kashyap dalam https://github.com/infiniflow/ragflow/pull/19292</li>
+<li>betulkan: laporkan kegagalan LLM kompilasi pengetahuan oleh @buua436 dalam https://github.com/infiniflow/ragflow/pull/19313</li>
+<li>Betulkan: kemas kini GiteeAI base_url dan beberapa model_name oleh @Lynn-Inf dalam https://github.com/infiniflow/ragflow/pull/19338</li>
+<li>fix(native): bina raster 0-origin dalam FromImage/Decode untuk sub-imej yang dipangkas oleh @xugangqiang dalam https://github.com/infiniflow/ragflow/pull/19308</li>
+<li>betulkan: sokongan pemetaan input ejen dan tepi tertumpu oleh @buua436 dalam https://github.com/infiniflow/ragflow/pull/19317</li>
+<li>betulkan(pengingesan): pastikan bahagian Soal Jawab/Tag daripada runtuh menjadi satu bahagian diindeks oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/18480</li>
+<li>Refactor: gabungkan 3 pengambilan/cari API sebagai satu oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19303</li>
+<li>betulkan(api): terima penapis_jenis_memori dan id_penyewa berulang apabila menyenaraikan kenangan oleh @marmar9615-cloud dalam https://github.com/infiniflow/ragflow/pull/19281</li>
+<li>feat(agent): tambahkan alat carian Sofya oleh @yusufgurdogan dalam https://github.com/infiniflow/ragflow/pull/19323</li>
+<li>fix(parser): pulihkan text_box dan teks jadual/senarai bersarang dalam IR pejabat oleh @jay77721 dalam https://github.com/infiniflow/ragflow/pull/19319</li>
+<li>betulkan(memori): selaraskan id dokumen mesej yang diekstrak dengan message_id oleh @jay77721 dalam https://github.com/infiniflow/ragflow/pull/19326</li>
+<li>feat(deepdoc): tukar dalam proses Pergi bahagian belakang daripada .onnx kepada model FlatBuffer (.ort) oleh @xugangqiang dalam https://github.com/infiniflow/ragflow/pull/19318</li>
+<li>betulkan: pengubahan struktur penapis oleh produk dokumen oleh @buua436 dalam https://github.com/infiniflow/ragflow/pull/19346</li>
+<li>fix(web): lumpuhkan saiz semula kawasan teks dalam nod nota ejen oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/19349</li>
+<li>Betulkan: tunjukkan folder kemahiran oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19351</li>
+<li>fix(agent): ratakan nilai senarai skalar dalam DataOperations digabungkan oleh @WOLIKIMCHENG dalam https://github.com/infiniflow/ragflow/pull/19111</li>
+<li>fix(web): sembunyikan pendaftaran sehingga pendaftaran didayakan oleh @shixy96 dalam https://github.com/infiniflow/ragflow/pull/19343</li>
+<li>fix(docs): bahasa set data dokumen mencipta dan mengemas kini tingkah laku oleh @6ba3i dalam https://github.com/infiniflow/ragflow/pull/19372</li>
+<li>feat(connector): tambahkan sumber data Peta Laman untuk pengingesan web berasaskan sitemap.xml oleh @vincentlambert dalam https://github.com/infiniflow/ragflow/pull/19344</li>
+<li>fix(llm): menimbulkan ralat yang jelas untuk model benam Bedrock yang tidak disokong oleh @kimnamu dalam https://github.com/infiniflow/ragflow/pull/16044</li>
+<li>feat(channels): benarkan saluran sembang menyambung kepada ejen oleh @Gonghan-Princess dalam https://github.com/infiniflow/ragflow/pull/19307</li>
+<li>betulkan(kertas): gabungan tajuk-pangsi terikat oleh chunk_token_num (#12109) oleh @deadtrickster dalam https://github.com/infiniflow/ragflow/pull/16959</li>
+<li>Dockerfile_go dioptimumkan oleh @myf-bee dalam https://github.com/infiniflow/ragflow/pull/19385</li>
+<li>betulkan(web): selaraskan warna lencana status hurai dengan titik senarai dan namakan semula pengepala jadual oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/19400</li>
+<li>fix(web): alihkan butang padam artifak ke dalam baris bar alat oleh @dcc123456 dalam https://github.com/infiniflow/ragflow/pull/19381</li>
+<li>Betulkan: Secara lalai, halaman wiki tidak memaparkan kandungan wiki di sebelah kanan. oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/19388</li>
+<li>fix(agen): kosongkan rujukan set data templat lapuk oleh @6ba3i dalam https://github.com/infiniflow/ragflow/pull/19399</li>
+<li>Refactor: Tambah RERANK_TOKEN_LIMIT_MODE oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19404</li>
+<li>betulkan(agen): memelihara artifak kotak pasir melalui penstriman oleh @6ba3i dalam https://github.com/infiniflow/ragflow/pull/19355</li>
+<li>betulkan: selesaikan nama templat graf struktur Go oleh @buua436 dalam https://github.com/infiniflow/ragflow/pull/19373</li>
+<li>betulkan: tapis ketulan mengikut ID yang diminta oleh @buua436 dalam https://github.com/infiniflow/ragflow/pull/19377</li>
+<li>fix(api): kembalikan &quot;search not found&quot; dan bukannya IndexError apabila mengemas kini carian yang hilang oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/19380</li>
+<li>betulkan(api): kuatkuasakan akses baca sahaja ke sesi sembang dan ejen kongsi pasukan oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/19340</li>
+<li>betulkan(sdk): simpan muat turun dokumen JSON oleh @AnnaSuSu dalam https://github.com/infiniflow/ragflow/pull/19367</li>
+<li>betulkan(penyegerak): menambat pusat pemeriksaan lulus PDF peta tapak dan mengisytiharkan pergantungan regex oleh @mkaaad dalam https://github.com/infiniflow/ragflow/pull/19383</li>
+<li>betulkan(api): membenarkan set data dan laluan komit ruang kerja oleh @Harsh23Kashyap dalam https://github.com/infiniflow/ragflow/pull/19357</li>
+<li>betulkan(agen): layan input Operasi Senarai yang hilang sebagai senarai kosong oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/19275</li>
+<li>betulkan(set data): hormati penapis kata kunci dalam senarai artifak Go wiki APIs oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/19310</li>
+<li>fix(compilation): buat carian graf Masukkan pada nama entiti serlahkan nod dan bukannya memberikan keseluruhan graf dengan @euvre dalam https://github.com/infiniflow/ragflow/pull/19320</li>
+<li>prestasi(pengingesan): satukan pusat pemeriksaan ke Parser + setiap bahagian cache hasil oleh @xugangqiang dalam https://github.com/infiniflow/ragflow/pull/19386</li>
+<li>betulkan: elakkan KeyError apabila konfigurasi pangkalan data tidak mempunyai kata laluan (#11051) oleh @RykerFeng dalam https://github.com/infiniflow/ragflow/pull/16064</li>
+<li>fix(mineru): selaraskan nama hujung belakang dengan MinerU API semasa oleh @huang-aoqin dalam https://github.com/infiniflow/ragflow/pull/19055</li>
+<li>Betulkan: semak medan komponen sql yang diperlukan oleh @Lynn-Inf dalam https://github.com/infiniflow/ragflow/pull/19418</li>
+<li>betulkan(benam): gunakan Replika jalankan API untuk pembenaman pertanyaan oleh @LostSnowfluff dalam https://github.com/infiniflow/ragflow/pull/19405</li>
+<li>refactor(pengingesan): gunakan penghantar tarik tugas didorong pekerja oleh @jay77721 dalam https://github.com/infiniflow/ragflow/pull/19314</li>
+<li>fix(agentic_rag): tolak prosa fan-out, kekalkan gelung penyelidikan hidup pada tamat masa SCA, dan luaskan belanjawan percubaan semula jadual slot oleh @Caobaining1 dalam https://github.com/infiniflow/ragflow/pull/19424</li>
+<li>Betulkan: Nama kumpulan yang baru ditambah untuk operator VariableAggregator tidak dapat ditemui. oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/19440</li>
+<li>betulkan: halang IndexError dalam PUT /api/v1/searches/<id> apabila carian tidak ditemui oleh @MKP999 dalam https://github.com/infiniflow/ragflow/pull/16027</li>
+<li>betulkan: laporkan ralat peta wiki tambahan oleh @buua436 dalam https://github.com/infiniflow/ragflow/pull/19422</li>
+<li>chore(deps): biarkan download_go_deps.py ambil Go DeepDoc .ort weights oleh @xugangqiang dalam https://github.com/infiniflow/ragflow/pull/19376</li>
+<li>fix(compiler): selesaikan skop templat terbina dalam global oleh @6ba3i dalam https://github.com/infiniflow/ragflow/pull/19426</li>
+<li>Refactor: Ikuti #19404 untuk menambah RERANK_TOKEN_LIMIT_MODE=truncate|passthrough|raise_error oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19421</li>
+<li>Betulkan: huraian automatik lajur jadual metadata tiada oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19439</li>
+<li>fix(chunk): kuatkuasakan skop dokumen pada kemas kini oleh @WOLIKIMCHENG dalam https://github.com/infiniflow/ragflow/pull/19221</li>
+<li>prestasi: tambah Hubris sebagai pembekal model oleh @Aimagine-life dalam https://github.com/infiniflow/ragflow/pull/19341</li>
+<li>fix(agent): pengambilan templat mengikat semasa pembuatan + palsu &quot;tiada set data dipilih&quot; simpan amaran oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/19316</li>
+<li>prestasi: serlahkan padanan carian dalam jadual tetapan Pasukan oleh @carlh7777 dalam https://github.com/infiniflow/ragflow/pull/15985</li>
+<li>Betulkan: jalankan ensure_db_init sebelum memulakan pelayan oleh @Lynn-Inf dalam https://github.com/infiniflow/ragflow/pull/19423</li>
+<li>CI: Optimumkan kes ujian api gagal oleh @myf-bee dalam https://github.com/infiniflow/ragflow/pull/19450</li>
+<li>Pergi: kemas kini build.sh dan development.md oleh @JinHai-CN dalam https://github.com/infiniflow/ragflow/pull/19448</li>
+<li>Contoh parser_config yang betul dalam dokumen API oleh @AlightSoulmate dalam https://github.com/infiniflow/ragflow/pull/16002</li>
+<li>Dokumen: alih keluar ruang oleh @JinHai-CN dalam https://github.com/infiniflow/ragflow/pull/19462</li>
+<li>fix(llm): laksanakan kaedah sembang tak segerak untuk GoogleChat (Vertex AI Gemini) oleh @glu000 dalam https://github.com/infiniflow/ragflow/pull/15994</li>
+<li>tambahkan pytest-tempoh pada aliran kerja ujian oleh @myf-bee dalam https://github.com/infiniflow/ragflow/pull/19443</li>
+<li>feat(agentic_rag): tambah buku main alat, jelaskan spesifikasi alat, hentikan pembaziran… oleh @Caobaining1 dalam https://github.com/infiniflow/ragflow/pull/19459</li>
+<li>betulkan(storan): tulis ganti objek Azure SAS sedia ada oleh @AnnaSuSu dalam https://github.com/infiniflow/ragflow/pull/19458</li>
+<li>fix(storage): terima hujah penyewa dalam panggilan Azure yang disulitkan oleh @AnnaSuSu dalam https://github.com/infiniflow/ragflow/pull/19457</li>
+<li>Ujian: Laraskan keutamaan beberapa kes ujian daripada P1/P2 kepada P3. oleh @asiroliu dalam https://github.com/infiniflow/ragflow/pull/19461</li>
+<li>build(deps): bump github.com/buger/jsonparser daripada 1.1.1 ke 1.1.2 oleh @dependabot[bot] dalam https://github.com/infiniflow/ragflow/pull/19463</li>
+<li>fix(restful-tests): selaraskan kontrak konfigurasi parser Go oleh @6ba3i dalam https://github.com/infiniflow/ragflow/pull/19442</li>
+<li>fix(agent): kekalkan nilai Starter di sebelah input pertanyaan oleh @6ba3i dalam https://github.com/infiniflow/ragflow/pull/19420</li>
+<li>Nyahkod badan e-mel satu bahagian dengan Content-Transfer-Encoding oleh @devYRPauli dalam https://github.com/infiniflow/ragflow/pull/19178</li>
+<li>betulkan(benam): kekalkan sifar nama fail pembenaman berat oleh @LostSnowfluff dalam https://github.com/infiniflow/ragflow/pull/19397</li>
+<li>prestasi (pengingesan): penghantaran imej menggilap dengan penyahkod bmp/tiff dan RuneCount sifar peruntukan (pembetulan #18794) oleh @Jaymr1031-Z dalam https://github.com/infiniflow/ragflow/pull/18988</li>
+<li>Betulkan: TIDAK menjana graf semua entiti/hubungan sebagai ketulan graf oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19474</li>
+<li>Betulkan: Nama lalai operator tidak termasuk akhiran angka. oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/19451</li>
+<li>dokumen: Kemas kini url petua alat oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19484</li>
+<li>fix(llm): lepaskan params pensampelan Claude ditolak oleh Bedrock dan Anthropic oleh @vincentlambert dalam https://github.com/infiniflow/ragflow/pull/19295</li>
+<li>Betulkan: Mendayakan suis mesej pembukaan untuk operator 'mulakan' akan menyebabkan mesej yang dihantar sebelum ini ditimpa. oleh @cike8899 dalam https://github.com/infiniflow/ragflow/pull/19492</li>
+<li>fix(inges): benarkan menghuraikan semula dokumen yang penghuraiannya telah dibatalkan pada kemajuan 0 oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/19258</li>
+<li>[Refactor] Gunakan regex untuk melakukan sorotan oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19488</li>
+<li>fix(go): hentikan menyamarkan kegagalan pratonton dokumen sebagai &quot;dokumen tidak ditemui&quot; dan tambahkan semakan akses penyewa oleh @euvre dalam https://github.com/infiniflow/ragflow/pull/19348</li>
+<li>betulkan: navigasi laluan API melalui carian pokok oleh @buua436 dalam https://github.com/infiniflow/ragflow/pull/19493</li>
+<li>betulkan: menyokong carian kata kunci untuk graf struktur set data oleh @buua436 dalam https://github.com/infiniflow/ragflow/pull/19473</li>
+<li>Betulkan: num bind dataset dalam templat mengikut komponen oleh @Lynn-Inf dalam https://github.com/infiniflow/ragflow/pull/19454</li>
+<li>Betulkan: penggunaan token num oleh @Lynn-Inf dalam https://github.com/infiniflow/ragflow/pull/19495</li>
+<li>Dokumen: Kemas kini rujukan versi kepada v0.27.2 dalam README dan dokumen oleh @asiroliu dalam https://github.com/infiniflow/ragflow/pull/19501</li>
+<li>Dokumen: v0.27.2 release notes oleh @wangq8 dalam https://github.com/infiniflow/ragflow/pull/19504</li>
+</ul>
+<h2>Penyumbang Baharu</h2></section>  <p class="upstream-link"> <a href="https://github.com/infiniflow/ragflow/releases/tag/v0.27.2" target="_blank" rel="noopener"> Tukar senarai · Asal pada GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/ragflow/1.0.0-rc1"> <span class="k">← Se</span> <span class="t">v1.0.0-rc1</span> </a> <a href="/releases/ragflow/0.27.1"> <span class="k">Sebelumnya →</span> <span class="t">v0.27.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sumber</div> <ul class="rail-list"> <li> <a href="https://github.com/infiniflow/ragflow/releases/tag/v0.27.2" target="_blank" rel="noopener"> <span>Asal pada GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/infiniflow/ragflow" target="_blank" rel="noopener"> <span>infiniflow/ragflow</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Pada halaman ini</summary> <nav> <a href="#" class>Ciri baharu</a><a href="#" class>Sokongan Model</a><a href="#" class>Penambahbaikan</a><a href="#" class>UI/UX</a><a href="#" class>Pembetulan pepijat</a><a href="#" class>Apa yang Berubah</a><a href="#" class>Penyumbang Baharu</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Sejarah versi</summary> <ul class="rail-list"> <li> <a href="/releases/ragflow/1.0.0"> <span class="v">v1.0.0</span> <span class="d">26-11-06</span> </a> </li><li> <a href="/releases/ragflow/1.0.0-rc3"> <span class="v">v1.0.0-rc3</span> <span class="d">26-10-30</span> </a> </li><li> <a href="/releases/ragflow/0.27.3"> <span class="v">v0.27.3</span> <span class="d">26-10-23</span> </a> </li><li> <a href="/releases/ragflow/1.0.0-rc2"> <span class="v">v1.0.0-rc2</span> <span class="d">26-10-16</span> </a> </li><li> <a href="/releases/ragflow/1.0.0-rc1"> <span class="v">v1.0.0-rc1</span> <span class="d">26-09-29</span> </a> </li><li> <a href="/releases/ragflow/0.27.2" aria-current="true"> <span class="v">v0.27.2</span> <span class="d">26-09-10</span> </a> </li><li> <a href="/releases/ragflow/0.27.1"> <span class="v">v0.27.1</span> <span class="d">26-08-28</span> </a> </li><li> <a href="/releases/ragflow/0.27.0"> <span class="v">v0.27.0</span> <span class="d">26-08-19</span> </a> </li> </ul> <a href="/ms/releases/ragflow" class="mono rail-all"> Lihat semua 32 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ms/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Perisikan keluaran sumber terbuka, diterbitkan setiap hari.</p> </div> <div class="footer-col"> <h3>Jejak</h3> <ul> <li><a href="/ms/releases">Keluaran</a></li> <li><a href="/ms/projects">Projek</a></li> <li><a href="/ms/releases.xml">suapan RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arkib</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arkib Cina</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Nota teknikal</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Dasar privasi</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note tergolong dalam projek huluan mereka.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Keluaran carian"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Keluaran carian, projek, versi…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

@@ -1,0 +1,284 @@
+<!DOCTYPE html><html lang="bg" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>druid 0.13.0-incubating Performance — STAGS NextStack</title><meta name="description" content="Druid 0.13.0-incubating contains over 400 new features, performance/stability/documentation improvements, and bug fixes from 81 contributors."><meta name="keywords" content="release notes с отворен код, инструмент за проследяване на версиите, агрегатор changelog, прекъсващи промени, тракер за оттегляне, версии на Kafka, версии на Spring Boot, версии на Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/bg/releases/druid/0.13.0-incubating/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/bg/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="druid 0.13.0-incubating Performance — STAGS NextStack"><meta property="og:description" content="Druid 0.13.0-incubating contains over 400 new features, performance/stability/documentation improvements, and bug fixes from 81 contributors."><meta property="og:url" content="https://www.stags.cn/bg/releases/druid/0.13.0-incubating/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="bg"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"bg","description":"STAGS индексира release notes от инфраструктурни и AI проекти — прекъсващи промени, отхвърляне и миграции — в една емисия на английски език.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/bg/releases/druid/0.13.0-incubating/#article","headline":"druid 0.13.0-incubating Performance","datePublished":"2018-12-12","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/druid"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Преминете към съдържанието</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/bg/" class="brand" aria-label="STAGS NextStack — Разузнаване за освобождаване с отворен код"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/bg/releases">Издания</a><a href="/bg/projects">проекти</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/bg/releases" class="navmenu-item">Издания</a><a href="/bg/projects" class="navmenu-item">проекти</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Търсене на издания"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Търсене</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="език"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">BG</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="език"> <p class="langmenu-head">език</p> <a class="langmenu-item" href="/releases/druid/0.13.0-incubating/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/druid/druid_druid-0.13.0-incubating" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/druid/0.13.0-incubating/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/druid/0.13.0-incubating/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/druid/0.13.0-incubating/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/druid/0.13.0-incubating/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/druid/0.13.0-incubating/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/druid/0.13.0-incubating/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/druid/0.13.0-incubating/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/druid/0.13.0-incubating/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/druid/0.13.0-incubating/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/druid/0.13.0-incubating/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/druid/0.13.0-incubating/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/druid/0.13.0-incubating/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/druid/0.13.0-incubating/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/druid/0.13.0-incubating/" hreflang="bg" lang="bg" aria-current="true" data-on="true"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/druid/0.13.0-incubating/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/druid/0.13.0-incubating/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/druid/0.13.0-incubating/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/druid/0.13.0-incubating/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/druid/0.13.0-incubating/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/druid/0.13.0-incubating/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/druid/0.13.0-incubating/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/druid/0.13.0-incubating/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/druid/0.13.0-incubating/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/druid/0.13.0-incubating/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/druid/0.13.0-incubating/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/druid/0.13.0-incubating/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/druid/0.13.0-incubating/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/druid/0.13.0-incubating/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/druid/0.13.0-incubating/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/druid/0.13.0-incubating/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/druid/0.13.0-incubating/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/druid/0.13.0-incubating/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/druid/0.13.0-incubating/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/bg/">Начало</a> <span class="sep">/</span> <a href="/bg/releases">Издания</a> <span class="sep">/</span> <a href="/bg/releases/druid">druid</a> </nav> <h1 class="detail-title"> <span class="p">druid</span> 0.13.0-incubating </h1> <div class="byline" role="group" aria-label="文章信息">  <span class="by-author"> <span>STAGS 研究组</span> </span> <span class="by-role">Редакция</span>  <span class="sep" aria-hidden="true"></span> <span>2361 думи · 11 мин. прочетено</span>  <span class="by-mode mode-analysis">STAGS анализ</span> </div> <div class="detail-meta"> <span class="chip chip--minor">второстепенен</span> <span><span class="k">Публикувано</span>Dec 12, 2018</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/bg/releases/druid/0.13.0-incubating/">Копиране на връзката</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Тази страница е преведена автоматично. Оригиналният английски текст е авторитетният източник.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">АНАЛИЗ STAGS</p> <div class="verdict-hd"> <h2 id="verdict-h">Присъда за надграждане</h2> <span class="verdict-level level-upgrade">Препоръчителен ъпгрейд</span> </div>      </section>    <section data-strength="strong" class="prose analysis-body"><h1>друид друид-0.13.0-incubating</h1>
+<p>Druid 0.13.0-incubating съдържа над 400 нови функции, подобрения в производителността/стабилността/документацията и корекции на грешки от 81 участници. Това е първото издание на Druid в програмата Apache Incubator. Основните нови функции и подобрения включват:</p>
+<ul>
+<li>естествено паралелно пакетно индексиране</li>
+<li>автоматично уплътняване на сегменти</li>
+<li>таблици на системните схеми</li>
+<li>подобрен статус на задачите за индексиране, статистика и докладване на грешки</li>
+<li>SQL-съвместима нулева обработка</li>
+<li>кеширане на брокер на ниво резултат</li>
+<li>поглъщане от RDBMS</li>
+<li>Поддръжка на филтър Bloom</li>
+<li>допълнителни SQL формати за резултати</li>
+<li>допълнителни агрегатори (stringFirst/stringLast, ArrayOfDoublesSketch, HllSketch)</li>
+<li>поддръжка за множество спецификации за групиране в запитване groupBy</li>
+<li>взаимна TLS поддръжка</li>
+<li>HTTP-базирано управление на работниците</li>
+<li>противоналягане на брокера</li>
+<li>конфигурация за настройка на поглъщане maxBytesInMemory</li>
+<li>материализирани изгледи (разширение на общността)</li>
+<li>анализатор за Influx Line Protocol (разширение на общността)</li>
+<li>OpenTSDB излъчвател (разширение на общността)
+Пълният списък с промените е тук: https://github.com/apache/incubator-druid/pulls?q=is%3Apr+is%3Aclosed+milestone%3A0.13.0
+Документацията за това издание е на: http://druid.io/docs/0.13.0-incubating/</li>
+</ul>
+<h2>Акценти</h2>
+<h3>Родно паралелно пакетно индексиране</h3>
+<p>Представя надзорника <code>index_parallel</code>, който управлява паралелното пакетно поглъщане на разделяеми източници, без да изисква зависимост от Hadoop. Вижте http://druid.io/docs/latest/ingestion/native_tasks.html за повече информация.
+<strong>Забележка:</strong> Това е първоначалното еднофазно внедряване и има ограничения за това как очаква входните данни да бъдат разделени. Трябва да се отбележи, че той няма имплементация <em>shuffle</em>, която ще бъде добавена в следващата итерация на тази функция. За повече подробности вижте предложението на #5543.
+Добавено от @jihoonson в #5492.</p>
+<h3>Автоматично уплътняване на сегменти</h3>
+<p>Преди уплътняването на малки сегменти в такива с оптимален размер, за да се подобри производителността на заявката, изискваше подаване и изпълнение на задачи за уплътняване или повторно индексиране. Това често беше ръчен процес или изискваше външен планировчик за обработка на периодичното подаване на задачи. Тази корекция прилага автоматично уплътняване на сегменти, управлявано от координаторската услуга.
+<strong>Забележка:</strong> Това е първоначалното внедряване и има ограничения за оперативна съвместимост със задачи за приемане в реално време. Понастоящем задачите за индексиране изискват придобиване на заключване на частта от времевата линия, която те ще променят, за да предотвратят несъответствия от едновременни операции. Това внедряване използва заключвания с нисък приоритет, за да гарантира, че никога не прекъсва приемането в реално време, но това също означава, че уплътняването може да не успее да постигне никакъв напредък, ако задачите в реално време непрекъснато придобиват заключвания за времевия интервал, който се уплътнява. Това ще бъде подобрено в следващата итерация на тази функция с по-фино заключване. За повече подробности вижте предложението на #4479.
+Документация за тази функция: http://druid.io/docs/0.13.0-incubating/design/coordinator.html#compacting-segments
+Добавено от @jihoonson в #5102.</p>
+<h3>Таблици със системни схеми</h3>
+<p>Добавя системна схема към SQL интерфейса, която съдържа таблици, излагащи информация за обслужвани и публикувани сегменти, възли на клъстера и информация за изпълнявани и завършени задачи за индексиране.
+<strong>Забележка:</strong> Това внедряване съдържа някои известни режийни неефективности, които ще бъдат разгледани в бъдеща корекция.
+Документация за тази функция: http://druid.io/docs/0.13.0-incubating/querying/sql.html#system-schema
+Добавено от @surekhasaharan в #6094.</p>
+<h3>Подобрено състояние на задачите за индексиране, статистика и отчитане на грешки</h3>
+<p>Подобрява производителността и детайлите на свързаните с приемането APIs, които преди бяха доста непрозрачни, което затрудняваше определянето на причината за изключения от анализ, неуспешни задачи и действителния резултат от завършена задача. Също така добавя подобрено отчитане на показателите за поглъщане, включително статистики за подвижна средна пропускателна способност.
+Добавено от @surekhasaharan и @jon-wei в #5801, #5418 и #5748.</p>
+<h3>SQL-съвместима нулева обработка</h3>
+<p>Подобрява обработката на Druid с нулеви стойности, като ги третира като липсващи стойности, вместо да бъдат еквивалентни на празни низове или нулева стойност. Това прави Druid по-съвместим със SQL и подобрява интеграцията с външни BI инструменти, поддържащи ODBC/JDBC. Вижте #4349 за предложение.
+За да активирате тази функция, ще трябва да зададете системното свойство <code>druid.generic.useDefaultValueForNull=false</code>.
+Добавено от @nishantmonu51 в #5278 и #5958.</p>
+<h3>Кеширане на брокер на ниво резултати</h3>
+<p>Внедрява кеширане на ниво резултат на брокери, които могат да работят едновременно с традиционния кеш на ниво сегмент. Вижте #4843 за предложение.
+Документация за тази функция: http://druid.io/docs/0.13.0-incubating/configuration/index.html#broker-caching
+Добавено от @a2l007 в #5028.</p>
+<h3>Поглъщане от RDBMS</h3>
+<p>Представя пожарен маркуч <code>sql</code>, който поддържа поглъщане на данни директно от RDBMS.
+Добавено от @a2l007 в #5441.</p>
+<h3>Поддръжка на филтър Bloom</h3>
+<p>Добавя поддръжка за оптимизиране на Druid заявки чрез прилагане на Bloom филтър, генериран от външна система като Apache Hive. В бъдеще #6397 ще поддържа генериране на Bloom филтри като резултат от Druid заявки, които след това могат да се използват за оптимизиране на бъдещи заявки.
+Добавено от @nishantmonu51 в #6222.</p>
+<h3>Допълнителни SQL формати за резултати</h3>
+<p>Добавя формати за резултати за базирани на редове JSON и CSV и допълнително <code>X-Druid-Column-Names</code> и <code>X-Druid-Column-Types</code> заглавки на отговор, съдържащи списък с колони, съдържащи се в резултата.
+Добавено от @gianm в #6191.</p>
+<h3>'stringLast' и 'stringFirst' агрегатори</h3>
+<p>Въвежда два допълващи се агрегатора, <code>stringLast</code> и <code>stringFirst</code>, които работят върху низови колони и връщат стойността съответно с максималното и минималното клеймо за време.
+Добавено от @andresgomezfrr в #5789.</p>
+<h3>ArrayOfDoublesSketch</h3>
+<p>Добавя поддръжка за числови кортежни скици, които разширяват функционалността на броя различни тета скици чрез добавяне на масиви от двойни стойности, свързани с уникални ключове.
+Добавено от @AlexanderSaydakov в #5148.</p>
+<h3>HllSketch</h3>
+<p>Добавя конфигурируема реализация на различен агрегатор за преброяване, базиран на HllSketch от https://github.com/DataSketches.. Сравнението с родния HyperLogLogCollector на Druid показва подобрена точност, ефективност и скорост: https://datasketches.github.io/docs/HLL/HllSketchVsDruidHyperLogLogCollector.html
+Добавено от @AlexanderSaydakov в #5712.</p>
+<h3>Поддръжка за множество спецификации за групиране в запитване groupBy</h3>
+<p>Добавя поддръжка за параметъра <code>subtotalsSpec</code> groupBy, който позволява на Druid да бъде ефективен чрез повторно използване на междинни резултати на ниво брокер при изпълнение на множество заявки, които групират по подмножества на един и същ набор от колони. Вижте предложението в #5179 за повече информация.
+Добавено от @himanshug в #5280.</p>
+<h3>Взаимна поддръжка на TLS</h3>
+<p>Добавя поддръжка за взаимно TLS (валидиране на сертификат на сървър + валидиране на сертификат client). Вижте: https://en.wikipedia.org/wiki/Mutual_authentication
+Добавено от @jon-wei в #6076.</p>
+<h3>HTTP базирано управление на работниците</h3>
+<p>Добавя внедряване на базирано на HTTP управление на задачи за индексиране, за да замени предишното, базирано на ZooKeeper. Част от набор от подобрения за намаляване и евентуално премахване на зависимостта на Druid от ZooKeeper. Вижте #4996 за предложение.
+Добавено от @himanshug в #5104.</p>
+<h3>Обратно налягане на брокера</h3>
+<p>Позволява на брокера да упражнява обратен натиск върху възлите, обслужващи данни, за да предотврати срива на брокера под натиска на паметта, когато резултатите идват по-бързо, отколкото се четат от clients.
+Добавено от @gianm в #6313.</p>
+<h3>'maxBytesInMemory' конфигурация за настройка на приемане</h3>
+<p>Преди това основен параметър за настройка за управление на паметта за индексиране на задачи беше конфигурацията <code>maxRowsInMemory</code>, която определяше прага за изхвърляне на съдържанието на паметта на диска. Това беше трудно за правилно конфигуриране, тъй като „размерът“ на ред варира в зависимост от множество фактори. <code>maxBytesInMemory</code> прави тази конфигурация базирана на байтове вместо базирана на редове.
+Добавено от @surekhasaharan в #5583.</p>
+<h3>Материализирани изгледи</h3>
+<p>Поддържа създаването на материализирани изгледи, които могат да подобрят производителността на заявките в определени ситуации с цената на допълнително съхранение. Вижте http://druid.io/docs/latest/development/extensions-contrib/materialized-view.html за повече информация.
+<strong>Забележка:</strong> Това е разширение, предоставено от общността и не се включва автоматично в разпространението на Druid. Приветстваме отзивите за вземане на решение кога да популяризираме това до основно разширение. За повече информация вижте <a href="http://druid.io/docs/latest/development/extensions.html#community-extensions">Разширения на общността</a>.
+Добавено от @zhangxinyu1 в #5556.</p>
+<h3>Анализатор за протокол на Influx Line</h3>
+<p>Добавя поддръжка за приемане на формата на данните на Influx Line Protocol. За повече информация вижте: https://docs.influxdata.com/influxdb/v1.6/write_protocols/line_protocol_tutorial/
+<strong>Забележка:</strong> Това е разширение, предоставено от общността и не се включва автоматично в разпространението на Druid. Приветстваме отзивите за вземане на решение кога да популяризираме това до основно разширение. За повече информация вижте <a href="http://druid.io/docs/latest/development/extensions.html#community-extensions">Разширения на общността</a>.
+Добавено от @njhartwell в #5440.</p>
+<h3>OpenTSDB излъчвател</h3>
+<p>Добавя поддръжка за излъчване на Druid метрики към OpenTSDB.
+<strong>Забележка:</strong> Това е разширение, предоставено от общността и не се включва автоматично в разпространението на Druid. Приветстваме отзивите за вземане на решение кога да популяризираме това до основно разширение. За повече информация вижте <a href="http://druid.io/docs/latest/development/extensions.html#community-extensions">Разширения на общността</a>.
+Добавено от @QiuMM в #5380.</p>
+<h1>Актуализиране от 0.12.3 и по-стари</h1>
+<p>Моля, вижте по-долу за промени между 0.12.3 и 0.13.0, за които трябва да знаете, преди да надстроите. Ако актуализирате от по-стара версия от 0.12.3, моля, вижте release notes на съответните междинни версии за допълнителни бележки.</p>
+<h2>Разширението за съхранение на метаданни MySQL вече не включва JDBC драйвер</h2>
+<p>Разширението за съхранение на метаданни MySQL вече е пакетирано заедно с дистрибуцията на Druid, но без необходимия JDBC драйвер MySQL (поради лицензионни ограничения). За да използвате това разширение, драйверът ще трябва да бъде изтеглен отделно и добавен към директорията на разширението.
+Вижте http://druid.io/docs/latest/development/extensions-core/mysql.html за повече подробности.</p>
+<h2>Необходима е конфигурация на AWS регион за разширение S3</h2>
+<p>В резултат на преминаването от jets3t към AWS SDK (#5382), от потребителите на разширението S3 вече се изисква изрично да задават целевия регион. Това може да стане чрез задаване на системното свойство JVM <code>aws.region</code> или променливата на средата <code>AWS_REGION</code>.
+Като пример, за да зададете региона на 'us-east-1' чрез системните свойства:</p>
+<ul>
+<li>добавете <code>-Daws.region=us-east-1</code> към файла jvm.config за всички услуги на Druid</li>
+<li>добавете <code>-Daws.region=us-east-1</code> към <code>druid.indexer.runner.javaOpts</code> в middleManager/runtime.properties, така че свойството да бъде предадено на peon (работни) процеси</li>
+</ul>
+<h2>Промени в спецификациите за приемане</h2>
+<p>В резултат на преименуването на опаковката от <code>io.druid</code> на <code>org.apache.druid</code>, спецификациите за поглъщане, които препращат към класове чрез тяхното пълно квалифицирано име на клас, ще трябва да бъдат съответно променени.
+Като пример, ако използвате разширението Parquet с индексиране на Hadoop, полето <code>inputFormat</code> на <code>inputSpec</code> ще трябва да се промени от <code>io.druid.data.input.parquet.DruidParquetInputFormat</code> на <code>org.apache.druid.data.input.parquet.DruidParquetInputFormat</code>.</p>
+<h2>Промени в показателите</h2>
+<h3>Нови показатели</h3>
+<ul>
+<li><code>task/action/log/time</code> - Милисекунди, необходими за регистриране на действие на задача в журнала за проверка (#5714)</li>
+<li><code>task/action/run/time</code> - Милисекунди, необходими за изпълнение на действие на задача (#5714)</li>
+<li><code>query/node/backpressure</code> - Наносекунди каналът е нечетим поради приложено обратно налягане (#6335) (Имайте предвид, че това не е активирано по подразбиране и изисква персонализирано внедряване на <code>QueryMetrics</code> за излъчване)</li>
+</ul>
+<h3>Нови измерения</h3>
+<ul>
+<li><code>taskId</code> и <code>taskType</code> са добавени към показатели, свързани със задачи (#5664)</li>
+</ul>
+<h3>Друго</h3>
+<ul>
+<li><code>HttpPostEmitterMonitor</code> вече не излъчва maxTime и minTime, ако не са записани времена (#6418)</li>
+</ul>
+<h2>Ограничения за връщане назад</h2>
+<h3>64-битови двойни агрегатори</h3>
+<p>64-битовите двойни агрегатори вече се използват по подразбиране (виж #5478). Поддръжката за 64-битови колони с плаваща запетая беше пусната в Druid 0.11.0, така че ако това е активирано, версиите, по-стари от 0.11.0, няма да могат да четат сегментите от данни.
+За да деактивирате и запазите стария формат, ще трябва да зададете системното свойство <code>druid.indexing.doubleStorage=float</code>.</p>
+<h3>Деактивиране на растерни индекси</h3>
+<p>0.13.0 добавя поддръжка за деактивиране на растерни индекси на база колона, което може да спести място в случаите, когато растерните индекси не добавят стойност. Това става чрез задаване на полето 'createBitmapIndex' в схемата на размерите. Сегментите, написани с тази опция, няма да бъдат обратно съвместими с по-стари версии на Druid (#5402).</p>
+<h2>Промени в поведението</h2>
+<h3>Промени в името на Java пакета</h3>
+<p>Имената на пакетите на Druid са преместени от <code>io.druid</code> на <code>org.apache.druid</code>. Това се отразява на името на главния клас на Java, който трябва да изпълнявате при стартиране на услуги, което сега е <code>org.apache.druid.cli.Main</code>. Може също така да засегне инсталирането и конфигурацията на разширения и монитори.</p>
+<h3>ParseSpec вече е задължително поле в спецификациите за приемане</h3>
+<p>Вече няма ParseSpec по подразбиране (преди това DelimitedParseSpec). Спецификациите за поглъщане вече изискват <code>parseSpec</code> да бъде посочен. Ако преди това не сте предоставили <code>parseSpec</code>, трябва да използвате такъв с <code>&quot;format&quot;: &quot;tsv&quot;</code>, за да поддържате съществуващото поведение (#6310).</p>
+<h3>Промяна на максималния брой редове по подразбиране за връщане в един JDBC кадър</h3>
+<p>Стойността по подразбиране за <code>druid.sql.avatica.maxRowsPerFrame</code> беше намалена от 100k на 5k, за да се минимизират грешките при липса на памет (#5409).</p>
+<h3>Промяна в поведението на рутера при маршрутизиране към брокери, предназначени за различни времеви диапазони</h3>
+<p>В резултат на #5595 рутерите вече могат да изберат нежелан брокер в конфигурации, където има различни нива на брокери, които са предназначени да бъдат посветени на заявки за различни времеви диапазони. Вижте #1362 за дискусия.</p>
+<h3>Ruby TimestampSpec вече не игнорира милисекунди</h3>
+<p>Времевите клейма, анализирани с помощта на TimestampSpec с формат „ruby“, вече не съкращават милисекундния компонент. Ако сте използвали този анализатор и сте искали детайлност на заявката SECOND, уверете се, че е конфигуриран по подходящ начин във вашите спецификации за индексиране (#6217).</p>
+<h3>Малко увеличение на размера на съобщенията за задачи ZooKeeper</h3>
+<p>Името на източника на данни беше добавено към <code>TaskAnnouncement</code>, което ще доведе до малко увеличение за всяка задача в количеството данни, съхранявани в ZooKeeper (#5511).</p>
+<h3>Добавяне на поле &quot;име&quot; към филтрираните агрегатори</h3>
+<p>Агрегаторите от тип „филтрирани“ вече поддържат поле „име“. Преди това филтрираният агрегатор наследяваше името на агрегатора, който обвиваше. Ако сте предоставили полето „име“ както за филтрирания агрегатор, така и за обвития агрегатор, то ще предпочете името на филтрирания агрегатор. Той ще използва името на обвития агрегатор, ако името на филтрирания агрегатор липсва или е празно (#6219).</p>
+<h3>utf8mb4 вече е препоръчителният набор от символи за съхранение на метаданни</h3>
+<p>За инструкции за надграждане използвайте инструкциите <code>ALTER DATABASE</code> и <code>ALTER TABLE</code>, както е описано тук: https://dev.mysql.com/doc/refman/5.7/en/charset-unicode-conversion.html.
+За мотивация и справка вижте #5377 и #5411.</p>
+<h3>Премахнати свойства на конфигурацията</h3>
+<ul>
+<li><code>druid.indexer.runner.tlsStartPort</code> е премахнат (#6194).</li>
+<li><code>druid.indexer.runner.separateIngestionEndpoint</code> е премахнат (#6263).</li>
+</ul>
+<h2>Промени в интерфейса за разработчиците на разширения</h2>
+<ul>
+<li><strong>Опаковката е преименувана от <code>io.druid</code> на <code>org.apache.druid</code>. Всички разширения на трети страни ще трябва да преименуват своя META-INF/<code>io.druid.initialization.DruidModule</code> на <code>org.apache.druid.initialization.DruidModule</code> и да актуализират опаковката на разширението си по подходящ начин (#6266).</strong></li>
+<li>Интерфейсът <code>DataSegmentPuller</code> е премахнат (#5461).</li>
+<li>Редица функции под <code>java-util</code> са премахнати (#5461).</li>
+<li>Променен е конструкторът на класа <code>Metadata</code> (#5613).</li>
+<li>Профилът на Maven 'spark2' е премахнат (#5581).</li>
+</ul>
+<h2>API оттегляния</h2>
+<h3>Overlord</h3>
+<ul>
+<li>Крайната точка <code>/druid/indexer/v1/supervisor/{id}/shutdown</code> е отхвърлена в полза на <code>/druid/indexer/v1/supervisor/{id}/terminate</code> (#6272 и #6234).</li>
+<li>Крайната точка <code>/druid/indexer/v1/task/{taskId}/segments</code> е отхвърлена (#6368).</li>
+<li>Полето <code>status</code>, върнато от <code>/druid/indexer/v1/task/ID/status</code>, е отхвърлено в полза на <code>statusCode</code> (#6334).</li>
+<li>Параметрите <code>reportParseExceptions</code> и <code>ignoreInvalidRows</code> за конфигурации за настройка на приемане са отхвърлени в полза на <code>logParseExceptions</code> и <code>maxParseExceptions</code> (#5418).</li>
+</ul>
+<h3>Брокер</h3>
+<ul>
+<li>Крайната точка <code>/druid/v2/datasources/{dataSourceName}/dimensions</code> е отхвърлена. Вместо това трябва да се използва заявка за метаданни за сегмент или SQL таблица INFORMATION_SCHEMA (#6361).</li>
+<li>Крайната точка <code>/druid/v2/datasources/{dataSourceName}/metrics</code> е отхвърлена. Вместо това трябва да се използва заявка за метаданни за сегмент или SQL таблица INFORMATION_SCHEMA (#6361).</li>
+</ul>
+<h1>Кредити</h1>
+<h2>Благодарим на всички, които допринесоха за това издание!
+@a2l007
+@adursun
+@ak08
+@akashdw
+@алекси75
+@АлександърСайдаков
+@alperkokmen
+@amalakar
+@andresgomezfrr
+@apollotonkosmo
+@asdf2014
+@awelsh93
+@b-тънък
+@bolkedebruin
+@Каролайн1000
+@chengchengpei
+@clintropolis
+@dansuzuki
+@dclim
+@ДиегоЕлиасКоста
+@dragonls
+@drcrallen
+@dyanarose
+@dyf6372
+@Дилън1312
+@erikdubbelboer
+@es1220
+@evasomething
+@fjy
+@Фоко
+@gaodayue
+@gianm
+@мразя13
+@himanshug
+@hoesler
+@jaihind213
+@jcollado
+@jihoonson
+@jim-slattery-rs
+@jkukul
+@jon-wei
+@josephglanville
+@jsun98
+@kaijianding
+@КенджиТакахаши
+@kevinconaway
+@корвит0
+@leventov
+@lssenthilkumar
+@mhshimul
+@niketh
+@NirajaM
+@nishantmonu51
+@njhartwell
+@palanieppan-m
+@pdeva
+@pjain1
+@QiuMM
+@redlion99
+@rpless
+@samarthjain
+@Скорпил
+@scrawfor
+@shiroari
+@shivtools
+@siddharths
+@SpyderRivera
+@spyk
+@stuartmclean
+@surekhasaharan
+@susielu
+@варага
+@vineshcpaul
+@vvc11
+@wysstartgo
+@xvrl
+@yunwan
+@yuppie-грип
+@yurmix
+@zhangxinyu1
+@zhztheplayer</h2>
+<blockquote>
+<p><strong>Източник</strong> <a href="https://github.com/apache/druid">apache/druid</a> · <code>druid-0.13.0-incubating</code> · 2018-12-12 · <a href="https://github.com/apache/druid/releases/tag/druid-0.13.0-incubating">версия нагоре</a>
+<em>Огледално дословно за индексиране. Всички права принадлежат на проекта нагоре по веригата.</em></p>
+</blockquote></section>  <p class="upstream-link"> <a href="https://github.com/apache/druid/releases/tag/0.13.0-incubating" target="_blank" rel="noopener"> Промяна на списъка · Оригинал на GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/druid/0.14.0-incubating"> <span class="k">← Следваща</span> <span class="t">0.14.0-incubating</span> </a> <a href="/releases/druid/0.12.3"> <span class="k">Предишен →</span> <span class="t">0.12.3</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Източник</div> <ul class="rail-list"> <li> <a href="https://github.com/apache/druid/releases/tag/0.13.0-incubating" target="_blank" rel="noopener"> <span>Оригинал на GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/apache/druid" target="_blank" rel="noopener"> <span>apache/druid</span> <span class="d">↗</span> </a> </li> </ul> </div> <div class="rail-card"> <div class="rail-title">Project deep dive</div> <ul class="rail-list"> <li> <a href="/zh/analysis/druid/"> <span>Project deep dive →（中文）</span> <span class="d">↗</span> </a> </li> </ul> </div> <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">На тази страница</summary> <nav> <a href="#" class>Акценти</a><a href="#" class="lv3">Родно паралелно пакетно индексиране</a><a href="#" class="lv3">Автоматично уплътняване на сегменти</a><a href="#" class="lv3">Таблици със системни схеми</a><a href="#" class="lv3">Подобрено състояние на задачите за индексиране, статистика и отчитане на грешки</a><a href="#" class="lv3">SQL-съвместима нулева обработка</a><a href="#" class="lv3">Кеширане на брокер на ниво резултати</a><a href="#" class="lv3">Поглъщане от RDBMS</a><a href="#" class="lv3">Поддръжка на филтър Bloom</a><a href="#" class="lv3">Допълнителни SQL формати за резултати</a><a href="#" class="lv3">&#39;stringLast&#39; и &#39;stringFirst&#39; агрегатори</a><a href="#" class="lv3">ArrayOfDoublesSketch</a><a href="#" class="lv3">HllSketch</a><a href="#" class="lv3">Поддръжка за множество спецификации за групиране в запитване groupBy</a><a href="#" class="lv3">Взаимна поддръжка на TLS</a><a href="#" class="lv3">HTTP базирано управление на работниците</a><a href="#" class="lv3">Обратно налягане на брокера</a><a href="#" class="lv3">&#39;maxBytesInMemory&#39; конфигурация за настройка на приемане</a><a href="#" class="lv3">Материализирани изгледи</a><a href="#" class="lv3">Анализатор за протокол на Influx Line</a><a href="#" class="lv3">OpenTSDB излъчвател</a><a href="#" class>Разширението за съхранение на метаданни MySQL вече не включва JDBC драйвер</a><a href="#" class>Необходима е конфигурация на AWS регион за разширение S3</a><a href="#" class>Промени в спецификациите за приемане</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">История на версиите</summary> <ul class="rail-list"> <li> <a href="/releases/druid/39.0.0"> <span class="v">39.0.0</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/druid/38.0.0"> <span class="v">38.0.0</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/druid/37.0.0"> <span class="v">37.0.0</span> <span class="d">26-05-08</span> </a> </li><li> <a href="/releases/druid/36.0.0"> <span class="v">36.0.0</span> <span class="d">26-02-09</span> </a> </li><li> <a href="/releases/druid/35.0.1"> <span class="v">35.0.1</span> <span class="d">25-12-15</span> </a> </li><li> <a href="/releases/druid/35.0.0"> <span class="v">35.0.0</span> <span class="d">25-11-18</span> </a> </li><li> <a href="/releases/druid/34.0.0"> <span class="v">34.0.0</span> <span class="d">25-08-11</span> </a> </li><li> <a href="/releases/druid/33.0.0"> <span class="v">33.0.0</span> <span class="d">25-04-29</span> </a> </li> </ul> <a href="/bg/releases/druid" class="mono rail-all"> Вижте всички 71 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/bg/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Интелигентни данни за издаване с отворен код, публикувани ежедневно.</p> </div> <div class="footer-col"> <h3>Писта</h3> <ul> <li><a href="/bg/releases">Издания</a></li> <li><a href="/bg/projects">проекти</a></li> <li><a href="/bg/releases.xml">RSS канал</a></li> </ul> </div> <div class="footer-col"> <h3>Архив</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">китайски архив</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Технически бележки</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Мета</h3> <ul> <li><a href="/privacy">Политика за поверителност</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note принадлежат към техните проекти нагоре по веригата.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Търсене на издания"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Търсете издания, проекти, версии..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

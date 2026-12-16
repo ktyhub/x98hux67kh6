@@ -1,0 +1,575 @@
+<!DOCTYPE html><html lang="ms" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>unsloth v0.1.916-beta Performance — STAGS NextStack</title><meta name="description" content="This release brings large performance fixes across Unsloth: faster typing and search in long chats, faster image/video loads, two-GPU image/video gen."><meta name="keywords" content="release note sumber terbuka, penjejak keluaran, pengagregat changelog, perubahan pecah, penjejak penamatan, keluaran Kafka, keluaran Spring Boot, keluaran Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ms/releases/unsloth/0.1.916-beta/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ms/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="unsloth v0.1.916-beta Performance — STAGS NextStack"><meta property="og:description" content="This release brings large performance fixes across Unsloth: faster typing and search in long chats, faster image/video loads, two-GPU image/video gen."><meta property="og:url" content="https://www.stags.cn/ms/releases/unsloth/0.1.916-beta/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ms"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ms","description":"STAGS mengindeks release note daripada projek infrastruktur dan AI — memecahkan perubahan, penamatan dan migrasi — dalam satu suapan yang mengutamakan bahasa Inggeris.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ms/releases/unsloth/0.1.916-beta/#article","headline":"unsloth v0.1.916-beta Performance","datePublished":"2026-11-06","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/unslothai/unsloth"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Langkau ke kandungan</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ms/" class="brand" aria-label="STAGS NextStack — Perisikan keluaran sumber terbuka"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ms/releases">Keluaran</a><a href="/ms/projects">Projek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ms/releases" class="navmenu-item">Keluaran</a><a href="/ms/projects" class="navmenu-item">Projek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Keluaran carian"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Cari</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Bahasa"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">MS</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Bahasa"> <p class="langmenu-head">Bahasa</p> <a class="langmenu-item" href="/releases/unsloth/0.1.916-beta/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/unsloth/unsloth_0.1.916-beta" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/unsloth/0.1.916-beta/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/unsloth/0.1.916-beta/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/unsloth/0.1.916-beta/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/unsloth/0.1.916-beta/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/unsloth/0.1.916-beta/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/unsloth/0.1.916-beta/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/unsloth/0.1.916-beta/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/unsloth/0.1.916-beta/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/unsloth/0.1.916-beta/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/unsloth/0.1.916-beta/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/unsloth/0.1.916-beta/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/unsloth/0.1.916-beta/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/unsloth/0.1.916-beta/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/unsloth/0.1.916-beta/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/unsloth/0.1.916-beta/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/unsloth/0.1.916-beta/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/unsloth/0.1.916-beta/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/unsloth/0.1.916-beta/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/unsloth/0.1.916-beta/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/unsloth/0.1.916-beta/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/unsloth/0.1.916-beta/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/unsloth/0.1.916-beta/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/unsloth/0.1.916-beta/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/unsloth/0.1.916-beta/" hreflang="ms" lang="ms" aria-current="true" data-on="true"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/unsloth/0.1.916-beta/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/unsloth/0.1.916-beta/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/unsloth/0.1.916-beta/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/unsloth/0.1.916-beta/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/unsloth/0.1.916-beta/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/unsloth/0.1.916-beta/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/unsloth/0.1.916-beta/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/unsloth/0.1.916-beta/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/unsloth/0.1.916-beta/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ms/">Re</a> <span class="sep">/</span> <a href="/ms/releases">Keluaran</a> <span class="sep">/</span> <a href="/ms/releases/unsloth">unsloth</a> </nav> <h1 class="detail-title"> <span class="p">unsloth</span> v0.1.916-beta </h1> <div class="byline" role="group" aria-label="文章信息">  <span class="by-author"> <span>STAGS 研究组</span> </span> <span class="by-role">Editorial</span>  <span class="sep" aria-hidden="true"></span> <span>3138 perkataan · 15 min baca</span>  <span class="by-mode mode-analysis">Analisis STAGS</span> </div> <div class="detail-meta"> <span class="chip chip--pre">pra-keluaran</span> <span><span class="k">Diterbitkan</span>Nov 6, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ms/releases/unsloth/0.1.916-beta/">Salin pautan</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Halaman ini diterjemahkan secara automatik. Teks asal bahasa Inggeris ialah rujukan.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">ANALISIS STAGS</p> <div class="verdict-hd"> <h2 id="verdict-h">Keputusan naik taraf</h2> <span class="verdict-level level-upgrade">Naik taraf yang disyorkan</span> </div>    <div class="verdict-row verdict-evidence"> <span class="verdict-k">Bukti</span> <span class="verdict-links"> <a href="https://github.com/unslothai/unsloth/pull/16688" target="_blank" rel="noopener">Bukti 1 ↗</a> </span> </div> <p class="verdict-neutral">1 bukti</p> </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Tukar seni bina</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：unsloth v0.1.916-beta" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">unsloth v0.1.916-beta · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Visible UI, </text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="268.8" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Glass the</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Blurred backgr</text>
+<text x="270.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Dims backgroun</text>
+<rect x="298.8" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="70" r="5" fill="var(--live)"/>
+<text x="312.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Floating </text>
+<text x="312.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">None</text>
+<text x="387.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="312.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Moveable/resiz</text>
+<rect x="415.5" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="502.2" cy="70" r="5" fill="var(--live)"/>
+<text x="429.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Per-chat </text>
+<text x="429.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Single shared </text>
+<text x="504.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Each chat runs</text>
+<rect x="532.2" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="546.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Settings </text>
+<text x="546.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No download sp</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="546.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Owners can cap</text>
+<rect x="649.0" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="735.8" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Managed a</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Rename lost ch</text>
+<text x="737.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Rename without</text>
+<rect x="765.8" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="70" r="5" fill="var(--live)"/>
+<text x="779.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Compare m</text>
+<text x="779.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">One pane empty</text>
+<text x="854.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="779.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Both panes pop</text>
+<rect x="882.5" y="54" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Desktop i</text>
+<text x="896.5" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="999.2" y="54" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chat back</text>
+<text x="1013.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Chat, sessio</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="214.3" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chat typi</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Lagged on long</text>
+<text x="216.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">No lag with th</text>
+<rect x="244.3" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="276.5" cy="202" r="5" fill="var(--live)"/>
+<text x="258.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chat sear</text>
+<text x="258.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Failed to load</text>
+<text x="278.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="258.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fast search an</text>
+<rect x="306.5" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="202" r="5" fill="var(--live)"/>
+<text x="320.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Voice/aud</text>
+<text x="320.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">First use froz</text>
+<text x="340.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="320.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">No freeze on f</text>
+<rect x="368.8" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="401.1" cy="202" r="5" fill="var(--live)"/>
+<text x="382.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Read alou</text>
+<text x="382.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Waited seconds</text>
+<text x="403.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Immediate look</text>
+<rect x="431.1" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="445.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Windows u</text>
+<text x="445.1" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Silent ~30s ha</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="445.1" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Completes with</text>
+<rect x="493.3" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">First-cha</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Failed on chat</text>
+<text x="527.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fetches defaul</text>
+<rect x="555.6" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="587.9" cy="202" r="5" fill="var(--live)"/>
+<text x="569.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">HTTPS dow</text>
+<text x="569.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Restarted from</text>
+<text x="589.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Resumes after </text>
+<rect x="617.9" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="650.1" cy="202" r="5" fill="var(--live)"/>
+<text x="631.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Blender M</text>
+<text x="631.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Broken</text>
+<text x="652.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="631.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Works again</text>
+<rect x="680.1" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="202" r="5" fill="var(--live)"/>
+<text x="694.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Studio re</text>
+<text x="694.1" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No custom head</text>
+<text x="714.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="694.1" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">OpenAI-compati</text>
+<text x="714.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#15097</text>
+<rect x="742.4" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="756.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Parallel </text>
+<text x="756.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Float8 trainin</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="756.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Float8 trainin</text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16637</text>
+<rect x="804.7" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="836.9" cy="202" r="5" fill="var(--live)"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tensor pa</text>
+<text x="818.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Allowed on blo</text>
+<text x="838.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Refused on blo</text>
+<text x="838.9" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16638</text>
+<rect x="866.9" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="202" r="5" fill="var(--live)"/>
+<text x="880.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Hub datas</text>
+<text x="880.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Slow startup o</text>
+<text x="901.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="880.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Starts up to a</text>
+<rect x="929.2" y="186" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="961.5" cy="202" r="5" fill="var(--live)"/>
+<text x="943.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Assistant</text>
+<text x="943.2" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Answers starti</text>
+<text x="963.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="943.2" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Newline-leadin</text>
+<rect x="991.5" y="186" width="50.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1005.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chat sess</text>
+<text x="1005.5" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1053.7" y="186" width="50.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1067.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Compare m</text>
+<text x="1067.7" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="218.7" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Two-GPU i</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Single-GPU exe</text>
+<text x="220.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Split steps/ba</text>
+<rect x="248.7" y="318" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="285.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="262.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Stable Di</text>
+<text x="262.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Slow loads</text>
+<text x="287.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="262.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Up to 40% fast</text>
+<rect x="315.4" y="318" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="352.1" cy="334" r="5" fill="var(--accent)"/>
+<text x="329.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LTX-2.5 v</text>
+<text x="329.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Encoded new pr</text>
+<text x="354.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="329.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Encodes on GPU</text>
+<rect x="382.1" y="318" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="418.9" cy="334" r="5" fill="var(--accent)"/>
+<text x="396.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LoRA repe</text>
+<text x="396.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Slower repeat </text>
+<text x="420.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="396.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Faster when mo</text>
+<rect x="448.9" y="318" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="485.6" cy="334" r="5" fill="var(--accent)"/>
+<text x="462.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AMD RDNA3</text>
+<text x="462.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Slower on Linu</text>
+<text x="487.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="462.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">FLUX and Z-Ima</text>
+<rect x="515.6" y="318" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="334" r="5" fill="var(--live)"/>
+<text x="529.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Unified m</text>
+<text x="529.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Broken for big</text>
+<text x="554.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="529.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Properly works</text>
+<rect x="582.3" y="318" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="596.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Auto cont</text>
+<text x="596.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">GGUF models ra</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">No longer out </text>
+<rect x="649.0" y="318" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Single-fi</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not supported</text>
+<text x="687.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Anima, Chroma,</text>
+<rect x="715.7" y="318" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="752.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="729.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">model.gen</text>
+<text x="729.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Slower default</text>
+<text x="754.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="729.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Faster by defa</text>
+<rect x="782.4" y="318" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="819.1" cy="334" r="5" fill="var(--accent)"/>
+<text x="796.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">RoPE Trit</text>
+<text x="796.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Sequence lengt</text>
+<text x="821.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="796.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Sequence lengt</text>
+<text x="821.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16690</text>
+<rect x="849.1" y="318" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="885.9" cy="334" r="5" fill="var(--accent)"/>
+<text x="863.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Resident </text>
+<text x="863.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">LoRA set re-ap</text>
+<text x="887.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="863.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Unchanged LoRA</text>
+<text x="887.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16675</text>
+<rect x="915.9" y="318" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="952.6" cy="334" r="5" fill="var(--accent)"/>
+<text x="929.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Dynamic V</text>
+<text x="929.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Higher token u</text>
+<text x="954.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="929.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">50% less token</text>
+<rect x="982.6" y="318" width="54.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MCP proto</text>
+<text x="996.6" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1049.3" y="318" width="54.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1063.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OpenAI-co</text>
+<text x="1063.3" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage, cac</text>
+<rect x="182.0" y="450" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chat hist</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Slow search/de</text>
+<text x="340.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Fast search an</text>
+<rect x="368.8" y="450" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="466" r="5" fill="var(--live)"/>
+<text x="382.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Per-chat </text>
+<text x="382.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">None</text>
+<text x="527.6" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Each chat reme</text>
+<rect x="555.6" y="450" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="712.4" cy="466" r="5" fill="var(--accent)"/>
+<text x="569.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">install.s</text>
+<text x="569.6" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unsloth &lt; 2</text>
+<text x="714.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="569.6" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">unsloth&gt;=20</text>
+<text x="714.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16688</text>
+<rect x="742.4" y="450" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="756.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Model dow</text>
+<text x="756.4" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="929.2" y="450" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GGUF mode</text>
+<text x="943.2" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A performance- and media-focused upgrade: major chat/image/video speedups, new per-chat and floating browsers, two-GPU generation, plus robustness fixes across Windows, training, and model loading.</text>
+</svg></div> <figcaption>Dilukis oleh Penyelidikan STAGS</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>tidak longgar v0.1.916-beta</h1>
+<p>Keluaran ini membawa pembetulan prestasi besar merentas Unsloth: menaip dan mencari lebih pantas dalam sembang panjang, memuatkan imej/video yang lebih pantas, gen imej/video dua GPU. Ia juga menambah pelayar berasingan untuk setiap sembang, tetingkap penyemak imbas terapung.</p>
+<h2>Sorotan</h2>
+<ul>
+<li><strong>Pembetulan prestasi besar</strong> dengan lebih banyak pengoptimuman tema Kaca akan datang minggu depan</li>
+<li><strong>Pembetulan tema kaca</strong> tiada lagi kabur, pemaparan yang lebih baik, lebih banyak pilihan</li>
+<li><strong>Pemuatan memori bersatu</strong> kini berfungsi dengan betul untuk model besar</li>
+<li><strong>Pelayar berasingan untuk setiap sembang</strong> - Berbilang sembang kini boleh menjalankan penyemak imbas mereka sendiri secara individu</li>
+<li><strong>Pelayar terapung</strong> anda boleh mengalih dan mengubah saiz melalui sembang &amp; biarkan model melakukan perkara itu</li>
+<li><strong>Dynamic V3.1 Qwen3.8-Flash</strong> - 50% kurang penggunaan token, 15% lebih tepat</li>
+<li><strong>Imej dan video dua GPU</strong> sehingga 2x lebih pantas pada kad NVIDIA yang sepadan</li>
+<li><strong>Carian dan pemadaman sembang yang lebih pantas</strong> - cari dan padam sembang dengan lebih pantas</li>
+<li><strong>Model imej/video resapan stabil dimuatkan</strong> sehingga 40% lebih pantas</li>
+<li><strong>Video LTX-2.5</strong> lebih pantas untuk gesaan baharu pada GPU 16 hingga 24 GB</li>
+</ul>
+<h2>Prestasi sembang</h2>
+<ul>
+<li>Menaip dalam sembang panjang tidak lagi ketinggalan apabila tema Kaca atau latar belakang sembang dihidupkan.</li>
+<li>Carian sembang kekal pantas pada sejarah yang sangat panjang dan bukannya gagal dimuatkan.</li>
+<li>Membersihkan dan memadamkan sembang adalah lebih pantas pada sejarah besar.</li>
+<li>Penggunaan pertama ciri suara atau audio selepas pelancaran tidak lagi membekukan balasan penstriman selama beberapa saat.</li>
+<li>Baca dengan kuat dengan enjin <strong>Unsloth model</strong> tidak lagi menunggu beberapa saat pada carian model sebelum bercakap.</li>
+<li>Tema kaca pada imej latar belakang bertindak balas sehingga 2x lebih pantas tanpa pemaparan GPU, seperti pada sesetengah desktop Linux.</li>
+</ul>
+<h2>Imej dan video</h2>
+<ul>
+<li>Dengan dua GPU NVIDIA terbiar yang sepadan, model seperti SDXL, Qwen-Image dan Wan2.2 5B menjalankan separuh daripada setiap langkah pada kad kedua apabila ia muat pada satu, kira-kira 1.5 hingga 1.8x lebih pantas.</li>
+<li>Pada persediaan yang sama, FLUX dan Lumina 2 membahagikan kumpulan imej bersaiz sekata pada kedua-dua kad.</li>
+<li>SDXL memuatkan sehingga 40% lebih pantas, jadi imej pertama tiba lebih cepat.</li>
+<li>Pada GPU 16 hingga 24 GB, LTX-2.5 mengekod gesaan baharu pada GPU dan bukannya CPU, jadi clip dengan gesaan baharu menjadikan lebih pantas.</li>
+<li>Video LTX-2.5 GGUF Q8_0 memaparkan kira-kira 10% lebih pantas pada GPU NVIDIA, dengan bingkai yang sama.</li>
+<li>Paparan ulangan dengan LoRA yang sama adalah lebih pantas apabila model tidak dikuantisasi, GGUF atau dilepaskan.</li>
+<li>Sesetengah model imej, seperti FLUX dan Z-Image, dipaparkan dengan lebih pantas pada Linux dengan GPU AMD RDNA3 dan RDNA4.</li>
+</ul>
+<h2>Baru dalam Unsloth</h2>
+<ul>
+<li>Terapungkan penyemak imbas terbina dalam di atas sembang sebagai tetingkap kecil yang anda boleh alihkan dan ubah saiz; setiap sembang ingat sama ada ia terapung.</li>
+<li>Muatkan model imej Anima, Chroma, MOSS-Image dan Krea 2 dari pusat pemeriksaan fail tunggal, dengan fail LoRA dan LoKR untuk semua kecuali Chroma.</li>
+<li>Tema kaca meredupkan imej latar belakang dan bukannya mengaburkannya dan kawalan pada halaman lain sepadan dengan kaca sembang.</li>
+<li>Pemilik boleh menamakan semula akaun terurus tanpa kehilangan sembang, fail atau tetapannya.</li>
+<li>Pemilik boleh mengehadkan kelajuan muat turun model dalam <strong>Tetapan &gt; Umum &gt; Muat Turun</strong>.</li>
+<li>Sambungan serasi OpenAI boleh menghantar pengepala tersuai.</li>
+</ul>
+<h2>Pembetulan</h2>
+<ul>
+<li>Pada pemasangan sembang sahaja dengan model bukan GGUF yang telah dimuat turun, sembang pertama mengambil model lalai dan bukannya gagal.</li>
+<li>Model GGUF pada mesin CPU sahaja tidak lagi kehabisan memori dengan konteks Auto.</li>
+<li>Pada Windows, muat turun HTTPS disambung semula selepas jeda atau gangguan dan bukannya bermula semula.</li>
+<li>Mengemas kini Unsloth pada Windows tidak lagi senyap selama setengah minit pada penghujungnya.</li>
+<li>Menyambungkan Blender melalui MCP berfungsi semula.</li>
+<li>Mod Bandingkan tidak lagi meninggalkan satu anak tetingkap kosong pada mesej pertama.</li>
+</ul>
+<h2>Latihan dan perpustakaan</h2>
+<ul>
+<li>Dalam Python, <code>model.generate()</code> untuk model Llama, Qwen2 dan Qwen3 lebih pantas secara lalai pada GPU NVIDIA di bawah Linux, sehingga beberapa kali untuk model kecil.</li>
+<li>Latihan pada set data Hub dibahagikan kepada ratusan fail bermula sehingga seminit lebih awal.</li>
+<li>Dengan <strong>Penyelesaian Penolong sahaja</strong>, jawapan yang bermula dengan baris baharu tidak lagi ditinggalkan dalam latihan.</li>
+</ul>
+<h2>Muat turun Desktop Unsloth</h2>
+<p>Unsloth Desktop ialah <strong>percuma dan sumber terbuka</strong>. Muat turun untuk:
+<jadual></p>
+  <tr>
+    <td><b>Platform</b></td>
+    <td><b>Pautan</b></td>
+  </tr>
+  <tr>
+    <td><b>Windows</b></td>
+    <td><a href='https://github.com/unslothai/unsloth/releases/latest/download/Unsloth-Desktop-Windows.exe'>Muat turun</a></td>
+  </tr>
+  <tr>
+    <td><b>macOS</b></td>
+    <td><a href='https://github.com/unslothai/unsloth/releases/latest/download/Unsloth-Desktop-MacOS.dmg'>Muat turun</a></td>
+  </tr>
+  <tr>
+    <td><b>Linux x64 / Ubuntu (deb)</b></td>
+    <td><a href='https://github.com/unslothai/unsloth/releases/latest/download/Unsloth-Desktop-Ubuntu.deb'>Muat turun</a></td>
+  </tr>
+  <tr>
+    <td><b>Linux ARM64 / Ubuntu 24.04+ (deb)</b></td>
+    <td><a href='https://github.com/unslothai/unsloth/releases/latest/download/Unsloth-Desktop-Ubuntu-ARM64.deb'>Muat turun</a></td>
+  </tr>
+  <tr>
+    <td><b>Linux x64 (AppImage)</b></td>
+    <td><a href='https://github.com/unslothai/unsloth/releases/latest/download/Unsloth-Desktop-Linux.AppImage'>Muat turun</a></td>
+  </tr>
+  <tr>
+    <td><b>Windows ARM64</b></td>
+    <td><a href='https://github.com/unslothai/unsloth/releases/latest/download/Unsloth-Desktop-Windows-ARM64.exe'>Muat turun</a></td>
+  </tr>
+</table>
+## Apa yang Berubah
+* Bump install.sh / install.ps1 pin ke unsloth>=2026.11.2 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16688
+* Bawa mod latihan float8 ke dalam pertanyaan keupayaan selari oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16637
+* Studio: hantar pengepala tersuai pada sambungan jauh oleh @Souravrajvi0 dalam https://github.com/unslothai/unsloth/pull/15097
+* Studio: lipat set LoRA yang tidak berubah ke dalam denoiser pemastautin, pulihkannya tepat sebelum perubahan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16675
+* Tolak selari tensor pada blok yang memiliki parameter dalam pendaftaran oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16638
+* Kernel: jauhkan urutan panjang daripada pengkhususan Triton dalam kernel RoPE oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16690
+* Studio: simpan pengekod teks bf16 Qwen-Image secara automatik apabila kad mempunyai ruang oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16678
+* Studio: baca penanda ramalan v SDXL di sebelah beban berat dan sekali setiap komit, langkau siasatan skema UNet oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16696
+* Hos kecil video studio: harga pengekod yang ditukar di sebelah pelakon terlepas, hantarkan DiT bersaiz besar daripada serpihan sumbernya oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16700
+* Ujian kuantiti asli: pastikan torchao tidak hadir apabila ujian menghalangnya oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16704
+* Studio: nyahkod teks yang terlepas dalam pratonton hamparan oleh @DimitriChrysafis dalam https://github.com/unslothai/unsloth/pull/16592
+* Studio: simpan mesej penolakan dalam sembang yang diimport oleh @DimitriChrysafis dalam https://github.com/unslothai/unsloth/pull/16599
+* Pendaftaran keupayaan: tolak tensor selari di mana tp_native tidak boleh pecah, dan tambahkan keluarga MoE zoo oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16709
+* README: katakan UNSLOTH_LLAMA_CPP_BACKEND memilih binaan sembang GGUF, bukan PyTorch oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/14256
+* Studio: nyatakan anggaran memori audio dalam penolakan peletakan oleh @debojyoti-dev dalam https://github.com/unslothai/unsloth/pull/16628
+* Nyahkod dengan graf CUDA secara lalai dalam jana biasa (), dengan pelepasan memori dan sandaran yang bersemangat oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16691
+* Penyebaran studio: CFG-selari untuk keluarga U-Net (SDXL) mengikut pembahagian kelompok oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16679
+* Penyebaran studio: Lengan automatik selari CFG pada kad terbiar model yang sama oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16680
+* Penyebaran studio: CFG-selari untuk denoiser yang dimuatkan kumpulan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16681
+* Penyebaran studio: Kad rakan kongsi automatik, pemisahan kelompok FLUX, cermin skala LoRA, sandaran batching CFG oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16682
+* Penyebaran studio: Automatik lebih suka satu kad ditambah salinan kad kedua berbanding pemisahan lapisan untuk FLUX apabila primer memegang keseluruhan denoiser oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16687
+* Saluran paip selari: berat kehilangan tambahan penghala MoE setiap langkah pengumpulan seperti yang dilakukan oleh model ke hadapan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16708
+* Imbas garis dasar: semak semula lima tapak zoo unsloth 2026.11.2 yang dialihkan oleh @danielhanchen di https://github.com/unslothai/unsloth/pull/16732
+* Kaggle Studio GPU CI: minta pengesanan perkakasan selepas log masuk oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16728
+* Video studio: laporkan pengekod teks bf16 padat apabila pengekod fp8 yang dihoskan automatik tidak dapat diambil oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16724
+* Bahagian belakang CPU: hormati unsloth_tiled_mlp dan UNSLOTH_TILED_MLP dalam FastLanguageModel.from_pretrained oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16731
+* Notebooks CI: muat semula petikan oracle Colab ke obor 2.14.1 GPU masa jalan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16738
+* Bahagian belakang CPU: pasang penghala titik semakan kecerunan every_n_layers oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16730
+* Konteks selari: lapisan yang disusun mengikut setiap baris yang dibungkus di bawah Ulysses oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16733
+* Studio: muatkan pusat pemeriksaan penyebaran NVFP4 dari .safetensors sahaja oleh @danielhanchen di https://github.com/unslothai/unsloth/pull/16739
+* Studio: berhenti secara senyap menjatuhkan balasan awal yang dihantar sebagai rujukan item oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16694
+* Studio: simpan mesej yang ditaip apabila memilih gesaan yang disimpan oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16695
+* Studio: tunjukkan latar belakang sembang dalam perbualan pada Windows pada skala 100% oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/16702
+* Teruskan berfikir semasa memformat sembang dengan templat gemma-4-thinking oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16701
+* Studio: jalankan setiap model Bandingkan dengan pensampelan yang disyorkan sendiri oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16686
+* Penulis Drama berbilang akaun: /log masuk yang dibatalkan tidak boleh menghabiskan percubaan semula yang terhenti oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16768
+* Studio: jawab Muat semula dan Edit dalam anak tetingkap Bandingkan dengan modelnya sendiri oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16698
+* Konteks selari: tiada pecahan graf dalam perhatian Ulysses yang disusun pada baris yang padat oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16734
+* Sembunyikan skrol hab Model pudar dalam tema kaca oleh @Imagineer99 dalam https://github.com/unslothai/unsloth/pull/16780
+* Studio: tema kaca meredupkan kertas dinding dan bukannya mengaburkannya, kawalan halaman mengambil kaca butang model, Kurangkan gerakan secara lalai oleh @shimmyshimmer dalam https://github.com/unslothai/unsloth/pull/16751
+* Studio: benarkan panggilan Python yang diluluskan sampai ke hos di luar senarai dibenarkan kotak pasir oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16674
+* Studio: menamakan semula akaun terurus tanpa mencipta semula oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16668
+* Bump trufflesecurity/trufflehog in / by @dependabot[bot] in https://github.com/unslothai/unsloth/pull/16778
+* Bump langkah-security/harden-runner dalam / oleh @dependabot[bot] dalam https://github.com/unslothai/unsloth/pull/16777
+* Bump docker/login-action masuk / oleh @dependabot[bot] dalam https://github.com/unslothai/unsloth/pull/16776
+* Tambahkan ikut serta BF16 AdamW dengan kemas kini parameter stokastik oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16662
+* Studio: monitor terapung kekal di bawah penunjuk dan mendarat tanpa denyar oleh @shimmyshimmer dalam https://github.com/unslothai/unsloth/pull/16781
+* ujian open_login: bawa jenis ralat Playwright sendiri supaya stub yang bocor tidak dapat memecahkannya oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16784
+* GRPO: terus dikemas ke hadapan untuk model yang mencampurkan token merentasi baris yang dibungkus oleh @lonexreb dalam https://github.com/unslothai/unsloth/pull/16349
+* Studio: cari pelayan llama sekali setiap jawapan tetapan Keputusan API oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16617
+* Desktop: jauhkan pemuat dulang AppImage yang disertakan daripada Ayatana hos oleh @debojyoti-dev dalam https://github.com/unslothai/unsloth/pull/16613
+* Studio: cap jari manifes yang sama merangkumi imbasan migrasi turun taraf yang dibaca oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16556
+* Studio: penyemak imbas dalam apl boleh terapung di atas sembang sebagai tetingkap kecil yang boleh diubah saiz oleh @shimmyshimmer dalam https://github.com/unslothai/unsloth/pull/16775
+* Imej Studio MLX: pembungkusan bit GGUF ke MLX yang lebih pantas, output yang serupa bait oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16746
+* Studio: langkau anak siasatan memori NVML apabila CUDA_VISIBLE_DEVICES kosong oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16597
+* Studio: senaraikan repo GGUF sekali untuk carian mmproj, MTP, DSpark dan DFlash satu muatan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16565
+* Studio: baca setiap mesej yang disimpan dalam urutan sekali setiap sembang yang diimport semula oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16615
+* Imbasan kod jauh studio: baca setiap konfigurasi Hub sekali setiap permintaan imbasan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16606
+* Studio RAG: guna semula satu sambungan rag.db setiap utas dalam pas penyegerakan folder terpaut oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16607
+* Studio: imlak penyemak imbas dalam Chrome tidak lagi mengulangi perkataan terakhir oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16685
+* Studio: nilai GPU HSA_OVERRIDE_GFX_VERSION dengan mengatasinya dalam status enjin sejuk oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16670
+* perf(studio): baris gilir petikan cache segera MLX tanpa menunggu pada GPU oleh @Lyxot dalam https://github.com/unslothai/unsloth/pull/16683
+* Studio: teruskan membatalkan kerja penalaan halus dalam hasil penomboran oleh @Max-Reisinger dalam https://github.com/unslothai/unsloth/pull/16633
+* Studio: baca adapter_config.json sekali setiap beban pekerja inferens oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16604
+* Studio: muatkan fail tunggal Anima, Chroma, MOSS-Image dan int4 Krea 2 ComfyUI oleh @oobabooga dalam https://github.com/unslothai/unsloth/pull/16710
+* Studio: betulkan dua regresi penggunaan pertama daripada pengesanan perkakasan permulaan tertunda oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16629
+* perf(studio): strim token MLX VLM SentencePiece kerana ia dicontohi oleh @Lyxot dalam https://github.com/unslothai/unsloth/pull/16684
+* Studio: kuantiti Qwen-Image-2.1-Turbo NVFP4 dengan dasar lapisan Qwen-Image-2.1 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16757
+* Studio: saiz lebih banyak model muzik audio.cpp daripada puncak yang diukur dan tunjukkan anggaran beban dalam pemilih oleh @oobabooga dalam https://github.com/unslothai/unsloth/pull/16726
+* Studio: jawab mesej pertama Bandingkan dalam kedua-dua anak tetingkap oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16693
+* Studio: muatkan konteks Auto kepada RAM sistem pada mesin CPU sahaja oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16689
+* LoRA bercantum ke belakang: langkau GEMM kecerunan A atau B beku oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16752
+* Studio: gunakan semula kiraan gesaan pelayan llama yang sama dalam pusingan alat oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16756
+* Nyahkod: Main semula graf CUDA untuk model Qwen2 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16753
+* Penyebaran studio: strim pengekod LTX-2.5, cache dan pangkas pengekodan gesaan FLUX.3 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16750
+* Video studio: nyahnormalkan bingkai yang dinyahkodkan keping demi keping dalam eksport uint8 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16748
+* Elakkan pendua kuar kotak pasir yang berjaya semasa penyegaran oleh @heychaeyin dalam https://github.com/unslothai/unsloth/pull/16735
+* Studio: alihkan MLX ke mlx-vlm 0.7.12 dan layan keluarga teks mlx-vlm sahaja oleh @Lyxot dalam https://github.com/unslothai/unsloth/pull/16765
+* Penyebaran studio: FLUX AdaLN digabungkan secara lalai pada NVIDIA Linux (2.4% setiap langkah bersemangat, ralat fp32 tidak berubah) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16760
+* Penyebaran studio: TF32 matmuls pada tahap kelajuan lalai, bukan sahaja maks oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16762
+* Video studio: Penyahkod video MiniMax-H3 int8 dihidupkan secara lalai (30-33% penyahkod lebih pantas, LPIPS 0.0004-0.0013) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16764
+* Studio berbilang GPU: bahagikan kumpulan Lumina 2 genap pada dua kad (1.7-2.1x, pesanan fp sahaja) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16786
+* Video studio: simpan penstrim LTX-2 yang distrim sebahagiannya dimastautin setiap permintaan (21% lebih pantas setiap langkah) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16787
+* Imej Studio: sematkan salinan SAM 3 yang diletakkan dengan memori hos berdaftar secara lalai (nyahletak 0.36 -> 0.14 s) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16791
+* Pariti autooptik resapan: tambahkan tf32 pada baris peringkat lalai Anima dan Chroma oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16838
+* Studio: gunakan fail ComfyUI LoRA dan LoKR pada Anima, Krea 2 dan MOSS-Image oleh @oobabooga dalam https://github.com/unslothai/unsloth/pull/16711
+* Penyebaran studio: gabungkan produk SwiGLU ke dalam kuantiti tindakan unjuran bawah pada gerbang sm80+ yang belum ditala oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16785
+* Studio sd.cpp: --mmap untuk pemaparan CPU pada binaan yang --mmap menyimpan pek semula CPU oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16758
+* Penyebaran CPU Studio: satu utas setiap CPU logik pada hos SMT kecil, untuk sd.cpp dan obor (1.03x hingga 1.26x) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16774
+* Studio: pengaktifan int8 pada T4 untuk Qwen-Image-Edit (2.03x setiap langkah) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16813
+* Penyebaran studio: kompilasi int8 W8A8 linear pada RDNA3 / RDNA4 ROCm (Qwen-Image-2.1 int8 21% lebih pantas setiap langkah pada gfx1151, kini mendahului bf16) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16825
+* Studio: pasang bahagian belakang AMD Triton flash-attn pada ROCm RDNA3 / RDNA4 (langkah resapan 10-15% lebih pantas pada gfx1151) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16767
+* Video studio: ikut serta penyahkod Sol-H3-VAE untuk MiniMax-H3 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16747
+* Video studio: menyahkod VAE sehingga pada hos CPU apabila ia muat dalam RAM (Wan2.2 VAE nyahkod 1.5x) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16766
+* Studio: labelkan keluarga Chroma dan Anima dalam pemilih keluarga oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16809
+* Keupayaan selari: ikuti bukti komposisi yang diukur (CP yang dibungkus, pusat pemeriksaan Unsloth, jubin, pertukaran blok) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16773
+* Ujian studio: semak label pemilih keluarga dalam CI bahagian belakang, yang mana keluarga ditambahkan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16856
+* Ujian FP8 LoRA: jangkakan laluan kernel apabila unsloth_zoo menurunkan bendera output HF oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16855
+* Bahagian belakang CPU: paralelisme konteks melibatkan (atau menolak) dan bukannya menjalankan DDP secara senyap; Modul CP diimport oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16802
+* Pemasang Studio sd.cpp: cuba semula kegagalan muat turun sementara sebelum turun ke binaan CPU oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16788
+* Studio sd.cpp: baca jurusan CUDA yang dipautkan daripada DT_NEEDED supaya binaan CUDA 13 tidak mendapat cu12 cuDNN oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16789
+* Ujian penanda halaman studio: click Ikuti pautan sekali lagi apabila click tidak menavigasi oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16858
+* Latihan resapan studio: tiada penyegerakan hos per-langkah mikro, satu penyahkod bagi setiap imej cache, strim beban asas int8 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16763
+* Studio: biarkan penyemak imbas terapung pergi ke mana-mana, dan terapung setiap sembang oleh @shimmyshimmer dalam https://github.com/unslothai/unsloth/pull/16859
+* Pelan memori video studio: kira ruang kepala hadapan sebelum menyimpan keseluruhan modul pemuatan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16805
+* Studio MiniMax-H3: harga pemadatan papak terhadap rizab hos supaya paparan 16 GiB L4 tidak OOM-dibunuh oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16849
+* Ujian UI sembang studio: seret cengkaman monitor sekali lagi apabila saiz semula asli berhenti awal oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16861
+* Penyebaran studio: lindungi langkah NVFP4 pertama dan terakhir secara lalai pada kad kelas sm_100 (W4A16 auto) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16759
+* Studio: gesa Lagi menu untuk Fork dan Penanda Halaman, dan tiada kilat bar skrol komposer oleh @shimmyshimmer dalam https://github.com/unslothai/unsloth/pull/16866
+* Mac CI: jalankan suite penunjuk kebenaran dan model dimuatkan bersama suite UI oleh @sfjchen dalam https://github.com/unslothai/unsloth/pull/15703
+* Ujian cermin pemasang: mengikat kelajuan probe mengikut masa kelompok, bukan 1 KiB/s tetap oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16871
+* Saluran paip selari pada CPU: jalankan entropi silang chunked pada peringkat terakhir oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16846
+* Studio LTX-2.5: lepaskan blok GPU tembolok pelayan sebelum pengekodan, jadi kemudian menggesa menghentikan pengekodan pada CPU oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16804
+* Studio LTX-2.5: simpan denoiser yang distrim sebahagiannya menetap setiap permintaan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16845
+* Penyebaran studio: pengaktifan terukur untuk Lumina-Image-2.0 (int8 kekal pada kad 16-24 GB, ~3% setiap paparan) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16808
+* Konteks selari: berikan lapisan penyahkod tanpa topeng di dalam langkah CP supaya kompilasi blok menyimpan satu graf pada baris yang padat oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16862
+* Studio: namakan masa jalan dan keluarannya dalam kad kemas kini masa jalan oleh @shimmyshimmer dalam https://github.com/unslothai/unsloth/pull/16880
+* Studio: kosongkan kekunci API apabila jenis sambungan berubah oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16842
+* Studio: berhenti membaca dengan kuat daripada menunggu imbasan semula katalog model oleh @oobabooga dalam https://github.com/unslothai/unsloth/pull/16831
+* Betulkan penaipan perlahan dalam sembang panjang di Windows oleh @Imagineer99 dalam https://github.com/unslothai/unsloth/pull/16656
+* Saluran paip selari: menolak kehilangan tambahan penghala MoE dalam beberapa kelompok mikro di Trainer init oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16822
+* Konteks selari: terima perhatian Qwen3 yang pantas Unsloth dan kompilasi perhatian FastModel oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16870
+* Studio: Gerbang CI yang gagal apabila menaip dalam sembang panjang menjadi lebih perlahan apabila sembang berkembang oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16801
+* Studio: tiada lukis untuk kanta kaca apabila ia Mati (kaca 1.4 kepada 2.1x lebih pantas tanpa pemaparan GPU) oleh @oobabooga dalam https://github.com/unslothai/unsloth/pull/16852
+* Studio: siasat ketersediaan Transformers STT dari gelung acara oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16783
+* Studio: bulatkan pemanasan MLX dan nisbah eval seperti transformer oleh @vineethsaivs dalam https://github.com/unslothai/unsloth/pull/16827
+* Studio: bina bahagian belakang video dari gelung acara dalam /video/status oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16792
+* Studio MiniMax-H3: ikut serta FlashInfer SM120 menyatu inti blok untuk FP8 dan NVFP4 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16875
+* Studio: sahkan setiap petikan set data sekali bagi setiap pengesahan asal oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16790
+* Studio: tunjukkan ringkasan pemikiran OpenAI sekali oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16841
+* Studio: teruskan penalaan kerja dengan teratur apabila kumpulan bermula lebih awal daripada mereka oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16832
+* Studio: baca balasan berjadual yang belum dibaca dengan kuat apabila dibuka oleh @oobabooga dalam https://github.com/unslothai/unsloth/pull/16847
+* Analisis audio studio: saring kemuncak sebenar dalam float32 dan lilitkan hanya output calon oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16794
+* Studio: sambung semula muat turun model yang dijeda dan terganggu pada Windows oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16828
+* Studio: kemas kini masa jalan NPU, keraskan kemas kini pinnya dan gilap UI NPU oleh @oobabooga dalam https://github.com/unslothai/unsloth/pull/16834
+* get_chat_template: gunakan pemetaan apabila kunci peranan tidak dinamakan semula oleh @vineethsaivs dalam https://github.com/unslothai/unsloth/pull/16425
+* Studio: jalankan fail ComfyUI fp8 Chroma dalam fp8, seperti yang ComfyUI lakukan oleh @oobabooga dalam https://github.com/unslothai/unsloth/pull/16872
+* Studio: biarkan unsloth mula dsh memasang DeepSeek Harness pada Node 22 oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16844
+* Legasi CLI: terima --dtype Tiada pada setiap bahagian belakang, bukan sahaja MLX oleh @vineethsaivs dalam https://github.com/unslothai/unsloth/pull/15775
+* Pas tampalan RL: langkau keseluruhan modul ast.parse apabila membaca sumber kelas pelatih pada Python < 3.13 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16806
+* Studio: indeks lajur anak FK, indeks separa untuk sapuan pajakan larian, pastikan inventori bersih pada Deep Research bermula oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16795
+* TextPreprocessor.add_structure_tokens: biarkan blok kod berpagar sahaja oleh @vineethsaivs dalam https://github.com/unslothai/unsloth/pull/16697
+* Studio RAG: batch llama-server token dikira dan mengekod pertanyaan auto-inject sekali oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16812
+* Sumber kelas RL: parse kod di atas kelas dengan ast.parse, bukan compile() dinamik oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16896
+* install.ps1: padamkan rollback venv komited dalam proses latar belakang oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16796
+* Unsloth Studio: teruskan carian sembang pantas pada sejarah panjang dengan tidak menghantar imej alat dan biji widget ke indeks oleh @LeoBorcherding dalam https://github.com/unslothai/unsloth/pull/16848
+* Studio: jadikan claude mcp menambah arahan berfungsi dalam setiap projek oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16839
+* Studio: menyahkod aliran sembang Transformers secara berperingkat dan bukannya menyahkod semula baris semasa setiap token oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16800
+* Muatkan laluan: baca konfigurasi asas penyesuai melalui memo siasatan, langkau pemeta jauh untuk pangkalan LoRA yang tidak diketahui dalam Studio oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16793
+* Studio GGUF: fius Q8_0 dequant dan tuangkan ke dalam satu kernel (LTX-2.5 Q8_0 denoise -12%, bit-identical) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16884
+* Ujian UI sembang studio: tunggu had saiz monitor sebelum saiz semula, dan laporkannya oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16885
+* Studio: tanya sebelum Python menjalankan perintah shell yang disekat melalui __import__ oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16840
+* Studio: menguji bahawa pemilih menyimpan tab carian Hub apabila model tempatan mendarat oleh @mrityu75 di https://github.com/unslothai/unsloth/pull/14180
+* Studio: minta untuk mengemas kini Codex apabila ia terlalu lama untuk codex permulaan unsloth oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16843
+* Studio: hadkan kelajuan muat turun model oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16819
+* Studio: mulakan Blender MCP pada mcp 2 oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16895
+* Laporkan strim Studio yang tidak lengkap dalam CLI oleh @Max-Reisinger dalam https://github.com/unslothai/unsloth/pull/16868
+* Studio: buat pautan dalam nota kemas kini yang diruntuhkan clickable oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16829
+* Semak set data untuk baris yang buruk dan contoh lebih panjang sebelum latihan oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16818
+* Padankan panel Sembang dengan fail dan butang Tambah fail pada tema kaca oleh @Imagineer99 dalam https://github.com/unslothai/unsloth/pull/16761
+* Ujian bahagian belakang: importorskip submodul unsloth yang digunakan ujian, bukan pakej stubable oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16898
+* Studio: susun blok pengubah Anima oleh @oobabooga dalam https://github.com/unslothai/unsloth/pull/16873
+* Pastikan tetapan titik semak kecerunan berfungsi pada transformer 5.23 oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16833
+* Penyebaran studio: selesaikan memori peranti sekali setiap pelan video, bangunkan tinjauan pendapat sd.cpp pada output pelayan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16797
+* Studio Qwen-Image-2.1: gabungan q/k RMSNorm + RoPE dan modulasi penyiaran untuk rendering yang bersemangat pada ROCm oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16891
+* Studio: susun semula penyedia awan dalam pemilih sambungan oleh @shimmyshimmer dalam https://github.com/unslothai/unsloth/pull/16904
+* Dokumen penggunaan pelayar dan kotak pasir dalam README oleh @Imagineer99 dalam https://github.com/unslothai/unsloth/pull/16903
+* Studio: logo bar sisi yang lebih kecil di web, pengepala bar sisi desktop kembali ke rupa pra-#16775 oleh @shimmyshimmer dalam https://github.com/unslothai/unsloth/pull/16907
+* Studio: betulkan saiz teks bar penggunaan penyemak imbas dan susunan butang oleh @shimmyshimmer dalam https://github.com/unslothai/unsloth/pull/16905
+* Penyebaran studio: bertindih kuar skema kuantiti dengan import perancang pada muatan imej sejuk oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16882
+* Studio LTX-2.5: baca pusat pemeriksaan int8 yang dihoskan sebagai Linear asli apabila DiT dipunggah oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16886
+* Studio: pemeriksaan cap jari prequant pada kumpulan benang, salinan sifar (pengesahan muat pertama 13x lebih cepat) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16879
+* Studio: isikan arena yang disematkan perapi H3 sekali, sebelum mendaftar (pin sejuk 33% lebih pantas) oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16887
+* Ujian: buat asal swap hadapan PEFT LoRA beban Unsloth selepas ujian memo siasatan oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16908
+* UI Sembang: biarkan monitor terapung selesai selepas port pandangan dipulihkan sebelum menyeretnya oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16909
+* fix(studio): kekalkan pemisah Unicode dalam transkrip S3 JSON Lines oleh @Max-Reisinger dalam https://github.com/unslothai/unsloth/pull/16725
+* Studio: terus memperhalusi halaman kerja lengkap apabila kumpulan bermula oleh @NilayYadav dalam https://github.com/unslothai/unsloth/pull/16823
+* Studio: tunggu muat turun model pembenaman belum selesai dan bukannya gagalkan setiap fail folder terpaut oleh @debojyoti-dev dalam https://github.com/unslothai/unsloth/pull/16722
+* Studio: Tetapan rangka elemen, kaca terang bergaris, Kaca lutsinar dengan kekuatan sebagai kelegapan, kaca Pamerkan dan kaca pada halaman tanpa latar belakang oleh @shimmyshimmer dalam https://github.com/unslothai/unsloth/pull/16890
+* Kurangkan lag menatal dalam sembang panjang dengan mengikat lukisan balasan luar skrin oleh @Imagineer99 dalam https://github.com/unslothai/unsloth/pull/16782
+* Studio: hentikan dialog dan menu daripada menggayakan semula keseluruhan sembang pada buka dan tutup oleh @danielhanchen dalam https://github.com/unslothai/unsloth/pull/16902
+* Studio: kurangkan panel sembang panjang dan lag menatal pada Linux oleh @wasimysaid dalam https://github.com/unslothai/unsloth/pull/16854
+## Penyumbang Baharu
+* @DimitriChrysafis membuat sumbangan pertama mereka dalam https://github.com/unslothai/unsloth/pull/16592
+* @sfjchen membuat sumbangan pertama mereka dalam https://github.com/unslothai/unsloth/pull/15703
+* @mrityu75 membuat sumbangan pertama mereka dalam https://github.com/unslothai/unsloth/pull/14180
+**Changelog Penuh**: https://github.com/unslothai/unsloth/compare/v0.1.915-beta...v0.1916-beta
+---
+> **Sumber** [unslothai/unsloth](https://github.com/unslothai/unsloth) · `v0.1.916-beta` · 2026-11-06 · [keluaran huluan](https://github.com/unslothai/unsloth/releases/tag/v0.1.916-beta)
+* Verbatim bercermin untuk pengindeksan. Semua hak milik projek huluan.*</section>  <p class="upstream-link"> <a href="https://github.com/unslothai/unsloth/releases/tag/v0.1.916-beta" target="_blank" rel="noopener"> Tukar senarai · Asal pada GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/unsloth/0.1.917-beta"> <span class="k">← Se</span> <span class="t">v0.1.917-beta</span> </a> <a href="/releases/unsloth/0.1.915-beta"> <span class="k">Sebelumnya →</span> <span class="t">v0.1.915-beta</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sumber</div> <ul class="rail-list"> <li> <a href="https://github.com/unslothai/unsloth/releases/tag/v0.1.916-beta" target="_blank" rel="noopener"> <span>Asal pada GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/unslothai/unsloth" target="_blank" rel="noopener"> <span>unslothai/unsloth</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Pada halaman ini</summary> <nav> <a href="#" class>Sorotan</a><a href="#" class>Prestasi sembang</a><a href="#" class>Imej dan video</a><a href="#" class>Baru dalam Unsloth</a><a href="#" class>Pembetulan</a><a href="#" class>Latihan dan perpustakaan</a><a href="#" class>Muat turun Desktop Unsloth</a><a href="#" class>Apa yang Berubah</a><a href="#" class>Penyumbang Baharu</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Sejarah versi</summary> <ul class="rail-list"> <li> <a href="/releases/unsloth/0.1.917-beta"> <span class="v">v0.1.917-beta</span> <span class="d">26-11-11</span> </a> </li><li> <a href="/releases/unsloth/0.1.916-beta" aria-current="true"> <span class="v">v0.1.916-beta</span> <span class="d">26-11-06</span> </a> </li><li> <a href="/releases/unsloth/0.1.915-beta"> <span class="v">v0.1.915-beta</span> <span class="d">26-11-04</span> </a> </li><li> <a href="/releases/unsloth/0.1.914-beta"> <span class="v">v0.1.914-beta</span> <span class="d">26-11-03</span> </a> </li><li> <a href="/releases/unsloth/0.1.913-beta"> <span class="v">v0.1.913-beta</span> <span class="d">26-10-30</span> </a> </li><li> <a href="/releases/unsloth/0.1.912-beta"> <span class="v">v0.1.912-beta</span> <span class="d">26-10-28</span> </a> </li><li> <a href="/releases/unsloth/0.1.911-beta"> <span class="v">v0.1.911-beta</span> <span class="d">26-10-26</span> </a> </li><li> <a href="/releases/unsloth/0.1.910-beta"> <span class="v">v0.1.910-beta</span> <span class="d">26-10-23</span> </a> </li> </ul> <a href="/ms/releases/unsloth" class="mono rail-all"> Lihat semua 11 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ms/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Perisikan keluaran sumber terbuka, diterbitkan setiap hari.</p> </div> <div class="footer-col"> <h3>Jejak</h3> <ul> <li><a href="/ms/releases">Keluaran</a></li> <li><a href="/ms/projects">Projek</a></li> <li><a href="/ms/releases.xml">suapan RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arkib</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arkib Cina</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Nota teknikal</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Dasar privasi</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note tergolong dalam projek huluan mereka.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Keluaran carian"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Keluaran carian, projek, versi…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>
